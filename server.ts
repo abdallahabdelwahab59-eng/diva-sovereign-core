@@ -1106,7 +1106,14 @@ if (cleanPath.startsWith('/api/') && clientApiKey.startsWith('ak_live_')) {
       }
 
 
-      return new Response(JSON.stringify({ success: false, error: "Endpoint Not Found" }), { status: 404 });
+      if (pathname === "/trust-center" || pathname.startsWith("/trust-center/")) {
+      return await handleTrustCenter(request, env);
+    }
+    if (pathname === "/sovereign-charter") {
+      const lang = url.searchParams.get("lang") || "ar";
+      return renderSovereignProtocolsPage(lang);
+    }
+    return new Response(JSON.stringify({ success: false, error: "Endpoint Not Found" }), { status: 404 });
     } catch (globalError: any) {
          await recordAuditEvent(env, {
     category: "critical",
