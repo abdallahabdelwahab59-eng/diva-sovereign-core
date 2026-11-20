@@ -1,4 +1,6 @@
 import { renderMainEnterprisePortal } from "./features/mainPortalUI";
+import { handleTrustCenter } from "./features/trustCenterEngine";
+import { renderSovereignProtocolsPage } from "./features/sovereignProtocolsUI";
 import { renderTreasurySuite } from "./features/workspaces/treasurySuiteUI";
 
 // =====================================================================
