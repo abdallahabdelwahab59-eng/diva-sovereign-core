@@ -1,3 +1,4 @@
+import { renderMainEnterprisePortal } from "./features/mainPortalUI";
 import { renderTreasurySuite } from "./features/workspaces/treasurySuiteUI";
 
 // =====================================================================
@@ -268,6 +269,8 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
         pathname === '/' || 
         pathname === '/console' || 
         pathname === '/console/analytics' ||
+        pathname === '/workspace' ||
+        pathname.startsWith('/workspace/') ||
         pathname === '/api/health' ||
         pathname === '/api/v1/health' ||
         pathname === '/api/analytics/live' ||
@@ -1015,21 +1018,10 @@ if (cleanPath.startsWith('/api/') && clientApiKey.startsWith('ak_live_')) {
 
       // 📡 مسار الصفحة الرئيسية ومتتبع الحاويات
       if (pathname === '/' || pathname === '/track' || pathname === '/api/track') {
-        if (pathname === '/') {
-          return new Response(JSON.stringify({
-            success: true,
-            status: "ONLINE",
-            engine: "DIVA Core Sovereign Edge Master Engine",
-            environment: env.ENVIRONMENT || "production",
-            version: "2026.4.1",
-            geo: geo,
-            documentation: "https://diva-core.com"
-          }), {
-            status: 200,
-            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-          });
-        }
-        return await handleContainerTracker(request, env);
+      if (pathname === '/') {
+        return await renderMainEnterprisePortal(request, env);
+      }
+      return await handleContainerTracker(request, env);
       }
 
       if (pathname === '/api/health' || pathname === '/api/v1/health') {
