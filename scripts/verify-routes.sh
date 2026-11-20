@@ -8,7 +8,9 @@ required_routes=(
   "/workspace"
   "/trust-center"
   "/sovereign-charter"
+  "/console"
   "/api/health"
+  "/api/v1/health"
 )
 
 for r in "${required_routes[@]}"; do
@@ -26,7 +28,9 @@ urls=(
   "https://diva-core.com/workspace"
   "https://diva-core.com/trust-center"
   "https://diva-core.com/sovereign-charter?lang=ar"
+  "https://diva-core.com/sovereign-charter?lang=en"
   "https://diva-core.com/api/health"
+  "https://diva-core.com/api/v1/health"
 )
 
 for u in "${urls[@]}"; do
