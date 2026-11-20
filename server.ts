@@ -287,7 +287,11 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
         pathname === '/api/factory/build' ||
         pathname === '/api/factory/generate' ||
         pathname === '/api/factory/components' ||
-        pathname === '/api/sovereign/license/verify';
+        pathname === '/api/sovereign/license/verify' ||
+        pathname === '/trust-center' ||
+        pathname.startsWith('/trust-center/') ||
+        pathname === '/sovereign-charter' ||
+        pathname.startsWith('/sovereign-charter/');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
