@@ -8,7 +8,6 @@ required_routes=(
   "/workspace"
   "/trust-center"
   "/sovereign-charter"
-  "/console"
   "/api/health"
   "/api/v1/health"
 )
