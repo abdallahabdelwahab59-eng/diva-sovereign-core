@@ -1239,8 +1239,9 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
       }
 
       if (env?.DB) {
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS security_audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_name TEXT, actor_role TEXT, action_type TEXT, details TEXT, created_at TEXT)").run().catch(() => {});
-        await env.DB.prepare("INSERT INTO security_audit_log (actor_name, actor_role, action_type, details, created_at) VALUES (?, ?, ?, ?, datetime('now'))").bind(sEmp || 'Admin', roleUp, act, eType || 'COMMAND').run().catch(() => {});
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS security_audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT, actor_name TEXT, actor_role TEXT, action_type TEXT, details TEXT, created_at TEXT)").run().catch(() => {});
+        await env.DB.prepare("ALTER TABLE security_audit_log ADD COLUMN tenant_id TEXT").run().catch(() => {});
+        await env.DB.prepare("INSERT INTO security_audit_log (tenant_id, actor_name, actor_role, action_type, details, created_at) VALUES (?, ?, ?, ?, ?, datetime('now'))").bind(activeKey, sEmp || 'Admin', roleUp, act, eType || 'COMMAND').run().catch(() => {});
       }
 
       const modRes = await handleErpModuleAction(act, body, env, roleUp);

@@ -17,6 +17,13 @@ const FX_RATES: Record<string, number> = { USD: 1, EUR: 0.92, GBP: 0.79, SAR: 3.
 
 export async function executeSovereignTreasury(env: any, input: any) {
   if (input.action === 'APPROVE_ENTRY' && input.entryId && input.tenantId && env?.DB) {
+    const targetRow: any = await env.DB.prepare("SELECT decision FROM sovereign_erp_ledger WHERE entry_id = ? AND tenant_id = ? LIMIT 1").bind(input.entryId, input.tenantId).first().catch(() => null);
+    if (!targetRow) {
+      return { success: false, error: 'ENTRY_NOT_FOUND_FOR_TENANT' };
+    }
+    if (String(targetRow.decision || '').includes('BLOCKED')) {
+      return { success: false, error: 'CANNOT_APPROVE_AML_BLOCKED_ENTRY' };
+    }
     await env.DB.prepare("UPDATE sovereign_erp_ledger SET decision = 'VERIFIED_AND_POSTED' WHERE entry_id = ? AND tenant_id = ?").bind(input.entryId, input.tenantId).run().catch(() => {});
     await env.DB.prepare("UPDATE erp_journal_lines SET status = 'VERIFIED_AND_POSTED' WHERE entry_id = ? AND tenant_id = ?").bind(input.entryId, input.tenantId).run().catch(() => {});
     return { success: true, approvedId: input.entryId };
@@ -267,7 +274,7 @@ export async function getLiveFinancialStatements(env: any, tenantId: string) {
   const netVatPayable = Number((totalVatCollected - totalVatDeductible).toFixed(2));
   let trialBalance: any[] = [];
   if (env?.DB) {
-    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS erp_journal_lines (id INTEGER PRIMARY KEY AUTOINCREMENT, entry_id TEXT, tenant_id TEXT, account_code TEXT, account_name TEXT, debit_usd REAL DEFAULT 0, credit_usd REAL DEFAULT 0, status TEXT, created_at TEXT)`).run().catch(() => {});
+
     for (const r of active) {
       const exLn: any = await env.DB.prepare("SELECT COUNT(*) as c FROM erp_journal_lines WHERE entry_id = ? AND tenant_id = ?").bind(r.entry_id, tenantId).first().catch(() => ({ c: 0 }));
       if (!exLn || Number(exLn.c || 0) === 0) {
@@ -293,11 +300,14 @@ export async function getLiveFinancialStatements(env: any, tenantId: string) {
     trialBalance = tbRes.results || [];
   }
   const totalPostedVolume = Number(active.reduce((s, r) => s + Number(r.gross_usd || 0), 0).toFixed(2));
+  const sumTbDebit = Number(trialBalance.reduce((s: number, x: any) => s + Number(x.total_debit || 0), 0).toFixed(2));
+  const sumTbCredit = Number(trialBalance.reduce((s: number, x: any) => s + Number(x.total_credit || 0), 0).toFixed(2));
+  const tbVariance = Number(Math.abs(sumTbDebit - sumTbCredit).toFixed(2));
   return {
     rows,
     totalPostedVolume,
     pnl: { totalRevenue, totalExpense, netProfit },
-    balanceSheet: { cashAndYieldReserve: treasuryYieldReserve + Math.max(0, netProfit), netVatPayable, variance: 0.00 },
+    balanceSheet: { cashAndYieldReserve: treasuryYieldReserve + Math.max(0, netProfit), netVatPayable, variance: tbVariance },
     trialBalance,
     subLedgers: []
   };
