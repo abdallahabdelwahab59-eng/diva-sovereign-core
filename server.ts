@@ -1203,11 +1203,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
     }
     
     if (cleanPath === '/api/v1/treasury/execute' && request.method === 'POST') {
-    await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_ledger_tenant ON sovereign_erp_ledger(tenant_id, decision, created_at)").run().catch(() => {});
-    await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_jlines_tenant ON erp_journal_lines(tenant_id, status, account_code)").run().catch(() => {});
-    await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_periods_tenant ON erp_fiscal_periods(tenant_id, status)").run().catch(() => {});
-
-      const ck = request.headers.get('cookie') || '';
+    const ck = request.headers.get('cookie') || '';
       const rawPart = ck.split(';').map(x => x.trim()).find(x => x.startsWith('diva_session='));
       const raw = rawPart ? decodeURIComponent(rawPart.slice(13)) : '';
       const [sKey = '', sRole = 'EXECUTIVE', sEmp = 'Founder'] = raw.split('|');
