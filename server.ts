@@ -1251,7 +1251,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
       if (act === 'POST_LEDGER' && env?.DB) {
         const pKey = String(body.periodKey || '');
         if (pKey) {
-          const per: any = await env.DB.prepare("SELECT status FROM erp_fiscal_periods WHERE period_key = ?").bind(pKey).first().catch(() => null);
+          const per: any = await env.DB.prepare("SELECT status FROM erp_fiscal_periods WHERE period_key = ? AND tenant_id = ?").bind(pKey, activeKey).first().catch(() => null);
           if (per && per.status === 'CLOSED') {
             return new Response(JSON.stringify({ success: false, error: 'الفترة المحاسبية مغلقة نهائياً ولا يجوز الترحيل بأثر رجعي' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
           }
@@ -1260,7 +1260,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
         const inputIban = String(body.iban || '').trim().toUpperCase();
         const amt = Number(body.amountUsd || 0);
         if (cpName) {
-          const partner: any = await env.DB.prepare("SELECT iban, credit_limit FROM erp_partners WHERE name = ? LIMIT 1").bind(cpName).first().catch(() => null);
+          const partner: any = await env.DB.prepare("SELECT iban, credit_limit FROM erp_partners WHERE name = ? AND tenant_id = ? LIMIT 1").bind(cpName, activeKey).first().catch(() => null);
           if (partner) {
             if (inputIban && partner.iban && inputIban !== String(partner.iban).toUpperCase()) {
               return new Response(JSON.stringify({ success: false, error: 'تحذير أمني: رقم IBAN المدخل لا يطابق الحساب البنكي الموثق للمورد' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
