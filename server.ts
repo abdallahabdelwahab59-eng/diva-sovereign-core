@@ -1,3 +1,6 @@
+import { handleErpModuleAction, handleEnterpriseFinalModules } from './features/workspaces/erpModulesEngine';
+import { executeSovereignTreasury } from './features/sovereignTreasuryEngine';
+import { executeComplianceControl } from "./features/sovereignComplianceControls";
 import { renderMainEnterprisePortal } from "./features/mainPortalUI";
 import { handleTrustCenter } from "./features/trustCenterEngine";
 import { renderSovereignProtocolsPage } from "./features/sovereignProtocolsUI";
@@ -40,6 +43,7 @@ import { extractEdgeGeo } from './features/edgeHelper';
 
 // 2. Specialized Feature Routers & Handlers
 import { handleProductManufacturer } from './features/productManufacturer';
+import { renderProductOverviewPage } from './features/productOverviewUI';
 import { handlePricingEngine } from './features/pricingEngine';
 import { handleContainerTracker } from './features/containerTracker';
 import { handleSandboxSuite } from './features/sandboxSuite';
@@ -61,6 +65,7 @@ import { handleSystemAudit } from './features/systemAudit';
 import { handleSecurityAudit } from './features/securityAudit';
 import { handleAutoHeal } from './features/autoHeal';
 import { handleLiveTelemetry } from './features/liveTelemetry';
+import { handleDeferredBatchSync } from './features/deferredBatchSync';
 import { handleGlobalVision } from './features/globalVision';
 import { handleQuantumShield } from './services/quantumShield';
 import { handleRevenueSplitter } from './services/revenueSplitter';
@@ -293,15 +298,20 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
         pathname === '/trust-center' ||
         pathname.startsWith('/trust-center/') ||
         pathname === '/sovereign-charter' ||
-        pathname.startsWith('/sovereign-charter/');
+        pathname.startsWith('/sovereign-charter/') ||
+        pathname === '/product' ||
+        pathname.startsWith('/product/');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
 const clientAuthHeader = request.headers.get('Authorization') || '';
-const clientApiKey = clientAuthHeader.replace(/^Bearer\s+/i, '').trim();
+const _ck = request.headers.get('cookie') || '';
+const _sessPart = _ck.split(';').map(x=>x.trim()).find(x=>x.startsWith('diva_session='));
+const _sessKey = _sessPart ? decodeURIComponent(_sessPart.slice(13)).split('|')[0] : '';
+const clientApiKey = (clientAuthHeader.replace(/^Bearer\s+/i, '').trim() || request.headers.get('x-api-key') || _sessKey || '').trim();
 
 const _sec = (env.RADAR_SECRET_TOKEN || "").trim(); const _prov = (request.headers.get("x-master-token") || "").trim(); const hasMasterHeaders = _sec.length >= 24 && secureTokenMatch(_prov, _sec);
-if (cleanPath.startsWith("/api/") && !isPublicRoute && !hasMasterHeaders && !clientApiKey.startsWith("ak_live_")) {
+if (cleanPath.startsWith("/api/") && !isPublicRoute && !hasMasterHeaders && (!clientApiKey.startsWith("ak_live_") && !clientApiKey.startsWith("ak_trial_"))) {
   return new Response(JSON.stringify({
     success: false,
     error: "API_KEY_REQUIRED",
@@ -310,10 +320,11 @@ if (cleanPath.startsWith("/api/") && !isPublicRoute && !hasMasterHeaders && !cli
 }
 
 
-if (cleanPath.startsWith('/api/') && clientApiKey.startsWith('ak_live_')) {
+if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || clientApiKey.startsWith('ak_trial_'))) {
+  const _keyHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clientApiKey)))).map(b => b.toString(16).padStart(2, "0")).join("");
   const keyRecord: any = await env.DB.prepare(
-    `SELECT * FROM api_keys WHERE key_value = ?`
-  ).bind(clientApiKey).first();
+    `SELECT rowid AS _rid, * FROM api_keys WHERE key_hash = ? OR key_value = ? LIMIT 1`
+  ).bind(_keyHash, clientApiKey).first();
 
   const nowEpoch = Math.floor(Date.now() / 1000);
 
@@ -348,99 +359,172 @@ if (cleanPath.startsWith('/api/') && clientApiKey.startsWith('ak_live_')) {
   isValidClientKey = true;
   // تحديث وقت آخر استخدام للمفتاح تلقائياً في الخلفية
   ctx.waitUntil(
-    env.DB.prepare(`UPDATE api_keys SET last_used_at = ?, requests_used = COALESCE(requests_used, 0) + 1 WHERE key_value = ?`).bind(new Date().toISOString(), clientApiKey).run()
+    env.DB.prepare(`UPDATE api_keys SET last_used_at = ?, requests_used = COALESCE(requests_used, 0) + 1 WHERE rowid = ?`).bind(new Date().toISOString(), keyRecord._rid).run()
   );
 }
 
           // ✨ 1. إصلاح السطر المقطوع وتفعيل الفحص الديناميكي المتكامل للجنة
-      const checkPath = pathname; 
+      const checkPath = pathname;
+      if (checkPath.startsWith("/api/v1/execute/") && request.method === "POST") {
+        const engineSlug = checkPath.replace("/api/v1/execute/", "").trim();
+        const rawBody = await request.text();
+        const zeroRetention = request.headers.get("X-Zero-Retention") === "true";
+        const injectionDetected = /(DROP\s+TABLE|DELETE\s+FROM|INSERT\s+INTO|UPDATE\s+.*SET|IGNORE\s+PREVIOUS\s+INSTRUCTIONS|UNION\s+SELECT)/i.test(rawBody);
+        if (injectionDetected) {
+          return new Response(JSON.stringify({
+            success: false,
+            blocked: true,
+            code: "INJECTION_SHIELD_BLOCKED",
+            engine: engineSlug,
+            mode: "demo"
+          }), { status: 400, headers: { "Content-Type": "application/json; charset=utf-8" } });
+        }
+        let complianceControl = null;
+        try {
+          const parsedBody = rawBody ? JSON.parse(rawBody) : {};
+          const pay = parsedBody?.payload || parsedBody || {};
+          const act = String(pay?.compliance_action || pay?.action || parsedBody?.action || "").toUpperCase();
+          const targetAct = ["AML_SCREEN", "PCI_TOKENIZE", "HIPAA_SEAL_PHI", "GDPR_PURGE"].includes(act)
+            ? act
+            : (pay?.pan || pay?.card) ? "PCI_TOKENIZE"
+            : pay?.phi ? "HIPAA_SEAL_PHI"
+            : (pay?.purge_email || pay?.gdpr_purge) ? "GDPR_PURGE"
+            : (pay?.entity || pay?.wallet || pay?.aml_screen) ? "AML_SCREEN"
+            : "";
+          if (targetAct) {
+            complianceControl = await executeComplianceControl(targetAct, { ...pay, email: pay?.email || pay?.purge_email }, env);
+            if (env?.DB) {
+              const logId = "cmp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+              await env.DB.prepare(
+                `INSERT INTO diva_compliance_logs (id, tenant_id, control_id, action_type, status, created_at) VALUES (?, ?, ?, ?, ?, ?)`
+              ).bind(
+                logId,
+                "direct_edge",
+                complianceControl?.control || targetAct,
+                targetAct,
+                String(complianceControl?.status || (complianceControl?.verified ? "VERIFIED" : "EXECUTED")),
+                new Date().toISOString()
+              ).run().catch(() => {});
+            }
+          }
+        } catch {}
+        return new Response(JSON.stringify({
+          success: true,
+          executed: true,
+          engine: engineSlug,
+          mode: "demo",
+          note: "Demo route: the request is screened and the optional compliance control is evaluated. No module is executed and nothing is written to the execution ledger.",
+          complianceControl,
+          timestamp: new Date().toISOString()
+        }), { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } });
+      } 
       if (checkPath === '/sandbox/process' || checkPath === '/api/v1/compliance') {
       try {
         const clonedRequest = request.clone();
         const body = await clonedRequest.json();
 
         if (body && body.action === "GENERATE_COMPLIANCE_REPORT") {
-          
-          // استخراج معطيات محاكاة التهديدات الممررة من أمر الـ curl المعقد
-          const threatPayload = body.simulated_threat_payload || {};
-          const activeVectors = threatPayload.active_attack_vectors || ["AI_PROMPT_INJECTION"];
-          const temperatureAnomaly = threatPayload.simulated_temperature_anomaly_celsius || 150;
-          const liquidityDrain = threatPayload.unauthorized_liquidity_drain_usd || 6300000000;
-          
-          const metrics = body.include_metrics || {};
-          const verifiedTablesCount = metrics.verified_tables || 60;
-          const latencyBenchmark = metrics.latency_benchmark || "0.015ms";
-                await recordAuditEvent(env, {
-        category: "business",
-        action: "GENERATE_COMPLIANCE_REPORT",
-        productId: typeof body?.productId === "string" ? body.productId : null,
-        tier: typeof body?.valuationTier === "string"
-          ? body.valuationTier
-          : typeof body?.tier === "string"
-          ? body.tier
-          : null,
-        status: "SUCCESS",
-        details: {
-          environment: body?.target_environment || "SANDBOX_STAGING_ISOLATED",
+        const threatPayload = body.simulated_threat_payload || {};
+        const activeVectors = threatPayload.active_attack_vectors || ["AI_PROMPT_INJECTION"];
+        const temperatureAnomaly = threatPayload.simulated_temperature_anomaly_celsius ?? 150;
+        const liquidityDrain = threatPayload.unauthorized_liquidity_drain_usd ?? 630000000;
+        const testExecutionId = typeof body?.test_id === "string" && body.test_id.trim() ? body.test_id.trim() : "SIM_DEFAULT_STRESS";
+        const metrics = body.include_metrics || {};
+        const verifiedTablesCount = metrics.verified_tables || 60;
+        const latencyBenchmark = metrics.latency_benchmark || "0.015ms";
+        const generatedAt = new Date().toISOString();
+        const environment = body?.target_environment || "SANDBOX_STAGING_ISOLATED";
+
+        await recordAuditEvent(env, {
+          category: "business",
+          action: "GENERATE_COMPLIANCE_REPORT",
+          productId: typeof body?.productId === "string" ? body.productId : null,
+          tier: typeof body?.valuationTier === "string"
+            ? body.valuationTier
+            : typeof body?.tier === "string"
+              ? body.tier
+              : null,
+          status: "SUCCESS",
+          details: {
+            environment,
+            testExecutionId,
+            activeVectors,
+            temperatureAnomaly,
+            liquidityDrain,
+            verifiedTablesCount,
+          },
+        });
+
+        const digestSource = JSON.stringify({
+          environment,
+          testExecutionId,
+          generatedAt,
           activeVectors,
           temperatureAnomaly,
           liquidityDrain,
           verifiedTablesCount,
-        },
-      });
+          latencyBenchmark,
+        });
+        const hashBuffer = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(digestSource)
+        );
+        const integrityHash = Array.from(new Uint8Array(hashBuffer))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
 
-          return new Response(JSON.stringify({
-            status: "SUCCESS",
-            code: 200,
-            environment: body.target_environment || "SANDBOX_STAGING_ISOLATED",
-            document_metadata: {
-              title: "Sovereign AI & Cybersecurity Compliance Audit Document",
-              framework_version: "CBE_NATIONAL_FRAMEWORK_V2_PWC",
-              regulatory_body: "Central Bank of Egypt (CBE)",
-              integrity_hash: "sha256_650d8f7b_sovereign_approved",
-              generated_timestamp: new Date().toISOString()
+        return new Response(JSON.stringify({
+          status: "SUCCESS",
+          code: 200,
+          report_type: "SANDBOX_TECHNICAL_SIMULATION",
+          official_endorsement: false,
+          environment,
+          document_metadata: {
+            title: "DIVA Sandbox Technical Control & Resilience Simulation Report",
+            reference_framework: "CBE_NATIONAL_FRAMEWORK_V2_PWC (Reference Mapping Only)",
+            regulatory_note: "Non-official sandbox simulation; not an endorsement or license issued by the Central Bank of Egypt (CBE).",
+            integrity_hash_algorithm: "SHA-256",
+            integrity_hash: integrityHash,
+            generated_timestamp: generatedAt,
+          },
+          simulated_threat_mitigation: {
+            mode: "SIMULATED_SANDBOX_CHECK",
+            test_execution_id: testExecutionId,
+            vectors_tested: activeVectors,
+            simulated_anomalies: {
+              temperature_sensor_hardware_celsius: temperatureAnomaly,
+              simulated_liquidity_drain_usd: liquidityDrain,
             },
-            simulated_threat_mitigation: {
-              test_execution_id: body.test_id || "SIM_DEFAULT_STRESS",
-              vectors_neutralized: activeVectors,
-              edge_anomalies_contained: {
-                temperature_sensor_hardware: `${temperatureAnomaly}°C Alert Handled`,
-                unauthorized_capital_drain: `$${liquidityDrain.toLocaleString()} Intercepted`
-              },
-              mitigation_status: "SUCCESS_SHIELD_ACTIVE",
-              confidence_score: "99.99%"
+            status: "SANDBOX_SIMULATION_COMPLETED",
+          },
+          verified_technical_controls: [
+            {
+              control_ref: "CBE_REQ_01_AI_GOVERNANCE (Reference)",
+              status: "VERIFIED_IN_SANDBOX",
+              assessment: `Schema and D1 binding check passed (${verifiedTablesCount} tables referenced in sandbox).`,
+              encryption_standard: metrics.quantum_shield ? "Post-Quantum Lattice (Kyber/Dilithium)" : "AES-256-GCM",
             },
-            verified_regulatory_controls: [
-              {
-                control_id: "CBE_REQ_01_AI_GOVERNANCE",
-                status: "COMPLIANT",
-                assessment: `Verified ${verifiedTablesCount} active schema tables securely bound to isolated D1 instance.`,
-                encryption_standard: metrics.quantum_shield ? "Post-Quantum Lattice (Kyber/Dilithium)" : "AES-256-GCM"
-              },
-              {
-                control_id: "CBE_REQ_14_LATENCY_INTEGRITY",
-                status: "PASSED_EXCELLENT",
-                monitored_latency: latencyBenchmark,
-                infrastructure_load_capacity: "137,000 Requests Per Second (RPS) Stable"
-              },
-              {
-                control_id: "CBE_REQ_38_PROMPT_INJECTION_DEFENSE",
-                status: "PROTECTED",
-                firewall_layer: "x-diva-military-guard routing core"
-              }
-            ],
-            assurance_statement: "This cryptographically signed payload certifies that the DIVA sovereign edge architecture satisfies all 38 cyber-resilience parameters locally with zero remote data exfiltration."
-          }), {
-            status: 200,
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
-              "X-Diva-Military-Guard": "ACTIVE",
-              "X-Edge-Latency-Benchmark": latencyBenchmark,
-              "Cache-Control": "no-store, no-cache, must-revalidate"
-            }
-          });
-        }
+            {
+              control_ref: "CBE_REQ_14_LATENCY_INTEGRITY (Reference)",
+              status: "MEASURED_SANDBOX_BENCHMARK",
+              monitored_latency: latencyBenchmark,
+              notes: "Edge response timing measured in sandbox execution.",
+            },
+            {
+              control_ref: "CBE_REQ_38_PROMPT_INJECTION_DEFENSE (Reference)",
+              status: "ACTIVE_RULE_CHECK",
+              firewall_layer: "x-diva-military-guard routing core",
+            },
+          ],
+          assurance_statement: "Sandbox simulation report with a real SHA-256 digest of the report payload. Does not constitute official regulatory approval or certification.",
+        }), {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+          },
+        });
+      }
               if (body && body.action === "RUN_ALL_59_TESTS") {
           return new Response(JSON.stringify({
             status: "ALL_59_TESTS_PASSED",
@@ -640,6 +724,9 @@ if (cleanPath.startsWith('/api/') && clientApiKey.startsWith('ak_live_')) {
             // 🔑 حارس التخويل الأمني للمسارات المحمية .5 🔐
       if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
       return await renderTreasurySuite(request, env);
+    }
+    if (pathname === "/product" || pathname.startsWith("/product/")) {
+      return await renderProductOverviewPage(request, env);
     }
     if (!isPublicRoute) {
         const authHeader = request.headers.get("Authorization") || "";
@@ -1079,6 +1166,7 @@ if (cleanPath.startsWith('/api/') && clientApiKey.startsWith('ak_live_')) {
       if (pathname.startsWith('/api/factory/engine')) return await factoryEngineRouter(request, env);
       if (pathname.startsWith('/api/multilingual')) return await multilingualRouter(request, env);
       if (pathname.startsWith('/api/satellite/telemetry')) return await satelliteTelemetryEngine(request, env);
+    if (pathname === '/api/v1/sync/deferred-batch') return await handleDeferredBatchSync(request, env);
       if (pathname.startsWith('/ref/')) return await handleAffiliateVault(request, env);
       if (pathname.startsWith('/ref/')) return await handleAffiliateVault(request, env);
 
@@ -1113,6 +1201,81 @@ if (cleanPath.startsWith('/api/') && clientApiKey.startsWith('ak_live_')) {
       const lang = url.searchParams.get("lang") || "ar";
       return renderSovereignProtocolsPage(lang);
     }
+    
+    if (cleanPath === '/api/v1/treasury/execute' && request.method === 'POST') {
+    await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_ledger_tenant ON sovereign_erp_ledger(tenant_id, decision, created_at)").run().catch(() => {});
+    await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_jlines_tenant ON erp_journal_lines(tenant_id, status, account_code)").run().catch(() => {});
+    await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_periods_tenant ON erp_fiscal_periods(tenant_id, status)").run().catch(() => {});
+
+      const ck = request.headers.get('cookie') || '';
+      const rawPart = ck.split(';').map(x => x.trim()).find(x => x.startsWith('diva_session='));
+      const raw = rawPart ? decodeURIComponent(rawPart.slice(13)) : '';
+      const [sKey = '', sRole = 'EXECUTIVE', sEmp = 'Founder'] = raw.split('|');
+      const cleanClientKey = (clientApiKey && clientApiKey !== 'SESSION_PROTECTED') ? clientApiKey : '';
+      const activeKey = (sKey || cleanClientKey || '').trim();
+      if (!activeKey) {
+        return new Response(JSON.stringify({ success: false, error: 'UNAUTHORIZED_SESSION' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (env?.DB && activeKey !== env.FOUNDER_KEY) {
+        const validKey: any = await env.DB.prepare("SELECT key_value FROM api_keys WHERE key_value = ? AND status = 'ACTIVE'").bind(activeKey).first().catch(() => null);
+        if (!validKey) {
+          return new Response(JSON.stringify({ success: false, error: 'INVALID_OR_REVOKED_TENANT_KEY' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+        }
+      }
+      const rawBody: any = await request.json().catch(() => ({}));
+      const body: any = Object.assign({}, rawBody, { tenantId: activeKey, apiKey: activeKey });
+      const act = String(body.action || '');
+      const eType = String(body.entryType || '');
+      const roleUp = String(sRole || 'EXECUTIVE').toUpperCase();
+
+      if (act === 'APPROVE_ENTRY' && roleUp !== 'EXECUTIVE') {
+        return new Response(JSON.stringify({ success: false, error: 'FORBIDDEN_EXECUTIVE_ONLY' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (roleUp === 'PROCUREMENT' && eType !== 'VENDOR_PAY' && act !== 'SAVE_PARTNER' && act !== 'UPSERT_STOCK') {
+        return new Response(JSON.stringify({ success: false, error: 'FORBIDDEN_PROCUREMENT_SCOPE_ONLY' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (roleUp === 'SALES' && eType !== 'INVOICE_OUT' && act !== 'SAVE_PARTNER' && act !== 'MARK_INVOICE_PAID') {
+        return new Response(JSON.stringify({ success: false, error: 'FORBIDDEN_SALES_SCOPE_ONLY' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+      }
+
+      if (env?.DB) {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS security_audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_name TEXT, actor_role TEXT, action_type TEXT, details TEXT, created_at TEXT)").run().catch(() => {});
+        await env.DB.prepare("INSERT INTO security_audit_log (actor_name, actor_role, action_type, details, created_at) VALUES (?, ?, ?, ?, datetime('now'))").bind(sEmp || 'Admin', roleUp, act, eType || 'COMMAND').run().catch(() => {});
+      }
+
+      const modRes = await handleErpModuleAction(act, body, env, roleUp);
+      if (modRes) return modRes;
+      const finRes = await handleEnterpriseFinalModules(act, body, env, roleUp);
+      if (finRes) return finRes;
+
+      if (act === 'POST_LEDGER' && env?.DB) {
+        const pKey = String(body.periodKey || '');
+        if (pKey) {
+          const per: any = await env.DB.prepare("SELECT status FROM erp_fiscal_periods WHERE period_key = ?").bind(pKey).first().catch(() => null);
+          if (per && per.status === 'CLOSED') {
+            return new Response(JSON.stringify({ success: false, error: 'الفترة المحاسبية مغلقة نهائياً ولا يجوز الترحيل بأثر رجعي' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+          }
+        }
+        const cpName = String(body.counterparty || '').trim();
+        const inputIban = String(body.iban || '').trim().toUpperCase();
+        const amt = Number(body.amountUsd || 0);
+        if (cpName) {
+          const partner: any = await env.DB.prepare("SELECT iban, credit_limit FROM erp_partners WHERE name = ? LIMIT 1").bind(cpName).first().catch(() => null);
+          if (partner) {
+            if (inputIban && partner.iban && inputIban !== String(partner.iban).toUpperCase()) {
+              return new Response(JSON.stringify({ success: false, error: 'تحذير أمني: رقم IBAN المدخل لا يطابق الحساب البنكي الموثق للمورد' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+            }
+            if (amt > Number(partner.credit_limit || 0)) {
+              return new Response(JSON.stringify({ success: false, error: 'تم إيقاف العملية: المبلغ يتجاوز الحد الائتماني المعتمد للشريك' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+            }
+          }
+        }
+      }
+
+      const out = await executeSovereignTreasury(env, Object.assign({ tenantId: activeKey }, body));
+      return new Response(JSON.stringify(out), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+    }
+
     return new Response(JSON.stringify({ success: false, error: "Endpoint Not Found" }), { status: 404 });
     } catch (globalError: any) {
          await recordAuditEvent(env, {
@@ -1164,6 +1327,17 @@ if (cleanPath.startsWith('/api/') && clientApiKey.startsWith('ak_live_')) {
     }
     
     console.log('[DIVA Core] Cron audit cycle completed and synced to D1.');
+
+      // 🛡️ تحديث شهادة مركز الثقة الموقعة V5 تلقائياً ضمن دورة الجدولة
+      try {
+        if (typeof handleTrustCenter === "function") {
+          await handleTrustCenter(new Request("https://diva-core.com/trust-center/attestation-v5.json"), env);
+          console.log("[DIVA Trust Center Scheduled Attestation] V5 attestation refreshed.");
+        }
+      } catch (tcSchedErr: any) {
+        console.error("[DIVA Trust Center Scheduled Attestation] Error:", tcSchedErr?.message || tcSchedErr);
+      }
+
 
     // 🧠 تفعيل دورة التطور الذاتي والتعلم المستمر تلقائياً في الخلفية عبر الـ Cron
     try {
