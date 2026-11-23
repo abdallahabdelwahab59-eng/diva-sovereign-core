@@ -126,10 +126,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   const radarNodesHtml = radars.map((r, i) => {
     const idx = String(i + 1).padStart(2, "0");
     const cnt = radarLiveCounts[idx] ?? 0;
-    return `<div dir="ltr" style="background:rgba(18,25,39,0.75);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.22);border-radius:10px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10.5px;">
-      <span style="display:inline-flex;align-items:center;gap:7px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;"><span class="pulse-pip"></span>${idx}. ${r}</span>
-      <span style="color:#38bdf8;font-weight:700;font-size:10.5px;flex-shrink:0;background:rgba(15,23,42,0.85);padding:2px 7px;border-radius:6px;border:1px solid #27272a;">${cnt}</span>
-    </div>`;
+    return `<div dir="ltr" style="background:#111317;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;"><span style="display:inline-flex;align-items:center;gap:7px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;"><span class="pulse-pip"></span>${idx}. ${r}</span><span style="color:#f8fafc;font-weight:700;font-size:11.5px;flex-shrink:0;background:#181b20;padding:2px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">${cnt}</span></div>`;
   }).join("");
 
   const engineOptionsHtml = [
