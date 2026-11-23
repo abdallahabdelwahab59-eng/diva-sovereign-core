@@ -177,7 +177,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   const radarNodesHtml = radars.map((r, i) => {
     const idx = String(i + 1).padStart(2, "0");
     const cnt = radarLiveCounts[idx] ?? 0;
-    return `<div dir="${isAr ? 'rtl' : 'ltr'}" class="diva-glass" style="border-radius:12px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;"><span style="display:inline-flex;align-items:center;gap:7px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;"><span style="width:6px;height:6px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;display:inline-block;"></span>${idx}. ${r}</span><span style="color:#f8fafc;font-weight:700;font-size:11.5px;flex-shrink:0;background:rgba(255,255,255,0.04);padding:2px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">${cnt}</span></div>`;
+    return `<div dir="${isAr ? 'rtl' : 'ltr'}" class="diva-glass" style="border-radius:12px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;"><span style="display:inline-flex;align-items:center;gap:7px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;"><span style="width:6px;height:6px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;display:inline-block;"></span>${idx}. ${r}</span><span style="color:#f8fafc;font-weight:700;font-size:11.5px;flex-shrink:0;background:rgba(255,255,255,0.04);padding:2px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">${cnt} <span style="font-size:9.5px;color:#94A3B8;font-weight:500;">${isAr ? "عملية" : "ops"}</span></span></div>`;
   }).join("");
 
   const engineOptionsHtml = [
@@ -454,7 +454,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:12px;">
-        <div style="font-size:11px;color:#94A3B8;margin-bottom:4px;">${isAr ? "العمليات الموثقة" : "Attested Ops"}</div>
+        <div style="font-size:11px;color:#94A3B8;margin-bottom:4px;">${isAr ? "إجمالي العمليات الموثقة (D1)" : "Total Attested Ops (D1)"}</div>
         <div style="font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;color:#F8FAFC;">28,970</div>
         <div class="telemetry-bar"><div class="telemetry-fill"></div></div>
       </div>
@@ -626,7 +626,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
 
   <div class="box">
     <div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:11px;">
-      <span style="color:#f8fafc;font-weight:700;">18-RADAR TACTICAL TELEMETRY GRID</span>
+      <span style="color:#f8fafc;font-weight:700;">${isAr ? "شبكة الـ 18 رادار النشطة • سجلات D1 الحية" : "18 ACTIVE RADARS • LIVE D1 TELEMETRY"}</span>
       <span style="color:#94a3b8;background:#0c0d10;padding:3px 9px;border:1px solid #334155;">RTT ${liveLatencyMs}ms • Ed25519 VERIFIED</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">${radarNodesHtml}</div>
