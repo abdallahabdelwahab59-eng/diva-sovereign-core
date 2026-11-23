@@ -629,6 +629,17 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">${radarNodesHtml}</div>
   </div>
+<div class="box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-inline-start:3px solid #D4AF37;">
+  <div style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#F8FAFC;">
+    <span style="width:7px;height:7px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;"></span>
+    <span>${isAr ? `محرك التطور الذاتي السيادي • الدورة الحية #${latestTrainingCycle.id}` : `SELF-EVOLUTION ENGINE • CYCLE #${latestTrainingCycle.id}`}</span>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;">
+    <span style="padding:3px 10px;border-radius:999px;background:rgba(45,212,191,0.1);border:1px solid rgba(45,212,191,0.3);color:#2DD4BF;white-space:nowrap;">${isAr ? `سلامة النواة ${latestTrainingCycle.health}%` : `HEALTH ${latestTrainingCycle.health}%`}</span>
+    <span style="padding:3px 10px;border-radius:999px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);color:#D4AF37;white-space:nowrap;">${isAr ? "فحص كل ساعة • تدريب 6 ساعات" : "1H AUDIT • 6H TRAIN"}</span>
+    <span style="padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#94A3B8;white-space:nowrap;">${isAr ? "موثق في D1" : "D1 VERIFIED"}</span>
+  </div>
+</div>
   <div class="box">
     <div style="font-size:14.5px;font-weight:700;color:#f8fafc;margin-bottom:4px">${isAr ? "توفير البيئة التجريبية المعزولة المعزولة (14 يوماً)" : "Provision 14-Day Sovereign Sandbox Enclave"}</div>
     <div style="font-size:12px;color:#94a3b8;margin-bottom:14px">${isAr ? "تفعيل بيئة تشغيل تجريبية معزولة (ak_live_...) بصلاحيات قطاعك وبحد 5,000 عملية موثقة." : "Provision an isolated sandbox enclave (ak_live_...) scoped to your sector with 5,000 audited operations."}</div>
