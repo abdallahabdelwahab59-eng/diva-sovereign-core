@@ -879,7 +879,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return t.includes("DIVA CORE // SOVEREIGN EDGE COMMAND") &&
            (t.includes("Trust Center") || t.includes("مركز الثقة")) &&
            !t.includes("SYS_CORE_ACTIVE") &&
-           !t.includes("18-RADAR") &&
+           !t.includes("18-RADAR") && !el.querySelector(".diva-bento-hero") && !el.classList.contains("diva-bento-hero") &&
            el.tagName !== "BODY" && el.tagName !== "HTML";
   });
 
