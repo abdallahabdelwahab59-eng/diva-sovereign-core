@@ -1,3 +1,4 @@
+import { enforceRadarIngress, enforceRadarEgress } from './features/radarGateMiddleware';
 import { handleErpModuleAction, handleEnterpriseFinalModules } from './features/workspaces/erpModulesEngine';
 import { executeSovereignTreasury } from './features/sovereignTreasuryEngine';
 import { executeComplianceControl } from "./features/sovereignComplianceControls";
@@ -239,7 +240,10 @@ const app = {
       }
       // 2.5 قفل المسارات السرية الخاصة بالمؤسس فقط
 const cleanPath = pathname.toLowerCase().replace(/\/+/g, '/');
-const FOUNDER_ONLY_ROUTES = [
+const radarBlock = await enforceRadarIngress(request, env, ctx);
+    if (radarBlock) return enforceRadarEgress(request, radarBlock);
+
+    const FOUNDER_ONLY_ROUTES = [
   '/api/ai/self-evolve',
   '/api/factory',
   '/api/keys/generate',
@@ -300,7 +304,13 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
         pathname === '/sovereign-charter' ||
         pathname.startsWith('/sovereign-charter/') ||
         pathname === '/product' ||
-        pathname.startsWith('/product/');
+        pathname.startsWith('/product/') ||
+    pathname === '/portal' ||
+    pathname.startsWith('/portal/') ||
+    pathname === '/sign' ||
+    pathname.startsWith('/sign/') ||
+    pathname === '/verify' ||
+    pathname.startsWith('/verify/');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
@@ -344,7 +354,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
   }
 
   // المطابقة التلقائية بالعلامات (scopes)
-  const rawScopes = keyRecord.scopes || keyRecord.tier || '';
+  const rawScopes = keyRecord.scopes || (String(keyRecord.tier || '').toUpperCase().includes('TRIAL') ? '*' : (keyRecord.tier || ''));
   const allowedScopes = rawScopes.split(',').map((s: string) => s.trim().toLowerCase()).filter(Boolean);
   const hasAccess = allowedScopes.includes('*') || allowedScopes.some((tag: string) => cleanPath.includes(tag));
 
@@ -1141,7 +1151,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
       if (pathname.startsWith('/sandbox/')) return await handleSandboxSuite(request, env);
       if (pathname === '/api/engine/registry' || pathname === '/api/registry') return handleFeaturesRegistry(request, env);
       if (pathname.startsWith('/api/v1/auth') || pathname.startsWith('/api/auth')) return await handleAuthEndpoint(request, env);
-      if (pathname.startsWith('/api/v1/contracts') || pathname.startsWith('/api/contracts')) {
+      if (pathname.startsWith('/api/v1/contracts') || pathname.startsWith('/api/contracts') || pathname === '/portal' || pathname.startsWith('/portal/') || pathname === '/sign' || pathname.startsWith('/sign/') || pathname === '/verify' || pathname.startsWith('/verify/')) {
         await DatabaseMasterEngine.recordImmutableAudit(env, 'api-router', 'ACCESS_CONTRACTS', 'contracts');
         return await handleContractsEndpoint(request, env);
       }
