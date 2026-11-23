@@ -631,7 +631,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">${radarNodesHtml}</div>
   </div>
-<div class="box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-inline-start:3px solid #D4AF37;">
+<div class="diva-glass" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-radius:16px;margin-bottom:20px;background:linear-gradient(165deg, rgba(18, 20, 26, 0.92) 0%, rgba(9, 10, 14, 0.96) 100%);border:1px solid rgba(255, 255, 255, 0.1);border-top:1px solid rgba(45, 212, 191, 0.35);box-shadow:0 12px 32px rgba(0, 0, 0, 0.6);">
   <div style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#F8FAFC;">
     <span style="width:7px;height:7px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;"></span>
     <span>${isAr ? `محرك التطور الذاتي السيادي • الدورة الحية #${latestTrainingCycle.id}` : `SELF-EVOLUTION ENGINE • CYCLE #${latestTrainingCycle.id}`}</span>
