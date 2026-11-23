@@ -124,12 +124,14 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   let latestTrainingCycle: any = { id: 76, status: "AUTONOMOUS_ANALYSIS_SUCCESS", health: 100, summary: "Pattern Detection & Edge Shield Active" };
   try {
     if (env?.DB) {
-      const tcRow = await env.DB.prepare("SELECT id, status, model_weights_snapshot FROM training_cycles ORDER BY rowid DESC LIMIT 1").first();
+      const tcRow = await env.DB.prepare("SELECT id, status, processed_logs, model_weights_snapshot, (SELECT COUNT(*) FROM training_cycles) AS total_cycles, (SELECT COALESCE(SUM(processed_logs), 0) FROM training_cycles) AS total_processed FROM training_cycles ORDER BY rowid DESC LIMIT 1").first();
       if (tcRow) {
         const parsed = typeof tcRow.model_weights_snapshot === "string" ? JSON.parse(tcRow.model_weights_snapshot) : {};
         const rawInsight = String(parsed.insights || "").replace(/[#*\n]+/g, " ").trim();
         latestTrainingCycle = {
           id: tcRow.id || 76,
+          totalCycles: tcRow.total_cycles || tcRow.id || 76,
+          totalProcessed: tcRow.total_processed || tcRow.processed_logs || 0,
           status: tcRow.status || "AUTONOMOUS_ANALYSIS_SUCCESS",
           health: parsed.health || 100,
           summary: rawInsight ? rawInsight.slice(0, 140) + "..." : "Autonomous edge telemetry & SQLi pattern audit verified."
@@ -637,7 +639,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;">
     <span style="padding:3px 10px;border-radius:999px;background:rgba(45,212,191,0.1);border:1px solid rgba(45,212,191,0.3);color:#2DD4BF;white-space:nowrap;">${isAr ? `سلامة النواة ${latestTrainingCycle.health}%` : `HEALTH ${latestTrainingCycle.health}%`}</span>
     <span style="padding:3px 10px;border-radius:999px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);color:#D4AF37;white-space:nowrap;">${isAr ? "فحص كل ساعة • تدريب 6 ساعات" : "1H AUDIT • 6H TRAIN"}</span>
-    <span style="padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#94A3B8;white-space:nowrap;">${isAr ? "موثق في D1" : "D1 VERIFIED"}</span>
+    <span style="padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#94A3B8;white-space:nowrap;">${isAr ? `${latestTrainingCycle.totalCycles || latestTrainingCycle.id} دورة • ${latestTrainingCycle.totalProcessed || 0} سجل` : `${latestTrainingCycle.totalCycles || latestTrainingCycle.id} CYCLES • ${latestTrainingCycle.totalProcessed || 0} LOGS`}</span>
   </div>
 </div>
   <div class="box">
