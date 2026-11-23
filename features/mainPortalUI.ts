@@ -547,7 +547,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   <div style="display:flex;justify-content:space-between;align-items:center;">
     <span style="font-size:13px;color:#F8FAFC;font-weight:700;">${isAr ? "رادار المسح الجغرافي وتدفق العقد الحية" : "Global Geo-Mesh Radar & Live Telemetry"}</span>
     <span style="display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#2DD4BF;">
-      <span style="width:7px;height:7px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;"></span>LIVE • 3D MESH
+      <span style="width:7px;height:7px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;"></span>LIVE • EDGE MESH
     </span>
   </div>
 
@@ -902,10 +902,11 @@ function divaCopy(id, btn) {
 
     function tick() {
       // حساب نقطة جديدة من زمن الاستجابة الحقيقي liveEdgeRtt ووزن العقدة في D1
-      const phase = performance.now() / 550;
-      const ratio = 0.5 + 0.35 * Math.sin(phase + base * 0.4 + liveEdgeRtt * 0.1) + 0.12 * Math.cos(phase * 1.7 + weight);
+      const jitter = ((liveEdgeRtt * 17 + base * 13 + Math.floor(performance.now() / 900) * 7) % 100) / 100;
+      const spike = jitter > 0.78 ? (jitter - 0.5) * 1.4 : jitter * 0.65;
+      const ratio = Math.max(0.12, Math.min(0.88, 0.25 + spike));
       const y1 = Math.max(4, Math.min(H - 4, H - 5 - ratio * (H - 10)));
-      const ratio2 = 0.45 + 0.32 * Math.cos(phase * 0.9 + base * 0.7 + liveEdgeRtt * 0.08);
+      const ratio2 = Math.max(0.15, Math.min(0.82, 0.3 + (((liveEdgeRtt + base * 3) % 19) / 19) * 0.45));
       const y2 = Math.max(6, Math.min(H - 3, H - 4 - ratio2 * (H - 12)));
 
       pts1.shift(); pts1.push(y1);
