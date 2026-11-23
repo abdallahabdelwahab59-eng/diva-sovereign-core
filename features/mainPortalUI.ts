@@ -45,18 +45,18 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     const exPass = isWorkspaceApp ? (url.searchParams.get("exec") || "") : "";
     const targetEngine = (sc && sc !== "all:*") ? sc : "treasury-erp";
     const sampleCurl = `curl -X POST ${url.origin}/api/v1/execute/${targetEngine} -H "Authorization: Bearer ${pk}" -H "Content-Type: application/json" -d '{"tenant_ping":true}'`;
-    trialResultHtml = `<div style="margin-top:14px;padding:14px;border-radius:12px;background:#020617;border:1px solid #334155;font-family:'JetBrains Mono',monospace;font-size:12px;">
+    trialResultHtml = `<div style="margin-top:14px;padding:14px;border-radius:12px;background:#0c0d10;border:1px solid #334155;font-family:'JetBrains Mono',monospace;font-size:12px;">
       <div style="color:#f8fafc;font-weight:700;margin-bottom:8px;">${isAr ? "[ENCLAVE_PROVISIONED] بيانات الوصول السيادية لمدة 14 يوماً" : "[ENCLAVE_PROVISIONED] 14-DAY SOVEREIGN CREDENTIALS"}</div>
       <div dir="ltr" style="position:relative;display:flex;align-items:center;margin-bottom:8px;">
-        <input id="trial_key_inp" type="text" readonly value="${pk}" style="width:100%;background:#090d16;padding:9px 38px 9px 11px;border:1px solid #1E293B;color:#f8fafc;font-family:monospace;font-size:12px;margin:0;">
-        <button type="button" onclick="divaCopy('trial_key_inp',this)" title="Copy API Key" style="position:absolute;right:5px;padding:5px;background:#020617;border:1px solid #334155;color:#94a3b8;cursor:pointer;display:flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
+        <input id="trial_key_inp" type="text" readonly value="${pk}" style="width:100%;background:#08090b;padding:9px 38px 9px 11px;border:1px solid rgba(255,255,255,0.08);color:#f8fafc;font-family:monospace;font-size:12px;margin:0;">
+        <button type="button" onclick="divaCopy('trial_key_inp',this)" title="Copy API Key" style="position:absolute;right:5px;padding:5px;background:#0c0d10;border:1px solid #334155;color:#94a3b8;cursor:pointer;display:flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
       </div>
       <div dir="ltr" style="font-size:10px;color:#64748b;margin-bottom:4px;">QUICK EDGE EXECUTION TEST (cURL)</div>
       <div dir="ltr" style="position:relative;display:flex;align-items:center;margin-bottom:8px;">
-        <input id="trial_curl_inp" type="text" readonly value='${sampleCurl}' style="width:100%;background:#090d16;padding:9px 38px 9px 11px;border:1px solid #1E293B;color:#cbd5e1;font-family:monospace;font-size:10.5px;margin:0;">
-        <button type="button" onclick="divaCopy('trial_curl_inp',this)" title="Copy cURL" style="position:absolute;right:5px;padding:5px;background:#020617;border:1px solid #334155;color:#94a3b8;cursor:pointer;display:flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
+        <input id="trial_curl_inp" type="text" readonly value='${sampleCurl}' style="width:100%;background:#08090b;padding:9px 38px 9px 11px;border:1px solid rgba(255,255,255,0.08);color:#cbd5e1;font-family:monospace;font-size:10.5px;margin:0;">
+        <button type="button" onclick="divaCopy('trial_curl_inp',this)" title="Copy cURL" style="position:absolute;right:5px;padding:5px;background:#0c0d10;border:1px solid #334155;color:#94a3b8;cursor:pointer;display:flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
       </div>
-      ${exPass ? `<div style="margin:10px 0;padding:10px;background:#0F172A;border:1px solid #1E293B;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><span style="font-size:12px;color:#94A3B8;">${isAr ? 'رمز دخول المدير التنفيذي:' : 'Executive Passcode:'} <b dir="ltr" style="color:#38BDF8;font-size:14px;">${exPass}</b></span><a href="/workspace?lang=${lang}&pass=${encodeURIComponent(exPass)}" style="background:#2563EB;color:#FFFFFF;padding:8px 14px;border-radius:12px;text-decoration:none;font-size:12px;font-weight:700;">${isAr ? 'الدخول المباشر للوحة التشغيل' : 'Launch Executive Workspace'}</a></div>` : ''}<div dir="ltr" style="color:#64748b;font-size:11px;">SCOPE: <b style="color:#cbd5e1;">${sc}</b> • EXPIRES: ${ex}</div>
+      ${exPass ? `<div style="margin:10px 0;padding:10px;background:#0F172A;border:1px solid rgba(255,255,255,0.08);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><span style="font-size:12px;color:#94A3B8;">${isAr ? 'رمز دخول المدير التنفيذي:' : 'Executive Passcode:'} <b dir="ltr" style="color:#e5e7eb;font-size:14px;">${exPass}</b></span><a href="/workspace?lang=${lang}&pass=${encodeURIComponent(exPass)}" style="background:#2563EB;color:#FFFFFF;padding:8px 14px;border-radius:12px;text-decoration:none;font-size:12px;font-weight:700;">${isAr ? 'الدخول المباشر للوحة التشغيل' : 'Launch Executive Workspace'}</a></div>` : ''}<div dir="ltr" style="color:#64748b;font-size:11px;">SCOPE: <b style="color:#cbd5e1;">${sc}</b> • EXPIRES: ${ex}</div>
     </div>`;
   }
   const pricing = await calculateSovereignPrice({ tier: "ENTERPRISE", countryCode: cfCountry }, env);
@@ -144,27 +144,27 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     const startP = mapped ? mapped.start : Math.max(149, Math.round(bizP * 0.4));
     const prodHref = `/product?id=${encodeURIComponent(m.id)}&lang=${lang}${activeRef ? "&ref=" + encodeURIComponent(activeRef) : ""}`;
 
-    return `<div style="background:#020617;border:1px solid #1E293B;border-radius:3px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
+    return `<div style="background:#0c0d10;border:1px solid rgba(255,255,255,0.08);border-radius:3px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-family:'JetBrains Mono',monospace;">
-          <span class="ltr" style="font-size:10px;color:#cbd5e1;background:#090d16;padding:3px 8px;border:1px solid #334155;">${m.category || "EDGE_CORE"}</span>
+          <span class="ltr" style="font-size:10px;color:#cbd5e1;background:#08090b;padding:3px 8px;border:1px solid #334155;">${m.category || "EDGE_CORE"}</span>
           <span class="ltr" style="font-size:10px;color:#64748b;">HARDWARE_BOUND_EULA</span>
         </div>
         <h3 style="font-size:14.5px;font-weight:700;color:#f8fafc;margin-bottom:6px;">${cleanTitle}</h3>
         <p style="font-size:12.5px;color:#94a3b8;margin-bottom:12px;">${cleanDesc}</p>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#94a3b8;">
-          <span style="background:#090d16;padding:3px 7px;border:1px solid #1E293B;">${isAr ? "تنفيذ حتمي على الحافة" : "Deterministic Edge"}</span>
-          <span style="background:#090d16;padding:3px 7px;border:1px solid #1E293B;">${isAr ? "نظافة الذاكرة الصفرية" : "Zero-Retention"}</span>
-          <span style="background:#090d16;padding:3px 7px;border:1px solid #1E293B;">SHA-256</span>
+          <span style="background:#08090b;padding:3px 7px;border:1px solid rgba(255,255,255,0.08);">${isAr ? "تنفيذ حتمي على الحافة" : "Deterministic Edge"}</span>
+          <span style="background:#08090b;padding:3px 7px;border:1px solid rgba(255,255,255,0.08);">${isAr ? "نظافة الذاكرة الصفرية" : "Zero-Retention"}</span>
+          <span style="background:#08090b;padding:3px 7px;border:1px solid rgba(255,255,255,0.08);">SHA-256</span>
         </div>
       </div>
-      <div style="padding-top:12px;border-top:1px solid #1E293B;">
+      <div style="padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
         <div dir="ltr" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-family:monospace;">
-          <div style="padding:8px;background:#090d16;border:1px solid #1E293B;text-align:center;">
+          <div style="padding:8px;background:#08090b;border:1px solid rgba(255,255,255,0.08);text-align:center;">
             <span style="display:block;font-size:9.5px;color:#64748b;">STARTUP SAAS</span>
             <span style="font-size:13px;font-weight:700;color:#cbd5e1;">${startP.toLocaleString("en-US")}<span style="font-size:10px;color:#64748b;">/mo</span></span>
           </div>
-          <div style="padding:8px;background:#090d16;border:1px solid #1E293B;text-align:center;">
+          <div style="padding:8px;background:#08090b;border:1px solid rgba(255,255,255,0.08);text-align:center;">
             <span style="display:block;font-size:9.5px;color:#64748b;">BUSINESS SAAS</span>
             <span style="font-size:13px;font-weight:700;color:#f8fafc;">${bizP.toLocaleString("en-US")}<span style="font-size:10px;color:#64748b;">/mo</span></span>
           </div>
@@ -180,7 +180,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   const sectorTabsHtml = Array.from(sectorSet).map(sec => {
     const isAct = activeSector === sec;
     const href = sec === "ALL" ? `/?lang=${lang}` : `/?lang=${lang}&sector=${encodeURIComponent(sec)}`;
-    return `<a href="${href}" style="padding:5px 10px;font-family:monospace;font-size:10.5px;text-decoration:none;border-radius:12px;border:1px solid ${isAct ? "#cbd5e1" : "#1E293B"};background:${isAct ? "#0f172a" : "#020617"};color:${isAct ? "#f8fafc" : "#64748b"};font-weight:${isAct ? "700" : "500"};">${sec}</a>`;
+    return `<a href="${href}" style="padding:5px 10px;font-family:monospace;font-size:10.5px;text-decoration:none;border-radius:12px;border:1px solid ${isAct ? "#cbd5e1" : "rgba(255,255,255,0.08)"};background:${isAct ? "#0f172a" : "#0c0d10"};color:${isAct ? "#f8fafc" : "#64748b"};font-weight:${isAct ? "700" : "500"};">${sec}</a>`;
   }).join("");
   const html = `<!DOCTYPE html>
 <html lang="${lang}" dir="${isAr ? "rtl" : "ltr"}">
@@ -191,18 +191,18 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
 <style>
   @import url('https://googleapis.com');
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:${isAr ? "'Cairo',sans-serif" : "'JetBrains Mono',monospace"};background:#020617;color:#f8fafc;min-height:100vh;padding:20px 14px 48px;line-height:1.6}
+  body{font-family:${isAr ? "'Cairo',sans-serif" : "'JetBrains Mono',monospace"};background:#0c0d10;color:#f8fafc;min-height:100vh;padding:20px 14px 48px;line-height:1.6}
   .shell{max-width:980px;margin:0 auto}
-  .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:#090d16;border:1px solid #1E293B;border-radius:3px;padding:14px 18px;margin-bottom:16px}
+  .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:#08090b;border:1px solid rgba(255,255,255,0.08);border-radius:3px;padding:14px 18px;margin-bottom:16px}
   .nav-a{color:#cbd5e1;text-decoration:none;font-size:11.5px;font-weight:600;background:#0f172a;padding:6px 12px;border-radius:12px;border:1px solid #334155}
-  .box{background:#090d16;border:1px solid #1E293B;border-radius:3px;padding:20px;margin-bottom:16px}
+  .box{background:#08090b;border:1px solid rgba(255,255,255,0.08);border-radius:3px;padding:20px;margin-bottom:16px}
   @keyframes silentPulse{0%,100%{opacity:1}50%{opacity:.28}}
   .pulse-pip{width:6px;height:6px;flex-shrink:0;background:#cbd5e1;animation:silentPulse 2.2s infinite;display:inline-block}
   .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px}
-  .m-card{background:#020617;border:1px solid #1E293B;border-radius:12px;padding:12px 14px}
+  .m-card{background:#0c0d10;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;margin-top:12px}
-  input,select{padding:11px 13px;border-radius:12px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12.5px}
-  input::placeholder{color:#475569;opacity:0.75}input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #020617 inset!important;-webkit-text-fill-color:#f8fafc!important;transition:background-color 5000s ease-in-out 0s}
+  input,select{padding:11px 13px;border-radius:12px;border:1px solid #334155;background:#0c0d10;color:#f8fafc;font-size:12.5px}
+  input::placeholder{color:#475569;opacity:0.75}input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #0c0d10 inset!important;-webkit-text-fill-color:#f8fafc!important;transition:background-color 5000s ease-in-out 0s}
   .cta{padding:11px 16px;border:1px solid #475569;border-radius:12px;background:#0f172a;color:#f8fafc;font-size:12.5px;font-weight:700;cursor:pointer}
   .ltr{direction:ltr;unicode-bidi:isolate;font-family:'JetBrains Mono',monospace}
 </style>
@@ -228,7 +228,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   </div>
 
   <div class="box">
-    <div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#020617;border:1px solid #334155;color:#cbd5e1;padding:7px 11px;border-radius:12px;font-family:monospace;font-size:10.5px;margin-bottom:12px;">
+    <div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#0c0d10;border:1px solid #334155;color:#cbd5e1;padding:7px 11px;border-radius:12px;font-family:monospace;font-size:10.5px;margin-bottom:12px;">
       <span style="display:inline-flex;align-items:center;gap:7px;color:#f8fafc;font-weight:700;white-space:nowrap;"><span class="pulse-pip"></span>[SYS_CORE_ACTIVE]</span>
       <span style="display:inline-flex;align-items:center;gap:10px;color:#94a3b8;white-space:nowrap;"><span>18/18 NODES</span><span>RTT: <b style="color:#f8fafc;">${liveLatencyMs}ms</b></span><span>GEO: ${cfCountry}</span></span>
     </div>
@@ -241,9 +241,9 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     </div>
   </div>
   <div class="box">
-    <div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #1E293B;font-family:'JetBrains Mono',monospace;font-size:11px;">
+    <div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:11px;">
       <span style="color:#f8fafc;font-weight:700;">18-RADAR TACTICAL TELEMETRY GRID</span>
-      <span style="color:#94a3b8;background:#020617;padding:3px 9px;border:1px solid #334155;">RTT ${liveLatencyMs}ms • Ed25519 VERIFIED</span>
+      <span style="color:#94a3b8;background:#0c0d10;padding:3px 9px;border:1px solid #334155;">RTT ${liveLatencyMs}ms • Ed25519 VERIFIED</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">${radarNodesHtml}</div>
   </div>
@@ -253,7 +253,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     <form novalidate method="POST" action="/?lang=${lang}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
       <input name="company_name" placeholder="${isAr ? "الاسم القانوني للكيان المؤسسي" : "Enterprise Legal Name"}">
       <input name="work_email" type="email" placeholder="${isAr ? "البريد الإلكتروني للمفوض بالتوقيع" : "Authorized Signatory Email"}">
-      <select name="sector_scope" style="width:100%;background:#090d16;border:1px solid #1E293B;color:#f8fafc;padding:10px;border-radius:12px;font-family:inherit;font-size:13px;">${engineOptionsHtml}</select>
+      <select name="sector_scope" style="width:100%;background:#08090b;border:1px solid rgba(255,255,255,0.08);color:#f8fafc;padding:10px;border-radius:12px;font-family:inherit;font-size:13px;">${engineOptionsHtml}</select>
       <button type="submit" class="cta">${isAr ? "توفير البيئة التجريبية المعزولة" : "Provision Sovereign Enclave"}</button>
     </form>
     ${trialResultHtml}
@@ -264,7 +264,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     <div dir="ltr" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px;">${sectorTabsHtml}</div>
     <div class="grid">${cardsHtml}</div>
   </div>
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:11px;color:#64748b;padding:8px 2px;border-top:1px solid #1E293B;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:11px;color:#64748b;padding:8px 2px;border-top:1px solid rgba(255,255,255,0.08);">
     <span class="ltr">DIVA_CORE_OS // ZERO_TRUST_INFRASTRUCTURE</span>
     <div style="display:flex;gap:14px;">
       <a href="/trust-center" style="color:#94a3b8;text-decoration:none;">${isAr ? "مركز الثقة والأمان" : "Trust & Security Center"}</a>
@@ -290,6 +290,6 @@ function divaCopy(id, btn) {
   if (url.searchParams.get("ref")) resHeaders["Set-Cookie"] = `diva_ref=${encodeURIComponent(url.searchParams.get("ref") || "")}; Path=/; Max-Age=2592000; SameSite=Lax`;
   return new Response(html, { status: 200, headers: resHeaders });
   } catch (e: any) {
-    return new Response(`<pre style="background:#020617;color:#f8fafc;padding:20px;">PORTAL_ERR: ${e?.stack || e?.message}</pre>`, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+    return new Response(`<pre style="background:#0c0d10;color:#f8fafc;padding:20px;">PORTAL_ERR: ${e?.stack || e?.message}</pre>`, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
   }
 }
