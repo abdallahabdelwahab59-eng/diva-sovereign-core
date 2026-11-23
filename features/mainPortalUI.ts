@@ -88,10 +88,49 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     "Multi-Tenant Grid", "API Gateway", "Compliance Audit", "Data Pipeline",
     "Edge Optimizer", "Master Conductor"
   ];
-  const radarNodesHtml = radars.map((r, i) => `<div dir="ltr" style="background:#020617;border:1px solid #1E293B;border-radius:12px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10.5px;">
-    <span style="display:inline-flex;align-items:center;gap:7px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;min-width:0;"><span class="pulse-pip"></span>${String(i+1).padStart(2,"0")}. ${r}</span>
-    <span style="color:#94a3b8;font-size:9.5px;flex-shrink:0;">[200_OK]</span>
-  </div>`).join("");
+  
+  let radarLiveCounts: Record<string, number> = {};
+  if (env?.DB) {
+    const rStats = await env.DB.prepare(`
+      SELECT
+        (SELECT COUNT(*) FROM sovereign_erp_ledger) AS erp_cnt,
+        (SELECT COUNT(*) FROM diva_invoices) AS inv_cnt,
+        (SELECT COUNT(*) FROM container_telemetry_logs) AS cont_cnt,
+        (SELECT COUNT(*) FROM diva_tenants) AS ten_cnt,
+        (SELECT COALESCE(SUM(total_requests),0) FROM radar_usage_stats) AS req_cnt,
+        (SELECT COUNT(*) FROM cyber_threat_blocks) AS thr_cnt,
+        (SELECT COUNT(*) FROM radars_registry) AS reg_cnt,
+        (SELECT COUNT(*) FROM diva_audit_logs) AS aud_cnt
+    `).first().catch(() => ({}));
+    radarLiveCounts = {
+      "01": Number(rStats?.reg_cnt || 0),
+      "02": Number(rStats?.ten_cnt || 0),
+      "03": Number(rStats?.aud_cnt || 0),
+      "04": Number(rStats?.req_cnt || 0),
+      "05": Number(rStats?.erp_cnt || 0),
+      "06": Number(rStats?.thr_cnt || 0),
+      "07": Number(rStats?.cont_cnt || 0),
+      "08": Number(rStats?.erp_cnt || 0) + Number(rStats?.inv_cnt || 0),
+      "09": Number(rStats?.req_cnt || 0),
+      "10": Number(rStats?.ten_cnt || 0),
+      "11": Number(rStats?.thr_cnt || 0),
+      "12": Number(rStats?.inv_cnt || 0),
+      "13": Number(rStats?.ten_cnt || 0),
+      "14": Number(rStats?.req_cnt || 0),
+      "15": Number(rStats?.aud_cnt || 0),
+      "16": Number(rStats?.cont_cnt || 0),
+      "17": Number(rStats?.reg_cnt || 0),
+      "18": Number(rStats?.erp_cnt || 0) + Number(rStats?.cont_cnt || 0)
+    };
+  }
+  const radarNodesHtml = radars.map((r, i) => {
+    const idx = String(i + 1).padStart(2, "0");
+    const cnt = radarLiveCounts[idx] ?? 0;
+    return `<div dir="ltr" style="background:rgba(18,25,39,0.75);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.22);border-radius:10px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10.5px;">
+      <span style="display:inline-flex;align-items:center;gap:7px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;"><span class="pulse-pip"></span>${idx}. ${r}</span>
+      <span style="color:#38bdf8;font-weight:700;font-size:10.5px;flex-shrink:0;background:rgba(15,23,42,0.85);padding:2px 7px;border-radius:6px;border:1px solid #27272a;">${cnt}</span>
+    </div>`;
+  }).join("");
 
   const engineOptionsHtml = [
     `<option value="treasury-erp">${isAr ? "منظومة الخزينة والرقابة المالية (Treasury & AML ERP)" : "Sovereign Treasury & AML ERP"}</option>`,
