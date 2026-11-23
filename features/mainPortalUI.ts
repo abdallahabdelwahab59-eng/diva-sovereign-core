@@ -868,35 +868,7 @@ function divaCopy(id, btn) {
   </script>
   
 
-<script id="diva-top-command-script">
-document.addEventListener("DOMContentLoaded", () => {
-  const hero = document.querySelector(".diva-bento-hero");
-  const allBlocks = Array.from(document.querySelectorAll("header, section, div"));
 
-  // 1. وضع بطاقة الشعار في القمة فوق Bento Grid
-  const brandCard = allBlocks.find(el => {
-    const t = el.textContent || "";
-    return t.includes("DIVA CORE // SOVEREIGN EDGE COMMAND") &&
-           (t.includes("Trust Center") || t.includes("مركز الثقة")) &&
-           !t.includes("SYS_CORE_ACTIVE") &&
-           !t.includes("18-RADAR") && !el.querySelector(".diva-bento-hero") && !el.classList.contains("diva-bento-hero") &&
-           el.tagName !== "BODY" && el.tagName !== "HTML";
-  });
-
-  if (brandCard && hero && hero.parentElement) {
-    brandCard.classList.add("diva-command-header-bar");
-    hero.parentElement.insertBefore(brandCard, hero);
-  }
-
-  // 2. إخفاء بطاقة CANONICAL SESSION HASH الصغيرة فقط دون المساس بالرادارات أو الكتالوج
-  allBlocks.forEach(el => {
-    const t = el.textContent || "";
-    if (t.includes("CANONICAL SESSION HASH") && !t.includes("18-RADAR") && !t.includes("Master Conductor") && el.offsetHeight < 420) {
-      el.style.display = "none";
-    }
-  });
-});
-</script>
 
 
 <script id="diva-live-sparklines-engine">
