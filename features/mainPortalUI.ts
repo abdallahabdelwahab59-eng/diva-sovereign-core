@@ -418,6 +418,24 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
 </head>
 <body>
 
+  <div class="top diva-command-header-bar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:38px;height:38px;border-radius:12px;background:#0b0c0f;border:1px solid #334155;display:flex;align-items:center;justify-content:center;color:#e2e8f0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <div>
+        <div class="ltr" style="font-size:14px;font-weight:700;color:#f8fafc">DIVA CORE // SOVEREIGN EDGE COMMAND</div>
+        <div style="font-size:11.5px;color:#64748b">${isAr ? "بنية الحافة السحابية ومحركات الذكاء الاصطناعي للمؤسسات" : "Autonomous Edge Infrastructure & Enterprise AI Enclaves"}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:460px;">
+      <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/sovereign-charter?lang=${lang}">${isAr ? "معايير الأمان والحوكمة" : "Security Standards"}</a>
+      <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/trust-center">${isAr ? "مركز الثقة" : "Trust Center"}</a>
+      <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/workspace?lang=${lang}">${isAr ? "بوابة الشركات" : "Enterprise Portal"}</a>
+      <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/?lang=${otherLang}">${isAr ? "English" : "العربية"}</a>
+    </div>
+  </div>
+
 <section class="diva-bento-hero" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin:18px auto 22px;max-width:1440px;padding:0 16px;">
   
   <!-- بطاقة التعريف واللغة الديناميكية -->
@@ -606,23 +624,6 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
 
 
 <div class="shell">
-  <div class="top">
-    <div style="display:flex;align-items:center;gap:12px">
-      <div style="width:38px;height:38px;border-radius:12px;background:#0b0c0f;border:1px solid #334155;display:flex;align-items:center;justify-content:center;color:#e2e8f0">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
-      </div>
-      <div>
-        <div class="ltr" style="font-size:14px;font-weight:700;color:#f8fafc">DIVA CORE // SOVEREIGN EDGE COMMAND</div>
-        <div style="font-size:11.5px;color:#64748b">${isAr ? "بنية الحافة السحابية ومحركات الذكاء الاصطناعي للمؤسسات" : "Autonomous Edge Infrastructure & Enterprise AI Enclaves"}</div>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:460px;">
-      <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/sovereign-charter?lang=${lang}">${isAr ? "معايير الأمان والحوكمة" : "Security Standards"}</a>
-      <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/trust-center">${isAr ? "مركز الثقة" : "Trust Center"}</a>
-      <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/workspace?lang=${lang}">${isAr ? "بوابة الشركات" : "Enterprise Portal"}</a>
-      <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/?lang=${otherLang}">${isAr ? "English" : "العربية"}</a>
-    </div>
-  </div>
 
   <div class="box">
     <div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:11px;">
