@@ -441,20 +441,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
         <div style="font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;color:#F8FAFC;">${liveLatencyMs}<span style="font-size:11px;color:#94A3B8;">ms</span></div>
         <div style="font-size:11px;color:#64748B;">TLS 1.3 // RTT</div></div></div>
 
-<div class="diva-glass" style="border-radius:14px;padding:14px 18px;margin:0 auto 20px;width:calc(100% - 24px);max-width:1408px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-inline-start:3px solid #D4AF37 !important;">
-  <div style="display:flex;flex-direction:column;gap:4px;max-width:920px;">
-    <div style="display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#D4AF37;font-weight:700;">
-      <span>● AUTONOMOUS SELF-EVOLUTION ENGINE // CYCLE #${latestTrainingCycle.id}</span>
-      <span style="padding:2px 8px;border-radius:999px;background:rgba(45,212,191,0.12);color:#2DD4BF;border:1px solid rgba(45,212,191,0.3);">HEALTH ${latestTrainingCycle.health}%</span>
-    </div>
-    <div style="font-size:12.5px;color:#CBD5E1;line-height:1.5;">
-      ${String(latestTrainingCycle.summary).replace(/[<>&"]/g, "")}
-    </div>
-  </div>
-  <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#94A3B8;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);padding:6px 12px;border-radius:8px;">
-    CRON: EVERY 6H • D1 VERIFIED
-  </div>
-</div>
+
   </div>
 
   <!-- بطاقة القياس الحي -->
