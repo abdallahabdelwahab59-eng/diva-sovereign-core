@@ -39,3 +39,11 @@ for u in "${urls[@]}"; do
 done
 
 echo "ALL CHECKS PASSED (200 OK)"
+
+echo "=== 4. Deep Body Integrity Check (No PORTAL_ERR / ReferenceError) ==="
+BODY_CHECK=$(curl -s "https://diva-core.com")
+if echo "$BODY_CHECK" | grep -qE "PORTAL_ERR|ReferenceError|TypeError|CRITICAL_SERVER_EXCEPTION"; then
+  echo "FATAL: Runtime error detected in production HTML body!"
+  exit 1
+fi
+echo "OK: Clean HTML payload verified (Zero runtime errors)"
