@@ -201,7 +201,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
     const m = document.getElementById("jur-menu");
     if (w && m && !w.contains(e.target) && m.style.display === "block") toggleJurMenu();
   });
-  function togglePw() {
+  function copyTotp(){const t=document.getElementById("totp").textContent;navigator.clipboard?.writeText(t);const b=document.getElementById("cp-btn");if(b)b.textContent=isAr?"تم النسخ ✓":"Copied ✓";} function togglePw() {
     let show = false;
     ["pw", "cpw"].forEach(id => {
       const el = document.getElementById(id);
@@ -262,7 +262,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
       document.getElementById("p3").style.display = "block";
       document.getElementById("s2").classList.remove("on");
       document.getElementById("s3").classList.add("on");
-      document.getElementById("totp").textContent = d.totpSecret;
+      document.getElementById("totp").textContent = d.totpSecret; const qr = document.getElementById("totp-qr"); if (qr) qr.src = "https://qrserver.com" + encodeURIComponent("otpauth://totp/DIVA-Core:" + email + "?secret=" + d.totpSecret + "&issuer=DIVA-Core");
     } catch {
       e.textContent = isAr ? "الرمز غير صحيح أو منتهي الصلاحية." : "Invalid or expired code.";
       e.style.display = "block";
