@@ -564,8 +564,8 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
 
 <div class="diva-glass" style="border-radius:16px;padding:16px;margin:0 auto 20px;width:calc(100% - 24px);max-width:1408px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;border-top:1px solid rgba(45,212,191,0.38) !important;">
   <div style="display:flex;justify-content:space-between;align-items:center;">
-    <span style="font-size:13px;color:#F8FAFC;font-weight:700;">${isAr ? "رادار المسح الجغرافي وتدفق العقد الحية" : "Global Geo-Mesh Radar & Live Telemetry"}</span>
-    <span style="display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#2DD4BF;">
+    <span style="font-size:12px;color:#F8FAFC;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isAr ? "رادار المسح الجغرافي وتدفق العقد الحية" : "Global Geo-Mesh Radar & Live Telemetry"}</span>
+    <span style="display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#2DD4BF;white-space:nowrap;flex-shrink:0;">
       <span style="width:7px;height:7px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;"></span>LIVE • EDGE MESH
     </span>
   </div>
