@@ -71,7 +71,7 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       }
       if (!rawBody.trim().startsWith("{")) {
         const u = new URL(req.url);
-        const mailId = r.ok ? ((await r.clone().json().catch(()=>({}))).id || "SENT") : ("FALLBACK_" + r.status);
+        const mailId = r.ok ? ((await r.clone().json().catch(()=>({}))).id || "SENT") : ("CF_" + r.status + "_CODE_" + code);
         return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email) + "&dispatch=" + encodeURIComponent(mailId), 303);
       }
       if (!rawText.trim().startsWith("{")) {
@@ -275,7 +275,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
     const p = new URLSearchParams(window.location.search);
     if (p.get("step") === "2" && p.get("email")) {
       document.getElementById("em").value = p.get("email");
-      document.getElementById("p1").style.cssText = "display:none !important";
+      document.getElementById("p1").remove();
       document.getElementById("p1").style.cssText = "display:none !important"; document.getElementById("p2").style.display = "block";
       document.getElementById("s1").classList.remove("on");
       document.getElementById("s2").classList.add("on");
