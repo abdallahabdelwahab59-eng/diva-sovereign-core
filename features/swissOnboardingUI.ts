@@ -33,17 +33,29 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       const exp = Math.floor(Date.now() / 1000) + 300;
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_otp_verifications (email TEXT PRIMARY KEY, otp_hash TEXT, payload_json TEXT, expires_at INTEGER)").run();
       await env.DB.prepare("INSERT OR REPLACE INTO diva_otp_verifications VALUES (?, ?, ?, ?)").bind(email, otpHash, JSON.stringify({ fn, ln, org, jur, passwordHash }), exp).run();
-      const r = await fetch("https://resend.com", {
+      const key = String(env?.RESEND_API_KEY || "").trim();
+      const mailData = {
+        to: [email],
+        subject: `[${code}] DIVA Core Verification Code`,
+        html: `<div style="font-family:sans-serif;background:#08090c;color:#fff;padding:24px;border-radius:12px"><h3>DIVA CORE // ENTERPRISE VERIFICATION</h3><p>رمز التحقق الخاص بك (صالح 5 دقائق):</p><div style="font-size:28px;font-weight:bold;letter-spacing:6px;color:#2dd4bf">${code}</div></div>`
+      };
+      let r = await fetch("https://resend.com", {
         method: "POST",
-        headers: { Authorization: `Bearer ${env.RESEND_API_KEY.trim()}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: "DIVA Security <concierge@diva-core.com>",
-          to: [email],
-          subject: `[${code}] DIVA Core Verification Code`,
-          html: `<div style="font-family:sans-serif;background:#08090c;color:#fff;padding:24px;border-radius:12px"><h3>DIVA CORE // SWISS VERIFICATION</h3><p>رمز التحقق الخاص بك (صالح 5 دقائق):</p><div style="font-size:28px;font-weight:bold;letter-spacing:6px;color:#2dd4bf">${code}</div></div>`
-        })
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: "DIVA Security <concierge@diva-core.com>", ...mailData })
       });
-      return new Response(JSON.stringify({ success: r.ok }), { status: r.ok ? 200 : 502, headers: { "Content-Type": "application/json" } });
+      if (!r.ok) {
+        r = await fetch("https://resend.com", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ from: "DIVA Security <onboarding@resend.dev>", ...mailData })
+        });
+      }
+      if (!r.ok) {
+        const errText = await r.text();
+        return new Response(JSON.stringify({ success: false, error: "RESEND_" + r.status + ": " + errText.slice(0, 120) }), { status: 400, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
     if (path === "/api/onboarding/verify-otp") {
       const email = String(body.email || "").trim().toLowerCase();
