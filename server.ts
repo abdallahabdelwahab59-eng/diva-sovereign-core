@@ -323,7 +323,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
     pathname === '/sign' ||
     pathname.startsWith('/sign/') ||
     pathname === '/verify' ||
-    pathname.startsWith('/verify/') || pathname === '/signup' || pathname === '/login' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/onboarding/');
+    pathname.startsWith('/verify/') || pathname === '/signup' || pathname === '/login' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
@@ -1233,6 +1233,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
     if (pathname.startsWith("/api/onboarding/")) {
       return enforceRadarEgress(request, await handleOnboardingApi(request, env));
     }
+    if (pathname.startsWith("/api/auth/recover-")) return enforceRadarEgress(request, await handleSwissLoginApi(request, env));
     if (pathname === "/api/auth/swiss-login") {
       return enforceRadarEgress(request, await handleSwissLoginApi(request, env));
     }
