@@ -449,6 +449,8 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     </div>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:460px;">
       <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/sovereign-charter?lang=${lang}">${isAr ? "معايير الأمان والحوكمة" : "Security Standards"}</a>
+      <a href="/signup?lang=${lang}" style="padding:10px 14px;border-radius:11px;background:linear-gradient(135deg,#2DD4BF,#14B8A6);color:#041014;text-decoration:none;font-size:12.5px;font-weight:700;text-align:center;">${isAr ? "إنشاء حساب" : "Sign Up"}</a>
+      <a href="/login?lang=${lang}" style="padding:10px 14px;border-radius:11px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#F8FAFC;text-decoration:none;font-size:12.5px;font-weight:600;text-align:center;">${isAr ? "تسجيل الدخول" : "Sign In"}</a>
       <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/trust-center">${isAr ? "مركز الثقة" : "Trust Center"}</a>
       <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/workspace?lang=${lang}">${isAr ? "بوابة الشركات" : "Enterprise Portal"}</a>
       <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/?lang=${otherLang}">${isAr ? "English" : "العربية"}</a>
