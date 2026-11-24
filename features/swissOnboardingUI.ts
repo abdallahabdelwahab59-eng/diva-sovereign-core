@@ -58,7 +58,7 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       const sess = "sess_" + crypto.randomUUID().replace(/-/g, "");
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_enterprise_accounts (id TEXT PRIMARY KEY, tenant_id TEXT, email TEXT UNIQUE, full_name TEXT, org_name TEXT, jurisdiction TEXT, password_hash TEXT, totp_secret TEXT, created_at TEXT DEFAULT (datetime('now')))").run();
       await env.DB.prepare("INSERT OR REPLACE INTO diva_enterprise_accounts (id, tenant_id, email, full_name, org_name, jurisdiction, password_hash, totp_secret) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind("usr_" + crypto.randomUUID().slice(0, 8), tenantId, email, `${meta.fn} ${meta.ln}`.trim(), meta.org, meta.jur, meta.passwordHash, totpSecret).run();
-      await env.DB.prepare("INSERT OR REPLACE INTO diva_tenants (id, name, email, plan, tier) VALUES (?, ?, ?, 'TRIAL_14D', ?)").bind(tenantId, meta.org, email, meta.jur).run().catch(() => {});
+      await env.DB.prepare("INSERT OR REPLACE INTO diva_tenants (tenant_id, tier, status, updated_at) VALUES (?, ?, 'ACTIVE', datetime('now'))").bind(tenantId, meta.jur || "CH-ZURICH").run().catch(() => {});
       await env.DB.prepare("DELETE FROM diva_otp_verifications WHERE email = ?").bind(email).run().catch(() => {});
       return new Response(JSON.stringify({ success: true, totpSecret }), {
         status: 200,

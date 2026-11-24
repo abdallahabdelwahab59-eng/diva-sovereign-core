@@ -102,25 +102,32 @@ async function approvePendingEntry(id, btn){
   var d = await r.json();
   if(d.success && btn){
     btn.outerHTML = '<span class="badge badge-ok">' + L.verified + '</span>';
-    syncLedgerParallel();
+    if(box && act !== "POST_LEDGER"){ box.innerHTML = '<div class="res-box"><div class="res-head"><b>' + L.ok + '</b></div><div>' + (d.message || d.entryId || JSON.stringify(d)) + '</div></div>'; }
+        syncLedgerParallel();
   }
 }
 async function runModuleCmd(payload, outId, reloadAfter){
   var box = document.getElementById(outId);
   if(box){ box.style.display = "block"; box.textContent = L.proc; }
-  var r = await fetch("/api/v1/treasury/execute", {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json", "x-api-key": window.__tenantId || "" },
-    body: JSON.stringify(payload)
-  });
-  var d = await r.json();
-  if(!d.success){
-    if(box) box.innerHTML = '<div class="res-box"><div class="res-head"><b>' + L.blk + '</b><span class="badge badge-blk">' + L.blk + '</span></div><div>' + (d.error || "ERROR") + '</div></div>';
-    return;
+  try {
+    var r = await fetch("/api/v1/treasury/execute", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "x-api-key": window.__tenantId || "" },
+      body: JSON.stringify(payload)
+    });
+    var rawText = await r.text();
+    var d = {};
+    try { d = JSON.parse(rawText); } catch(_e) { d = { success: false, error: rawText || ("HTTP " + r.status) }; }
+    if(!r.ok || !d.success){
+      if(box) box.innerHTML = '<div class="res-box"><div class="res-head"><b>' + L.blk + '</b><span class="badge badge-blk">' + L.blk + '</span></div><div>' + (d.error || d.message || ("HTTP " + r.status)) + '</div></div>';
+      return;
+    }
+    if(box) box.innerHTML = '<div class="res-box"><div class="res-head"><b>' + L.ok + '</b><span class="badge badge-ok">' + L.ok + '</span></div><div>' + (d.message || L.ok) + '</div></div>';
+    if(reloadAfter){ setTimeout(function(){ window.location.reload(); }, 800); }
+  } catch(err) {
+    if(box) box.innerHTML = '<div class="res-box"><div class="res-head"><b>' + L.blk + '</b><span class="badge badge-blk">' + L.blk + '</span></div><div>' + (err && err.message ? err.message : "NETWORK_ERROR") + '</div></div>';
   }
-  if(box) box.innerHTML = '<div class="res-box"><div class="res-head"><b>' + L.ok + '</b><span class="badge badge-ok">' + L.ok + '</span></div><div>' + (d.message || L.ok) + '</div></div>';
-  if(reloadAfter){ setTimeout(function(){ window.location.reload(); }, 800); }
 }
 async function syncLedgerParallel(){
   try {
@@ -138,14 +145,18 @@ async function execWing(act, extra, outId){
   if(btn){ btn.disabled = true; btn.style.opacity = "0.6"; btn.textContent = L.proc; }
   var box = document.getElementById(outId);
   if(box){ box.style.display = "block"; box.innerHTML = '<div class="res-box">' + L.proc + '</div>'; }
+  var C = (window.__baseCurrency || "USD") + " ";
   try {
     var r = await fetch("/api/v1/treasury/execute", {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", "x-api-key": window.__tenantId || "" },
-      body: JSON.stringify(Object.assign({ action: act, amountUsd: 1 }, extra))
+      body: JSON.stringify(Object.assign({ action: act, amountUsd: 1, currency: window.__baseCurrency || "USD" }, extra))
     });
-    var d = await r.json();
+    var raw = await r.text();
+    var d = {};
+    try { d = JSON.parse(raw); } catch(_e) { d = { success: false, error: raw || ("HTTP " + r.status) }; }
+    if (!r.ok && d.success === undefined) { d.success = false; }
     if(btn){ btn.disabled = false; btn.style.opacity = "1"; btn.textContent = origTxt; }
     if(!d.success){
       if(box) box.innerHTML = '<div class="res-box"><div class="res-head"><b>' + L.blk + '</b><span class="badge badge-blk">' + L.blk + '</span></div><div>' + (d.error || "ACCESS_DENIED") + '</div></div>';
@@ -168,10 +179,10 @@ async function execWing(act, extra, outId){
         regime: tx.taxRegime || "GLOBAL",
         tot: tx.totalGrossUsd,
         accHtml: (extra.entryType === "VENDOR_PAY"
-          ? "<div><b>Debit:</b> $" + Number(tx.netUsd).toLocaleString() + " (5100-EXP)</div>" + (Number(tx.vatUsd) > 0 ? "<div><b>Debit:</b> $" + Number(tx.vatUsd).toLocaleString() + " (1400-VAT)</div>" : "") + "<div><b>Credit:</b> $" + Number(tx.totalGrossUsd).toLocaleString() + " (2100-AP)</div>" + (Number(tx.whtUsd) > 0 ? "<div><b>Credit:</b> $" + Number(tx.whtUsd).toLocaleString() + " (2250-WHT)</div>" : "")
+          ? "<div><b>Debit:</b> " + C + "" + Number(tx.netUsd).toLocaleString() + " (5100-EXP)</div>" + (Number(tx.vatUsd) > 0 ? "<div><b>Debit:</b> " + C + "" + Number(tx.vatUsd).toLocaleString() + " (1400-VAT)</div>" : "") + "<div><b>Credit:</b> " + C + "" + Number(tx.totalGrossUsd).toLocaleString() + " (2100-AP)</div>" + (Number(tx.whtUsd) > 0 ? "<div><b>Credit:</b> " + C + "" + Number(tx.whtUsd).toLocaleString() + " (2250-WHT)</div>" : "")
           : (extra.entryType === "INVOICE_OUT"
-            ? "<div><b>Debit:</b> $" + Number(tx.totalGrossUsd).toLocaleString() + " (1100-AR)</div>" + (Number(tx.whtUsd) > 0 ? "<div><b>Debit:</b> $" + Number(tx.whtUsd).toLocaleString() + " (1450-WHT)</div>" : "") + "<div><b>Credit:</b> $" + Number(tx.netUsd).toLocaleString() + " (4100-REV)</div>" + (Number(tx.vatUsd) > 0 ? "<div><b>Credit:</b> $" + Number(tx.vatUsd).toLocaleString() + " (2200-VAT)</div>" : "")
-            : "<div><b>Debit:</b> " + de.debitAccount + " ($" + Number(tx.totalGrossUsd).toLocaleString() + ") | <b>Credit:</b> " + de.creditAccount + " ($" + Number(tx.totalGrossUsd).toLocaleString() + ")</div>")),
+            ? "<div><b>Debit:</b> " + C + "" + Number(tx.totalGrossUsd).toLocaleString() + " (1100-AR)</div>" + (Number(tx.whtUsd) > 0 ? "<div><b>Debit:</b> " + C + "" + Number(tx.whtUsd).toLocaleString() + " (1450-WHT)</div>" : "") + "<div><b>Credit:</b> " + C + "" + Number(tx.netUsd).toLocaleString() + " (4100-REV)</div>" + (Number(tx.vatUsd) > 0 ? "<div><b>Credit:</b> " + C + "" + Number(tx.vatUsd).toLocaleString() + " (2200-VAT)</div>" : "")
+            : "<div><b>Debit:</b> " + de.debitAccount + " (" + C + Number(tx.totalGrossUsd).toLocaleString() + ") | <b>Credit:</b> " + de.creditAccount + " (" + C + Number(tx.totalGrossUsd).toLocaleString() + ")</div>")),
         seal: seal
       };
       if(box) box.innerHTML = '<div class="res-box"><div class="res-head"><span dir="ltr" style="font-family:monospace;font-weight:700;">' + d.entryId + '</span><span class="badge ' + (blk ? "badge-blk" : "badge-ok") + '">' + (blk ? L.blk : L.ok) + '</span></div>' +
@@ -186,7 +197,7 @@ async function execWing(act, extra, outId){
         '<div>' + L.mNet + '<b dir="ltr">$' + Number(p.monthlyNetCashImpactUsd || 0).toLocaleString() + '</b></div>' +
         '<div>' + L.aNet + '<b dir="ltr">$' + Number(p.annualNetProfitImpactUsd || 0).toLocaleString() + '</b></div>' +
         '<div>' + L.buf + '<b dir="ltr">$' + Number(p.recommendedLiquidityBufferUsd || 0).toLocaleString() + '</b> (' + (rtl ? "المتاح: " : "Cash: ") + '<b dir="ltr">$' + Number(anc.availableTreasuryCashUsd || 0).toLocaleString() + '</b>)</div>' +
-        '<div>' + (rtl ? "نقطة التعادل: " : "Break-Even: ") + '<b>' + Number(p.breakEvenMonths || 0) + (rtl ? " أشهر" : " Months") + '</b> | ' + (rtl ? "تغطية السيولة: " : "Coverage: ") + '<b dir="ltr">' + String.fromCharCode(36) + String.fromCharCode(36) + (p.liquidityCoverageRatio || 1) + 'x</b></div>' +
+        '<div>' + (rtl ? "نقطة التعادل: " : "Break-Even: ") + '<b>' + Number(p.breakEvenMonths || 0) + (rtl ? " أشهر" : " Months") + '</b> | ' + (rtl ? "تغطية السيولة: " : "Coverage: ") + '<b dir="ltr">' + (window.__baseCurrency || "USD") + " " + (p.liquidityCoverageRatio || 1) + 'x</b></div>' +
         '<button type="button" class="btn-primary" style="margin-top:10px;" onclick="execWing(\'EXECUTE_EXPANSION\',{newBranches:' + Number(p.expansionBranches || 1) + ',branchPrefix:\'EXP-2026\'},\'out_6a\')">' + (rtl ? "اعتماد وتأسيس الفروع وربطها بالقيود فوراً" : "EXECUTE & PROVISION BRANCHES") + '</button></div>';
     } else if(act === "EXECUTE_EXPANSION"){
       var brs = (d.provisionedBranches || []).join(", ");

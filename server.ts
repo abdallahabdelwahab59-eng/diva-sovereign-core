@@ -1,3 +1,4 @@
+import { renderSwissLoginPage, handleSwissLoginApi } from './features/swissLoginUI';
 import { renderSwissOnboardingPage, handleOnboardingApi } from './features/swissOnboardingUI';
 import { enforceRadarIngress, enforceRadarEgress } from './features/radarGateMiddleware';
 import { handleErpModuleAction, handleEnterpriseFinalModules } from './features/workspaces/erpModulesEngine';
@@ -311,7 +312,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
     pathname === '/sign' ||
     pathname.startsWith('/sign/') ||
     pathname === '/verify' ||
-    pathname.startsWith('/verify/') || pathname === '/signup' || pathname.startsWith('/api/onboarding/');
+    pathname.startsWith('/verify/') || pathname === '/signup' || pathname === '/login' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/onboarding/');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
@@ -1211,6 +1212,18 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
     if (pathname === "/sovereign-charter") {
       const lang = url.searchParams.get("lang") || "ar";
       return renderSovereignProtocolsPage(lang);
+    }
+    if (pathname === "/signup") {
+      return enforceRadarEgress(request, renderSwissOnboardingPage(request));
+    }
+    if (pathname === "/login") {
+      return enforceRadarEgress(request, renderSwissLoginPage(request));
+    }
+    if (pathname.startsWith("/api/onboarding/")) {
+      return enforceRadarEgress(request, await handleOnboardingApi(request, env));
+    }
+    if (pathname === "/api/auth/swiss-login") {
+      return enforceRadarEgress(request, await handleSwissLoginApi(request, env));
     }
     
     if (cleanPath === '/api/v1/treasury/execute' && request.method === 'POST') {

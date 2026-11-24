@@ -226,6 +226,17 @@ Provide a sharp, executive-grade financial briefing in the SAME language as the 
     } else if (input.entryType === 'YIELD_SWEEP') {
       jLines.push({ code: '1050', name: 'Treasury Yield Reserve', dr: grossUsd, cr: 0 });
       jLines.push({ code: '1010', name: 'Operating Cash', dr: 0, cr: grossUsd });
+    } else if (input.entryType === 'JOURNAL') {
+      const drCode = String(input.debitAccount || '5100-OPERATING_EXPENDITURE');
+      const crCode = String(input.creditAccount || '2100-ACCOUNTS_PAYABLE');
+      jLines.push({ code: drCode, name: String(input.debitAccountName || 'Journal Debit'), dr: grossUsd, cr: 0 });
+      jLines.push({ code: crCode, name: String(input.creditAccountName || 'Journal Credit'), dr: 0, cr: grossUsd });
+          } else if (r.entry_type === 'JOURNAL') {
+            const jDrAcc = String(r.debit_account || '5100-OPERATING_EXPENDITURE');
+            const jCrAcc = String(r.credit_account || '2100-ACCOUNTS_PAYABLE');
+            const jAmt = grs || net;
+            await env.DB.prepare("INSERT INTO erp_journal_lines (entry_id, tenant_id, account_code, account_name, debit_usd, credit_usd, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'VERIFIED_AND_POSTED', ?)").bind(r.entry_id, tenantId, jDrAcc, 'Journal Debit', jAmt, 0, r.created_at).run().catch(() => {});
+            await env.DB.prepare("INSERT INTO erp_journal_lines (entry_id, tenant_id, account_code, account_name, debit_usd, credit_usd, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'VERIFIED_AND_POSTED', ?)").bind(r.entry_id, tenantId, jCrAcc, 'Journal Credit', 0, jAmt, r.created_at).run().catch(() => {});
     } else {
       jLines.push({ code: '5200', name: 'Asset Depreciation Exp', dr: grossUsd, cr: 0 });
       jLines.push({ code: '1690', name: 'Accumulated Depreciation', dr: 0, cr: grossUsd });

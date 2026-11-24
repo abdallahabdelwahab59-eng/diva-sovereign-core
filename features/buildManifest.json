@@ -1,0 +1,9 @@
+{
+  "provenanceStandard": "DIVA-DETERMINISTIC-BUILD-MANIFEST-V1",
+  "buildGeneratedAt": "2026-11-21T01:20:11.125Z",
+  "targetEnvironment": "production",
+  "executorSourceFile": "features/universalExecutor.ts",
+  "executorSourceSha256": "65c7657723372417ae5259a2d1921fc1d9935da3b1350e06d54417d11810f1c3",
+  "attestationEngineFile": "features/attestationV5.ts",
+  "attestationEngineSha256": "ec38666669baa2ba166bc70c2f01d9e844af5bb12eb9b69d5c2cf55b10c1a7d1"
+}
