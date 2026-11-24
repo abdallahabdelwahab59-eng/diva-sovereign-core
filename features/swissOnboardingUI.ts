@@ -90,7 +90,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
   <div class="fl"><label><span>${isAr ? "اسم المنشأة" : "Organization"}</span></label><input id="org"/></div>
   <div class="fl"><label><span>${isAr ? "البريد الإلكتروني" : "Email"}</span><span class="tp" dir="ltr">6-DIGIT OTP</span></label><input id="em" type="email" dir="ltr" placeholder="name@company.com"/></div>
   <div class="r2"><div class="fl"><label><span>${isAr ? "كلمة المرور" : "Password"}</span></label><input id="pw" type="password" dir="ltr" placeholder="••••••••"/></div><div class="fl"><label><span>${isAr ? "تأكيد كلمة المرور" : "Confirm"}</span></label><input id="cpw" type="password" dir="ltr" placeholder="••••••••"/></div></div>
-  <button class="btn" id="b1" onclick="sendOtp()">${isAr ? "متابعة التفعيل وتوثيق الهوية ←" : "Continue & Verify Identity →"}</button><div class="er" id="e1"></div>
+  <button class="btn" id="b1" onclick="sendOtp()">${isAr ? "متابعة التفعيل وتوثيق الهوية" : "Continue & Verify Identity"}</button><div class="er" id="e1"></div>
   <div class="tm"><strong style="color:#E2E8F0">${isAr ? "شروط الاستخدام وحماية البيانات:" : "Terms of Use:"}</strong> ${isAr ? 'بمتابعتك فإنك توافق على شروط الخدمة وعزل بيانات منشأتك بالكامل.' : 'By continuing you agree to the Terms of Service.'}</div></div>
   <div id="p2" style="display:none"><h1>${isAr ? "أدخل رمز التحقق (6 أرقام)" : "Enter 6-Digit Code"}</h1><p class="sub" id="d2"></p><div class="fl"><label><span>${isAr ? "الرمز المرسل لبريدك" : "6-Digit Code"}</span><span class="tp">5 MIN</span></label><input id="otp" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:8px"/></div><button class="btn" id="b2" onclick="verOtp()">${isAr ? "تأكيد الرمز وإنشاء الحساب" : "Confirm & Create Account"}</button><div class="er" id="e2"></div></div>
   <div id="p3" style="display:none"><h1>${isAr ? "تم تفعيل حسابك بنجاح" : "Account Activated"}</h1><p class="sub">${isAr ? "أضف رمز المصادقة في تطبيق Google Authenticator لحماية دخولك إلى الخزينة:" : "Add this setup key to Google Authenticator:"}</p><div class="sc" id="totp" dir="ltr"></div><a href="/?lang=${lang}" class="btn">${isAr ? "الدخول إلى مساحة العمل ←" : "Enter Workspace →"}</a></div></div></div>
@@ -100,7 +100,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
       pwEl.style.border="1px solid #EF4444";pwEl.style.boxShadow="0 0 12px rgba(239,68,68,0.4)";
       cpwEl.style.border="1px solid #EF4444";cpwEl.style.boxShadow="0 0 12px rgba(239,68,68,0.4)";
       if(sh){sh.style.background="linear-gradient(135deg,#EF4444,#B91C1C)";sh.style.color="#FFF";sh.style.boxShadow="0 0 14px rgba(239,68,68,0.5)";}
-      e.textContent=isAr?"يرجى تطابق كلمة المرور (8 أحرف على الأقل).":"Passwords must match (minimum 8 characters).";e.style.display="block";return;
+      return;
     }
     if(!body.firstName||!body.orgName||!body.email.includes("@")){
       e.textContent=isAr?"يرجى استكمال الاسم واسم المنشأة والبريد الإلكتروني.":"Please complete name, organization, and email.";e.style.display="block";return;
