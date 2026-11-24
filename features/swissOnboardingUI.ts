@@ -111,19 +111,131 @@ export function renderSwissOnboardingPage(req: Request): Response {
   <div style="text-align:center;margin-top:14px;font-size:12px;color:#94A3B8;">${isAr ? "لديك حساب مؤسسي بالفعل؟" : "Already have an enterprise account?"} <a href="/login?lang=${lang}" style="color:#2DD4BF;text-decoration:none;font-weight:700;">${isAr ? "تسجيل الدخول" : "Sign in"}</a></div><div class="tm"><strong style="color:#E2E8F0">${isAr ? "شروط الاستخدام وحماية البيانات:" : "Terms of Use:"}</strong> ${isAr ? 'بمتابعتك فإنك توافق على شروط الخدمة وعزل بيانات منشأتك بالكامل.' : 'By continuing you agree to the Terms of Service.'}</div></div>
   <div id="p2" style="display:none"><h1>${isAr ? "أدخل رمز التحقق (6 أرقام)" : "Enter 6-Digit Code"}</h1><p class="sub" id="d2"></p><div class="fl"><label><span>${isAr ? "الرمز المرسل لبريدك" : "6-Digit Code"}</span><span class="tp">${isAr ? "صالح 5 دقائق" : "VALID 5 MIN"}</span></label><input id="otp" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:8px"/></div><button class="btn" id="b2" onclick="verOtp()">${isAr ? "تأكيد الرمز وإنشاء الحساب" : "Confirm & Create Account"}</button><div class="er" id="e2"></div></div>
   <div id="p3" style="display:none"><h1>${isAr ? "تم تفعيل حسابك بنجاح" : "Account Activated"}</h1><p class="sub">${isAr ? "أضف مفتاح المصادقة الثنائية (2FA) في تطبيق التحقق على هاتفك لتأمين حسابك:" : "Add this setup key to Google Authenticator:"}</p><div class="sc" id="totp" dir="ltr"></div><a href="/?lang=${lang}" class="btn">${isAr ? "الدخول إلى مساحة العمل ←" : "Enter Workspace →"}</a></div></div></div>
-  <script>["fn","ln","org","em","pw","cpw","otp"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("input",()=>{el.style.border="1px solid rgba(255,255,255,.12)";el.style.boxShadow="none";});});function togglePw(){let show=false;["pw","cpw"].forEach(id=>{const el=document.getElementById(id);if(el){show=el.type==="password";el.type=show?"text":"password";}});const b=document.getElementById("pw-toggle-btn");if(b)b.textContent=show?(isAr?"إخفاء":"Hide"):(isAr?"إظهار":"Show");}const isAr=${isAr};async function sendOtp(){const e=document.getElementById("e1"),b=document.getElementById("b1");e.style.display="none";const pw=document.getElementById("pw").value,cpw=document.getElementById("cpw").value,body={jurisdiction:document.getElementById("jur").value,firstName:document.getElementById("fn").value.trim(),lastName:document.getElementById("ln").value.trim(),orgName:document.getElementById("org").value.trim(),email:document.getElementById("em").value.trim(),password:pw};const pwEl=document.getElementById("pw"),cpwEl=document.getElementById("cpw"),sh=document.getElementById("shield-emblem");
-    pwEl.style.borderColor="";pwEl.style.boxShadow="";cpwEl.style.borderColor="";cpwEl.style.boxShadow="";
-    if(pw.length<8||pw!==cpw){
-      pwEl.style.border="1px solid #EF4444";pwEl.style.boxShadow="0 0 12px rgba(239,68,68,0.4)";
-      cpwEl.style.border="1px solid #EF4444";cpwEl.style.boxShadow="0 0 12px rgba(239,68,68,0.4)";
-      if(sh){sh.style.background="linear-gradient(135deg,#EF4444,#B91C1C)";sh.style.color="#FFF";sh.style.boxShadow="0 0 14px rgba(239,68,68,0.5)";}
+  <script>
+  const isAr = ${isAr};
+  function toggleJurMenu(ev) {
+    if (ev) ev.stopPropagation();
+    const m = document.getElementById("jur-menu");
+    const c = document.getElementById("jur-chev");
+    const b = document.getElementById("jur-btn");
+    if (!m) return;
+    const open = m.style.display === "block";
+    m.style.display = open ? "none" : "block";
+    if (c) c.style.transform = open ? "rotate(0deg)" : "rotate(180deg)";
+    if (b) {
+      b.style.borderColor = open ? "rgba(255,255,255,.13)" : "rgba(45,212,191,.55)";
+      b.style.boxShadow = open ? "none" : "0 0 0 3px rgba(45,212,191,.12)";
+    }
+  }
+  function pickJur(val, el) {
+    document.getElementById("jur").value = val;
+    const txt = el.querySelector(".opt-txt");
+    const ico = el.querySelector(".opt-ico");
+    if (txt) document.getElementById("jur-label").textContent = txt.textContent;
+    if (ico) document.getElementById("jur-btn-ico").innerHTML = ico.innerHTML;
+    document.querySelectorAll(".jur-opt").forEach(o => o.classList.remove("active"));
+    el.classList.add("active");
+    toggleJurMenu();
+  }
+  document.addEventListener("click", e => {
+    const w = document.getElementById("jur-wrap");
+    const m = document.getElementById("jur-menu");
+    if (w && m && !w.contains(e.target) && m.style.display === "block") toggleJurMenu();
+  });
+  function togglePw() {
+    let show = false;
+    ["pw", "cpw"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { show = el.type === "password"; el.type = show ? "text" : "password"; }
+    });
+    const b = document.getElementById("pw-toggle-btn");
+    if (b) b.textContent = show ? (isAr ? "إخفاء" : "Hide") : (isAr ? "إظهار" : "Show");
+  }
+  const pwInput = document.getElementById("pw"), pwBar = document.getElementById("pw-bar");
+  if (pwInput && pwBar) {
+    pwInput.addEventListener("input", () => {
+      const v = pwInput.value;
+      let sc = 0;
+      if (v.length >= 8) sc += 35;
+      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) sc += 25;
+      if (/[0-9]/.test(v)) sc += 20;
+      if (/[^A-Za-z0-9]/.test(v)) sc += 20;
+      pwBar.style.width = Math.min(100, sc) + "%";
+      pwBar.style.background = sc < 40 ? "#EF4444" : sc < 80 ? "#F59E0B" : "#2DD4BF";
+    });
+  }
+  ["fn", "ln", "org", "em", "pw", "cpw", "otp"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", () => { el.style.border = "1px solid rgba(255,255,255,.12)"; el.style.boxShadow = "none"; });
+  });
+  async function sendOtp() {
+    const e = document.getElementById("e1"), b = document.getElementById("b1"), sh = document.getElementById("shield-emblem");
+    e.style.display = "none";
+    const pw = document.getElementById("pw").value, cpw = document.getElementById("cpw").value;
+    const body = {
+      jurisdiction: document.getElementById("jur").value,
+      firstName: document.getElementById("fn").value.trim(),
+      lastName: document.getElementById("ln").value.trim(),
+      orgName: document.getElementById("org").value.trim(),
+      email: document.getElementById("em").value.trim(),
+      password: pw
+    };
+    const pwEl = document.getElementById("pw"), cpwEl = document.getElementById("cpw");
+    if (pw.length < 8 || pw !== cpw) {
+      pwEl.style.border = "1px solid #EF4444"; pwEl.style.boxShadow = "0 0 12px rgba(239,68,68,0.4)";
+      cpwEl.style.border = "1px solid #EF4444"; cpwEl.style.boxShadow = "0 0 12px rgba(239,68,68,0.4)";
+      if (sh) { sh.style.background = "linear-gradient(135deg,#EF4444,#B91C1C)"; sh.style.color = "#FFF"; sh.style.boxShadow = "0 0 14px rgba(239,68,68,0.5)"; }
       return;
     }
-    ["fn","org","em"].forEach(id=>{const el=document.getElementById(id);if(el&&(!el.value.trim()||(id==="em"&&!el.value.includes("@")))){el.style.border="1px solid #EF4444";el.style.boxShadow="0 0 12px rgba(239,68,68,0.4)";}});
-    if(!body.firstName||!body.orgName||!body.email.includes("@")){
-      if(sh){sh.style.background="linear-gradient(135deg,#EF4444,#B91C1C)";sh.style.color="#FFF";sh.style.boxShadow="0 0 14px rgba(239,68,68,0.5)";}
+    ["fn", "org", "em"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && (!el.value.trim() || (id === "em" && !el.value.includes("@")))) {
+        el.style.border = "1px solid #EF4444"; el.style.boxShadow = "0 0 12px rgba(239,68,68,0.4)";
+      }
+    });
+    if (!body.firstName || !body.orgName || !body.email.includes("@")) {
+      if (sh) { sh.style.background = "linear-gradient(135deg,#EF4444,#B91C1C)"; sh.style.color = "#FFF"; sh.style.boxShadow = "0 0 14px rgba(239,68,68,0.5)"; }
       return;
-    }b.disabled=true;try{const r=await fetch("/api/onboarding/send-otp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.success)throw 0;document.getElementById("p1").style.display="none";document.getElementById("p2").style.display="block";document.getElementById("s1").classList.remove("on");document.getElementById("s2").classList.add("on");document.getElementById("d2").textContent=(isAr?"تم إرسال 6 أرقام إلى: ":"Sent 6 digits to: ")+body.email}catch{e.textContent=isAr?"تعذر الإرسال، راجع البريد وحاول مجدداً.":"Failed to send code.";e.style.display="block"}finally{b.disabled=false}}async function verOtp(){const e=document.getElementById("e2"),b=document.getElementById("b2");e.style.display="none";const email=document.getElementById("em").value.trim(),code=document.getElementById("otp").value.trim();b.disabled=true;try{const r=await fetch("/api/onboarding/verify-otp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,code})});const d=await r.json();if(!r.ok||!d.success)throw 0;document.getElementById("p2").style.display="none";document.getElementById("p3").style.display="block";document.getElementById("s2").classList.remove("on");document.getElementById("s3").classList.add("on");document.getElementById("totp").textContent=d.totpSecret}catch{e.textContent=isAr?"الرمز غير صحيح أو منتهي الصلاحية.":"Invalid or expired code.";e.style.display="block"}finally{b.disabled=false}}</script></body></html>`;
+    }
+    b.disabled = true;
+    try {
+      const r = await fetch("/api/onboarding/send-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const d = await r.json();
+      if (!r.ok || !d.success) throw 0;
+      document.getElementById("p1").style.display = "none";
+      document.getElementById("p2").style.display = "block";
+      document.getElementById("s1").classList.remove("on");
+      document.getElementById("s2").classList.add("on");
+      document.getElementById("d2").textContent = (isAr ? "تم إرسال 6 أرقام إلى: " : "Sent 6 digits to: ") + body.email;
+    } catch {
+      e.textContent = isAr ? "تعذر الإرسال، راجع البريد وحاول مجدداً." : "Failed to send code.";
+      e.style.display = "block";
+    } finally {
+      b.disabled = false;
+    }
+  }
+  async function verOtp() {
+    const e = document.getElementById("e2"), b = document.getElementById("b2");
+    e.style.display = "none";
+    const email = document.getElementById("em").value.trim(), code = document.getElementById("otp").value.trim();
+    b.disabled = true;
+    try {
+      const r = await fetch("/api/onboarding/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) });
+      const d = await r.json();
+      if (!r.ok || !d.success) throw 0;
+      document.getElementById("p2").style.display = "none";
+      document.getElementById("p3").style.display = "block";
+      document.getElementById("s2").classList.remove("on");
+      document.getElementById("s3").classList.add("on");
+      document.getElementById("totp").textContent = d.totpSecret;
+    } catch {
+      e.textContent = isAr ? "الرمز غير صحيح أو منتهي الصلاحية." : "Invalid or expired code.";
+      e.style.display = "block";
+    } finally {
+      b.disabled = false;
+    }
+  }
+</script></body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
