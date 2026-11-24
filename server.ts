@@ -239,6 +239,17 @@ const app = {
       h.append("Set-Cookie", "diva_session=deleted; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0");
       return new Response(null, { status: 302, headers: h });
     }
+    // LINE_01: IDENTITY & AUTH PRODUCTION LINE (ISOLATED)
+    if (pathname === "/signup") return enforceRadarEgress(request, renderSwissOnboardingPage(request));
+    if (pathname === "/login") return enforceRadarEgress(request, renderSwissLoginPage(request));
+    if (pathname.startsWith("/api/onboarding/")) {
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
+      return await handleOnboardingApi(request, env);
+    }
+    if (pathname === "/api/auth/swiss-login" || pathname.startsWith("/api/auth/recover-")) {
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
+      return await handleSwissLoginApi(request, env);
+    }
       const hostHeader = request.headers.get("host") || "";
       
 
@@ -1231,20 +1242,6 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
       const lang = url.searchParams.get("lang") || "ar";
       return renderSovereignProtocolsPage(lang);
     }
-    if (pathname === "/signup") {
-      return enforceRadarEgress(request, renderSwissOnboardingPage(request));
-    }
-    if (pathname === "/login") {
-      return enforceRadarEgress(request, renderSwissLoginPage(request));
-    }
-    if (pathname.startsWith("/api/onboarding/")) {
-      return enforceRadarEgress(request, await handleOnboardingApi(request, env));
-    }
-    if (pathname.startsWith("/api/auth/recover-")) return enforceRadarEgress(request, await handleSwissLoginApi(request, env));
-    if (pathname === "/api/auth/swiss-login") {
-      return enforceRadarEgress(request, await handleSwissLoginApi(request, env));
-    }
-    
     if (cleanPath === '/api/v1/treasury/execute' && request.method === 'POST') {
     const ck = request.headers.get('cookie') || '';
       const rawPart = ck.split(';').map(x => x.trim()).find(x => x.startsWith('diva_session='));
