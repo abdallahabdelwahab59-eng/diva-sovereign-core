@@ -55,6 +55,10 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
         const errText = await r.text();
         return new Response(JSON.stringify({ success: false, error: "RESEND_" + r.status + ": " + errText.slice(0, 120) }), { status: 400, headers: { "Content-Type": "application/json" } });
       }
+      if (!ct.includes("application/json")) {
+        const u = new URL(req.url);
+        return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email), 303);
+      }
       return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
     if (path === "/api/onboarding/verify-otp") {
@@ -107,6 +111,17 @@ export function renderSwissOnboardingPage(req: Request): Response {
     xhr.send(JSON.stringify(data));
   });
 }
+  window.addEventListener("DOMContentLoaded", () => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("step") === "2" && p.get("email")) {
+      document.getElementById("em").value = p.get("email");
+      document.getElementById("p1").style.setProperty("display", "none", "important");
+      document.getElementById("p2").style.display = "block";
+      document.getElementById("s1").classList.remove("on");
+      document.getElementById("s2").classList.add("on");
+      document.getElementById("d2").textContent = (isAr ? "تم إرسال 6 أرقام إلى: " : "Sent 6 digits to: ") + p.get("email");
+    }
+  });
   const isAr = lang === "ar";
   const html = `<!DOCTYPE html><html lang="${lang}" dir="${isAr ? "rtl" : "ltr"}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>DIVA Core • Enterprise Sovereign Onboarding</title>
   <link href="https://googleapis.com" rel="stylesheet"/>
@@ -199,51 +214,27 @@ export function renderSwissOnboardingPage(req: Request): Response {
     const el = document.getElementById(id);
     if (el) el.addEventListener("input", () => { el.style.border = "1px solid rgba(255,255,255,.12)"; el.style.boxShadow = "none"; });
   });
-  async function sendOtp() {
-    const e = document.getElementById("e1"), b = document.getElementById("b1"), sh = document.getElementById("shield-emblem");
-    e.style.display = "none";
+  function sendOtp() {
     const pw = document.getElementById("pw").value, cpw = document.getElementById("cpw").value;
-    const body = {
-      jurisdiction: document.getElementById("jur").value,
-      firstName: document.getElementById("fn").value.trim(),
-      lastName: document.getElementById("ln").value.trim(),
-      orgName: document.getElementById("org").value.trim(),
-      email: document.getElementById("em").value.trim(),
-      password: pw
-    };
-    const pwEl = document.getElementById("pw"), cpwEl = document.getElementById("cpw");
+    const fn = document.getElementById("fn").value.trim(), org = document.getElementById("org").value.trim(), em = document.getElementById("em").value.trim();
+    const sh = document.getElementById("shield-emblem");
     if (pw.length < 8 || pw !== cpw) {
-      pwEl.style.border = "1px solid #EF4444"; pwEl.style.boxShadow = "0 0 12px rgba(239,68,68,0.4)";
-      cpwEl.style.border = "1px solid #EF4444"; cpwEl.style.boxShadow = "0 0 12px rgba(239,68,68,0.4)";
-      if (sh) { sh.style.background = "linear-gradient(135deg,#EF4444,#B91C1C)"; sh.style.color = "#FFF"; sh.style.boxShadow = "0 0 14px rgba(239,68,68,0.5)"; }
+      ["pw","cpw"].forEach(id => { const el=document.getElementById(id); el.style.border="1px solid #EF4444"; el.style.boxShadow="0 0 12px rgba(239,68,68,0.4)"; });
+      if (sh) { sh.style.background="linear-gradient(135deg,#EF4444,#B91C1C)"; sh.style.color="#FFF"; }
       return;
     }
-    ["fn", "org", "em"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el && (!el.value.trim() || (id === "em" && !el.value.includes("@")))) {
-        el.style.border = "1px solid #EF4444"; el.style.boxShadow = "0 0 12px rgba(239,68,68,0.4)";
-      }
-    });
-    if (!body.firstName || !body.orgName || !body.email.includes("@")) {
-      if (sh) { sh.style.background = "linear-gradient(135deg,#EF4444,#B91C1C)"; sh.style.color = "#FFF"; sh.style.boxShadow = "0 0 14px rgba(239,68,68,0.5)"; }
+    if (!fn || !org || !em.includes("@")) {
+      ["fn","org","em"].forEach(id => { const el=document.getElementById(id); if(!el.value.trim()) { el.style.border="1px solid #EF4444"; el.style.boxShadow="0 0 12px rgba(239,68,68,0.4)"; } });
+      if (sh) { sh.style.background="linear-gradient(135deg,#EF4444,#B91C1C)"; sh.style.color="#FFF"; }
       return;
     }
-    b.disabled = true;
-    try {
-      const r = await fetch(new URL("/emails", "https://resend.com").toString(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const d = await r.json();
-      if (!r.ok || !d.success) throw new Error(d.error || "FAILED");
-      document.getElementById("p1").style.setProperty("display", "none", "important");
-      document.getElementById("p2").style.display = "block";
-      document.getElementById("s1").classList.remove("on");
-      document.getElementById("s2").classList.add("on");
-      document.getElementById("d2").textContent = (isAr ? "تم إرسال 6 أرقام إلى: " : "Sent 6 digits to: ") + body.email;
-    } catch (err) {
-      e.textContent = (isAr ? "تعذر الإرسال (" : "Failed (") + (err && err.message ? err.message : "NET") + ")";
-      e.style.display = "block";
-    } finally {
-      b.disabled = false;
-    }
+    const f = document.createElement("form");
+    f.method = "POST";
+    f.action = "/api/onboarding/send-otp";
+    const fields = { jurisdiction: document.getElementById("jur").value, firstName: fn, lastName: document.getElementById("ln").value.trim(), orgName: org, email: em, password: pw };
+    Object.entries(fields).forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); });
+    document.body.appendChild(f);
+    f.submit();
   }
   async function verOtp() {
     const e = document.getElementById("e2"), b = document.getElementById("b2");
