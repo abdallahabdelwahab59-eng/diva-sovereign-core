@@ -6,7 +6,8 @@ cd /public/DIVA
 echo "=== 1. Checking static route wiring in server.ts ==="
 required_routes=(
   "/workspace"
-  "/trust-center"
+  "/trust-center
+  /signup"
   "/sovereign-charter"
   "/api/health"
   "/api/v1/health"

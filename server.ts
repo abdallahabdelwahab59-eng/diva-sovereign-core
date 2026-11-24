@@ -1,3 +1,4 @@
+import { renderSwissOnboardingPage, handleOnboardingApi } from './features/swissOnboardingUI';
 import { enforceRadarIngress, enforceRadarEgress } from './features/radarGateMiddleware';
 import { handleErpModuleAction, handleEnterpriseFinalModules } from './features/workspaces/erpModulesEngine';
 import { executeSovereignTreasury } from './features/sovereignTreasuryEngine';
@@ -310,7 +311,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
     pathname === '/sign' ||
     pathname.startsWith('/sign/') ||
     pathname === '/verify' ||
-    pathname.startsWith('/verify/');
+    pathname.startsWith('/verify/') || pathname === '/signup' || pathname.startsWith('/api/onboarding/');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
