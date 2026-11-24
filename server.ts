@@ -227,6 +227,15 @@ const app = {
       const geo = extractEdgeGeo(request);
       const url = new URL(request.url);
       const pathname = url.pathname;
+    // DIRECT_LOGOUT_GATE
+    if (pathname === "/logout") {
+      const h = new Headers();
+      h.set("Location", new URL("/", request.url).toString());
+      h.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      h.append("Set-Cookie", "diva_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0");
+      h.append("Set-Cookie", "diva_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0");
+      return new Response(null, { status: 302, headers: h });
+    }
       const hostHeader = request.headers.get("host") || "";
       
 
