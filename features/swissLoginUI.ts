@@ -62,7 +62,7 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
         await env.DB.prepare("INSERT OR REPLACE INTO diva_otp_verifications VALUES (?, ?, ?, ?)").bind("rec:" + email, h, "RECOVERY", Math.floor(Date.now()/1000) + 600).run();
         await fetch("https://" + "api." + "://resend.com", {
           method: "POST",
-          headers: { Authorization: `Bearer ${env.RESEND_API_KEY.trim()}`, "Content-Type": "application/json" },
+          headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json", "User-Agent": "DIVA-Core-Gateway/1.0" },
           body: JSON.stringify({
             from: "DIVA Security <concierge@diva-core.com>",
             to: [email],
