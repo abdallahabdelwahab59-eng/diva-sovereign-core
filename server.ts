@@ -1,5 +1,5 @@
 import { renderSwissLoginPage, handleSwissLoginApi } from './features/swissLoginUI';
-import { renderSwissOnboardingPage, handleOnboardingApi } from './features/swissOnboardingUI';
+import { renderSwissOnboardingPage, handleOnboardingApi, renderExternalGatewayPage } from './features/swissOnboardingUI';
 import { enforceRadarIngress, enforceRadarEgress } from './features/radarGateMiddleware';
 import { handleErpModuleAction, handleEnterpriseFinalModules } from './features/workspaces/erpModulesEngine';
 import { executeSovereignTreasury } from './features/sovereignTreasuryEngine';
