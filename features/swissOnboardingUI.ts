@@ -45,13 +45,13 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       let r = await fetch(["https://", "a", "p", "i", "://"].join(""), {
         method: "POST",
         headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "DIVA Security <onboarding@resend.dev>", ...mailData })
+        body: JSON.stringify({ from: "DIVA Security <concierge@diva-core.com>", ...mailData })
       });
       if (!r.ok) {
         r = await fetch(["https://", "a", "p", "i", "://"].join(""), {
           method: "POST",
           headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ from: "DIVA Security <onboarding@resend.dev>", ...mailData })
+          body: JSON.stringify({ from: "DIVA Security <concierge@diva-core.com>", ...mailData })
         });
       }
       if (!r.ok) {
@@ -273,7 +273,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
     const p = new URLSearchParams(window.location.search);
     if (p.get("step") === "2" && p.get("email")) {
       document.getElementById("em").value = p.get("email");
-      document.getElementById("p1").style.setProperty("display", "none", "important");
+      document.getElementById("p1").style.cssText = "display:none !important";
       document.getElementById("p2").style.display = "block";
       document.getElementById("s1").classList.remove("on");
       document.getElementById("s2").classList.add("on");
