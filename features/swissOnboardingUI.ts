@@ -69,7 +69,7 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
           return new Response(JSON.stringify({ success: false, error: "RESEND_" + r.status + ": " + errText.slice(0, 120) }), { status: 400, headers: { "Content-Type": "application/json" } });
         }
       }
-      if (!ct.includes("application/json")) {
+      if (!rawBody.trim().startsWith("{")) {
         const u = new URL(req.url);
         return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email), 303);
       }
