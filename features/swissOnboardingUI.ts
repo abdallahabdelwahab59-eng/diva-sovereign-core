@@ -59,6 +59,10 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
         const u = new URL(req.url);
         return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email), 303);
       }
+      if (!rawText.trim().startsWith("{")) {
+        const u = new URL(req.url);
+        return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email), 303);
+      }
       return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
     if (path === "/api/onboarding/verify-otp") {
