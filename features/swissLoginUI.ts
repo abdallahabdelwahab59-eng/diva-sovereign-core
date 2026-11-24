@@ -101,7 +101,7 @@ export function renderSwissLoginPage(req: Request): Response {
     <div style="font-size:64px;font-weight:800;letter-spacing:-1.8px;text-shadow:0 0 38px rgba(45,212,191,0.22);background:linear-gradient(135deg,#FFFFFF 0%,#CBD5E1 65%,#2DD4BF 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.15;">DIVA Core</div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:13.5px;font-weight:600;letter-spacing:2.4px;color:#CBD5E1;margin-top:8px;text-transform:uppercase;">Sovereign Edge Cloud &amp; Enterprise Governance</div>
   </div><div class="nav"><a href="/?lang=${lang}">← ${isAr ? "البوابة الرئيسية" : "Portal"}</a><a href="/login?lang=${isAr ? "en" : "ar"}">${isAr ? "English" : "العربية"}</a></div>
-  <div class="sw"><span class="cr">◈</span><span>${isAr ? "بوابة الدخول السيادية • محمية برادارات RDR-06 & RDR-11" : "SOVEREIGN LOGIN GATE • PROTECTED BY RDR-06 & RDR-11"}</span></div>
+  <div class="sw"><span class="cr" style="font-family:'JetBrains Mono',monospace;font-size:13px;">D</span><span>${isAr ? "بوابة الدخول السيادية • محمية برادارات RDR-06 & RDR-11" : "SOVEREIGN LOGIN GATE • PROTECTED BY RDR-06 & RDR-11"}</span></div>
   <div class="cd"><h1>${isAr ? "تسجيل الدخول للمنشأة" : "Enterprise Sign In"}</h1><p class="sub">${isAr ? "أدخل البريد الإلكتروني وكلمة المرور ورمز Google Authenticator المكون من 6 أرقام." : "Enter your email, password, and 6-digit Google Authenticator code."}</p>
   <div class="fl"><label><span>${isAr ? "البريد الإلكتروني المؤسسي" : "Email"}</span></label><input id="em" type="email" dir="ltr" placeholder="name@company.com"/></div>
   <div class="fl"><label><span>${isAr ? "كلمة المرور" : "Password"}</span></label><input id="pw" type="password" dir="ltr" placeholder="••••••••"/></div>
