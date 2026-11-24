@@ -111,17 +111,6 @@ export function renderSwissOnboardingPage(req: Request): Response {
     xhr.send(JSON.stringify(data));
   });
 }
-  window.addEventListener("DOMContentLoaded", () => {
-    const p = new URLSearchParams(window.location.search);
-    if (p.get("step") === "2" && p.get("email")) {
-      document.getElementById("em").value = p.get("email");
-      document.getElementById("p1").style.setProperty("display", "none", "important");
-      document.getElementById("p2").style.display = "block";
-      document.getElementById("s1").classList.remove("on");
-      document.getElementById("s2").classList.add("on");
-      document.getElementById("d2").textContent = (isAr ? "تم إرسال 6 أرقام إلى: " : "Sent 6 digits to: ") + p.get("email");
-    }
-  });
   const isAr = lang === "ar";
   const html = `<!DOCTYPE html><html lang="${lang}" dir="${isAr ? "rtl" : "ltr"}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>DIVA Core • Enterprise Sovereign Onboarding</title>
   <link href="https://googleapis.com" rel="stylesheet"/>
@@ -257,6 +246,18 @@ export function renderSwissOnboardingPage(req: Request): Response {
       b.disabled = false;
     }
   }
+
+  (function() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("step") === "2" && p.get("email")) {
+      document.getElementById("em").value = p.get("email");
+      document.getElementById("p1").style.setProperty("display", "none", "important");
+      document.getElementById("p2").style.display = "block";
+      document.getElementById("s1").classList.remove("on");
+      document.getElementById("s2").classList.add("on");
+      document.getElementById("d2").textContent = (isAr ? "تم إرسال 6 أرقام إلى: " : "Sent 6 digits to: ") + p.get("email");
+    }
+  })();
 </script></body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
