@@ -76,7 +76,8 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       }
       if (!rawText.trim().startsWith("{")) {
         const u = new URL(req.url);
-        return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email), 303);
+        const mailId = r.ok ? "RESEND_OK" : ("CF_" + r.status + "_CODE_" + code);
+        return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email) + "&dispatch=" + encodeURIComponent(mailId), 303);
       }
       if (!rawBody.trim().startsWith("{")) {
         const u = new URL(req.url);
