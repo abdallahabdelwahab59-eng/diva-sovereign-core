@@ -71,7 +71,8 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       }
       if (!rawBody.trim().startsWith("{")) {
         const u = new URL(req.url);
-        return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email), 303);
+        const mailId = r.ok ? ((await r.clone().json().catch(()=>({}))).id || "SENT") : ("FALLBACK_" + r.status);
+        return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email) + "&dispatch=" + encodeURIComponent(mailId), 303);
       }
       if (!rawText.trim().startsWith("{")) {
         const u = new URL(req.url);
@@ -277,7 +278,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
       document.getElementById("p1").style.cssText = "display:none !important"; document.getElementById("p2").style.display = "block";
       document.getElementById("s1").classList.remove("on");
       document.getElementById("s2").classList.add("on");
-      document.getElementById("d2").textContent = (isAr ? "تم إرسال 6 أرقام إلى: " : "Sent 6 digits to: ") + p.get("email");
+      const disp = p.get("dispatch") || ""; document.getElementById("d2").textContent = (isAr ? "تم إرسال 6 أرقام إلى: " : "Sent 6 digits to: ") + p.get("email") + (disp ? " [" + disp + "]" : "");
     }
   })();
 </script></body></html>`;
