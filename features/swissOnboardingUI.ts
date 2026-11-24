@@ -248,7 +248,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
     }
   }
 </script></body></html>`;
-  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'self' https://googleapis.com https://gstatic.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://googleapis.com; connect-src 'self' https://diva-core.com;" } });
 }
 
 export function renderExternalGatewayPage(req: Request): Response {
@@ -263,5 +263,5 @@ export function renderExternalGatewayPage(req: Request): Response {
   <p>${isAr ? "الوصول إلى لوحة القيادة والرادارات الحية مقتصر على المنشآت المسجلة والموثقة عبر التحقق الثنائي (OTP + 2FA)." : "Access to the live telemetry command center and isolated workspaces is restricted to verified enterprise accounts."}</p>
   <div class="btns"><a href="/signup?lang=${lang}" class="b1">${isAr ? "إنشاء حساب مؤسسي جديد" : "Create Enterprise Account"}</a><a href="/login?lang=${lang}" class="b2">${isAr ? "تسجيل الدخول للمنشآت المسجلة" : "Enterprise Sign In"}</a></div>
   <div class="ft">AES-256-GCM • PBKDF2 • RFC-6238 2FA PROTECTED</div></div></body></html>`;
-  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'self' https://googleapis.com https://gstatic.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://googleapis.com; connect-src 'self' https://diva-core.com;" } });
 }
