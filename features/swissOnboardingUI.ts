@@ -88,6 +88,25 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
 
 export function renderSwissOnboardingPage(req: Request): Response {
   const lang = new URL(req.url).searchParams.get("lang") === "en" ? "en" : "ar";
+  function postJson(url, data) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url, true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.timeout = 15000;
+    xhr.onload = () => {
+      try {
+        const json = JSON.parse(xhr.responseText || "{}");
+        resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data: json });
+      } catch (e) {
+        reject(new Error("BAD_RESP_" + xhr.status));
+      }
+    };
+    xhr.onerror = () => reject(new Error("XHR_NET_" + xhr.status));
+    xhr.ontimeout = () => reject(new Error("TIMEOUT"));
+    xhr.send(JSON.stringify(data));
+  });
+}
   const isAr = lang === "ar";
   const html = `<!DOCTYPE html><html lang="${lang}" dir="${isAr ? "rtl" : "ltr"}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>DIVA Core • Enterprise Sovereign Onboarding</title>
   <link href="https://googleapis.com" rel="stylesheet"/>
