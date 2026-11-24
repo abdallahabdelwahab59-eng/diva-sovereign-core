@@ -1,4 +1,4 @@
-// DIVA Core — Swiss-Grade Login (/login) with PBKDF2 Password + RFC-6238 Google Authenticator 2FA
+// DIVA Core — Enterprise Sovereign Login (/login) with PBKDF2 Password + RFC-6238 Google Authenticator 2FA
 
 async function verifyPasswordPBKDF2(password: string, stored: string): Promise<boolean> {
   const parts = stored.split("$");
