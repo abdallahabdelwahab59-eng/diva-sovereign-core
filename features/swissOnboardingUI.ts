@@ -42,7 +42,7 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       let r = await fetch(new URL("/emails", "https://resend.com").toString(), {
         method: "POST",
         headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json", "User-Agent": "DIVA-Core-Gateway/1.0" },
-        body: JSON.stringify({ from: "DIVA Security <concierge@diva-core.com>", ...mailData })
+        body: JSON.stringify({ from: "DIVA Security <onboarding@resend.dev>", ...mailData })
       });
       if (!r.ok) {
         r = await fetch(new URL("/emails", "https://resend.com").toString(), {
@@ -214,7 +214,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
       const r = await fetch(new URL("/emails", "https://resend.com").toString(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const d = await r.json();
       if (!r.ok || !d.success) throw new Error(d.error || "FAILED");
-      document.getElementById("p1").style.display = "none";
+      document.getElementById("p1").style.setProperty("display", "none", "important");
       document.getElementById("p2").style.display = "block";
       document.getElementById("s1").classList.remove("on");
       document.getElementById("s2").classList.add("on");
@@ -235,7 +235,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
       const r = await fetch(new URL("/emails", "https://resend.com").toString(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) });
       const d = await r.json();
       if (!r.ok || !d.success) throw new Error(d.error || ("HTTP_" + r.status));
-      document.getElementById("p2").style.display = "none";
+      document.getElementById("p2").style.setProperty("display", "none", "important");
       document.getElementById("p3").style.display = "block";
       document.getElementById("s2").classList.remove("on");
       document.getElementById("s3").classList.add("on");
