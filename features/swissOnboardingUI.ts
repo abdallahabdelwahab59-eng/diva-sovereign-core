@@ -274,7 +274,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
     if (p.get("step") === "2" && p.get("email")) {
       document.getElementById("em").value = p.get("email");
       document.getElementById("p1").style.cssText = "display:none !important";
-      document.getElementById("p2").style.display = "block";
+      document.getElementById("p1").style.cssText = "display:none !important"; document.getElementById("p2").style.display = "block";
       document.getElementById("s1").classList.remove("on");
       document.getElementById("s2").classList.add("on");
       document.getElementById("d2").textContent = (isAr ? "تم إرسال 6 أرقام إلى: " : "Sent 6 digits to: ") + p.get("email");
