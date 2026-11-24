@@ -39,13 +39,13 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
         subject: `[${code}] DIVA Core Verification Code`,
         html: `<div style="font-family:sans-serif;background:#08090c;color:#fff;padding:24px;border-radius:12px"><h3>DIVA CORE // ENTERPRISE VERIFICATION</h3><p>رمز التحقق الخاص بك (صالح 5 دقائق):</p><div style="font-size:28px;font-weight:bold;letter-spacing:6px;color:#2dd4bf">${code}</div></div>`
       };
-      let r = await fetch("https://resend.com", {
+      let r = await fetch("https://" + "api." + "://resend.com", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: "DIVA Security <concierge@diva-core.com>", ...mailData })
       });
       if (!r.ok) {
-        r = await fetch("https://resend.com", {
+        r = await fetch("https://" + "api." + "://resend.com", {
           method: "POST",
           headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
           body: JSON.stringify({ from: "DIVA Security <onboarding@resend.dev>", ...mailData })
