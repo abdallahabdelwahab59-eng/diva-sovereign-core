@@ -44,13 +44,13 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       };
       let r = await fetch(["https://", "a", "p", "i", "://"].join(""), {
         method: "POST",
-        headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json", "User-Agent": "DIVA-Core-Gateway/1.0" },
+        headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: "DIVA Security <onboarding@resend.dev>", ...mailData })
       });
       if (!r.ok) {
         r = await fetch(["https://", "a", "p", "i", "://"].join(""), {
           method: "POST",
-          headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json", "User-Agent": "DIVA-Core-Gateway/1.0" },
+          headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json" },
           body: JSON.stringify({ from: "DIVA Security <onboarding@resend.dev>", ...mailData })
         });
       }
