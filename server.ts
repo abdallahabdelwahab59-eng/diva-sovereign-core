@@ -231,9 +231,11 @@ const app = {
     if (pathname === "/logout") {
       const h = new Headers();
       h.set("Location", new URL("/", request.url).toString());
-      h.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      h.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+      h.set("Clear-Site-Data", '"cookies", "storage"');
       h.append("Set-Cookie", "diva_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0");
-      h.append("Set-Cookie", "diva_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0");
+      h.append("Set-Cookie", "diva_session=; Path=/; Domain=.diva-core.com; HttpOnly; Secure; SameSite=Strict; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0");
+      h.append("Set-Cookie", "diva_session=deleted; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0");
       return new Response(null, { status: 302, headers: h });
     }
       const hostHeader = request.headers.get("host") || "";
