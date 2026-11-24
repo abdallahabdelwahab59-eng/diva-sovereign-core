@@ -244,7 +244,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
     const f = document.createElement("form");
     f.method = "POST";
     f.action = "/api/onboarding/send-otp";
-    const fields = { jurisdiction: document.getElementById("jur").value, firstName: fn, lastName: document.getElementById("ln").value.trim(), orgName: org, email: em, password: pw };
+    const fields = { jurisdiction: document.getElementById("jur")?.value || "GLOBAL-195", firstName: fn, lastName: (document.getElementById("ln")?.value || "").trim(), orgName: org, email: em, password: pw };
     Object.entries(fields).forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); });
     document.body.appendChild(f);
     f.submit();
