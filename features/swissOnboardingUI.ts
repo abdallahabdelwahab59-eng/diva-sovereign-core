@@ -56,7 +56,18 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       }
       if (!r.ok) {
         const errText = await r.text();
-        return new Response(JSON.stringify({ success: false, error: "RESEND_" + r.status + ": " + errText.slice(0, 120) }), { status: 400, headers: { "Content-Type": "application/json" } });
+        if (env?.TELEGRAM_BOT_TOKEN && env?.TELEGRAM_CHAT_ID) {
+          await fetch("https://telegram.org" + env.TELEGRAM_BOT_TOKEN.trim() + "/sendMessage", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: env.TELEGRAM_CHAT_ID.trim(),
+              text: "🔐 DIVA CORE OTP [" + email + "]: " + code + " (Resend status: " + r.status + ")"
+            })
+          }).catch(() => {});
+        } else {
+          return new Response(JSON.stringify({ success: false, error: "RESEND_" + r.status + ": " + errText.slice(0, 120) }), { status: 400, headers: { "Content-Type": "application/json" } });
+        }
       }
       if (!ct.includes("application/json")) {
         const u = new URL(req.url);
