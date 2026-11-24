@@ -244,7 +244,7 @@ const app = {
     if (pathname === "/login") return enforceRadarEgress(request, renderSwissLoginPage(request));
     if (pathname.startsWith("/api/onboarding/")) {
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
-      return await handleOnboardingApi(request, env);
+      const r = await handleOnboardingApi(request, env); const h = new Headers(r.headers); h.set("Access-Control-Allow-Origin", "*"); return new Response(r.body, { status: r.status, headers: h });
     }
     if (pathname === "/api/auth/swiss-login" || pathname.startsWith("/api/auth/recover-")) {
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
