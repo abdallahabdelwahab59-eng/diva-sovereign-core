@@ -1217,7 +1217,7 @@ async function gs(){
       o.innerHTML=h;
     }else{
       var waitMsg=ar?("تم إصدار رمز نشط لهذا العنوان (الحد الصارم: رمز واحد كل ساعة). متاح للتجديد بعد: "+(d.retryAfter||"60m")):("Rate limit enforced (1 token per IP per hour). Next token available after: "+(d.retryAfter||"60m"));
-      o.innerHTML='<div style="padding:12px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.35);color:#FCD34D;font-size:12px;line-height:1.6;">'+waitMsg+'</div>';
+      o.innerHTML='<div style="padding:12px;border-radius:10px;background:linear-gradient(180deg,#3d1a04 0%,#140801 100%);border:1px solid #b45309;border-top-color:#fbbf24;color:#fde68a;box-shadow:inset 0 1.5px 1px rgba(253,230,138,0.38),inset 0 -3px 6px rgba(0,0,0,0.85),0 6px 18px rgba(69,26,3,0.75);font-size:12px;line-height:1.6;">'+waitMsg+'</div>';
     }
   }catch(e){alert("Error");}
   b.disabled=false;b.innerHTML=oldHtml;
