@@ -460,6 +460,22 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     color: #5eead4 !important;
     filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 5px rgba(52, 211, 153, 0.55));
   }
+
+  /* إبراز ثلاثي الأبعاد موحد لجميع شارات الحالات الثلاث كلٌ بلونه */
+  .badge-checked, .badge-presence, [class*="badge"][style*="FBBF24"], [class*="badge"][style*="D97706"], span[style*="245, 158, 11"] {
+    background: linear-gradient(180deg, #451a03 0%, #1c0a00 100%) !important;
+    border: 1px solid #d97706 !important;
+    border-top-color: #fbbf24 !important;
+    color: #fde68a !important;
+    box-shadow: inset 0 1.5px 1px rgba(253, 230, 138, 0.38), inset 0 -2px 4px rgba(0, 0, 0, 0.78), 0 4px 12px rgba(69, 26, 3, 0.75) !important;
+  }
+  .badge-declared, [class*="badge"][style*="94A3B8"], span[style*="148, 163, 184"] {
+    background: linear-gradient(180deg, #1e293b 0%, #090d14 100%) !important;
+    border: 1px solid #475569 !important;
+    border-top-color: #94a3b8 !important;
+    color: #e2e8f0 !important;
+    box-shadow: inset 0 1.5px 1px rgba(226, 232, 240, 0.3), inset 0 -2px 4px rgba(0, 0, 0, 0.8), 0 4px 12px rgba(9, 13, 20, 0.8) !important;
+  }
 </style>
 <style id="diva-trust-obsidian-glass">
   html, body {
