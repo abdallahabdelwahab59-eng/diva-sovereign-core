@@ -951,27 +951,20 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 </style>
 
 <style id="diva-3d-tactile-master">
-  /* تعميم عمق 3D التفاعلي وحركة الكبس على جميع الأزرار مع الحفاظ على الأيقونات */
   .tc-btn, .tc-btn-primary, .tc-btn-secondary, .tc-verify-btn, .sb, #tcLangSwitch a, #tcLangSwitch button, #copyLiveSealBtn {
-    background: linear-gradient(180deg, #171d1b 0%, #0b0e0d 100%) !important;
+    background: linear-gradient(180deg, #181e1c 0%, #0a0d0c 100%) !important;
     border: 1px solid rgba(255, 255, 255, 0.09) !important;
-    border-top-color: rgba(255, 255, 255, 0.18) !important;
-    border-bottom-color: rgba(0, 0, 0, 0.85) !important;
+    border-top-color: rgba(255, 255, 255, 0.2) !important;
+    border-bottom-color: rgba(0, 0, 0, 0.9) !important;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      inset 0 -2px 3px rgba(0, 0, 0, 0.65),
-      0 4px 10px rgba(0, 0, 0, 0.72) !important;
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.7),
+      0 4px 10px rgba(0, 0, 0, 0.78) !important;
     transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.15s ease !important;
-  }
-  .tc-btn:hover, .tc-btn-primary:hover, .tc-btn-secondary:hover, .tc-verify-btn:hover, .sb:hover, #tcLangSwitch a:hover, #tcLangSwitch button:hover, #copyLiveSealBtn:hover {
-    border-color: rgba(52, 211, 153, 0.35) !important;
-    border-top-color: rgba(110, 231, 183, 0.45) !important;
   }
   .tc-btn:active, .tc-btn-primary:active, .tc-btn-secondary:active, .tc-verify-btn:active, .sb:active, #tcLangSwitch a:active, #tcLangSwitch button:active, #copyLiveSealBtn:active {
     transform: translateY(2px) !important;
-    box-shadow:
-      inset 0 2px 4px rgba(0, 0, 0, 0.85),
-      0 1px 3px rgba(0, 0, 0, 0.8) !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.85) !important;
   }
   .sb.on {
     background: linear-gradient(180deg, #073b2d 0%, #021c15 100%) !important;
@@ -979,24 +972,25 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     border-top-color: #34d399 !important;
     color: #99f6e4 !important;
   }
-  /* الشعاع الضوئي الزمردي الناعم في الحاوية السوداء الخارجية للترويسة */
   .tc-header {
     position: relative !important;
     overflow: hidden !important;
+    border: none !important;
+    box-shadow: none !important;
     background:
-      radial-gradient(ellipse 52% 65% at 50% 58%, rgba(16, 185, 129, 0.13) 0%, rgba(6, 78, 59, 0.05) 48%, transparent 80%),
-      linear-gradient(180deg, rgba(16, 20, 22, 0.86) 0%, #060809 100%) !important;
+      radial-gradient(ellipse 68% 78% at 50% 48%, rgba(16, 185, 129, 0.15) 0%, rgba(6, 78, 59, 0.06) 52%, transparent 85%),
+      linear-gradient(180deg, #0d1210 0%, #060809 100%) !important;
   }
   .tc-header::before {
     content: "";
     position: absolute;
     left: 50%;
-    top: 76px;
+    top: 72px;
     transform: translateX(-50%);
-    width: 180px;
-    height: 150px;
-    background: radial-gradient(ellipse at top, rgba(52, 211, 153, 0.18) 0%, rgba(16, 185, 129, 0.06) 50%, transparent 82%);
-    filter: blur(16px);
+    width: 240px;
+    height: 175px;
+    background: radial-gradient(ellipse at top, rgba(52, 211, 153, 0.22) 0%, rgba(16, 185, 129, 0.08) 52%, transparent 85%);
+    filter: blur(18px);
     pointer-events: none;
     z-index: 0;
   }
@@ -1033,8 +1027,8 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
         </svg>
       </div>
       <div style="min-width:0;flex:1;">
-        <h1 class="tc-title" style="margin:0;font-size:clamp(18px,4.8vw,22px);font-weight:800;line-height:1.25;color:#F8FAFC !important;text-shadow:0 1px 0 #94A3B8,0 2px 0 #475569,0 4px 10px rgba(0,0,0,0.9);">${isAr ? "DIVA Core — الثقة التشفيرية" : "DIVA Core — Cryptographic Trust"}</h1>
-        <div class="tc-subtitle" style="margin-top:3px;font-size:12px;color:#94A3B8;line-height:1.4;">${isAr ? `تقييم ذاتي مؤتمت بتوقيع <bdi dir="ltr">Ed25519</bdi> (${totalControlsCount} ضابطاً)` : `Automated <bdi dir="ltr">Ed25519</bdi> Self-Assessment (${totalControlsCount} Controls)`}</div>
+        <h1 class="tc-title" style="margin:0;font-size:clamp(16px,4.3vw,21px);font-weight:800;line-height:1.25;color:#F8FAFC !important;text-shadow:0 1px 0 #94A3B8,0 2px 0 #475569,0 4px 10px rgba(0,0,0,0.9);">${isAr ? "DIVA Core — الثقة التشفيرية" : "DIVA Core — Cryptographic Trust"}</h1>
+        <div class="tc-subtitle" style="margin-top:3px;font-size:12px;color:#94A3B8;line-height:1.4;">${isAr ? `تقييم ذاتي مؤتمت بتوقيع <bdi dir="ltr">Ed25519</bdi> (<bdi dir="rtl">${totalControlsCount} ضابطاً</bdi>)` : `<span style="white-space:nowrap;">Automated <bdi dir="ltr">Ed25519</bdi> Self-Assessment (${totalControlsCount} Controls)</span>`}</div>
       </div>
     </div>
     </div>
@@ -1096,7 +1090,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
     <div class="tc-seal-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.08);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span style="color:#CBD5E1;font-size:12px;font-weight:700;white-space:nowrap;">${isAr ? 'الختم الحي (<bdi dir="ltr">SHA-256</bdi>):' : 'Live <bdi dir="ltr">SHA-256</bdi> Seal:'}</span>
+        <span style="color:#CBD5E1;font-size:12px;font-weight:700;white-space:nowrap;">${isAr ? 'الختم الحي (<bdi dir="ltr">SHA-256</bdi>) :' : 'Live <bdi dir="ltr">SHA-256</bdi> Seal:'}</span>
         <button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:28px;padding:0 12px;font-size:11px;background:#090C10;border:1px solid rgba(16,185,129,0.35);color:#6EE7B7;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent=isAr?'تم النسخ ✓':'Copied ✓';setTimeout(()=>this.textContent=isAr?'نسخ SHA-256':'Copy SHA-256',1800)">${isAr ? "نسخ SHA-256" : "Copy SHA-256"}</button>
       </div>
       <div id="liveSealVal" dir="ltr" style="unicode-bidi:isolate;font-family:'JetBrains Mono',monospace;font-size:11px;color:#E2E8F0;word-break:break-all;line-height:1.5;"><span id="sv">${pageSeal}</span></div>
