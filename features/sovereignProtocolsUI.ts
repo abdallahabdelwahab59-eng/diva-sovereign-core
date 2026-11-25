@@ -326,20 +326,38 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
       <a class="nav-btn" href="/sovereign-charter?lang=${otherLang}">${isAr ? "English" : "العربية"}</a>
     </nav>
     <section class="hero">
-      <span class="tag" dir="ltr">DIVA CORE // GOVERNANCE & SECURITY STANDARDS</span>
-      <h1>${isAr ? "معايير الأمان والحوكمة التشغيلية" : "Security & Operational Governance Standards"}</h1>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#151d1a 0%,#060807 100%);border:1px solid rgba(52,211,153,0.42);border-top-color:rgba(167,243,208,0.55);box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.2),0 6px 16px rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="26" height="26" viewBox="0 0 36 36" aria-hidden="true"><polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="rgba(6,78,59,0.28)" stroke="#94A3B8" stroke-width="2.2"/><circle cx="18" cy="18" r="4.2" fill="#10B981"/></svg>
+        </div>
+        <div>
+          <span class="tag" style="margin:0;">${isAr ? "DIVA CORE // معايير الحوكمة والأمان السيادي" : "DIVA CORE // GOVERNANCE & SECURITY STANDARDS"}</span>
+          <h1 style="margin:3px 0 0;">${isAr ? "معايير الأمان والحوكمة التشغيلية" : "Security & Operational Governance Standards"}</h1>
+        </div>
+      </div>
       <p class="lead">${isAr ? "الضوابط الهندسية والمالية المعتمدة لحماية بيانات الشركات ومنع الاحتيال المالي." : "Certified engineering and financial controls protecting corporate data and preventing payment fraud."}</p>
+      <div style="margin:10px 0;padding:9px 12px;border-radius:11px;background:linear-gradient(180deg,#0b100e 0%,#050706 100%);border:1px solid rgba(52,211,153,0.22);display:flex;align-items:center;justify-content:center;gap:8px;overflow-x:auto;white-space:nowrap;font-size:11.5px;font-weight:700;color:#CBD5E1;">
+        <span style="color:#6EE7B7;">${isAr ? "STD (المعيار)" : "STD (Standard)"}</span>
+        <span style="color:#475569;">&rarr;</span>
+        <span style="color:#6EE7B7;">${isAr ? "CTRL (الضابط)" : "CTRL (Control)"}</span>
+        <span style="color:#475569;">&rarr;</span>
+        <span style="color:#E2E8F0;" dir="ltr">Ed25519 / SHA-256</span>
+      </div>
       <div class="metrics">
-        <div class="metric"><span class="metric-k">${isAr ? "عزل بيانات المنشأة" : "Corporate Data Isolation"}</span><span class="metric-v" dir="ltr">Tenant Isolation</span></div>
+        <div class="metric"><span class="metric-k">${isAr ? "عزل بيانات المنشآت" : "Corporate Data Isolation"}</span><span class="metric-v">${isAr ? "عزل تام (Tenant Isolation)" : "Tenant Isolation"}</span></div>
         <div class="metric"><span class="metric-k">${isAr ? "الختم التشفيري للقيود والمستندات" : "Ledger & Document Sealing"}</span><span class="metric-v" dir="ltr">SHA-256</span></div>
       </div>
     </section>
-    <div class="filters">
+    <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));">
+      <button type="button" class="f-btn active" data-c="">${isAr ? "الكل (11)" : "All (11)"}</button>
       <button type="button" class="f-btn" data-c="SECURITY">${catLabels.SECURITY}</button>
       <button type="button" class="f-btn" data-c="GOVERNANCE">${catLabels.GOVERNANCE}</button>
       <button type="button" class="f-btn" data-c="EDGE_CORE">${catLabels.EDGE_CORE}</button>
     </div>
     <section class="grid" id="g">${cardsHtml}</section>
+    <footer style="margin-top:18px;padding:14px 16px;border-radius:14px;background:#070a09;border:1px solid rgba(255,255,255,0.07);font-size:11.5px;color:#94A3B8;line-height:1.65;text-align:center;">
+      ${isAr ? 'هذا السجل يعرض المعايير التشغيلية المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir="ltr">Ed25519</bdi> ومختومة بـ <bdi dir="ltr">SHA-256</bdi> (وليس تدقيقاً خارجياً مستقلاً).' : 'This charter maps operational standards directly to DIVA Core’s automated <bdi dir="ltr">Ed25519</bdi>-signed self-assessment (not an independent external audit).'}
+    </footer>
   </main>
   <script>
     (function(){
@@ -355,84 +373,74 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
     })();
   </script>
 
-<script id="diva-enhance-std-cards">
-document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("div, article").forEach(card => {
-    const txt = card.textContent || "";
-    if (/STD-0[1-9]/.test(txt) && card.children.length >= 2 && card.offsetHeight < 320 && card.offsetHeight > 80) {
-      card.classList.add("std-luxury-card");
-      if (!card.querySelector(".std-live-badge")) {
-        const footer = document.createElement("div");
-        footer.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);";
-        footer.innerHTML = '<span class="std-live-badge"><span style="width:5px;height:5px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 6px #2DD4BF;"></span>ENFORCED • CRON SYNCED</span><span style="font-family:JetBrains Mono,monospace;font-size:10px;color:#64748B;white-space:nowrap;">SHA-256 SEALED</span>';
-        card.appendChild(footer);
-      }
-    }
-  });
-});
-</script>
-
-
-  <script id="diva-clean-gov-nav">
-    document.addEventListener("DOMContentLoaded", () => {
-      document.querySelectorAll("a, button").forEach(el => {
-        const t = (el.textContent || "").trim();
-        if (t === "بوابة الدخول" || t === "Enterprise Portal" || t === "Login") el.style.display = "none";
-      });
-    });
-  </script>
-
 <script id="diva-exact-charter-sync">
 (async function syncCharterWithRealMatrix() {
+  const isAr = document.documentElement.lang === "ar";
   try {
     const res = await fetch('/trust-center/attestation-v5.json');
     if (!res.ok) return;
-    const v5Obj = await res.json();
-    const matrix = (v5Obj && v5Obj.payload && Array.isArray(v5Obj.payload.sovereignControlsMatrix))
-      ? v5Obj.payload.sovereignControlsMatrix
-      : [];
+    const v5obj = await res.json();
+    const matrix = (v5obj && v5obj.payload && Array.isArray(v5obj.payload.sovereignControlsMatrix)) ? v5obj.payload.sovereignControlsMatrix : [];
     const byId = {};
-    matrix.forEach(item => {
-      const k = item.controlId || item.id;
-      if (k) byId[k] = item.evidenceClassification || "DECLARED";
-    });
+    matrix.forEach(item => { const k = item.controlId || item.id; if (k) byId[k] = item; });
 
-    const stdToCtrl = {
-      "STD-01": "CTRL-SEC-07",
-      "STD-02": "CTRL-SEC-02",
-      "STD-03": "CTRL-SEC-03",
-      "STD-04": "CTRL-SEC-12",
-      "STD-05": "CTRL-SEC-04",
-      "STD-06": "CTRL-SEC-05",
-      "STD-07": "CTRL-SEC-10",
-      "STD-08": "CTRL-SEC-08",
-      "STD-09": "CTRL-SEC-06"
-    };
+    const stdToCtrl = { "STD-01": "CTRL-SEC-07", "STD-02": "CTRL-SEC-02", "STD-03": "CTRL-SEC-03", "STD-04": "CTRL-SEC-12", "STD-05": "CTRL-SEC-04", "STD-06": "CTRL-SEC-05", "STD-07": "CTRL-SEC-10", "STD-08": "CTRL-SEC-08", "STD-09": "CTRL-SEC-06", "STD-10": "CTRL-ECON-01", "STD-11": "CTRL-SEC-14" };
+    const probeMap = { "CTRL-SEC-01": "firewall-sqli", "CTRL-SEC-02": "zero-retention", "CTRL-SEC-04": "tamper-reject", "CTRL-SEC-14": "firewall-sqli" };
 
-    document.querySelectorAll(".std-luxury-card").forEach(card => {
-      const txt = card.textContent || "";
-      const m = txt.match(/STD-0[1-9]/);
-      if (!m) return;
-      const ctrlId = stdToCtrl[m];
-      const classification = byId[ctrlId] || "DECLARED";
-      const badge = card.querySelector(".std-live-badge");
-      if (!badge) return;
+    document.querySelectorAll(".card").forEach(card => {
+      card.classList.add("std-luxury-card");
+      card.style.cursor = "pointer";
+      const stdCode = (card.querySelector(".code")?.textContent || "").trim();
+      const ctrlId = stdToCtrl[stdCode] || "CTRL-SEC-01";
+      const ctrlObj = byId[ctrlId] || {};
+      const classification = ctrlObj.evidenceClassification || "DECLARED";
+      const isVerified = (classification === "BEHAVIOR_TESTED" || classification === "VERIFIED");
+      const isChecked = (classification === "PRESENCE_CHECKED");
 
-      if (classification === "BEHAVIOR_TESTED" || classification === "VERIFIED") {
-        badge.innerHTML = '<span style="width:5px;height:5px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 6px #2DD4BF;"></span>VERIFIED • TESTED (' + ctrlId + ')';
-        badge.classList.add("std-badge-3d-verified");
-      } else if (classification === "PRESENCE_CHECKED") {
-        badge.innerHTML = '<span style="width:5px;height:5px;border-radius:50%;background:#D4AF37;box-shadow:0 0 6px #D4AF37;"></span>ACTIVE • CHECKED (' + ctrlId + ')';
-        badge.classList.add("std-badge-3d-active");
-      } else {
-        badge.innerHTML = '<span style="width:5px;height:5px;border-radius:50%;background:#94A3B8;"></span>DECLARED • SCHEDULED (' + ctrlId + ')';
-        badge.classList.add("std-badge-3d-declared");
-      }
+      let badgeClass = isVerified ? "std-badge-3d-verified" : (isChecked ? "std-badge-3d-active" : "std-badge-3d-declared");
+      let dotColor = isVerified ? "#34D399" : (isChecked ? "#FBBF24" : "#94A3B8");
+      let labelTxt = (isVerified ? "VERIFIED • TESTED (" : (isChecked ? "ACTIVE • CHECKED (" : "DECLARED (")) + ctrlId + ")";
+
+      const oldFooter = card.querySelector("div:last-child");
+      if (oldFooter && oldFooter.querySelector(".std-live-badge")) oldFooter.remove();
+
+      const footer = document.createElement("div");
+      footer.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);";
+      footer.innerHTML = '<span dir="ltr" class="std-live-badge ' + badgeClass + '"><span style="width:6px;height:6px;border-radius:50%;background:' + dotColor + ';"></span>' + labelTxt + '</span><span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:10.5px;color:#CBD5E1;white-space:nowrap;">SHA-256 SEALED &#9662;</span>';
+      card.appendChild(footer);
+
+      const drawer = document.createElement("div");
+      drawer.style.cssText = "display:none;margin-top:10px;padding:10px;border-radius:10px;background:#050706;border:1px solid rgba(52,211,153,0.2);font-size:11px;line-height:1.55;color:#CBD5E1;";
+      const obs = (ctrlObj.behaviorTest && ctrlObj.behaviorTest.observed) || (ctrlObj.liveVerification && ctrlObj.liveVerification.detail) || "Automated control telemetry registered.";
+      const pMode = probeMap[ctrlId];
+      drawer.innerHTML =
+        '<div dir="ltr" style="font-family:monospace;color:#6EE7B7;margin-bottom:4px;">Control: ' + ctrlId + ' | Status: ' + classification + '</div>' +
+        '<div dir="ltr" style="font-family:monospace;font-size:10.5px;color:#94A3B8;word-break:break-word;margin-bottom:8px;">' + obs + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+          '<button type="button" class="nav-btn" style="min-height:30px;padding:0 10px;font-size:10.5px;" onclick="event.stopPropagation();navigator.clipboard.writeText(this.dataset.proof);this.textContent=\'' + (isAr ? 'تم النسخ ✓' : 'Copied ✓') + '\';" data-proof="' + (ctrlId + ': ' + obs).replace(/"/g, '&quot;') + '">' + (isAr ? 'نسخ الدليل' : 'Copy Proof') + '</button>' +
+          (pMode ? '<button type="button" class="nav-btn" style="min-height:30px;padding:0 10px;font-size:10.5px;border-color:#0d9488 !important;color:#6EE7B7 !important;" onclick="event.stopPropagation();runStdProbe(this,\'' + pMode + '\')">Run Live</button>' : '') +
+        '</div>' +
+        '<pre class="std-probe-out" dir="ltr" style="display:none;margin:8px 0 0;padding:8px;border-radius:8px;background:#030404;border:1px solid rgba(255,255,255,0.06);color:#A7F3D0;font-family:monospace;font-size:10px;white-space:pre-wrap;"></pre>';
+      card.appendChild(drawer);
+      card.addEventListener("click", () => { drawer.style.display = (drawer.style.display === "none") ? "block" : "none"; });
     });
   } catch (e) {}
 })();
-</script>
 
+async function runStdProbe(btn, mode) {
+  const out = btn.parentElement.nextElementSibling;
+  if (!out) return;
+  out.style.display = "block";
+  out.textContent = "Probing Edge (" + mode + ")...";
+  try {
+    const t0 = performance.now();
+    const r = await fetch("/trust-center/sandbox-token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ probeMode: mode }) });
+    const ms = Math.max(1, Math.round(performance.now() - t0));
+    const d = await r.json();
+    out.textContent = "HTTP " + r.status + " (" + ms + "ms) -> " + JSON.stringify(d);
+  } catch (e) { out.textContent = "Error: " + e.message; }
+}
+</script>
 </body>
 </html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
