@@ -151,7 +151,7 @@ export function renderSwissLoginPage(req: Request): Response {
   </div><div class="nav"><span style="color:#2DD4BF;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;"><span class="live-dot"></span>DIVA CORE // AUTH GATE</span><a href="/login?lang=${isAr ? "en" : "ar"}">${isAr ? "English" : "العربية"}</a></div>
   <div class="sw"><span id="shield-emblem" class="cr" style="font-family:'JetBrains Mono',monospace;font-size:13px;">D</span><span>${isAr ? "عزل سحابي وتشفير متكامل لحماية بيانات المؤسسات" : "ISOLATED TENANT CLOUD • END-TO-END ENCRYPTION"}</span></div>
   <div class="cd"><h1>${isAr ? "تسجيل الدخول للمنشأة" : "Enterprise Sign In"}</h1><p class="sub">${isAr ? "أدخل البريد الإلكتروني وكلمة المرور ورمز المصادقة الثنائية المكون من 6 أرقام." : "Enter your email, password, and 6-digit Google Authenticator code."}</p>
-  <div class="fl"><label><span>${isAr ? "البريد الإلكتروني المؤسسي" : "Email"}</span></label><input id="em" type="email" dir="ltr" placeholder="name@company.com"/></div>
+  <div class="fl"><label><span>${isAr ? "البريد الإلكتروني المؤسسي" : "Email"}</span></label><input id="em" type="email" onblur="checkTenantPolicy()" dir="ltr" placeholder="name@company.com"/></div>
   <div class="fl"><label><span>${isAr ? "كلمة المرور" : "Password"}</span></label><div style="position:relative;"><input id="pw" type="password" dir="ltr" placeholder="••••••••" style="padding-left:14px;padding-right:58px;"/><button type="button" id="pw-toggle-btn" onclick="togglePw()" style="position:absolute;top:50%;right:10px;transform:translateY(-50%);background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.28);border-radius:7px;color:#5EEAD4;letter-spacing:0.2px;cursor:pointer;font-size:10.5px;font-weight:600;padding:3px 8px;font-family:inherit;transition:all .2s;">${isAr ? "إظهار" : "Show"}</button></div></div>
   <div class="fl"><label><span>${isAr ? "رمز المصادقة الثنائية (6 أرقام)" : "Authenticator 6-Digit Code"}</span><span class="tp">TOTP 2FA</span></label><input id="t2" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:20px;letter-spacing:6px"/></div>
   <button class="btn" id="bl" onclick="doLogin()">${isAr ? "دخول آمن إلى مساحة العمل" : "Secure Sign In"}</button><div class="er" id="el"></div>
@@ -175,7 +175,24 @@ export function renderSwissLoginPage(req: Request): Response {
     xhr.send(JSON.stringify(data));
   });
 }
-const isAr=${isAr};async function doLogin(){const e=document.getElementById("el"),b=document.getElementById("bl");e.style.display="none";const body={email:document.getElementById("em").value.trim(),password:document.getElementById("pw").value,totpCode:document.getElementById("t2").value.trim()};b.disabled=true;try{const r=await sendDivaSecurityMail(env, email, "OTP", code); if (false) await fetch("", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"ERR");window.location.href="/?lang=${lang}";}catch(err){
+const isAr=${isAr};
+async function checkTenantPolicy(){
+  const em=(document.getElementById("em")?.value||"").trim();
+  const b=document.getElementById("paid-badge");
+  if(!em||!em.includes("@")||!b)return;
+  try{
+    const r=await fetch("/api/v1/security/tenant-policy?email="+encodeURIComponent(em));
+    const d=await r.json();
+    if(d.isPaidTenant){
+      b.textContent=isAr?"🛡️ حساب مؤسسي مدفوع — محمي إلزامياً بالمصادقة الثنائية (2FA)":"🛡️ Paid Enterprise Account — Protected by Mandatory 2FA";
+      b.style.display="block";
+      const t2=document.getElementById("t2");
+      if(t2){t2.style.border="1px solid rgba(16,185,129,.55)";t2.style.boxShadow="0 0 12px rgba(16,185,129,.2)";}
+    }else{b.style.display="none";}
+  }catch(_){}
+}
+
+async function doLogin(){const e=document.getElementById("el"),b=document.getElementById("bl");e.style.display="none";const body={email:document.getElementById("em").value.trim(),password:document.getElementById("pw").value,totpCode:document.getElementById("t2").value.trim()};b.disabled=true;try{const r=await sendDivaSecurityMail(env, email, "OTP", code); if (false) await fetch("", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"ERR");window.location.href="/?lang=${lang}";}catch(err){
     const sh=document.getElementById("shield-emblem");
     if(sh){sh.style.background="linear-gradient(135deg,#EF4444,#B91C1C)";sh.style.color="#FFF";sh.style.boxShadow="0 0 14px rgba(239,68,68,0.5)";}
     const targets=err.message==="INVALID_2FA_CODE"?["t2"]:["em","pw","t2"]; e.textContent=err.message==="INVALID_2FA_CODE"?(isAr?"رمز المصادقة الثنائية (6 أرقام) غير صحيح — افتح تطبيق المصادقة على هاتفك.":"Invalid 6-digit 2FA code from your authenticator app."):(isAr?"تأكد من البريد وكلمة المرور ورمز المصادقة (6 أرقام).":"Verify email, password, and 6-digit 2FA code."); e.style.display="block";
