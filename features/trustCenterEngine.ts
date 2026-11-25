@@ -969,10 +969,16 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
       <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "نطاق العزل" : "Isolation Scope"}</span><bdi style="color:#F8FAFC;font-size:11.5px;">${isAr ? "معزول بالكامل (Prod / Sandbox)" : "Strictly Isolated (Prod / Sandbox)"}</bdi></div>
     </div>
 
-    <div style="font-size:11.5px;color:#94A3B8;margin-bottom:12px;line-height:1.65;">
-      ${isAr
-        ? `<div><b>النطاق والضمان التشفيري:</b> تقييم ذاتي مؤتمت موقّع رقمياً بـ <bdi dir="ltr">Ed25519</bdi> ومختوم ببصمة <bdi dir="ltr">SHA-256</bdi> (وليس تدقيقاً خارجياً مستقلاً).</div><div style="margin-top:4px;color:#CBD5E1;"><b>سُلم الإثبات:</b> <bdi dir="ltr">VERIFIED</bdi> (اختبار سلوكي حي) &larr; <bdi dir="ltr">ACTIVE</bdi> (تحقق البنية) &larr; <bdi dir="ltr">DECLARED</bdi> (معلن).</div>`
-        : `<div><b>Scope &amp; Cryptographic Assurance:</b> Automated self-assessment signed with <bdi dir="ltr">Ed25519</bdi> and sealed with <bdi dir="ltr">SHA-256</bdi> (not an independent external audit).</div><div style="margin-top:4px;color:#CBD5E1;"><b>Evidence Ladder:</b> <bdi dir="ltr">VERIFIED</bdi> (live behavioral test) &rarr; <bdi dir="ltr">ACTIVE</bdi> (infrastructure checked) &rarr; <bdi dir="ltr">DECLARED</bdi> (declared).</div>`}
+    <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;padding:12px;border-radius:10px;background:#060809;border:1px solid rgba(255,255,255,0.07);font-size:12px;line-height:1.6;">
+      <div style="display:flex;flex-direction:column;gap:3px;">
+        <span style="color:#64748B;font-size:11px;">${isAr ? "النطاق والضمان التشفيري" : "Scope & Cryptographic Assurance"}</span>
+        <div style="color:#F8FAFC;text-align:${isAr ? 'left' : 'right'};">${isAr ? 'تقييم ذاتي مؤتمت موقّع رقمياً بـ <bdi dir="ltr">Ed25519</bdi> ومختوم ببصمة <bdi dir="ltr">SHA-256</bdi> (وليس تدقيقاً خارجياً مستقلاً).' : 'Automated self-assessment signed with <bdi dir="ltr">Ed25519</bdi> and sealed with <bdi dir="ltr">SHA-256</bdi> (not an independent external audit).'}</div>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
+      <div style="display:flex;flex-direction:column;gap:3px;">
+        <span style="color:#64748B;font-size:11px;">${isAr ? "سُلم الإثبات" : "Evidence Ladder"}</span>
+        <div style="color:#E2E8F0;text-align:${isAr ? 'left' : 'right'};">${isAr ? '<bdi dir="ltr">VERIFIED</bdi> (اختبار سلوكي حي) &larr; <bdi dir="ltr">ACTIVE</bdi> (تحقق البنية) &larr; <bdi dir="ltr">DECLARED</bdi> (معلن).' : '<bdi dir="ltr">VERIFIED</bdi> (live behavioral test) &rarr; <bdi dir="ltr">ACTIVE</bdi> (infrastructure checked) &rarr; <bdi dir="ltr">DECLARED</bdi> (declared).'}</div>
+      </div>
     </div>
 
     <div class="tc-seal-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.08);">
