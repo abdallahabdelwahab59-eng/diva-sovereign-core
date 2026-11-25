@@ -971,8 +971,8 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
     <div style="font-size:11.5px;color:#94A3B8;margin-bottom:12px;line-height:1.65;">
       ${isAr
-        ? "تنويه: هذا التقييم ذاتي مؤتمت مدعوم بتوقيع Ed25519 وختم SHA-256، وليس شهادة تدقيق خارجي مستقل. • المستويات: VERIFIED (اختبار سلوكي حي) | ACTIVE (تحقق وجود البنية) | DECLARED (معلن)."
-        : "Disclaimer: Automated self-assessment backed by Ed25519 signature & SHA-256 hash, not an independent third-party audit. • Levels: VERIFIED (live behavioral test) | ACTIVE (presence checked) | DECLARED."}
+        ? `<div><b>النطاق والضمان التشفيري:</b> تقييم ذاتي مؤتمت موقّع رقمياً بـ <bdi dir="ltr">Ed25519</bdi> ومختوم ببصمة <bdi dir="ltr">SHA-256</bdi> (وليس تدقيقاً خارجياً مستقلاً).</div><div style="margin-top:4px;color:#CBD5E1;"><b>سُلم الإثبات:</b> <bdi dir="ltr">VERIFIED</bdi> (اختبار سلوكي حي) &larr; <bdi dir="ltr">ACTIVE</bdi> (تحقق البنية) &larr; <bdi dir="ltr">DECLARED</bdi> (معلن).</div>`
+        : `<div><b>Scope &amp; Cryptographic Assurance:</b> Automated self-assessment signed with <bdi dir="ltr">Ed25519</bdi> and sealed with <bdi dir="ltr">SHA-256</bdi> (not an independent external audit).</div><div style="margin-top:4px;color:#CBD5E1;"><b>Evidence Ladder:</b> <bdi dir="ltr">VERIFIED</bdi> (live behavioral test) &rarr; <bdi dir="ltr">ACTIVE</bdi> (infrastructure checked) &rarr; <bdi dir="ltr">DECLARED</bdi> (declared).</div>`}
     </div>
 
     <div class="tc-seal-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.08);">
@@ -984,7 +984,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     </div>
 
     <div class="tc-verify-row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <input id="vi" class="tc-verify-input" dir="ltr" style="flex:1;min-width:200px;color:#F8FAFC;font-size:12px;padding:0 12px;" placeholder="${isAr ? "الصق بصمة SHA-256 للتحقق الفوري..." : "Paste SHA-256 Seal to verify integrity..."}">
+      <input id="vi" class="tc-verify-input" dir="${isAr ? 'rtl' : 'ltr'}" style="flex:1;min-width:200px;color:#F8FAFC;font-size:12px;padding:0 12px;unicode-bidi:plaintext;" placeholder="${isAr ? "الصق بصمة SHA-256 للتحقق الفوري..." : "Paste SHA-256 Seal to verify integrity..."}">
       <button onclick="vs()" class="tc-verify-btn" style="padding:0 16px;background:#090C10;border:1px solid rgba(16,185,129,0.45);color:#6EE7B7;font-size:12px;cursor:pointer;">${isAr ? "تحقق من الختم" : "Verify Seal"}</button>
       <span id="vr" style="font-size:12px;"></span>
     </div>
