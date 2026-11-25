@@ -111,12 +111,12 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
     const it = liveById[id] || {};
     const lvl = it.liveVerification?.level || it.level || (it.evidenceClassification === "VERIFIED" ? "BEHAVIOR_TESTED" : "DECLARED");
     if (lvl === "BEHAVIOR_TESTED") {
-      return '<span style="background:#27272A;color:#FAFAFA;border:1px solid #52525B;font-weight:700;padding:3px 9px;border-radius:6px;font-size:10px;letter-spacing:0.04em;">VERIFIED • TESTED</span>';
+      return '<span style="background:rgba(255,255,255,0.08);color:#FAFAFA;border:1px solid #52525B;font-weight:700;padding:3px 9px;border-radius:6px;font-size:10px;letter-spacing:0.04em;">VERIFIED • TESTED</span>';
     }
     if (lvl === "PRESENCE_CHECKED") {
-      return '<span style="background:#18181B;color:#A1A1AA;border:1px solid #27272A;font-weight:600;padding:3px 9px;border-radius:6px;font-size:10px;letter-spacing:0.04em;">ACTIVE • CHECKED</span>';
+      return '<span style="background:#090C10;color:#A1A1AA;border:1px solid rgba(255,255,255,0.08);font-weight:600;padding:3px 9px;border-radius:6px;font-size:10px;letter-spacing:0.04em;">ACTIVE • CHECKED</span>';
     }
-    return '<span style="background:#121215;color:#71717A;border:1px solid #27272A;font-weight:600;padding:3px 9px;border-radius:6px;font-size:10px;letter-spacing:0.04em;">DECLARED</span>';
+    return '<span style="background:#06080A;color:#71717A;border:1px solid rgba(255,255,255,0.08);font-weight:600;padding:3px 9px;border-radius:6px;font-size:10px;letter-spacing:0.04em;">DECLARED</span>';
   };
   const isArLang = isAr;
   const cards = controls.map((c: any) => {
@@ -128,7 +128,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
     const descText = isAr ? escHtml(c.ar) : escHtml(c.en);
     return `<div class="cc" data-s="${escHtml(c.sec)}" style="background:linear-gradient(165deg, #1d2028 0%, #111318 100%);border:1px solid rgba(255,255,255,0.15);border-top:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:18px;margin-bottom:14px;box-sizing:border-box;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.55);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-        <span style="font-family:monospace;font-weight:700;font-size:12px;color:#FAFAFA;background:#18181B;border:1px solid #27272A;padding:3px 9px;border-radius:6px;">${escHtml(c.id)}</span>
+        <span style="font-family:monospace;font-weight:700;font-size:12px;color:#FAFAFA;background:#090C10;border:1px solid rgba(255,255,255,0.08);padding:3px 9px;border-radius:6px;">${escHtml(c.id)}</span>
         ${renderLiveBadge(c.id)}
       </div>
       <div style="font-size:11px;color:#A1A1AA;margin-bottom:4px;">${escHtml(c.s)}</div>
@@ -144,10 +144,10 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
   const initialLang = isAr ? "ar" : "en";
   const html = `<!DOCTYPE html><html lang="${initialLang}" dir="${initialLang === "en" ? "ltr" : "rtl"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DIVA Sovereign Trust Center</title><style>
     :root {
-      --bg-canvas: #09090B;
-      --bg-surface: #121215;
-      --bg-elevated: #18181B;
-      --border-subtle: #27272A;
+      --bg-canvas: #050709;
+      --bg-surface: #06080A;
+      --bg-elevated: #090C10;
+      --border-subtle: rgba(255,255,255,0.08);
       --border-strong: #333845;
       --text-primary: #FAFAFA;
       --text-secondary: #A1A1AA;
@@ -226,7 +226,7 @@ body {
     }
     .tc-btn-primary {
   background: #FAFAFA;
-  color: #09090B;
+  color: #050709;
   border: 1px solid #FAFAFA;
   font-weight: 700;
 }
@@ -240,7 +240,7 @@ body {
     }
     .tc-btn-secondary:hover {
       border-color: rgba(148, 163, 184, 0.32);
-      background: #27272A;
+      background: rgba(255,255,255,0.08);
     }
     .sb {
       background: var(--bg-elevated);
@@ -383,7 +383,7 @@ body {
       margin: 6px 0 5px !important;
     }
     div.cc p {
-      color: #27272A !important;
+      color: rgba(255,255,255,0.08) !important;
       font-size: 12.5px !important;
       line-height: 1.55 !important;
       margin: 0 0 6px !important;
@@ -443,7 +443,7 @@ pre, code, .tc-sandbox-out, .tc-sandbox-out pre {
   opacity: 1 !important;
 }
 
-a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !important; background: #18181B !important; border: 1px solid #27272A !important; display: inline-flex; align-items: center; justify-content: center; }
+a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !important; background: #090C10 !important; border: 1px solid rgba(255,255,255,0.08) !important; display: inline-flex; align-items: center; justify-content: center; }
 </style>
 <style id="diva-trust-obsidian-glass">
   html, body {
@@ -687,7 +687,35 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     color: #6EE7B7 !important;
   }
 </style>
-</head><body><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;"><a href="/?lang=${initialLang}" style="padding:6px 12px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#E2E8F0;text-decoration:none;font-size:12px;font-weight:600;">${isAr ? "البوابة الرئيسية" : "Main Portal"}</a><div id="tcLangSwitch" style="display:flex;gap:6px;margin-bottom:12px;"><button type="button" data-lang="ar" style="padding:6px 12px;border-radius:6px;border:1px solid #A1A1AA;background:#18181B;color:#27272A;font-size:12px;font-weight:700;cursor:pointer;">عربي</button><button type="button" data-lang="en" style="padding:6px 12px;border-radius:6px;border:1px solid #A1A1AA;background:#121215;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">English</button></div></div><div class="tc-shell"><div class="tc-header"><div class="tc-brand"><svg width="40" height="40" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="9" fill="#18181B" stroke="rgba(56,189,248,0.35)" stroke-width="1.2"/><polygon points="21,8 32,14.5 32,27.5 21,34 10,27.5 10,14.5" fill="none" stroke="#E4E4E7" stroke-width="2"/><circle cx="21" cy="21" r="3.5" fill="#E4E4E7"/></svg><div><h1 class="tc-title">${isAr ? "DIVA Core — مركز الثقة السيادي" : "DIVA Core — Trust Center"}</h1><div class="tc-subtitle">${isAr ? "مركز الثقة والسيادة الرقمية • التقييم الذاتي المؤتمت (${totalControlsCount} ضابطاً)" : "Automated Self-Assessment & Cryptographic Attestation (${totalControlsCount} Controls)"}</div></div></div><div class="tc-actions"><button id="cpBtn" onclick="cpAll()" class="tc-btn tc-btn-primary">${isAr ? "نسخ شهادة V5 الموقعة (Ed25519)" : "Copy Full V5 Ed25519 Attestation"}</button><button type="button" class="tc-btn tc-btn-secondary" style="background:#18181B;color:#FAFAFA;border:1px solid #27272A;" onclick="window.location.assign('/trust-center/attestation-v5.json')">${isAr ? "ملف JSON الخام (V5)" : "Raw JSON V5"}</button><button type="button" class="tc-btn tc-btn-secondary" style="background:#18181B;color:#FAFAFA;border:1px solid #27272A;" onclick="window.location.assign('/trust-center/public-key.json')">${isAr ? "المفتاح العام (Public Key)" : "Public Key"}</button><button type="button" class="tc-btn tc-btn-secondary" style="background:#18181B;color:#FAFAFA;border:1px solid #27272A;" onclick="window.location.assign('/sovereign-charter?lang=' + (document.documentElement.lang || 'ar'))">${isAr ? "معايير الأمان والحوكمة (STD-01..09)" : "Governance Standards (STD-01..09)"}</button></div></div></div></div><div id="artModal" style="display:none;margin-top:12px;background:#09090B;border:1px solid #3F3F46;border-radius:10px;padding:12px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong id="artTitle" style="font-size:12px;color:#FAFAFA;"></strong><div style="display:flex;gap:6px;"><button type="button" class="tc-btn tc-btn-secondary" style="height:26px;padding:0 10px;font-size:11px;" onclick="navigator.clipboard.writeText(document.getElementById('artPre').textContent);this.textContent='Copied ✓'">Copy</button><button type="button" class="tc-btn tc-btn-secondary" style="height:26px;padding:0 10px;font-size:11px;" onclick="document.getElementById('artModal').style.display='none'">✕</button></div></div><pre id="artPre" style="margin:0;font-size:11px;color:#D4D4D8;max-height:240px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;"></pre></div><div class="tc-status-panel"><div class="tc-status-top"><div>Posture: <span class="tc-badge-ok">Ed25519-signed &bull; ${verifiedControlsCount} tested &bull; ${presenceCheckedCount} presence-checked &bull; ${declaredControlsCount} declared (of ${totalControlsCount}). Automated self-assessment, not an independent audit.</span></div><div class="tc-meta">UTC: <b>${pageUtc}</b></div></div><div class="tc-seal-box"><button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:28px;padding:0 10px;font-size:11px;margin-inline-end:8px;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy SHA-256',1800)">Copy SHA-256</button>Live SHA-256 Seal: <span id="liveSealVal"> <span id="sv">${pageSeal}</span></div><div class="tc-verify-row"><input id="vi" class="tc-verify-input" placeholder="Paste SHA-256 Seal to verify..."><button onclick="vs()" class="tc-verify-btn">Verify Seal</button><span id="vr" style="font-size:12px;"></span></div></div><div class="tc-sandbox-panel"><h2 class="tc-sandbox-title">${isAr ? "بيئة اختبار معزولة على الحافة ومتحقق الإعدام الفوري" : "Live Isolated Edge Sandbox & Proof-of-Shredding Verifier"}</h2><p class="tc-sandbox-desc">${isAr ? "إصدار رمز مؤقت لمدة 60 دقيقة (1 لكل IP في الساعة) لاختبار منع الاحتفاظ بالبيانات وحظر الحقن وفق RFC 7807." : "Generate a 60-min ephemeral token (1/IP/hr) to test Zero-Retention & RFC 7807 injection blocking."}</p><button id="gb" onclick="gs()" class="tc-btn tc-btn-primary">${isAr ? "إصدار رمز ساندبوكس مؤقت (60 دقيقة)" : "Generate Live 60-Min Sandbox Token"}</button><div id="so" class="tc-sandbox-out"></div></div><div style="margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span id="tcSectorLabel" style="font-size:12px;font-weight:700;color:#A1A1AA;">${isAr ? "القطاع:" : "Sector:"}</span><button class="sb on" onclick="fs('all',this)">All (${totalControlsCount})</button><button class="sb" onclick="fs('fintech',this)">FinTech</button><button class="sb" onclick="fs('health',this)">Healthcare</button><button class="sb" onclick="fs('gov',this)">Government</button><button class="sb" onclick="fs('saas',this)">AI & SaaS</button></div><div>${cards}</div></div><script>function fs(s,b){document.querySelectorAll(".sb").forEach(function(x){x.classList.remove("on");});b.classList.add("on");document.querySelectorAll(".cc").forEach(function(c){c.style.display=(s==="all"||c.dataset.s.indexOf(s)!==-1)?"block":"none";});}function vs(){var v=document.getElementById("vi").value.trim().toUpperCase(),a=document.getElementById("sv").innerText.trim(),r=document.getElementById("vr");if(!v){r.innerHTML="<b style=color:#fbbf24>Paste seal first</b>";return;}r.innerHTML=v===a?"<b style=color:#E2E8F0>AUTHENTIC</b>":"<b style=color:#f87171>MISMATCH</b>";}async function showArtifact(u, title){var m=document.getElementById("artModal"),p=document.getElementById("artPre"),t=document.getElementById("artTitle");if(!m||!p)return;t.textContent=title;p.textContent="Loading...";m.style.display="block";try{var r=await fetch(u);var txt=await r.text();p.textContent=txt;}catch(e){p.textContent="Error: "+e.message;}}
+
+<link rel="preconnect" href="https://googleapis.com">
+<link href="https://googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style id="diva-obsidian-modern">
+  body, button, input, a {
+    font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif !important;
+    letter-spacing: 0 !important;
+  }
+  code, pre, #sv, #liveSealVal, .tc-badge-id {
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+  .tc-header, .tc-status-panel, .tc-sandbox-panel {
+    background: #070A0D !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 14px !important;
+  }
+  .tc-btn, .tc-verify-btn {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    height: 40px !important;
+  }
+  .tc-verify-input {
+    background: #050709 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 10px !important;
+    height: 40px !important;
+  }
+</style>
+</head><body><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;"><a href="/?lang=${initialLang}" style="padding:6px 12px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#E2E8F0;text-decoration:none;font-size:12px;font-weight:600;">${isAr ? "البوابة الرئيسية" : "Main Portal"}</a><div id="tcLangSwitch" style="display:flex;gap:6px;margin-bottom:12px;"><button type="button" data-lang="ar" style="padding:6px 12px;border-radius:6px;border:1px solid #A1A1AA;background:#090C10;color:rgba(255,255,255,0.08);font-size:12px;font-weight:700;cursor:pointer;">عربي</button><button type="button" data-lang="en" style="padding:6px 12px;border-radius:6px;border:1px solid #A1A1AA;background:#06080A;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">English</button></div></div><div class="tc-shell"><div class="tc-header"><div class="tc-brand"><svg width="40" height="40" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="9" fill="#090C10" stroke="rgba(56,189,248,0.35)" stroke-width="1.2"/><polygon points="21,8 32,14.5 32,27.5 21,34 10,27.5 10,14.5" fill="none" stroke="#E4E4E7" stroke-width="2"/><circle cx="21" cy="21" r="3.5" fill="#E4E4E7"/></svg><div><h1 class="tc-title">${isAr ? "DIVA Core — مركز الثقة السيادي" : "DIVA Core — Trust Center"}</h1><div class="tc-subtitle">${isAr ? "مركز الثقة والسيادة الرقمية • التقييم الذاتي المؤتمت (${totalControlsCount} ضابطاً)" : "Automated Self-Assessment & Cryptographic Attestation (${totalControlsCount} Controls)"}</div></div></div><div class="tc-actions"><button id="cpBtn" onclick="cpAll()" class="tc-btn tc-btn-primary">${isAr ? "نسخ شهادة V5 الموقعة (Ed25519)" : "Copy Full V5 Ed25519 Attestation"}</button><button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/attestation-v5.json')">${isAr ? "ملف JSON الخام (V5)" : "Raw JSON V5"}</button><button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/public-key.json')">${isAr ? "المفتاح العام (Public Key)" : "Public Key"}</button><button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/sovereign-charter?lang=' + (document.documentElement.lang || 'ar'))">${isAr ? "معايير الأمان والحوكمة (STD-01..09)" : "Governance Standards (STD-01..09)"}</button></div></div></div></div><div id="artModal" style="display:none;margin-top:12px;background:#050709;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong id="artTitle" style="font-size:12px;color:#FAFAFA;"></strong><div style="display:flex;gap:6px;"><button type="button" class="tc-btn tc-btn-secondary" style="height:26px;padding:0 10px;font-size:11px;" onclick="navigator.clipboard.writeText(document.getElementById('artPre').textContent);this.textContent='Copied ✓'">Copy</button><button type="button" class="tc-btn tc-btn-secondary" style="height:26px;padding:0 10px;font-size:11px;" onclick="document.getElementById('artModal').style.display='none'">✕</button></div></div><pre id="artPre" style="margin:0;font-size:11px;color:#D4D4D8;max-height:240px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;"></pre></div><div class="tc-status-panel"><div class="tc-status-top"><div>Posture: <span class="tc-badge-ok">Ed25519-signed &bull; ${verifiedControlsCount} tested &bull; ${presenceCheckedCount} presence-checked &bull; ${declaredControlsCount} declared (of ${totalControlsCount}). Automated self-assessment, not an independent audit.</span></div><div class="tc-meta">UTC: <b>${pageUtc}</b></div></div><div class="tc-seal-box"><button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:28px;padding:0 10px;font-size:11px;margin-inline-end:8px;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy SHA-256',1800)">Copy SHA-256</button>Live SHA-256 Seal: <span id="liveSealVal"> <span id="sv">${pageSeal}</span></div><div class="tc-verify-row"><input id="vi" class="tc-verify-input" placeholder="Paste SHA-256 Seal to verify..."><button onclick="vs()" class="tc-verify-btn">Verify Seal</button><span id="vr" style="font-size:12px;"></span></div></div><div class="tc-sandbox-panel"><h2 class="tc-sandbox-title">${isAr ? "بيئة اختبار معزولة على الحافة ومتحقق الإعدام الفوري" : "Live Isolated Edge Sandbox & Proof-of-Shredding Verifier"}</h2><p class="tc-sandbox-desc">${isAr ? "إصدار رمز مؤقت لمدة 60 دقيقة (1 لكل IP في الساعة) لاختبار منع الاحتفاظ بالبيانات وحظر الحقن وفق RFC 7807." : "Generate a 60-min ephemeral token (1/IP/hr) to test Zero-Retention & RFC 7807 injection blocking."}</p><button id="gb" onclick="gs()" class="tc-btn tc-btn-primary">${isAr ? "إصدار رمز ساندبوكس مؤقت (60 دقيقة)" : "Generate Live 60-Min Sandbox Token"}</button><div id="so" class="tc-sandbox-out"></div></div><div style="margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span id="tcSectorLabel" style="font-size:12px;font-weight:700;color:#A1A1AA;">${isAr ? "القطاع:" : "Sector:"}</span><button class="sb on" onclick="fs('all',this)">All (${totalControlsCount})</button><button class="sb" onclick="fs('fintech',this)">FinTech</button><button class="sb" onclick="fs('health',this)">Healthcare</button><button class="sb" onclick="fs('gov',this)">Government</button><button class="sb" onclick="fs('saas',this)">AI & SaaS</button></div><div>${cards}</div></div><script>function fs(s,b){document.querySelectorAll(".sb").forEach(function(x){x.classList.remove("on");});b.classList.add("on");document.querySelectorAll(".cc").forEach(function(c){c.style.display=(s==="all"||c.dataset.s.indexOf(s)!==-1)?"block":"none";});}function vs(){var v=document.getElementById("vi").value.trim().toUpperCase(),a=document.getElementById("sv").innerText.trim(),r=document.getElementById("vr");if(!v){r.innerHTML="<b style=color:#fbbf24>Paste seal first</b>";return;}r.innerHTML=v===a?"<b style=color:#E2E8F0>AUTHENTIC</b>":"<b style=color:#f87171>MISMATCH</b>";}async function showArtifact(u, title){var m=document.getElementById("artModal"),p=document.getElementById("artPre"),t=document.getElementById("artTitle");if(!m||!p)return;t.textContent=title;p.textContent="Loading...";m.style.display="block";try{var r=await fetch(u);var txt=await r.text();p.textContent=txt;}catch(e){p.textContent="Error: "+e.message;}}
 function cpAll(){
   var b=document.getElementById("cpBtn");
   var ta=document.getElementById("rawV4Payload");
@@ -713,7 +741,7 @@ async function gs(){var b=document.getElementById("gb"),o=document.getElementByI
   document.querySelectorAll("#tcLangSwitch button[data-lang]").forEach(function(b){
     var target=b.getAttribute("data-lang");
     var isCurrent=(target==="${initialLang}");
-    b.style.background=isCurrent?"#52525B":"#121215";
+    b.style.background=isCurrent?"#52525B":"#06080A";
     b.style.color=isCurrent?"#ffffff":"#94a3b8";
     b.style.borderColor=isCurrent?"#E4E4E7":"#A1A1AA";
     b.addEventListener("click",function(){goLang(target);});
