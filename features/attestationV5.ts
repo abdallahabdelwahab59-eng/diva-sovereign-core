@@ -259,7 +259,8 @@ const CONTROL_SPECS: Record<string, {
 
 export async function generateSignedV5Attestation(request: Request, env: any): Promise<Response> {
   const url = new URL(request.url);
-  const now = new Date();
+  const canonicalMs = Math.floor(Date.now() / 3600000) * 3600000;
+  const now = new Date(canonicalMs);
   const issuedAt = now.toISOString();
   const expiresAt = new Date(now.getTime() + 86400000).toISOString();
   const isSandbox = url.hostname.includes("sandbox") || url.hostname.includes("workers.dev");
