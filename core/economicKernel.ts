@@ -151,4 +151,44 @@ export class SovereignEconomicKernel {
     const remaining = row ? Math.max(0, Number(row.quota_limit) - Number(row.quota_used)) : 0;
     return { allowed: Boolean(res?.meta?.changes && res.meta.changes > 0), remaining };
   }
+
+  static async submitWireTransfer(env: any, data: { tenantId: string; productCode: string; planTier: "PRO" | "ENTERPRISE" | "SOVEREIGN"; amountCents: number; currency?: string; bankReference: string; senderBankName?: string }): Promise<{ ok: boolean; wireId: string; status: string }> {
+    if (!env?.DB) throw new Error("ECONOMIC_CORE_DB_UNAVAILABLE");
+    const tenantId = String(data.tenantId || "").trim();
+    const bankRef = String(data.bankReference || "").trim();
+    if (!tenantId || !bankRef) throw new Error("MISSING_TENANT_OR_BANK_REF");
+
+    const wireId = "WIRE-" + new Date().getFullYear() + "-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+    const now = Math.floor(Date.now() / 1000);
+    await env.DB.prepare(
+      "INSERT INTO diva_wire_transfers (wire_id, tenant_id, product_code, plan_tier, amount_cents, currency, bank_reference, sender_bank_name, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING_WIRE', ?)"
+    ).bind(wireId, tenantId, String(data.productCode || "CORE_SUITE").toUpperCase(), data.planTier || "ENTERPRISE", Math.max(0, Math.round(Number(data.amountCents || 0))), String(data.currency || "USD").toUpperCase(), bankRef, String(data.senderBankName || ""), now).run();
+
+    return { ok: true, wireId, status: "PENDING_WIRE" };
+  }
+
+  static async approveWireTransfer(env: any, wireId: string, approvedBy = "TREASURY_ADMIN"): Promise<any> {
+    if (!env?.DB) throw new Error("ECONOMIC_CORE_DB_UNAVAILABLE");
+    const row: any = await env.DB.prepare("SELECT * FROM diva_wire_transfers WHERE wire_id = ?").bind(wireId).first();
+    if (!row) throw new Error("WIRE_NOT_FOUND");
+    if (row.status === "PAID") return { ok: true, replay: true, wireId, status: "PAID" };
+
+    const now = Math.floor(Date.now() / 1000);
+    const activation = await this.processBillingEvent(env, {
+      idempotencyKey: "wire_settlement_" + wireId,
+      provider: "bank_wire",
+      tenantId: String(row.tenant_id),
+      productCode: String(row.product_code),
+      planTier: row.plan_tier,
+      eventType: "ACTIVATED",
+      amountCents: Number(row.amount_cents),
+      currency: String(row.currency),
+      externalRef: wireId + "|" + row.bank_reference
+    });
+
+    await env.DB.prepare("UPDATE diva_wire_transfers SET status = 'PAID', approved_by = ?, approved_at = ? WHERE wire_id = ?")
+      .bind(approvedBy, now, wireId).run();
+
+    return { ok: true, wireId, status: "PAID", ledgerEntryId: activation.entryId };
+  }
 }

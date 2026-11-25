@@ -1,3 +1,4 @@
+import { SovereignEconomicKernel } from "./core/economicKernel";
 import { renderPublicGatewayPage } from './features/publicGatewayUI';
 import { renderSwissLoginPage, handleSwissLoginApi } from './features/swissLoginUI';
 import { renderSwissOnboardingPage, handleOnboardingApi, renderExternalGatewayPage } from './features/swissOnboardingUI';
@@ -240,6 +241,56 @@ const app = {
       return new Response(null, { status: 302, headers: h });
     }
     // LINE_01: IDENTITY & AUTH PRODUCTION LINE (ISOLATED)
+    
+    if (pathname === "/api/v1/billing/webhook" && request.method === "POST") {
+      try {
+        const mode = String(env?.BILLING_MODE || "SANDBOX").toUpperCase();
+        const authSig = request.headers.get("x-diva-billing-secret") || "";
+        if (mode === "LIVE" && (!env?.BILLING_WEBHOOK_SECRET || authSig !== String(env.BILLING_WEBHOOK_SECRET))) {
+          return new Response(JSON.stringify({ ok: false, error: "UNAUTHORIZED_BILLING_SIGNATURE" }), { status: 401, headers: { "Content-Type": "application/json" } });
+        }
+        const payload = await request.json() as any;
+        const result = await SovereignEconomicKernel.processBillingEvent(env, payload);
+        return new Response(JSON.stringify(result), { status: 200, headers: { "Content-Type": "application/json" } });
+      } catch (e: any) {
+        return new Response(JSON.stringify({ ok: false, error: e?.message || "BILLING_CORE_ERROR" }), { status: 400, headers: { "Content-Type": "application/json" } });
+      }
+    }
+
+    if (pathname === "/api/v1/billing/wire-request" && request.method === "POST") {
+      try {
+        const body = await request.json() as any;
+        const result = await SovereignEconomicKernel.submitWireTransfer(env, body);
+        return new Response(JSON.stringify(result), { status: 200, headers: { "Content-Type": "application/json" } });
+      } catch (e: any) {
+        return new Response(JSON.stringify({ ok: false, error: e?.message || "WIRE_REQUEST_ERROR" }), { status: 400, headers: { "Content-Type": "application/json" } });
+      }
+    }
+
+    if (pathname === "/api/v1/billing/wire-approve" && request.method === "POST") {
+      try {
+        const mode = String(env?.BILLING_MODE || "SANDBOX").toUpperCase();
+        const authSig = request.headers.get("x-diva-billing-secret") || "";
+        if (mode === "LIVE" && (!env?.BILLING_WEBHOOK_SECRET || authSig !== String(env.BILLING_WEBHOOK_SECRET))) {
+          return new Response(JSON.stringify({ ok: false, error: "UNAUTHORIZED_TREASURY_APPROVAL" }), { status: 401, headers: { "Content-Type": "application/json" } });
+        }
+        const body = await request.json() as any;
+        const result = await SovereignEconomicKernel.approveWireTransfer(env, String(body.wireId || ""), String(body.approvedBy || "TREASURY_ADMIN"));
+        return new Response(JSON.stringify(result), { status: 200, headers: { "Content-Type": "application/json" } });
+      } catch (e: any) {
+        return new Response(JSON.stringify({ ok: false, error: e?.message || "WIRE_APPROVE_ERROR" }), { status: 400, headers: { "Content-Type": "application/json" } });
+      }
+    }
+
+    if (pathname === "/api/v1/security/tenant-policy" && request.method === "GET") {
+      const email = String(url.searchParams.get("email") || "").trim().toLowerCase();
+      if (!email) return new Response(JSON.stringify({ isPaidTenant: false, requiresStrict2FA: false }), { status: 200, headers: { "Content-Type": "application/json" } });
+      const acc: any = await env.DB.prepare("SELECT tenant_id FROM diva_enterprise_accounts WHERE email = ?").bind(email).first();
+      if (!acc?.tenant_id) return new Response(JSON.stringify({ isPaidTenant: false, requiresStrict2FA: false }), { status: 200, headers: { "Content-Type": "application/json" } });
+      const policy = await SovereignEconomicKernel.evaluateTenantSecurityPolicy(env, String(acc.tenant_id));
+      return new Response(JSON.stringify(policy), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+
     if (pathname === "/signup") return enforceRadarEgress(request, renderSwissOnboardingPage(request));
     if (pathname === "/login") return enforceRadarEgress(request, renderSwissLoginPage(request));
     if (pathname.startsWith("/api/onboarding/")) {
