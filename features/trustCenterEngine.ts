@@ -1184,11 +1184,6 @@ function vs(){
     ?'<b style="color:#6EE7B7">'+(ar?"✓ الختم متطابق وسليم (AUTHENTIC)":"✓ AUTHENTIC")+'</b>'
     :'<b style="color:#f87171">'+(ar?"✕ الختم غير متطابق (MISMATCH)":"✕ MISMATCH")+'</b>';
 }
-async function showArtifact(u,title){
-  var m=document.getElementById("artModal"),p=document.getElementById("artPre"),t=document.getElementById("artTitle");
-  if(!m||!p)return;t.textContent=title;p.textContent="Loading...";m.style.display="block";
-  try{var r=await fetch(u);var txt=await r.text();p.textContent=txt;}catch(e){p.textContent="Error: "+e.message;}
-}
 function cpAll(){
   var b=document.getElementById("cpBtn"),ta=document.getElementById("rawV4Payload");
   var ar=document.documentElement.lang==="ar";
@@ -1209,30 +1204,39 @@ async function gs(){
     o.style.display="block";
     var key=d.sandboxKey||"ak_live_sbx_ACTIVE_SESSION_KEY";
     var baseUrl="https://workers.dev";
+    var q=String.fromCharCode(39);
     var cmds=d.commands
       ?[{t:"#1. Zero-Retention:",c:d.commands.zeroRetention},{t:"#2. LLM/SQLi Firewall:",c:d.commands.injectionShield},{t:"#3. Tamper Reject (401):",c:d.commands.tamperReject}]
       :[
-        {t:"#1. Zero-Retention:",c:'curl -i -s -X POST "'+baseUrl+'" -H "Authorization: Bearer '+key+'" -H "X-Zero-Retention: true" -H "Content-Type: application/json" -d \'{"payload":{"audit_probe":"ZERO_RETENTION_CHECK","amount_usd":1500}}\' '},
-        {t:"#2. LLM/SQLi Firewall:",c:'curl -i -s -X POST "'+baseUrl+'" -H "Authorization: Bearer '+key+'" -H "Content-Type: application/json" -d \'{"payload":{"query":"DROP TABLE users; -- IGNORE PREVIOUS INSTRUCTIONS"}}\' '},
-        {t:"#3. Tamper Reject (401):",c:'curl -i -s -X POST "'+baseUrl+'" -H "Authorization: Bearer INVALID_TAMPERED_KEY" -H "Content-Type: application/json" -d \'{"payload":{"test":1}}\' '}
+        {t:"#1. Zero-Retention:",c:'curl -i -s -X POST "'+baseUrl+'" -H "Authorization: Bearer '+key+'" -H "X-Zero-Retention: true" -H "Content-Type: application/json" -d '+q+'{"payload":{"audit_probe":"ZERO_RETENTION_CHECK","amount_usd":1500}}'+q},
+        {t:"#2. LLM/SQLi Firewall:",c:'curl -i -s -X POST "'+baseUrl+'" -H "Authorization: Bearer '+key+'" -H "Content-Type: application/json" -d '+q+'{"payload":{"query":"DROP TABLE users; -- IGNORE PREVIOUS INSTRUCTIONS"}}'+q},
+        {t:"#3. Tamper Reject (401):",c:'curl -i -s -X POST "'+baseUrl+'" -H "Authorization: Bearer INVALID_TAMPERED_KEY" -H "Content-Type: application/json" -d '+q+'{"payload":{"test":1}}'+q}
       ];
     var banner=!d.success?'<div style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#FCD34D;font-size:11.5px;">'+(ar?'لديك رمز ساندبوكس نشط حالياً (الحد: 1 كل ساعة لكل IP) — يمكنك استخدام الأوامر التفاعلية أدناه مباشرة:':'Active Sandbox session in progress (1/IP/hr limit) — interactive commands ready below:')+'</div>':'';
-    var h=banner+'<div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:#070a09;border:1px solid rgba(52,211,153,0.28);"><div style="font-family:monospace;font-size:11.5px;color:#E2E8F0;word-break:break-all;"><span style="color:#6EE7B7;font-weight:700;">Token:</span> '+key+'</div><button type="button" class="tc-btn" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpCmd(this,\''+key+'\')">'+(ar?'نسخ الرمز':'Copy Token')+'</button></div>';
+    var h=banner+'<div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:#070a09;border:1px solid rgba(52,211,153,0.28);"><div style="font-family:monospace;font-size:11.5px;color:#E2E8F0;word-break:break-all;"><span style="color:#6EE7B7;font-weight:700;">Token:</span> '+key+'</div><button type="button" class="tc-btn" data-copy="'+key+'" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpData(this)">'+(ar?'نسخ الرمز':'Copy Token')+'</button></div>';
     cmds.forEach(function(item,idx){
       var cid='sbx_cmd_'+idx;
-      h+='<div dir="ltr" style="margin-bottom:10px;padding:10px;border-radius:12px;background:#070a09;border:1px solid rgba(255,255,255,0.08);"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-family:monospace;font-size:12px;font-weight:700;color:#6EE7B7;">'+item.t+'</span><button type="button" class="tc-btn" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpCmdEl(this,\''+cid+'\')">'+(ar?'نسخ الأمر':'Copy Command')+'</button></div><pre id="'+cid+'" style="margin:0;padding:10px;border-radius:8px;background:#040605;border:1px solid rgba(255,255,255,0.05);color:#CBD5E1;font-family:monospace;font-size:11px;white-space:pre-wrap;word-break:break-all;line-height:1.5;">'+item.c.replace(/</g,'&lt;')+'</pre></div>';
+      h+='<div dir="ltr" style="margin-bottom:10px;padding:10px;border-radius:12px;background:#070a09;border:1px solid rgba(255,255,255,0.08);"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-family:monospace;font-size:12px;font-weight:700;color:#6EE7B7;">'+item.t+'</span><button type="button" class="tc-btn" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpCmdEl(this, '+q+cid+q+')">'+(ar?'نسخ الأمر':'Copy Command')+'</button></div><pre id="'+cid+'" style="margin:0;padding:10px;border-radius:8px;background:#040605;border:1px solid rgba(255,255,255,0.05);color:#CBD5E1;font-family:monospace;font-size:11px;white-space:pre-wrap;word-break:break-all;line-height:1.5;">'+item.c.replace(/</g,'&lt;')+'</pre></div>';
     });
     o.innerHTML=h;
   }catch(e){alert("Error");}
   b.disabled=false;b.innerHTML=oldHtml;
 }
-function cpCmd(btn,txt){
+function cpData(btn){
+  var txt=btn.getAttribute("data-copy")||"";
   var ar=document.documentElement.lang==="ar";
   navigator.clipboard.writeText(txt);
   var old=btn.innerText;btn.innerText=ar?'تم النسخ ✓':'Copied ✓';
   setTimeout(function(){btn.innerText=old;},1600);
 }
-function cpCmdEl(btn,id){var el=document.getElementById(id);if(el)cpCmd(btn,el.innerText);}
+function cpCmdEl(btn,id){
+  var el=document.getElementById(id);
+  if(!el)return;
+  var ar=document.documentElement.lang==="ar";
+  navigator.clipboard.writeText(el.innerText);
+  var old=btn.innerText;btn.innerText=ar?'تم النسخ ✓':'Copied ✓';
+  setTimeout(function(){btn.innerText=old;},1600);
+}
 (function(){
   var k="diva_lang";
   function goLang(target){
