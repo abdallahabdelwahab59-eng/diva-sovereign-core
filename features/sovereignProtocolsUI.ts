@@ -220,6 +220,102 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
   }
 </style>
 
+<style id="diva-charter-3d-luxury">
+  body {
+    background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(16, 185, 129, 0.14) 0%, #050706 62%) !important;
+    color: #F8FAFC !important;
+  }
+  .nav-btn, .f-btn {
+    background: linear-gradient(180deg, #181e1c 0%, #090c0b 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-top-color: rgba(255, 255, 255, 0.22) !important;
+    border-bottom-color: #000 !important;
+    color: #E2E8F0 !important;
+    border-radius: 12px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 5px 12px rgba(0,0,0,0.8) !important;
+    transition: transform 0.12s ease, border-color 0.2s ease !important;
+  }
+  .nav-btn:active, .f-btn:active {
+    transform: translateY(2px) !important;
+  }
+  .f-btn.active {
+    background: linear-gradient(180deg, #073b2d 0%, #021c15 100%) !important;
+    border-color: #0d9488 !important;
+    border-top-color: #34d399 !important;
+    color: #99f6e4 !important;
+    box-shadow: inset 0 1.5px 1px rgba(167,243,208,0.4), 0 6px 16px rgba(2,44,34,0.85) !important;
+  }
+  .hero {
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 20px !important;
+    background:
+      radial-gradient(ellipse 65% 75% at 50% 35%, rgba(16, 185, 129, 0.16) 0%, rgba(6, 78, 59, 0.06) 55%, transparent 85%),
+      linear-gradient(180deg, rgba(16, 22, 20, 0.9) 0%, #060809 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.22) !important;
+    border-top-color: rgba(110, 231, 183, 0.42) !important;
+    box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.12), 0 16px 36px rgba(0,0,0,0.88) !important;
+  }
+  .hero .tag, .code, .metric-v {
+    color: #6EE7B7 !important;
+    text-shadow: 0 0 10px rgba(16, 185, 129, 0.35) !important;
+  }
+  .metric {
+    background: linear-gradient(180deg, #0c100f 0%, #050706 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.16) !important;
+    border-top-color: rgba(255,255,255,0.12) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 6px 14px rgba(0,0,0,0.75) !important;
+  }
+  .card, .std-luxury-card {
+    background: linear-gradient(170deg, rgba(20, 26, 24, 0.88) 0%, rgba(8, 11, 10, 0.96) 100%) !important;
+    backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-top: 1.5px solid rgba(52, 211, 153, 0.26) !important;
+    border-radius: 18px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 28px rgba(0,0,0,0.85) !important;
+    transition: transform 0.18s ease, border-color 0.2s ease !important;
+  }
+  .card:hover, .std-luxury-card:hover {
+    transform: translateY(-2px) !important;
+    border-top-color: rgba(110, 231, 183, 0.5) !important;
+  }
+  .cat-pill {
+    background: #050706 !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    color: #CBD5E1 !important;
+  }
+  .std-live-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 11px !important;
+    border-radius: 999px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+  }
+  .std-badge-3d-verified {
+    background: linear-gradient(180deg, #073b2d 0%, #021c15 100%) !important;
+    border: 1px solid #0d9488 !important;
+    border-top-color: #34d399 !important;
+    color: #99f6e4 !important;
+    box-shadow: inset 0 1.5px 1px rgba(167,243,208,0.42), inset 0 -2px 4px rgba(0,0,0,0.78), 0 4px 12px rgba(2,44,34,0.85) !important;
+  }
+  .std-badge-3d-active {
+    background: linear-gradient(180deg, #451a03 0%, #1c0a00 100%) !important;
+    border: 1px solid #d97706 !important;
+    border-top-color: #fbbf24 !important;
+    color: #fde68a !important;
+    box-shadow: inset 0 1.5px 1px rgba(253,230,138,0.42), inset 0 -2px 4px rgba(0,0,0,0.78), 0 4px 12px rgba(69,26,3,0.8) !important;
+  }
+  .std-badge-3d-declared {
+    background: linear-gradient(180deg, #1e293b 0%, #090d14 100%) !important;
+    border: 1px solid #475569 !important;
+    border-top-color: #94a3b8 !important;
+    color: #e2e8f0 !important;
+    box-shadow: inset 0 1.5px 1px rgba(226,232,240,0.35), inset 0 -2px 4px rgba(0,0,0,0.8), 0 4px 12px rgba(9,13,20,0.85) !important;
+  }
+</style>
 </head>
 <body>
   <main class="wrap">
@@ -268,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!card.querySelector(".std-live-badge")) {
         const footer = document.createElement("div");
         footer.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);";
-        footer.innerHTML = '<span class="std-live-badge"><span style="width:5px;height:5px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 6px #2DD4BF;"></span>ENFORCED • CRON SYNCED</span><span style="font-family:JetBrains Mono,monospace;font-size:10px;color:#64748B;">SHA-256 SEALED</span>';
+        footer.innerHTML = '<span class="std-live-badge"><span style="width:5px;height:5px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 6px #2DD4BF;"></span>ENFORCED • CRON SYNCED</span><span style="font-family:JetBrains Mono,monospace;font-size:10px;color:#64748B;white-space:nowrap;">SHA-256 SEALED</span>';
         card.appendChild(footer);
       }
     }
@@ -324,19 +420,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (classification === "BEHAVIOR_TESTED" || classification === "VERIFIED") {
         badge.innerHTML = '<span style="width:5px;height:5px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 6px #2DD4BF;"></span>VERIFIED • TESTED (' + ctrlId + ')';
-        badge.style.color = "#2DD4BF";
-        badge.style.borderColor = "rgba(45, 212, 191, 0.35)";
-        badge.style.background = "rgba(45, 212, 191, 0.08)";
+        badge.classList.add("std-badge-3d-verified");
       } else if (classification === "PRESENCE_CHECKED") {
         badge.innerHTML = '<span style="width:5px;height:5px;border-radius:50%;background:#D4AF37;box-shadow:0 0 6px #D4AF37;"></span>ACTIVE • CHECKED (' + ctrlId + ')';
-        badge.style.color = "#D4AF37";
-        badge.style.borderColor = "rgba(212, 175, 55, 0.35)";
-        badge.style.background = "rgba(212, 175, 55, 0.08)";
+        badge.classList.add("std-badge-3d-active");
       } else {
         badge.innerHTML = '<span style="width:5px;height:5px;border-radius:50%;background:#94A3B8;"></span>DECLARED • SCHEDULED (' + ctrlId + ')';
-        badge.style.color = "#94A3B8";
-        badge.style.borderColor = "rgba(148, 163, 184, 0.25)";
-        badge.style.background = "rgba(148, 163, 184, 0.08)";
+        badge.classList.add("std-badge-3d-declared");
       }
     });
   } catch (e) {}
