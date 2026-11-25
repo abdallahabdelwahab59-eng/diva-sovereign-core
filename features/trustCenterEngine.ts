@@ -1033,6 +1033,25 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     </div>
     </div>
     </div>
+    <!-- شريط النبض التشفيري الحي الهادئ داخل المساحة السمراء -->
+    <div style="margin:6px 0 14px;padding:8px 12px;border-radius:10px;background:rgba(11,14,13,0.75);border:1px solid rgba(52,211,153,0.14);display:flex;align-items:center;justify-content:space-between;gap:10px;overflow:hidden;">
+      <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#6EE7B7;font-weight:700;white-space:nowrap;">
+        <span style="width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 8px #10B981;"></span>
+        ${isAr ? "نبض التشفير الحي" : "CRYPTO PULSE"}
+      </span>
+      <svg width="160" height="18" viewBox="0 0 160 18" style="flex:1;max-width:210px;opacity:0.85;" aria-hidden="true">
+        <defs>
+          <linearGradient id="pulseGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="rgba(16,185,129,0.05)"/>
+            <stop offset="50%" stop-color="#34D399"/>
+            <stop offset="100%" stop-color="rgba(16,185,129,0.05)"/>
+          </linearGradient>
+        </defs>
+        <polyline fill="none" stroke="url(#pulseGrad)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+          points="0,9 32,9 40,9 45,3 50,15 55,2 60,14 65,9 95,9 100,4 105,13 110,9 160,9"/>
+      </svg>
+      <span dir="ltr" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#94A3B8;white-space:nowrap;">Ed25519 • SHA-256</span>
+    </div>
 
     <div class="tc-actions">
       <button id="cpBtn" onclick="cpAll()" class="tc-btn tc-btn-primary"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>${isAr ? "نسخ شهادة V5 الموقعة (Ed25519)" : "Copy Full V5 Ed25519 Attestation"}</button>
@@ -1135,7 +1154,7 @@ function cpAll(){
   b.innerText="V5 Ed25519 Attestation Copied!";
   setTimeout(function(){b.innerText="Copy Full V5 Ed25519 Attestation";},2000);
 }
-async function gs(){var b=document.getElementById("gb"),o=document.getElementById("so");b.disabled=true;b.innerText="Provisioning...";try{var r=await fetch("/trust-center/sandbox-token",{method:"POST"});var d=await r.json();o.style.display="block";if(d.success){o.innerHTML="<div style=color:#E2E8F0;margin-bottom:8px>Token: <b>"+d.sandboxKey+"</b></div><div style=color:#E4E4E7># 1. Zero-Retention:</div><div class=tc-cmd-box>"+d.commands.zeroRetention+"</div><div style=color:#E4E4E7># 2. LLM/SQLi Firewall:</div><div class=tc-cmd-box>"+d.commands.injectionShield+"</div><div style=color:#E4E4E7># 3. Tamper Reject (401):</div><div class=tc-cmd-box>"+d.commands.tamperReject+"</div>";}else{o.innerHTML="<div style=color:#f87171>"+(d.message||d.error)+"</div>";}}catch(e){alert("Error");}b.disabled=false;b.innerText="Generate Live 60-Min Sandbox Token";}</script><textarea id="rawV4Payload" style="position:fixed;left:-9999px;top:0;">${embeddedJsonStr.replace(/</g, "\\u003c")}</textarea><script>(function(){
+async function gs(){var b=document.getElementById("gb"),o=document.getElementById("so"),ar=document.documentElement.lang==="ar";b.disabled=true;b.innerText=ar?"جاري الإصدار...":"Provisioning...";try{var r=await fetch("/trust-center/sandbox-token",{method:"POST"});var d=await r.json();o.style.display="block";if(d.success){var cmds=[{t:"#1. Zero-Retention:",c:d.commands.zeroRetention},{t:"#2. LLM/SQLi Firewall:",c:d.commands.injectionShield},{t:"#3. Tamper Reject (401):",c:d.commands.tamperReject}];var h='<div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:#070a09;border:1px solid rgba(52,211,153,0.28);"><div style="font-family:monospace;font-size:11.5px;color:#E2E8F0;word-break:break-all;"><span style="color:#6EE7B7;font-weight:700;">Token:</span> '+d.sandboxKey+'</div><button type="button" class="tc-btn" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpCmd(this,\''+d.sandboxKey+'\')">'+(ar?'نسخ الرمز':'Copy Token')+'</button></div>';cmds.forEach(function(item,idx){var cid='sbx_cmd_'+idx;h+='<div dir="ltr" style="margin-bottom:10px;padding:10px;border-radius:12px;background:#070a09;border:1px solid rgba(255,255,255,0.08);"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-family:monospace;font-size:12px;font-weight:700;color:#6EE7B7;">'+item.t+'</span><button type="button" class="tc-btn" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpCmdEl(this,\''+cid+'\')">'+(ar?'نسخ الأمر':'Copy Command')+'</button></div><pre id="'+cid+'" style="margin:0;padding:10px;border-radius:8px;background:#040605;border:1px solid rgba(255,255,255,0.05);color:#CBD5E1;font-family:monospace;font-size:11px;white-space:pre-wrap;word-break:break-all;line-height:1.5;">'+item.c.replace(/</g,'&lt;')+'</pre></div>';});o.innerHTML=h;}else{o.innerHTML='<div style="color:#f87171">'+(d.message||d.error)+'</div>';}}catch(e){alert("Error");}b.disabled=false;b.innerText=ar?"إصدار رمز ساندبوكس مؤقت (60 دقيقة)":"Generate Live 60-Min Sandbox Token";}function cpCmd(btn,txt){var ar=document.documentElement.lang==="ar";navigator.clipboard.writeText(txt);var old=btn.innerText;btn.innerText=ar?'تم النسخ ✓':'Copied ✓';setTimeout(function(){btn.innerText=old;},1600);}function cpCmdEl(btn,id){var el=document.getElementById(id);if(el)cpCmd(btn,el.innerText);}
   var k="diva_lang";
   function goLang(target){
     var lang=(target==="en")?"en":"ar";
