@@ -715,7 +715,91 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     height: 40px !important;
   }
 </style>
-</head><body><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;"><a href="/?lang=${initialLang}" style="padding:6px 12px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#E2E8F0;text-decoration:none;font-size:12px;font-weight:600;">${isAr ? "البوابة الرئيسية" : "Main Portal"}</a><div id="tcLangSwitch" style="display:flex;gap:6px;margin-bottom:12px;"><button type="button" data-lang="ar" style="padding:6px 12px;border-radius:6px;border:1px solid #A1A1AA;background:#090C10;color:rgba(255,255,255,0.08);font-size:12px;font-weight:700;cursor:pointer;">عربي</button><button type="button" data-lang="en" style="padding:6px 12px;border-radius:6px;border:1px solid #A1A1AA;background:#06080A;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">English</button></div></div><div class="tc-shell"><div class="tc-header"><div class="tc-brand"><svg width="40" height="40" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="9" fill="#090C10" stroke="rgba(56,189,248,0.35)" stroke-width="1.2"/><polygon points="21,8 32,14.5 32,27.5 21,34 10,27.5 10,14.5" fill="none" stroke="#E4E4E7" stroke-width="2"/><circle cx="21" cy="21" r="3.5" fill="#E4E4E7"/></svg><div><h1 class="tc-title">${isAr ? "DIVA Core — مركز الثقة السيادي" : "DIVA Core — Trust Center"}</h1><div class="tc-subtitle">${isAr ? "مركز الثقة والسيادة الرقمية • التقييم الذاتي المؤتمت (${totalControlsCount} ضابطاً)" : "Automated Self-Assessment & Cryptographic Attestation (${totalControlsCount} Controls)"}</div></div></div><div class="tc-actions"><button id="cpBtn" onclick="cpAll()" class="tc-btn tc-btn-primary">${isAr ? "نسخ شهادة V5 الموقعة (Ed25519)" : "Copy Full V5 Ed25519 Attestation"}</button><button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/attestation-v5.json')">${isAr ? "ملف JSON الخام (V5)" : "Raw JSON V5"}</button><button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/public-key.json')">${isAr ? "المفتاح العام (Public Key)" : "Public Key"}</button><button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/sovereign-charter?lang=' + (document.documentElement.lang || 'ar'))">${isAr ? "معايير الأمان والحوكمة (STD-01..09)" : "Governance Standards (STD-01..09)"}</button></div></div></div></div><div id="artModal" style="display:none;margin-top:12px;background:#050709;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong id="artTitle" style="font-size:12px;color:#FAFAFA;"></strong><div style="display:flex;gap:6px;"><button type="button" class="tc-btn tc-btn-secondary" style="height:26px;padding:0 10px;font-size:11px;" onclick="navigator.clipboard.writeText(document.getElementById('artPre').textContent);this.textContent='Copied ✓'">Copy</button><button type="button" class="tc-btn tc-btn-secondary" style="height:26px;padding:0 10px;font-size:11px;" onclick="document.getElementById('artModal').style.display='none'">✕</button></div></div><pre id="artPre" style="margin:0;font-size:11px;color:#D4D4D8;max-height:240px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;"></pre></div><div class="tc-status-panel"><div class="tc-status-top"><div>Posture: <span class="tc-badge-ok">Ed25519-signed &bull; ${verifiedControlsCount} tested &bull; ${presenceCheckedCount} presence-checked &bull; ${declaredControlsCount} declared (of ${totalControlsCount}). Automated self-assessment, not an independent audit.</span></div><div class="tc-meta">UTC: <b>${pageUtc}</b></div></div><div class="tc-seal-box"><button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:28px;padding:0 10px;font-size:11px;margin-inline-end:8px;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy SHA-256',1800)">Copy SHA-256</button>Live SHA-256 Seal: <span id="liveSealVal"> <span id="sv">${pageSeal}</span></div><div class="tc-verify-row"><input id="vi" class="tc-verify-input" placeholder="Paste SHA-256 Seal to verify..."><button onclick="vs()" class="tc-verify-btn">Verify Seal</button><span id="vr" style="font-size:12px;"></span></div></div><div class="tc-sandbox-panel"><h2 class="tc-sandbox-title">${isAr ? "بيئة اختبار معزولة على الحافة ومتحقق الإعدام الفوري" : "Live Isolated Edge Sandbox & Proof-of-Shredding Verifier"}</h2><p class="tc-sandbox-desc">${isAr ? "إصدار رمز مؤقت لمدة 60 دقيقة (1 لكل IP في الساعة) لاختبار منع الاحتفاظ بالبيانات وحظر الحقن وفق RFC 7807." : "Generate a 60-min ephemeral token (1/IP/hr) to test Zero-Retention & RFC 7807 injection blocking."}</p><button id="gb" onclick="gs()" class="tc-btn tc-btn-primary">${isAr ? "إصدار رمز ساندبوكس مؤقت (60 دقيقة)" : "Generate Live 60-Min Sandbox Token"}</button><div id="so" class="tc-sandbox-out"></div></div><div style="margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span id="tcSectorLabel" style="font-size:12px;font-weight:700;color:#A1A1AA;">${isAr ? "القطاع:" : "Sector:"}</span><button class="sb on" onclick="fs('all',this)">All (${totalControlsCount})</button><button class="sb" onclick="fs('fintech',this)">FinTech</button><button class="sb" onclick="fs('health',this)">Healthcare</button><button class="sb" onclick="fs('gov',this)">Government</button><button class="sb" onclick="fs('saas',this)">AI & SaaS</button></div><div>${cards}</div></div><script>function fs(s,b){document.querySelectorAll(".sb").forEach(function(x){x.classList.remove("on");});b.classList.add("on");document.querySelectorAll(".cc").forEach(function(c){c.style.display=(s==="all"||c.dataset.s.indexOf(s)!==-1)?"block":"none";});}function vs(){var v=document.getElementById("vi").value.trim().toUpperCase(),a=document.getElementById("sv").innerText.trim(),r=document.getElementById("vr");if(!v){r.innerHTML="<b style=color:#fbbf24>Paste seal first</b>";return;}r.innerHTML=v===a?"<b style=color:#E2E8F0>AUTHENTIC</b>":"<b style=color:#f87171>MISMATCH</b>";}async function showArtifact(u, title){var m=document.getElementById("artModal"),p=document.getElementById("artPre"),t=document.getElementById("artTitle");if(!m||!p)return;t.textContent=title;p.textContent="Loading...";m.style.display="block";try{var r=await fetch(u);var txt=await r.text();p.textContent=txt;}catch(e){p.textContent="Error: "+e.message;}}
+</head><body>
+<div class="tc-shell" style="padding-bottom:76px;">
+  <!-- شريط التحكم العلوي الموحد -->
+  <div id="tcLangSwitch" style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+    <a href="/?lang=${initialLang}" style="display:flex;align-items:center;justify-content:center;height:40px;border-radius:10px;background:#090C10;border:1px solid rgba(255,255,255,0.09);color:#E2E8F0;text-decoration:none;font-size:12.5px;font-weight:700;">${isAr ? "البوابة الرئيسية" : "Main Portal"}</a>
+    <button type="button" data-lang="ar" style="height:40px;border-radius:10px;border:1px solid rgba(255,255,255,0.09);background:${isAr ? '#111822' : '#06080A'};color:${isAr ? '#F8FAFC' : '#94A3B8'};font-size:12.5px;font-weight:700;cursor:pointer;">عربي</button>
+    <button type="button" data-lang="en" style="height:40px;border-radius:10px;border:1px solid rgba(255,255,255,0.09);background:${!isAr ? '#111822' : '#06080A'};color:${!isAr ? '#F8FAFC' : '#94A3B8'};font-size:12.5px;font-weight:700;cursor:pointer;">English</button>
+  </div>
+
+  <!-- ترويسة مركز الثقة وأزرار الشهادات -->
+  <div class="tc-header">
+    <div class="tc-brand">
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="10" fill="#090C10" stroke="rgba(16,185,129,0.35)" stroke-width="1.2"/><polygon points="21,8 32,14.5 32,27.5 21,34 10,27.5 10,14.5" fill="none" stroke="#E4E4E7" stroke-width="2"/><circle cx="21" cy="21" r="3.5" fill="#10B981"/></svg>
+      <div>
+        <h1 class="tc-title">${isAr ? "مركز الثقة السيادي — DIVA Core" : "DIVA Core — Trust Center"}</h1>
+        <div class="tc-subtitle">${isAr ? `مركز الثقة والسيادة الرقمية • التقييم الذاتي المؤتمت (${totalControlsCount} ضابطاً)` : `Automated Self-Assessment & Cryptographic Attestation (${totalControlsCount} Controls)`}</div>
+      </div>
+    </div>
+
+    <div class="tc-actions">
+      <button id="cpBtn" onclick="cpAll()" class="tc-btn tc-btn-primary">${isAr ? "نسخ شهادة V5 الموقعة (Ed25519)" : "Copy Full V5 Ed25519 Attestation"}</button>
+      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/attestation-v5.json')">${isAr ? "ملف JSON الخام (V5)" : "Raw JSON V5"}</button>
+      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/public-key.json')">${isAr ? "المفتاح العام (Public Key)" : "Public Key"}</button>
+      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/sovereign-charter?lang=' + (document.documentElement.lang || 'ar'))">${isAr ? "معايير الأمان والحوكمة (STD-01..09)" : "Governance Standards (STD-01..09)"}</button>
+    </div>
+  </div>
+
+  <!-- بطاقة هوية الشهادة والحالة والتحقق الذاتي -->
+  <div class="tc-status-panel">
+    <div class="tc-status-top" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <span style="color:#94A3B8;font-weight:700;">${isAr ? "حالة الامتثال:" : "Posture:"}</span>
+        <span class="tc-badge-ok" dir="ltr" style="unicode-bidi:isolate;">Ed25519-signed • ${verifiedControlsCount} tested • ${presenceCheckedCount} checked • ${declaredControlsCount} declared (of ${totalControlsCount})</span>
+      </div>
+      <div class="tc-meta" dir="ltr" style="unicode-bidi:isolate;">UTC: <b>${pageUtc}</b></div>
+    </div>
+
+    <!-- بطاقة هوية الشهادة المختصرة (Attestation Metadata) -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0;padding:10px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.06);font-size:11.5px;">
+      <div><span style="color:#64748B;">${isAr ? "معرّف الشهادة:" : "Attestation ID:"}</span> <bdi dir="ltr" style="color:#E2E8F0;font-family:'JetBrains Mono',monospace;">${escHtml(v5Obj?.attestationId || "ATT-V5-LIVE")}</bdi></div>
+      <div><span style="color:#64748B;">${isAr ? "تاريخ الإصدار:" : "Issued At:"}</span> <bdi dir="ltr" style="color:#E2E8F0;font-family:'JetBrains Mono',monospace;">${escHtml(v5Obj?.signingMetadata?.signedAt || pageUtc)}</bdi></div>
+      <div><span style="color:#64748B;">${isAr ? "صلاحية التوقيع:" : "Valid Until:"}</span> <bdi dir="ltr" style="color:#6EE7B7;font-family:'JetBrains Mono',monospace;">${escHtml(v5Obj?.signingMetadata?.expiresAt || "24h Rolling")}</bdi></div>
+      <div><span style="color:#64748B;">${isAr ? "العزلة:" : "Isolation:"}</span> <bdi style="color:#E2E8F0;">${isAr ? "معزول (Prod / Sandbox)" : "Isolated (Prod / Sandbox)"}</bdi></div>
+    </div>
+
+    <div style="font-size:11.5px;color:#94A3B8;margin-bottom:10px;line-height:1.6;">
+      ${isAr
+        ? "تنويه: هذا التقييم ذاتي مؤتمت مدعوم بتوقيع Ed25519 وختم SHA-256، وليس شهادة تدقيق خارجي مستقل. • المستويات: VERIFIED (اختبار سلوكي حي) | ACTIVE (تحقق وجود البنية) | DECLARED (معلن)."
+        : "Disclaimer: Automated self-assessment backed by Ed25519 signature & SHA-256 hash, not an independent third-party audit. • Levels: VERIFIED (live behavioral test) | ACTIVE (presence checked) | DECLARED."}
+    </div>
+
+    <div class="tc-seal-box">
+      <button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:30px;padding:0 12px;font-size:11px;margin-inline-end:8px;background:#090C10;border:1px solid rgba(255,255,255,0.1);color:#E2E8F0;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent=isAr?'تم النسخ ✓':'Copied ✓';setTimeout(()=>this.textContent=isAr?'نسخ SHA-256':'Copy SHA-256',1800)">${isAr ? "نسخ SHA-256" : "Copy SHA-256"}</button>
+      <span style="color:#94A3B8;font-size:11.5px;">${isAr ? "الختم الحي:" : "Live SHA-256 Seal:"}</span>
+      <span id="liveSealVal" dir="ltr" style="unicode-bidi:isolate;"><span id="sv">${pageSeal}</span></span>
+    </div>
+
+    <div class="tc-verify-row">
+      <input id="vi" class="tc-verify-input" dir="ltr" placeholder="${isAr ? "الصق بصمة SHA-256 للتحقق الفوري من سلامة الشهادة..." : "Paste SHA-256 Seal to verify integrity..."}">
+      <button onclick="vs()" class="tc-verify-btn" style="background:#090C10;border:1px solid rgba(16,185,129,0.4);color:#6EE7B7;">${isAr ? "تحقق من الختم" : "Verify Seal"}</button>
+      <span id="vr" style="font-size:12px;"></span>
+    </div>
+  </div>
+
+  <!-- بيئة الاختبار المعزولة Sandbox -->
+  <div class="tc-sandbox-panel">
+    <h2 class="tc-sandbox-title">${isAr ? "بيئة اختبار معزولة على الحافة ومتحقق الإعدام الفوري" : "Live Isolated Edge Sandbox & Proof-of-Shredding Verifier"}</h2>
+    <p class="tc-sandbox-desc">${isAr ? "إصدار رمز مؤقت لمدة 60 دقيقة (1 لكل IP في الساعة) لاختبار منع الاحتفاظ بالبيانات وحظر الحقن وفق <bdi dir='ltr'>RFC 7807</bdi>." : "Generate a 60-min ephemeral token (1/IP/hr) to test Zero-Retention & RFC 7807 injection blocking."}</p>
+    <button id="gb" onclick="gs()" class="tc-btn tc-btn-primary">${isAr ? "إصدار رمز ساندبوكس مؤقت (60 دقيقة)" : "Generate Live 60-Min Sandbox Token"}</button>
+    <div id="so" class="tc-sandbox-out"></div>
+  </div>
+
+  <!-- شريط فلاتر القطاعات مع العداد الديناميكي -->
+  <div style="margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+    <span id="tcSectorLabel" style="font-size:12px;font-weight:700;color:#94A3B8;">${isAr ? "القطاع:" : "Sector:"}</span>
+    <button class="sb on" onclick="fs('all',this)">${isAr ? `الكل (${totalControlsCount})` : `All (${totalControlsCount})`}</button>
+    <button class="sb" onclick="fs('fintech',this)">${isAr ? "التقنية المالية (FinTech)" : "FinTech"}</button>
+    <button class="sb" onclick="fs('health',this)">${isAr ? "الرعاية الصحية (Health)" : "Healthcare"}</button>
+    <button class="sb" onclick="fs('gov',this)">${isAr ? "القطاع الحكومي (Gov)" : "Government"}</button>
+    <button class="sb" onclick="fs('saas',this)">${isAr ? "الذكاء الاصطناعي والسحابة" : "AI & SaaS"}</button>
+  </div>
+
+  <div>${cards}</div>
+</div>
+<script>function fs(s,b){document.querySelectorAll(".sb").forEach(function(x){x.classList.remove("on");});b.classList.add("on");document.querySelectorAll(".cc").forEach(function(c){c.style.display=(s==="all"||c.dataset.s.indexOf(s)!==-1)?"block":"none";});}function vs(){var v=document.getElementById("vi").value.trim().toUpperCase(),a=document.getElementById("sv").innerText.trim(),r=document.getElementById("vr");if(!v){r.innerHTML="<b style=color:#fbbf24>Paste seal first</b>";return;}r.innerHTML=v===a?"<b style=color:#E2E8F0>AUTHENTIC</b>":"<b style=color:#f87171>MISMATCH</b>";}async function showArtifact(u, title){var m=document.getElementById("artModal"),p=document.getElementById("artPre"),t=document.getElementById("artTitle");if(!m||!p)return;t.textContent=title;p.textContent="Loading...";m.style.display="block";try{var r=await fetch(u);var txt=await r.text();p.textContent=txt;}catch(e){p.textContent="Error: "+e.message;}}
 function cpAll(){
   var b=document.getElementById("cpBtn");
   var ta=document.getElementById("rawV4Payload");
