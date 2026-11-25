@@ -373,58 +373,60 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
     })();
   </script>
 
+
 <script id="diva-exact-charter-sync">
 (async function syncCharterWithRealMatrix() {
   const isAr = document.documentElement.lang === "ar";
+  let byId = {};
   try {
     const res = await fetch('/trust-center/attestation-v5.json');
-    if (!res.ok) return;
-    const v5obj = await res.json();
-    const matrix = (v5obj && v5obj.payload && Array.isArray(v5obj.payload.sovereignControlsMatrix)) ? v5obj.payload.sovereignControlsMatrix : [];
-    const byId = {};
-    matrix.forEach(item => { const k = item.controlId || item.id; if (k) byId[k] = item; });
-
-    const stdToCtrl = { "STD-01": "CTRL-SEC-07", "STD-02": "CTRL-SEC-02", "STD-03": "CTRL-SEC-03", "STD-04": "CTRL-SEC-12", "STD-05": "CTRL-SEC-04", "STD-06": "CTRL-SEC-05", "STD-07": "CTRL-SEC-10", "STD-08": "CTRL-SEC-08", "STD-09": "CTRL-SEC-06", "STD-10": "CTRL-ECON-01", "STD-11": "CTRL-SEC-14" };
-    const probeMap = { "CTRL-SEC-01": "firewall-sqli", "CTRL-SEC-02": "zero-retention", "CTRL-SEC-04": "tamper-reject", "CTRL-SEC-14": "firewall-sqli" };
-
-    document.querySelectorAll(".card").forEach(card => {
-      card.classList.add("std-luxury-card");
-      card.style.cursor = "pointer";
-      const stdCode = (card.querySelector(".code")?.textContent || "").trim();
-      const ctrlId = stdToCtrl[stdCode] || "CTRL-SEC-01";
-      const ctrlObj = byId[ctrlId] || {};
-      const classification = ctrlObj.evidenceClassification || "DECLARED";
-      const isVerified = (classification === "BEHAVIOR_TESTED" || classification === "VERIFIED");
-      const isChecked = (classification === "PRESENCE_CHECKED");
-
-      let badgeClass = isVerified ? "std-badge-3d-verified" : (isChecked ? "std-badge-3d-active" : "std-badge-3d-declared");
-      let dotColor = isVerified ? "#34D399" : (isChecked ? "#FBBF24" : "#94A3B8");
-      let labelTxt = (isVerified ? "VERIFIED • TESTED (" : (isChecked ? "ACTIVE • CHECKED (" : "DECLARED (")) + ctrlId + ")";
-
-      const oldFooter = card.querySelector("div:last-child");
-      if (oldFooter && oldFooter.querySelector(".std-live-badge")) oldFooter.remove();
-
-      const footer = document.createElement("div");
-      footer.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);";
-      footer.innerHTML = '<span dir="ltr" class="std-live-badge ' + badgeClass + '"><span style="width:6px;height:6px;border-radius:50%;background:' + dotColor + ';"></span>' + labelTxt + '</span><span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:10.5px;color:#CBD5E1;white-space:nowrap;">SHA-256 SEALED &#9662;</span>';
-      card.appendChild(footer);
-
-      const drawer = document.createElement("div");
-      drawer.style.cssText = "display:none;margin-top:10px;padding:10px;border-radius:10px;background:#050706;border:1px solid rgba(52,211,153,0.2);font-size:11px;line-height:1.55;color:#CBD5E1;";
-      const obs = (ctrlObj.behaviorTest && ctrlObj.behaviorTest.observed) || (ctrlObj.liveVerification && ctrlObj.liveVerification.detail) || "Automated control telemetry registered.";
-      const pMode = probeMap[ctrlId];
-      drawer.innerHTML =
-        '<div dir="ltr" style="font-family:monospace;color:#6EE7B7;margin-bottom:4px;">Control: ' + ctrlId + ' | Status: ' + classification + '</div>' +
-        '<div dir="ltr" style="font-family:monospace;font-size:10.5px;color:#94A3B8;word-break:break-word;margin-bottom:8px;">' + obs + '</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-          '<button type="button" class="nav-btn" style="min-height:30px;padding:0 10px;font-size:10.5px;" onclick="event.stopPropagation();navigator.clipboard.writeText(this.dataset.proof);this.textContent=\'' + (isAr ? 'تم النسخ ✓' : 'Copied ✓') + '\';" data-proof="' + (ctrlId + ': ' + obs).replace(/"/g, '&quot;') + '">' + (isAr ? 'نسخ الدليل' : 'Copy Proof') + '</button>' +
-          (pMode ? '<button type="button" class="nav-btn" style="min-height:30px;padding:0 10px;font-size:10.5px;border-color:#0d9488 !important;color:#6EE7B7 !important;" onclick="event.stopPropagation();runStdProbe(this,\'' + pMode + '\')">Run Live</button>' : '') +
-        '</div>' +
-        '<pre class="std-probe-out" dir="ltr" style="display:none;margin:8px 0 0;padding:8px;border-radius:8px;background:#030404;border:1px solid rgba(255,255,255,0.06);color:#A7F3D0;font-family:monospace;font-size:10px;white-space:pre-wrap;"></pre>';
-      card.appendChild(drawer);
-      card.addEventListener("click", () => { drawer.style.display = (drawer.style.display === "none") ? "block" : "none"; });
-    });
+    if (res.ok) {
+      const v5obj = await res.json();
+      const matrix = (v5obj && v5obj.payload && Array.isArray(v5obj.payload.sovereignControlsMatrix)) ? v5obj.payload.sovereignControlsMatrix : [];
+      matrix.forEach(item => { const k = item.controlId || item.id; if (k) byId[k] = item; });
+    }
   } catch (e) {}
+
+  const stdToCtrl = { "STD-01": "CTRL-SEC-07", "STD-02": "CTRL-SEC-02", "STD-03": "CTRL-SEC-03", "STD-04": "CTRL-SEC-12", "STD-05": "CTRL-SEC-04", "STD-06": "CTRL-SEC-05", "STD-07": "CTRL-SEC-10", "STD-08": "CTRL-SEC-08", "STD-09": "CTRL-SEC-06", "STD-10": "CTRL-ECON-01", "STD-11": "CTRL-SEC-14" };
+  const probeMap = { "CTRL-SEC-01": "firewall-sqli", "CTRL-SEC-02": "zero-retention", "CTRL-SEC-04": "tamper-reject", "CTRL-SEC-14": "firewall-sqli" };
+
+  document.querySelectorAll(".card").forEach(card => {
+    card.classList.add("std-luxury-card");
+    card.style.cursor = "pointer";
+    const stdCode = (card.querySelector(".code")?.textContent || "").trim();
+    const ctrlId = stdToCtrl[stdCode] || "CTRL-SEC-01";
+    const ctrlObj = byId[ctrlId] || {};
+    const classification = ctrlObj.evidenceClassification || "DECLARED";
+    const isVerified = (classification === "BEHAVIOR_TESTED" || classification === "VERIFIED");
+    const isChecked = (classification === "PRESENCE_CHECKED");
+
+    const badgeClass = isVerified ? "std-badge-3d-verified" : (isChecked ? "std-badge-3d-active" : "std-badge-3d-declared");
+    const dotColor = isVerified ? "#34D399" : (isChecked ? "#FBBF24" : "#94A3B8");
+    const labelTxt = (isVerified ? "VERIFIED • TESTED (" : (isChecked ? "ACTIVE • CHECKED (" : "DECLARED (")) + ctrlId + ")";
+
+    const footer = document.createElement("div");
+    footer.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);";
+    footer.innerHTML = '<span dir="ltr" class="std-live-badge ' + badgeClass + '"><span style="width:6px;height:6px;border-radius:50%;background:' + dotColor + ';"></span>' + labelTxt + '</span><span dir="ltr" style="font-family:JetBrains Mono,monospace;font-size:10.5px;color:#CBD5E1;white-space:nowrap;">SHA-256 SEALED &#9662;</span>';
+    card.appendChild(footer);
+
+    const drawer = document.createElement("div");
+    drawer.style.cssText = "display:none;margin-top:10px;padding:10px;border-radius:10px;background:#050706;border:1px solid rgba(52,211,153,0.22);font-size:11px;line-height:1.55;color:#CBD5E1;";
+    const obs = (ctrlObj.behaviorTest && ctrlObj.behaviorTest.observed) || (ctrlObj.liveVerification && ctrlObj.liveVerification.detail) || "Automated control telemetry registered in V5 attestation.";
+    const pMode = probeMap[ctrlId];
+    drawer.innerHTML =
+      '<div dir="ltr" style="font-family:monospace;color:#6EE7B7;margin-bottom:4px;">Control: ' + ctrlId + ' | Status: ' + classification + '</div>' +
+      '<div dir="ltr" style="font-family:monospace;font-size:10.5px;color:#94A3B8;word-break:break-word;margin-bottom:8px;">' + obs + '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+        '<button type="button" class="nav-btn" style="min-height:30px;padding:0 10px;font-size:10.5px;" onclick="event.stopPropagation();navigator.clipboard.writeText(this.dataset.proof);this.textContent=\'' + (isAr ? 'تم النسخ ✓' : 'Copied ✓') + '\';" data-proof="' + (ctrlId + ': ' + obs).replace(/"/g, '&quot;') + '">' + (isAr ? 'نسخ الدليل' : 'Copy Proof') + '</button>' +
+        (pMode ? '<button type="button" class="nav-btn" style="min-height:30px;padding:0 10px;font-size:10.5px;border-color:#0d9488 !important;color:#6EE7B7 !important;" onclick="event.stopPropagation();runStdProbe(this,\'' + pMode + '\')">Run Live</button>' : '') +
+      '</div>' +
+      '<pre class="std-probe-out" dir="ltr" style="display:none;margin:8px 0 0;padding:8px;border-radius:8px;background:#030404;border:1px solid rgba(255,255,255,0.06);color:#A7F3D0;font-family:monospace;font-size:10px;white-space:pre-wrap;"></pre>';
+    card.appendChild(drawer);
+
+    card.addEventListener("click", () => {
+      drawer.style.display = (drawer.style.display === "none") ? "block" : "none";
+    });
+  });
 })();
 
 async function runStdProbe(btn, mode) {
