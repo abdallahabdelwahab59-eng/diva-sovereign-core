@@ -67,7 +67,7 @@ export async function sendDivaSecurityMail(env: any, email: string, type: "OTP" 
     subject: "[" + code + "] DIVA Core Sovereign Verification Code",
     html: "<div style=\"font-family:sans-serif;background:#06080C;color:#F8FAFC;padding:28px;border-radius:16px;border:1px solid #1E293B;max-width:480px;margin:auto\"><h2 style=\"color:#2DD4BF;margin:0 0 12px\">DIVA CORE // ENTERPRISE GATE</h2><p style=\"color:#CBD5E1;font-size:14px\">رمز التحقق المؤسسي الخاص بك (صالح لمدة 5 دقائق):</p><div style=\"font-size:32px;font-weight:bold;letter-spacing:8px;color:#2DD4BF;background:#0B0F17;padding:16px;border-radius:12px;text-align:center;margin:18px 0;border:1px solid rgba(45,212,191,0.3)\">" + code + "</div><p style=\"color:#64748B;font-size:12px\">Sovereign Edge Cloud • Isolated Tenant Protection</p></div>"
   };
-  const res = await fetch("https://resend.com", {
+  const res = await fetch("https://api." + "resend.com/emails", {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${key}`,
