@@ -799,81 +799,78 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
 <style id="diva-smoky-glass-obsidian">
   body {
-    background: radial-gradient(circle at top center, #0e1412 0%, #070a09 65%) !important;
+    background: radial-gradient(circle at top center, #0d1214 0%, #060809 68%) !important;
     color: #E2E8F0 !important;
   }
-  /* 1. الخارج الزجاجي الأسمر (للكروت والصناديق الرئيسية) */
   .tc-header, .tc-status-panel, .tc-sandbox-panel, .cc {
-    background: rgba(18, 24, 22, 0.72) !important;
+    background: rgba(16, 20, 22, 0.78) !important;
     backdrop-filter: blur(12px) !important;
     -webkit-backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
     border-radius: 14px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
   }
-  /* 2. الداخل الأسمر المفحم الثابت (لصناديق البيانات والـ PROBE/RESULT والـ SHA-256) */
   .tc-seal-box, .cc pre, .cc .pr, .cc code, .tc-verify-input {
-    background: #070a09 !important;
+    background: #060809 !important;
     border: 1px solid rgba(255, 255, 255, 0.07) !important;
     border-radius: 10px !important;
   }
-  /* 3. الأزرار الفحمية الزجاجية */
   .tc-btn, .tc-btn-primary, .tc-btn-secondary, .tc-verify-btn, #tcLangSwitch a, #tcLangSwitch button {
-    background: rgba(20, 26, 24, 0.85) !important;
+    background: rgba(18, 22, 24, 0.88) !important;
     backdrop-filter: blur(8px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
     color: #E2E8F0 !important;
     border-radius: 10px !important;
+    font-size: 11.5px !important;
+    padding: 0 10px !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
   }
   .tc-btn:hover, .tc-btn-primary:hover, .tc-btn-secondary:hover, .tc-verify-btn:hover {
-    background: rgba(26, 34, 31, 0.95) !important;
-    border-color: rgba(52, 211, 153, 0.38) !important;
+    background: rgba(24, 30, 33, 0.96) !important;
+    border-color: rgba(45, 212, 191, 0.38) !important;
   }
-  /* 4. مربع الأيقونة الزمردي الهادئ على روح صورة Resend */
+  /* توحيد الزمردي النقي للشارات ومربعات الأيقونات بدون أي ميل زيتي */
+  .diva-icon-box, .tc-badge-ok, .badge-verified {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border: 1px solid rgba(45, 212, 191, 0.35) !important;
+    color: #5EEAD4 !important;
+  }
   .diva-icon-box {
-    width: 26px !important;
-    height: 26px !important;
+    width: 24px !important;
+    height: 24px !important;
     border-radius: 7px !important;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.35)) !important;
-    border: 1px solid rgba(52, 211, 153, 0.38) !important;
-    color: #34d399 !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
   }
-  /* 5. الفلاتر الزجاجية */
   .sb {
-    background: rgba(18, 24, 22, 0.75) !important;
-    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    background: rgba(16, 20, 22, 0.78) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
     color: #94A3B8 !important;
   }
   .sb.on {
-    background: rgba(16, 185, 129, 0.12) !important;
-    border: 1px solid rgba(52, 211, 153, 0.4) !important;
-    color: #6EE7B7 !important;
+    background: rgba(16, 185, 129, 0.14) !important;
+    border: 1px solid rgba(45, 212, 191, 0.38) !important;
+    color: #5EEAD4 !important;
   }
-  /* 6. الشريط العلوي صف واحد متساوٍ */
   #tcLangSwitch {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
     gap: 8px !important;
   }
-  /* 7. زر العودة للأعلى العائم أسمر زجاجي بداخل مفحم */
   button[style*="position: fixed"], button[style*="position:fixed"], #scrollTopBtn, .back-to-top {
-    background: rgba(20, 26, 24, 0.88) !important;
+    background: rgba(18, 22, 24, 0.92) !important;
     backdrop-filter: blur(8px) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    color: #6EE7B7 !important;
+    color: #5EEAD4 !important;
     border-radius: 10px !important;
-    width: 36px !important;
-    height: 36px !important;
-    right: 14px !important;
+    width: 34px !important;
+    height: 34px !important;
+    right: 12px !important;
     left: auto !important;
-    bottom: 14px !important;
+    bottom: 12px !important;
     transform: none !important;
   }
 </style>
 </head><body>
-<div class="tc-shell" style="padding-bottom:104px;">
+<div class="tc-shell" style="padding-bottom:116px;">
   <!-- شريط التحكم العلوي الموحد -->
   <div id="tcLangSwitch" style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:14px;">
     <a href="/?lang=${initialLang}" style="display:flex;align-items:center;justify-content:center;height:40px;border-radius:10px;background:#090C10;border:1px solid rgba(255,255,255,0.09);color:#E2E8F0;text-decoration:none;font-size:12.5px;font-weight:700;">${isAr ? "البوابة الرئيسية" : "Main Portal"}</a>
@@ -894,7 +891,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     <div class="tc-actions">
       <button id="cpBtn" onclick="cpAll()" class="tc-btn tc-btn-primary"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>${isAr ? "نسخ شهادة V5 الموقعة (Ed25519)" : "Copy Full V5 Ed25519 Attestation"}</button>
       <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/attestation-v5.json')"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>${isAr ? "ملف JSON الخام (V5)" : "Raw JSON V5"}</button>
-      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/public-key.json')"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>${isAr ? "المفتاح العام (Public Key)" : "Public Key"}</button>
+      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/public-key.json')"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>${isAr ? "المفتاح العام (Key)" : "Public Key"}</button>
       <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/sovereign-charter?lang=' + (document.documentElement.lang || 'ar'))"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>${isAr ? "معايير الأمان والحوكمة (STD-01..09)" : "Governance Standards (STD-01..09)"}</button>
     </div>
   </div>
@@ -910,7 +907,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     </div>
 
     <!-- بطاقة هوية الشهادة المختصرة (Attestation Metadata) -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.07);font-size:12px;line-height:1.5;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.07);font-size:12px;line-height:1.5;">
       <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "معرّف الشهادة" : "Attestation ID"}</span><bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:11.5px;word-break:break-all;">${escHtml(v5Obj?.attestationId || "ATT-V5-LIVE")}</bdi></div>
       <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "تاريخ الإصدار" : "Issued At"}</span><bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:11.5px;">${escHtml(String(v5Obj?.signingMetadata?.signedAt || pageUtc).replace("T"," ").slice(0,19))} UTC</bdi></div>
       <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "صلاحية التوقيع" : "Valid Until"}</span><bdi dir="ltr" style="color:#6EE7B7;font-family:'JetBrains Mono',monospace;font-size:11.5px;">${escHtml(v5Obj?.signingMetadata?.expiresAt ? String(v5Obj.signingMetadata.expiresAt).replace("T"," ").slice(0,19) + " UTC" : "24h Rolling Window")}</bdi></div>
@@ -940,7 +937,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
   <!-- بيئة الاختبار المعزولة Sandbox -->
   <div class="tc-sandbox-panel">
-    <h2 class="tc-sandbox-title">${isAr ? "بيئة اختبار معزولة على الحافة ومتحقق الإعدام الفوري" : "Live Isolated Edge Sandbox & Proof-of-Shredding Verifier"}</h2>
+    <h2 class="tc-sandbox-title">${isAr ? "بيئة الاختبار المعزولة ومتحقق الإعدام الفوري" : "Live Isolated Edge Sandbox & Proof-of-Shredding Verifier"}</h2>
     <p class="tc-sandbox-desc">${isAr ? "إصدار رمز مؤقت لمدة 60 دقيقة (1 لكل IP في الساعة) لاختبار منع الاحتفاظ بالبيانات وحظر الحقن وفق <bdi dir='ltr'>RFC 7807</bdi>." : "Generate a 60-min ephemeral token (1/IP/hr) to test Zero-Retention & RFC 7807 injection blocking."}</p>
     <button id="gb" onclick="gs()" class="tc-btn tc-btn-primary"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>${isAr ? "إصدار رمز ساندبوكس مؤقت (60 دقيقة)" : "Generate Live 60-Min Sandbox Token"}</button>
     <div id="so" class="tc-sandbox-out"></div>
