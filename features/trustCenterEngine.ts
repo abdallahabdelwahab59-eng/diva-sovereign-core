@@ -796,6 +796,82 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     box-shadow: 0 6px 16px rgba(0,0,0,0.65) !important;
   }
 </style>
+
+<style id="diva-smoky-glass-obsidian">
+  body {
+    background: radial-gradient(circle at top center, #0e1412 0%, #070a09 65%) !important;
+    color: #E2E8F0 !important;
+  }
+  /* 1. الخارج الزجاجي الأسمر (للكروت والصناديق الرئيسية) */
+  .tc-header, .tc-status-panel, .tc-sandbox-panel, .cc {
+    background: rgba(18, 24, 22, 0.72) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  }
+  /* 2. الداخل الأسمر المفحم الثابت (لصناديق البيانات والـ PROBE/RESULT والـ SHA-256) */
+  .tc-seal-box, .cc pre, .cc .pr, .cc code, .tc-verify-input {
+    background: #070a09 !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-radius: 10px !important;
+  }
+  /* 3. الأزرار الفحمية الزجاجية */
+  .tc-btn, .tc-btn-primary, .tc-btn-secondary, .tc-verify-btn, #tcLangSwitch a, #tcLangSwitch button {
+    background: rgba(20, 26, 24, 0.85) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    color: #E2E8F0 !important;
+    border-radius: 10px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  }
+  .tc-btn:hover, .tc-btn-primary:hover, .tc-btn-secondary:hover, .tc-verify-btn:hover {
+    background: rgba(26, 34, 31, 0.95) !important;
+    border-color: rgba(52, 211, 153, 0.38) !important;
+  }
+  /* 4. مربع الأيقونة الزمردي الهادئ على روح صورة Resend */
+  .diva-icon-box {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 7px !important;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.35)) !important;
+    border: 1px solid rgba(52, 211, 153, 0.38) !important;
+    color: #34d399 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  }
+  /* 5. الفلاتر الزجاجية */
+  .sb {
+    background: rgba(18, 24, 22, 0.75) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    color: #94A3B8 !important;
+  }
+  .sb.on {
+    background: rgba(16, 185, 129, 0.12) !important;
+    border: 1px solid rgba(52, 211, 153, 0.4) !important;
+    color: #6EE7B7 !important;
+  }
+  /* 6. الشريط العلوي صف واحد متساوٍ */
+  #tcLangSwitch {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+  /* 7. زر العودة للأعلى العائم أسمر زجاجي بداخل مفحم */
+  button[style*="position: fixed"], button[style*="position:fixed"], #scrollTopBtn, .back-to-top {
+    background: rgba(20, 26, 24, 0.88) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #6EE7B7 !important;
+    border-radius: 10px !important;
+    width: 36px !important;
+    height: 36px !important;
+    right: 14px !important;
+    left: auto !important;
+    bottom: 14px !important;
+    transform: none !important;
+  }
+</style>
 </head><body>
 <div class="tc-shell" style="padding-bottom:104px;">
   <!-- شريط التحكم العلوي الموحد -->
