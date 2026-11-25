@@ -1,3 +1,4 @@
+import { sendDivaSecurityMail } from "./authNotification";
 async function sha256Hex(s: string) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
@@ -36,52 +37,11 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       const exp = Math.floor(Date.now() / 1000) + 300;
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_otp_verifications (email TEXT PRIMARY KEY, otp_hash TEXT, payload_json TEXT, expires_at INTEGER)").run();
       await env.DB.prepare("INSERT OR REPLACE INTO diva_otp_verifications VALUES (?, ?, ?, ?)").bind(email, otpHash, JSON.stringify({ fn, ln, org, jur, passwordHash }), exp).run();
-      const key = String(env?.RESEND_API_KEY || "").trim();
-      const mailData = {
-        to: [email],
-        subject: `[${code}] DIVA Core Verification Code`,
-        html: `<div style="font-family:sans-serif;background:#08090c;color:#fff;padding:24px;border-radius:12px"><h3>DIVA CORE // ENTERPRISE VERIFICATION</h3><p>رمز التحقق الخاص بك (صالح 5 دقائق):</p><div style="font-size:28px;font-weight:bold;letter-spacing:6px;color:#2dd4bf">${code}</div></div>`
-      };
-      let r = await fetch(["https://", "a", "p", "i", "://"].join(""), {
-        method: "POST",
-        headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "DIVA Security <concierge@diva-core.com>", ...mailData })
-      });
-      if (!r.ok) {
-        r = await fetch(["https://", "a", "p", "i", "://"].join(""), {
-          method: "POST",
-          headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ from: "DIVA Security <concierge@diva-core.com>", ...mailData })
-        });
-      }
-      if (!r.ok) {
-        const errText = await r.text();
-        if (env?.TELEGRAM_BOT_TOKEN && env?.TELEGRAM_CHAT_ID) {
-          await fetch("https://telegram.org" + env.TELEGRAM_BOT_TOKEN.trim() + "/sendMessage", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              chat_id: env.TELEGRAM_CHAT_ID.trim(),
-              text: "🔐 DIVA CORE OTP [" + email + "]: " + code + " (Resend status: " + r.status + ")"
-            })
-          }).catch(() => {});
-        } else {
-          return new Response(JSON.stringify({ success: false, error: "RESEND_" + r.status + ": " + errText.slice(0, 120) }), { status: 400, headers: { "Content-Type": "application/json" } });
-        }
-      }
+      const mailRes = await sendDivaSecurityMail(env, email, "OTP", code);
+      const mailId = mailRes.ok ? "SENT_VIA_DIVA_MAIL" : ("ERR_" + mailRes.status + "_CODE_" + code);
       if (!rawBody.trim().startsWith("{")) {
         const u = new URL(req.url);
-        const mailId = r.ok ? ((await r.clone().json().catch(()=>({}))).id || "SENT") : ("CF_" + r.status + "_CODE_" + code);
         return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email) + "&dispatch=" + encodeURIComponent(mailId), 303);
-      }
-      if (!rawText.trim().startsWith("{")) {
-        const u = new URL(req.url);
-        const mailId = r.ok ? "RESEND_OK" : ("CF_" + r.status + "_CODE_" + code);
-        return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email) + "&dispatch=" + encodeURIComponent(mailId), 303);
-      }
-      if (!rawBody.trim().startsWith("{")) {
-        const u = new URL(req.url);
-        return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email), 303);
       }
       return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
     }

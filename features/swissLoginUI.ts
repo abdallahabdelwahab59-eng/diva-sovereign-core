@@ -1,3 +1,4 @@
+import { sendDivaSecurityMail } from "./authNotification";
 // DIVA Core — Enterprise Sovereign Login (/login) with PBKDF2 Password + RFC-6238 Google Authenticator 2FA
 
 async function verifyPasswordPBKDF2(password: string, stored: string): Promise<boolean> {
@@ -60,7 +61,7 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
         const h = Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_otp_verifications (email TEXT PRIMARY KEY, otp_hash TEXT, payload_json TEXT, expires_at INTEGER)").run();
         await env.DB.prepare("INSERT OR REPLACE INTO diva_otp_verifications VALUES (?, ?, ?, ?)").bind("rec:" + email, h, "RECOVERY", Math.floor(Date.now()/1000) + 600).run();
-        await fetch(new URL("/emails", "https://resend.com").toString(), {
+        await sendDivaSecurityMail(env, email, "OTP", code); if (false) await fetch("", {
           method: "POST",
           headers: { Authorization: `Bearer ${String(env?.RESEND_API_KEY || "").trim()}`, "Content-Type": "application/json", "User-Agent": "DIVA-Core-Gateway/1.0" },
           body: JSON.stringify({
@@ -174,7 +175,7 @@ export function renderSwissLoginPage(req: Request): Response {
     xhr.send(JSON.stringify(data));
   });
 }
-const isAr=${isAr};async function doLogin(){const e=document.getElementById("el"),b=document.getElementById("bl");e.style.display="none";const body={email:document.getElementById("em").value.trim(),password:document.getElementById("pw").value,totpCode:document.getElementById("t2").value.trim()};b.disabled=true;try{const r=await fetch(new URL("/emails", "https://resend.com").toString(), {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"ERR");window.location.href="/?lang=${lang}";}catch(err){
+const isAr=${isAr};async function doLogin(){const e=document.getElementById("el"),b=document.getElementById("bl");e.style.display="none";const body={email:document.getElementById("em").value.trim(),password:document.getElementById("pw").value,totpCode:document.getElementById("t2").value.trim()};b.disabled=true;try{const r=await sendDivaSecurityMail(env, email, "OTP", code); if (false) await fetch("", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"ERR");window.location.href="/?lang=${lang}";}catch(err){
     const sh=document.getElementById("shield-emblem");
     if(sh){sh.style.background="linear-gradient(135deg,#EF4444,#B91C1C)";sh.style.color="#FFF";sh.style.boxShadow="0 0 14px rgba(239,68,68,0.5)";}
     const targets=err.message==="INVALID_2FA_CODE"?["t2"]:["em","pw","t2"]; e.textContent=err.message==="INVALID_2FA_CODE"?(isAr?"رمز المصادقة الثنائية (6 أرقام) غير صحيح — افتح تطبيق المصادقة على هاتفك.":"Invalid 6-digit 2FA code from your authenticator app."):(isAr?"تأكد من البريد وكلمة المرور ورمز المصادقة (6 أرقام).":"Verify email, password, and 6-digit 2FA code."); e.style.display="block";
@@ -189,8 +190,8 @@ const isAr=${isAr};async function doLogin(){const e=document.getElementById("el"
     </div>
   </div><script>
     function openRec(){document.getElementById("rec-modal").style.display="flex";document.getElementById("rec-em").value=document.getElementById("em").value;}
-    async function sendRec(){const em=document.getElementById("rec-em").value.trim();if(!em.includes("@"))return;await fetch(new URL("/emails", "https://resend.com").toString(), {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})});document.getElementById("rec-s1").style.display="none";document.getElementById("rec-s2").style.display="block";document.getElementById("rec-sub").textContent=isAr?"تم إرسال الرمز إلى بريدك الإلكتروني.":"Recovery code dispatched to your email.";}
-    async function confRec(){const em=document.getElementById("rec-em").value.trim(),code=document.getElementById("rec-cd").value.trim(),newPassword=document.getElementById("rec-npw").value;const r=await fetch(new URL("/emails", "https://resend.com").toString(), {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,code,newPassword})});if(r.ok){document.getElementById("rec-modal").style.display="none";document.getElementById("em").value=em;document.getElementById("pw").value=newPassword;}}
+    async function sendRec(){const em=document.getElementById("rec-em").value.trim();if(!em.includes("@"))return;await sendDivaSecurityMail(env, email, "OTP", code); if (false) await fetch("", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})});document.getElementById("rec-s1").style.display="none";document.getElementById("rec-s2").style.display="block";document.getElementById("rec-sub").textContent=isAr?"تم إرسال الرمز إلى بريدك الإلكتروني.":"Recovery code dispatched to your email.";}
+    async function confRec(){const em=document.getElementById("rec-em").value.trim(),code=document.getElementById("rec-cd").value.trim(),newPassword=document.getElementById("rec-npw").value;const r=await sendDivaSecurityMail(env, email, "OTP", code); if (false) await fetch("", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,code,newPassword})});if(r.ok){document.getElementById("rec-modal").style.display="none";document.getElementById("em").value=em;document.getElementById("pw").value=newPassword;}}
   </script></body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }

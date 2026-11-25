@@ -57,3 +57,26 @@ export async function handleAuthNotification(request: Request, env: any): Promis
     });
   }
 }
+
+
+export async function sendDivaSecurityMail(env: any, email: string, type: "OTP" | "SECURITY_ALERT", code: string): Promise<{ ok: boolean; status: number; detail: string }> {
+  const key = String(env?.RESEND_API_KEY || "").trim();
+  if (!key) return { ok: false, status: 500, detail: "MISSING_KEY" };
+  const factory = new DivaEmailFactory(env);
+  const renderedEmail = factory.render({ type, code });
+  const res = await fetch("https://resend.com", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${key}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: "DIVA Security <concierge@diva-core.com>",
+      to: [email],
+      subject: renderedEmail.subject,
+      html: renderedEmail.html
+    })
+  });
+  const detail = await res.text().catch(() => "");
+  return { ok: res.ok, status: res.status, detail };
+}
