@@ -65,10 +65,12 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       await env.DB.prepare("INSERT OR REPLACE INTO diva_enterprise_accounts (id, tenant_id, email, full_name, org_name, jurisdiction, password_hash, totp_secret) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind("usr_" + crypto.randomUUID().slice(0, 8), tenantId, email, `${meta.fn} ${meta.ln}`.trim(), meta.org, meta.jur, meta.passwordHash, totpSecret).run();
       await env.DB.prepare("INSERT OR REPLACE INTO diva_tenants (tenant_id, tier, status, updated_at) VALUES (?, ?, 'ACTIVE', datetime('now'))").bind(tenantId, meta.jur || "EU-CENTRAL").run().catch(() => {});
       await env.DB.prepare("DELETE FROM diva_otp_verifications WHERE email = ?").bind(email).run().catch(() => {});
-      return new Response(JSON.stringify({ success: true, totpSecret }), {
-        status: 200,
-        headers: { "Content-Type": "application/json", "Set-Cookie": `diva_session=${sess}|${tenantId}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400` }
-      });
+      const ckVal = `diva_session=${sess}|${tenantId}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`;
+        if (!rawBody.trim().startsWith("{")) {
+          const u = new URL(req.url);
+          return new Response(null, { status: 303, headers: { "Location": u.origin + "/signup?step=3&email=" + encodeURIComponent(email) + "&totp=" + encodeURIComponent(totpSecret), "Set-Cookie": ckVal } });
+        }
+        return new Response(JSON.stringify({ success: true, totpSecret }), { status: 200, headers: { "Content-Type": "application/json", "Set-Cookie": ckVal } });
     }
     return new Response(JSON.stringify({ success: false }), { status: 404 });
   } catch (e: any) {
