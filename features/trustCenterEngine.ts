@@ -445,16 +445,20 @@ pre, code, .tc-sandbox-out, .tc-sandbox-out pre {
 
 a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !important; background: #090C10 !important; border: 1px solid rgba(255,255,255,0.08) !important; display: inline-flex; align-items: center; justify-content: center; }
 
-  /* توحيد كل العناصر الخضراء على الأخضر الزمردي العميق مع النفخة (Deep Emerald + Pillow Glow) */
+    /* تعميق الزمردي وإبراز النفخة ثلاثية الأبعاد 3D Bevel & Deep Pillow */
   .diva-icon-box, .tc-badge-ok, .badge-verified, .sb.on {
-    background: linear-gradient(145deg, #064e3b 0%, #022c22 100%) !important;
-    border: 1px solid #059669 !important;
-    color: #a7f3d0 !important;
-    box-shadow: inset 0 1px 1px rgba(167, 243, 208, 0.28), 0 0 12px rgba(6, 78, 59, 0.55) !important;
+    background: linear-gradient(180deg, #073b2d 0%, #021c15 100%) !important;
+    border: 1px solid #0d9488 !important;
+    border-top-color: #34d399 !important;
+    color: #99f6e4 !important;
+    box-shadow:
+      inset 0 1.5px 1px rgba(167, 243, 208, 0.42),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.78),
+      0 4px 14px rgba(2, 44, 34, 0.85) !important;
   }
   .diva-icon-box svg {
-    color: #6ee7b7 !important;
-    filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.45));
+    color: #5eead4 !important;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 5px rgba(52, 211, 153, 0.55));
   }
 </style>
 <style id="diva-trust-obsidian-glass">
