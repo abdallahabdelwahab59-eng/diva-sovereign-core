@@ -114,9 +114,9 @@
   {
     "id": "CTRL-ECON-01",
     "sec": "fintech gov saas",
-    "t": "Idempotent economic ledger & progressive 2FA gate",
+    "t": "Tri-seal economic ledger, TLV tax invoicing & progressive 2FA gate",
     "s": "ISO 27001:2022 A.8.15 & SOC2 CC6.1 (verified)",
-    "en": "Enterprise billing webhooks and wire transfers enforce idempotency keys, SHA-256 chained ledger entries, and mandatory TOTP 2FA upon paid activation. Verified via live compliance drill (WIRE-2026-C94D3D31).",
-    "ar": "تُطبّق بوابات الدفع والحوالات البنكية المؤسسية مفاتيح منع التكرار، وقيود دفتر أستاذ متسلسلة ببصمة SHA-256، وتفعيل المصادقة الثنائية 2FA إلزامياً فور التفعيل المدفوع. تم التحقق باختبار امتثال حي (WIRE-2026-C94D3D31)."
+    "en": "Enterprise billing webhooks and wire transfers enforce idempotency keys, SHA-256 chained ledger entries, automated TLV QR tax invoices, sovereign digital contracts, and mandatory TOTP 2FA upon paid activation. Verified via live compliance drill (WIRE-2026-FE867639 / INV-2026-85617D0C / CTR-2026-CC29CDC6).",
+    "ar": "تُطبّق بوابات الدفع والحوالات البنكية المؤسسية مفاتيح منع التكرار، وقيود دفتر أستاذ متسلسلة ببصمة SHA-256، وفواتير ضريبية آلية برمز QR TLV، وعقوداً رقمية سيادية، وتفعيل المصادقة الثنائية 2FA إلزامياً فور التفعيل المدفوع. تم التحقق باختبار امتثال حي (WIRE-2026-FE867639 / INV-2026-85617D0C / CTR-2026-CC29CDC6)."
   }
 ]
