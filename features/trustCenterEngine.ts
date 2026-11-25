@@ -1180,32 +1180,23 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
   <!-- بيئة الاختبار المعزولة Sandbox -->
   <div class="tc-sandbox-panel">
-    <h2 class="tc-sandbox-title">${isAr ? "مختبر التحقق الحي على الحافة (Live Edge Proof Console)" : "Live Isolated Edge Sandbox & Proof Console"}</h2>
+    <h2 class="tc-sandbox-title">${isAr ? "مختبر التحقق الحي على الحافة" : "Live Isolated Edge Sandbox & Proof Console"}</h2>
     <p class="tc-sandbox-desc">${isAr ? "اختبر مباشرة من متصفحك استجابة الحافة الفورية وقارن بين الطلب الطبيعي والهجمات المرفوضة:" : "Run real-time edge probes directly from your browser and compare normal vs. blocked attack responses:"}</p>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0;">
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <button type="button" class="tc-btn" style="justify-content:space-between;padding:10px 12px;height:auto;min-height:44px;text-align:start;" onclick="runLiveProbe('zero-retention')">
-          <span style="display:inline-flex;align-items:center;gap:8px;">
-            <span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></span>
-            <span>${isAr ? "1. عدم الاحتفاظ بالبيانات (200)" : "1. Zero-Retention Check (200)"}</span>
-          </span>
+        <button type="button" class="tc-btn" style="display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;width:100%;padding:10px 12px;height:auto;min-height:46px;text-align:start;" onclick="runLiveProbe('zero-retention')">
+          <span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></span><span>${isAr ? "1. عدم الاحتفاظ بالبيانات (200)" : "1. Zero-Retention Check (200)"}</span>
           <span class="st-verified" style="font-size:9.5px;padding:2px 6px;border-radius:6px;white-space:nowrap;">VERIFIED</span>
         </button>
 
-        <button type="button" class="tc-btn" style="justify-content:space-between;padding:10px 12px;height:auto;min-height:44px;text-align:start;" onclick="runLiveProbe('firewall-sqli')">
-          <span style="display:inline-flex;align-items:center;gap:8px;">
-            <span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
-            <span>${isAr ? "2. صد الحقن والهجمات (400)" : "2. LLM / SQLi Firewall (400)"}</span>
-          </span>
+        <button type="button" class="tc-btn" style="display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;width:100%;padding:10px 12px;height:auto;min-height:46px;text-align:start;" onclick="runLiveProbe('firewall-sqli')">
+          <span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>${isAr ? "2. صد الحقن والهجمات (400)" : "2. LLM / SQLi Firewall (400)"}</span>
           <span class="st-verified" style="font-size:9.5px;padding:2px 6px;border-radius:6px;white-space:nowrap;">VERIFIED</span>
         </button>
 
-        <button type="button" class="tc-btn" style="justify-content:space-between;padding:10px 12px;height:auto;min-height:44px;text-align:start;" onclick="runLiveProbe('tamper-reject')">
-          <span style="display:inline-flex;align-items:center;gap:8px;">
-            <span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-            <span>${isAr ? "3. كشف تلاعب المفاتيح (401)" : "3. Tamper Key Reject (401)"}</span>
-          </span>
+        <button type="button" class="tc-btn" style="display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;width:100%;padding:10px 12px;height:auto;min-height:46px;text-align:start;" onclick="runLiveProbe('tamper-reject')">
+          <span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>${isAr ? "3. كشف تلاعب المفاتيح (401)" : "3. Tamper Key Reject (401)"}</span>
           <span class="st-verified" style="font-size:9.5px;padding:2px 6px;border-radius:6px;white-space:nowrap;">VERIFIED</span>
         </button>
       </div>
