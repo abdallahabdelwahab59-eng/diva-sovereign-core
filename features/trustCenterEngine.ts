@@ -1193,12 +1193,15 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
         </button>
       </div>
 
-      <div dir="ltr" style="display:flex;flex-direction:column;justify-content:space-between;padding:12px;border-radius:12px;background:linear-gradient(180deg,rgba(10,14,13,0.94) 0%,#050706 100%);border:1px solid rgba(52,211,153,0.24);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 8px 20px rgba(0,0,0,0.75);">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.07);margin-bottom:8px;">
-          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6EE7B7;font-weight:700;">EDGE GLASS CONSOLE</span>
-          <span id="probeCmpBadge" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#94A3B8;">Normal 200 vs Attack 400/401</span>
+      <div dir="ltr" style="display:flex;flex-direction:column;justify-content:space-between;padding:14px;border-radius:16px;background:linear-gradient(165deg,rgba(20,28,25,0.92) 0%,rgba(7,10,9,0.98) 55%,#040605 100%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(52,211,153,0.28);border-top:1.5px solid rgba(110,231,183,0.52);border-bottom:2px solid #020303;box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.14),inset 0 -3px 8px rgba(0,0,0,0.9),0 14px 30px rgba(0,0,0,0.88),0 0 24px rgba(16,185,129,0.12);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid rgba(52,211,153,0.16);margin-bottom:10px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6EE7B7;font-weight:700;text-shadow:0 0 8px rgba(52,211,153,0.45);">
+            <span class="diva-pulse-dot" style="width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
+            EDGE GLASS CONSOLE
+          </span>
+          <span id="probeCmpBadge" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#CBD5E1;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">Normal 200 vs Attack 400/401</span>
         </div>
-        <pre id="liveProbeScreen" style="margin:0;padding:8px;border-radius:8px;background:#040605;border:1px solid rgba(255,255,255,0.05);color:#CBD5E1;font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;min-height:112px;">Select any of the 3 probes to run a live edge verification &amp; latency benchmark...</pre>
+        <pre id="liveProbeScreen" style="margin:0;padding:11px;border-radius:10px;background:#030504;border:1px solid rgba(52,211,153,0.14);border-top-color:rgba(0,0,0,0.95);box-shadow:inset 0 4px 14px rgba(0,0,0,0.95),inset 0 0 0 1px rgba(255,255,255,0.02);color:#A7F3D0;font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;min-height:122px;">Select any of the 3 probes to run a live edge verification &amp; latency benchmark...</pre>
       </div>
     </div>
 
