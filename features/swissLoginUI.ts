@@ -211,10 +211,12 @@ async function doLogin(){
   }finally{b.disabled=false;}
 }
 function openRec(){document.getElementById("rec-modal").style.display="flex";document.getElementById("rec-em").value=document.getElementById("em").value;}
-async function sendRec(){
+async function sendRec(btn){
   const em=document.getElementById("rec-em").value.trim();
   if(!em.includes("@"))return;
+  if(btn){btn.disabled=true;btn.style.opacity="0.7";}
   const r=await fetch("/api/auth/recovery/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})});
+  if(btn){btn.disabled=false;btn.style.opacity="1";}
   if(r.ok){
     document.getElementById("rec-s1").style.display="none";
     document.getElementById("rec-s2").style.display="block";
@@ -236,7 +238,7 @@ async function confRec(){
       <button onclick="document.getElementById('rec-modal').style.display='none'" style="position:absolute;top:14px;inset-inline-end:14px;background:none;border:none;color:#94A3B8;font-size:18px;cursor:pointer;">✕</button>
       <h1 style="font-size:18px;">${isAr ? "استعادة الوصول للمنشأة" : "Enterprise Access Recovery"}</h1>
       <p class="sub" id="rec-sub">${isAr ? "أدخل بريدك الإلكتروني المؤسسي لإرسال رمز الاستعادة المكون من 6 أرقام." : "Enter your email to receive a 6-digit recovery code."}</p>
-      <div id="rec-s1"><div class="fl"><label><span>${isAr ? "البريد الإلكتروني" : "Email"}</span></label><input id="rec-em" type="email" dir="ltr" placeholder="name@company.com"/></div><button class="btn" onclick="sendRec()">${isAr ? "إرسال رمز الاستعادة" : "Send Recovery Code"}</button></div>
+      <div id="rec-s1"><div class="fl"><label><span>${isAr ? "البريد الإلكتروني" : "Email"}</span></label><input id="rec-em" type="email" dir="ltr" placeholder="name@company.com"/></div><button class="btn" onclick="sendRec(this)">${isAr ? "إرسال رمز الاستعادة" : "Send Recovery Code"}</button></div>
       <div id="rec-s2" style="display:none;"><div class="fl"><label><span>${isAr ? "رمز الاستعادة (6 أرقام)" : "6-Digit Code"}</span></label><input id="rec-cd" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;letter-spacing:6px;font-family:'JetBrains Mono',monospace;"/></div><div class="fl"><label><span>${isAr ? "كلمة المرور الجديدة" : "New Password"}</span></label><input id="rec-npw" type="password" dir="ltr" placeholder="••••••••"/></div><button class="btn" onclick="confRec()">${isAr ? "تحديث كلمة المرور والدخول" : "Update Password"}</button></div>
     </div>
   </div><script>
