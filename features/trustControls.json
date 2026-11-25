@@ -115,9 +115,9 @@
     "id": "CTRL-ECON-01",
     "sec": "fintech gov saas",
     "t": "Tri-seal economic kernel, TLV tax invoicing & progressive 2FA gate",
-    "s": "ISO 27001:2022 A.8.15 & SOC2 CC6.1 (verified)",
-    "en": "Engine: core/economicKernel.ts (SovereignEconomicKernel.processBillingEvent, approveWireTransfer, evaluateTenantSecurityPolicy) executing atomic D1 batches across diva_economic_ledger, diva_tax_invoices, diva_sovereign_contracts, diva_tenant_entitlements, and diva_idempotency_keys. Verification Method: End-to-end API assertion suite (Node.js assert) validating SHA-256 chain hashing (sha256Hex), ZATCA/ETA TLV QR encoding (buildTaxTlvBase64), duplicate-replay rejection, and mandatory 2FA enforcement (Evidence: WIRE-2026-FE867639 / INV-2026-85617D0C / CTR-2026-CC29CDC6), guarded continuously by scripts/verify-economic-core.sh.",
-    "ar": "المحرك والدوال: core/economicKernel.ts عبر دوال SovereignEconomicKernel (processBillingEvent, approveWireTransfer, evaluateTenantSecurityPolicy) بالتنفيذ الذري على جداول D1 (diva_economic_ledger, diva_tax_invoices, diva_sovereign_contracts, diva_tenant_entitlements, diva_idempotency_keys). منهجية الاختبار: اختبارات تكامل وتأكيد آلية عبر واجهات API باستخدام Node.js assert للتحقق من تسلسل بصمة التشفير sha256Hex، وتوليد رمز الضريبة buildTaxTlvBase64 (TLV Base64)، وصد التكرار المالي (Idempotency Replay)، وتفعيل المصادقة الثنائية 2FA إلزامياً (مرجع الإثبات: WIRE-2026-FE867639 / INV-2026-85617D0C / CTR-2026-CC29CDC6)، مع حراسة مستمرة عبر سكريبت scripts/verify-economic-core.sh.",
-    "t_ar": "النواة الاقتصادية ثلاثية الختم، الفوترة الضريبية TLV وبوابة 2FA التدرجية"
+    "t_ar": "النواة الاقتصادية ثلاثية الختم والفوترة الضريبية وبوابة المصادقة الثنائية",
+    "s": "ISO 27001:2022 A.8.15 & SOC2 CC6.1 (reference)",
+    "en": "Atomic financial settlement, TLV tax invoicing, and sovereign contracts on D1 with duplicate-replay prevention and mandatory 2FA for paid accounts.",
+    "ar": "تسوية مالية وفوترة وعقود مترابطة على D1 مع منع التكرار وتفعيل المصادقة الثنائية للحسابات المدفوعة."
   }
 ]
