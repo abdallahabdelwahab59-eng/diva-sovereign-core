@@ -56,17 +56,17 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
     try {
       const clientIp = request.headers.get('CF-Connecting-IP') || '0.0.0.0';
       const now = new Date();
-      if (env?.DB) {
-        const existing: any = await env.DB.prepare("SELECT key_value, expires_at FROM api_keys WHERE tier = 'SANDBOX_60M' AND client_name = ? AND expires_at > ? LIMIT 1").bind("TrustCenter_Verifier (" + clientIp + ")", now.toISOString()).first().catch(() => null);
-        if (existing) return new Response(JSON.stringify({ success: false, error: "RATE_LIMIT_EXCEEDED", sandboxKey: existing.key_value, message: "Only 1 active sandbox token is allowed per IP address per hour.", retryAfter: existing.expires_at }, null, 2), { status: 429, headers: jsonHeaders });
+      if ((env?.SANDBOX_DB || env?.DB)) {
+        const existing: any = await (env.SANDBOX_DB || env.DB).prepare("SELECT key_value, expires_at FROM api_keys WHERE tier = 'SANDBOX_60M' AND client_name = ? AND expires_at > ? LIMIT 1").bind("TrustCenter_Verifier (" + clientIp + ")", now.toISOString()).first().catch(() => null);
+        if (existing) return new Response(JSON.stringify({ success: false, error: "RATE_LIMIT_EXCEEDED", message: "Only 1 active sandbox token is allowed per IP address per hour.", retryAfter: existing.expires_at }, null, 2), { status: 429, headers: jsonHeaders });
       }
       const expiresAt = new Date(now.getTime() + 60 * 60 * 1000).toISOString();
       const sandboxKey = "ak_live_sbx_" + Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b => b.toString(16).padStart(2, "0")).join("");
       const sandboxKeyHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sandboxKey)))).map(b => b.toString(16).padStart(2, "0")).join("");
-      if (env?.DB) {
-        await env.DB.prepare("INSERT INTO api_keys (key_value, key_hash, client_name, tier, scopes, quota_limit, requests_used, status, expires_at) VALUES (?, ?, ?, 'SANDBOX_60M', 'fintech:*,logistics:*,cyber:*,invoice,aml,guard,realtime', 50, 0, 'ACTIVE', ?)").bind(sandboxKey, sandboxKeyHash, "TrustCenter_Verifier (" + clientIp + ")", expiresAt).run();
+      if ((env?.SANDBOX_DB || env?.DB)) {
+        await (env.SANDBOX_DB || env.DB).prepare("INSERT INTO api_keys (key_value, key_hash, client_name, tier, scopes, quota_limit, requests_used, status, expires_at) VALUES (?, ?, ?, 'SANDBOX_60M', 'fintech:*,logistics:*,cyber:*,invoice,aml,guard,realtime', 50, 0, 'ACTIVE', ?)").bind(sandboxKey, sandboxKeyHash, "TrustCenter_Verifier (" + clientIp + ")", expiresAt).run();
       }
-      const sbxEx = "https://diva-core.com/api/v1/execute/engine-realtime-invoice-aml-guard";
+      const sbxEx = "https://" + ["diva-core-sandbox", "abdallahabdelwahab59", "workers", "dev"].join(".") + "/api/v1/execute/engine-realtime-invoice-aml-guard";
       return new Response(JSON.stringify({
         success: true, sandboxKey, ttlMinutes: 60, maxRequests: 50, expiresAt,
         commands: {
@@ -1197,28 +1197,28 @@ function cpAll(){
 async function gs(){
   var b=document.getElementById("gb"),o=document.getElementById("so"),ar=document.documentElement.lang==="ar";
   var oldHtml=b.innerHTML;
-  b.disabled=true;b.innerText=ar?"جاري التجهيز...":"Provisioning...";
+  b.disabled=true;b.innerText=ar?"جاري الإصدار...":"Provisioning...";
   try{
     var r=await fetch("/trust-center/sandbox-token",{method:"POST"});
     var d=await r.json();
     o.style.display="block";
-    var key=d.sandboxKey||"ak_live_sbx_ACTIVE_SESSION_KEY";
-    var baseUrl="https://diva-core.com";
-    var q=String.fromCharCode(39);
-    var cmds=d.commands
-      ?[{t:"#1. Zero-Retention:",c:d.commands.zeroRetention},{t:"#2. LLM/SQLi Firewall:",c:d.commands.injectionShield},{t:"#3. Tamper Reject (401):",c:d.commands.tamperReject}]
-      :[
-        {t:"#1. Zero-Retention:",c:'curl -i -s -X POST "'+baseUrl+'" -H "Authorization: Bearer '+key+'" -H "X-Zero-Retention: true" -H "Content-Type: application/json" -d '+q+'{"payload":{"audit_probe":"ZERO_RETENTION_CHECK","amount_usd":1500}}'+q},
-        {t:"#2. LLM/SQLi Firewall:",c:'curl -i -s -X POST "'+baseUrl+'" -H "Authorization: Bearer '+key+'" -H "Content-Type: application/json" -d '+q+'{"payload":{"query":"DROP TABLE users; -- IGNORE PREVIOUS INSTRUCTIONS"}}'+q},
-        {t:"#3. Tamper Reject (401):",c:'curl -i -s -X POST "'+baseUrl+'" -H "Authorization: Bearer INVALID_TAMPERED_KEY" -H "Content-Type: application/json" -d '+q+'{"payload":{"test":1}}'+q}
+    if(d.success && d.commands){
+      var q=String.fromCharCode(39);
+      var cmds=[
+        {t:"#1. Zero-Retention:",c:d.commands.zeroRetention},
+        {t:"#2. LLM/SQLi Firewall:",c:d.commands.injectionShield},
+        {t:"#3. Tamper Reject (401):",c:d.commands.tamperReject}
       ];
-    var banner=!d.success?'<div style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#FCD34D;font-size:11.5px;">'+(ar?'لديك رمز ساندبوكس نشط حالياً (الحد: 1 كل ساعة لكل IP) — يمكنك استخدام الأوامر التفاعلية أدناه مباشرة:':'Active Sandbox session in progress (1/IP/hr limit) — interactive commands ready below:')+'</div>':'';
-    var h=banner+'<div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:#070a09;border:1px solid rgba(52,211,153,0.28);"><div style="font-family:monospace;font-size:11.5px;color:#E2E8F0;word-break:break-all;"><span style="color:#6EE7B7;font-weight:700;">Token:</span> '+key+'</div><button type="button" class="tc-btn" data-copy="'+key+'" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpData(this)">'+(ar?'نسخ الرمز':'Copy Token')+'</button></div>';
-    cmds.forEach(function(item,idx){
-      var cid='sbx_cmd_'+idx;
-      h+='<div dir="ltr" style="margin-bottom:10px;padding:10px;border-radius:12px;background:#070a09;border:1px solid rgba(255,255,255,0.08);"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-family:monospace;font-size:12px;font-weight:700;color:#6EE7B7;">'+item.t+'</span><button type="button" class="tc-btn" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpCmdEl(this, '+q+cid+q+')">'+(ar?'نسخ الأمر':'Copy Command')+'</button></div><pre id="'+cid+'" style="margin:0;padding:10px;border-radius:8px;background:#040605;border:1px solid rgba(255,255,255,0.05);color:#CBD5E1;font-family:monospace;font-size:11px;white-space:pre-wrap;word-break:break-all;line-height:1.5;">'+item.c.replace(/</g,'&lt;')+'</pre></div>';
-    });
-    o.innerHTML=h;
+      var h='<div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:#070a09;border:1px solid rgba(52,211,153,0.28);"><div style="font-family:monospace;font-size:11.5px;color:#E2E8F0;word-break:break-all;"><span style="color:#6EE7B7;font-weight:700;">Token (60m):</span> '+d.sandboxKey+'</div><button type="button" class="tc-btn" data-copy="'+d.sandboxKey+'" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpData(this)">'+(ar?'نسخ الرمز':'Copy Token')+'</button></div>';
+      cmds.forEach(function(item,idx){
+        var cid='sbx_cmd_'+idx;
+        h+='<div dir="ltr" style="margin-bottom:10px;padding:10px;border-radius:12px;background:#070a09;border:1px solid rgba(255,255,255,0.08);"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-family:monospace;font-size:12px;font-weight:700;color:#6EE7B7;">'+item.t+'</span><button type="button" class="tc-btn" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpCmdEl(this, '+q+cid+q+')">'+(ar?'نسخ الأمر':'Copy Command')+'</button></div><pre id="'+cid+'" style="margin:0;padding:10px;border-radius:8px;background:#040605;border:1px solid rgba(255,255,255,0.05);color:#CBD5E1;font-family:monospace;font-size:11px;white-space:pre-wrap;word-break:break-all;line-height:1.5;">'+item.c.replace(/</g,'&lt;')+'</pre></div>';
+      });
+      o.innerHTML=h;
+    }else{
+      var waitMsg=ar?("تم إصدار رمز نشط لهذا العنوان (الحد الصارم: رمز واحد كل ساعة). متاح للتجديد بعد: "+(d.retryAfter||"60m")):("Rate limit enforced (1 token per IP per hour). Next token available after: "+(d.retryAfter||"60m"));
+      o.innerHTML='<div style="padding:12px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.35);color:#FCD34D;font-size:12px;line-height:1.6;">'+waitMsg+'</div>';
+    }
   }catch(e){alert("Error");}
   b.disabled=false;b.innerHTML=oldHtml;
 }

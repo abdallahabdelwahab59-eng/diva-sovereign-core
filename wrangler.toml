@@ -1,0 +1,68 @@
+name = "diva-core"
+main = "server.ts"
+compatibility_date = "2026-10-06"
+compatibility_flags = ["nodejs_compat"]
+
+[placement]
+mode = "smart"
+
+[observability]
+enabled = true
+
+[triggers]
+crons = ["0 */6 * * *", "0 * * * *"]
+
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "diva-db-new"
+database_id = "7db7d622-2261-4efa-ae83-6d4507a3a414"
+
+[[routes]]
+pattern = "diva-core.com"
+custom_domain = true
+
+[vars]
+ENVIRONMENT = "production"
+AI_MODEL_IMAGE = "@cf/black-forest-labs/flux-2-klein-9b"
+AI_MODEL_AUDIO = "@cf/deepgram/nova-3"
+AI_MODEL_VISION = "@cf/moondream/moondream3.1-9B-A2B"
+AI_MODEL_FAST = "@cf/qwen/qwen2.5-coder-32b-instruct"
+AI_MODEL_COMPLEX = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+# ==============================================================================
+# بيئة التجربة والاختبار (Sandbox Environment)
+# ==============================================================================
+
+[env.sandbox]
+name = "diva-core-sandbox"
+workers_dev = true
+preview_urls = false
+routes = [
+  { pattern = "sandbox.diva-core.com/*", zone_name = "diva-core.com" }
+]
+
+[env.sandbox.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[env.sandbox.ai]
+binding = "AI"
+
+[env.sandbox.vars]
+ENVIRONMENT = "staging"
+RADAR_SECRET_TOKEN = "sandbox_secret_test_token_123"
+AI_MODEL_FAST = "@cf/qwen/qwen3.8-27b"
+AI_MODEL_COMPLEX = "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+AI_MODEL_IMAGE = "@cf/black-forest-labs/flux-2-klein-9b"
+AI_MODEL_AUDIO = "@cf/deepgram/nova-3"
+AI_MODEL_VISION = "@cf/moondream/moondream3.1-9B-A2B"
+
+[[env.sandbox.d1_databases]]
+binding = "DB"
+database_name = "diva-db-sandbox"
+database_id = "3ddcef2d-341f-4051-8583-b0343b1499e6"
