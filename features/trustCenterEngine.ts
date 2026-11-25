@@ -58,7 +58,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
       const now = new Date();
       if (env?.DB) {
         const existing: any = await env.DB.prepare("SELECT key_value, expires_at FROM api_keys WHERE tier = 'SANDBOX_60M' AND client_name = ? AND expires_at > ? LIMIT 1").bind("TrustCenter_Verifier (" + clientIp + ")", now.toISOString()).first().catch(() => null);
-        if (existing) return new Response(JSON.stringify({ success: false, error: "RATE_LIMIT_EXCEEDED", message: "Only 1 active sandbox token is allowed per IP address per hour.", retryAfter: existing.expires_at }, null, 2), { status: 429, headers: jsonHeaders });
+        if (existing) return new Response(JSON.stringify({ success: false, error: "RATE_LIMIT_EXCEEDED", sandboxKey: existing.key_value, message: "Only 1 active sandbox token is allowed per IP address per hour.", retryAfter: existing.expires_at }, null, 2), { status: 429, headers: jsonHeaders });
       }
       const expiresAt = new Date(now.getTime() + 60 * 60 * 1000).toISOString();
       const sandboxKey = "ak_live_sbx_" + Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -66,7 +66,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
       if (env?.DB) {
         await env.DB.prepare("INSERT INTO api_keys (key_value, key_hash, client_name, tier, scopes, quota_limit, requests_used, status, expires_at) VALUES (?, ?, ?, 'SANDBOX_60M', 'fintech:*,logistics:*,cyber:*,invoice,aml,guard,realtime', 50, 0, 'ACTIVE', ?)").bind(sandboxKey, sandboxKeyHash, "TrustCenter_Verifier (" + clientIp + ")", expiresAt).run();
       }
-      const sbxEx = "https://diva-core-sandbox.abdallahabdelwahab59.workers.dev/api/v1/execute/engine-realtime-invoice-aml-guard";
+      const sbxEx = "https://diva-core.com/api/v1/execute/engine-realtime-invoice-aml-guard";
       return new Response(JSON.stringify({
         success: true, sandboxKey, ttlMinutes: 60, maxRequests: 50, expiresAt,
         commands: {
@@ -1203,7 +1203,7 @@ async function gs(){
     var d=await r.json();
     o.style.display="block";
     var key=d.sandboxKey||"ak_live_sbx_ACTIVE_SESSION_KEY";
-    var baseUrl="https://workers.dev";
+    var baseUrl="https://diva-core.com";
     var q=String.fromCharCode(39);
     var cmds=d.commands
       ?[{t:"#1. Zero-Retention:",c:d.commands.zeroRetention},{t:"#2. LLM/SQLi Firewall:",c:d.commands.injectionShield},{t:"#3. Tamper Reject (401):",c:d.commands.tamperReject}]
