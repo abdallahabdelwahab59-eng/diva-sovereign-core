@@ -1261,6 +1261,17 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
         }
       }
       const rawBody: any = await request.json().catch(() => ({}));
+                const requestedTenant = String(rawBody?.tenantId || rawBody?.targetTenantId || request.headers.get("x-tenant-id") || "").trim();
+                if (requestedTenant && requestedTenant !== activeKey && activeKey !== env.FOUNDER_KEY) {
+                    return new Response(JSON.stringify({
+                        success: false,
+                        error: "CROSS_TENANT_ACCESS_DENIED",
+                        control: "CTRL-SEC-07",
+                        authenticatedTenant: activeKey.slice(0, 14) + "...",
+                        rejectedTargetTenant: requestedTenant.slice(0, 14) + "...",
+                        leakedRecords: 0
+                    }), { status: 403, headers: { "Content-Type": "application/json" } });
+                }
       const body: any = Object.assign({}, rawBody, { tenantId: activeKey, apiKey: activeKey });
       const act = String(body.action || '');
       const eType = String(body.entryType || '');
