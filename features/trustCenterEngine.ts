@@ -715,8 +715,23 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     height: 40px !important;
   }
 </style>
+
+<style id="diva-floating-up-fix">
+  button[onclick*="scrollTo"], a[href="#top"], .back-to-top {
+    background: #090C10 !important;
+    color: #6EE7B7 !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+    width: 34px !important;
+    height: 34px !important;
+    right: 12px !important;
+    left: auto !important;
+    bottom: 12px !important;
+    opacity: 0.85 !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6) !important;
+  }
+</style>
 </head><body>
-<div class="tc-shell" style="padding-bottom:76px;">
+<div class="tc-shell" style="padding-bottom:104px;">
   <!-- شريط التحكم العلوي الموحد -->
   <div id="tcLangSwitch" style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:14px;">
     <a href="/?lang=${initialLang}" style="display:flex;align-items:center;justify-content:center;height:40px;border-radius:10px;background:#090C10;border:1px solid rgba(255,255,255,0.09);color:#E2E8F0;text-decoration:none;font-size:12.5px;font-weight:700;">${isAr ? "البوابة الرئيسية" : "Main Portal"}</a>
@@ -753,28 +768,30 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     </div>
 
     <!-- بطاقة هوية الشهادة المختصرة (Attestation Metadata) -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0;padding:10px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.06);font-size:11.5px;">
-      <div><span style="color:#64748B;">${isAr ? "معرّف الشهادة:" : "Attestation ID:"}</span> <bdi dir="ltr" style="color:#E2E8F0;font-family:'JetBrains Mono',monospace;">${escHtml(v5Obj?.attestationId || "ATT-V5-LIVE")}</bdi></div>
-      <div><span style="color:#64748B;">${isAr ? "تاريخ الإصدار:" : "Issued At:"}</span> <bdi dir="ltr" style="color:#E2E8F0;font-family:'JetBrains Mono',monospace;">${escHtml(v5Obj?.signingMetadata?.signedAt || pageUtc)}</bdi></div>
-      <div><span style="color:#64748B;">${isAr ? "صلاحية التوقيع:" : "Valid Until:"}</span> <bdi dir="ltr" style="color:#6EE7B7;font-family:'JetBrains Mono',monospace;">${escHtml(v5Obj?.signingMetadata?.expiresAt || "24h Rolling")}</bdi></div>
-      <div><span style="color:#64748B;">${isAr ? "العزلة:" : "Isolation:"}</span> <bdi style="color:#E2E8F0;">${isAr ? "معزول (Prod / Sandbox)" : "Isolated (Prod / Sandbox)"}</bdi></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.07);font-size:12px;line-height:1.5;">
+      <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "معرّف الشهادة" : "Attestation ID"}</span><bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:11.5px;word-break:break-all;">${escHtml(v5Obj?.attestationId || "ATT-V5-LIVE")}</bdi></div>
+      <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "تاريخ الإصدار" : "Issued At"}</span><bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:11.5px;">${escHtml(String(v5Obj?.signingMetadata?.signedAt || pageUtc).replace("T"," ").slice(0,19))} UTC</bdi></div>
+      <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "صلاحية التوقيع" : "Valid Until"}</span><bdi dir="ltr" style="color:#6EE7B7;font-family:'JetBrains Mono',monospace;font-size:11.5px;">${escHtml(v5Obj?.signingMetadata?.expiresAt ? String(v5Obj.signingMetadata.expiresAt).replace("T"," ").slice(0,19) + " UTC" : "24h Rolling Window")}</bdi></div>
+      <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "نطاق العزل" : "Isolation Scope"}</span><bdi style="color:#F8FAFC;font-size:11.5px;">${isAr ? "معزول بالكامل (Prod / Sandbox)" : "Strictly Isolated (Prod / Sandbox)"}</bdi></div>
     </div>
 
-    <div style="font-size:11.5px;color:#94A3B8;margin-bottom:10px;line-height:1.6;">
+    <div style="font-size:11.5px;color:#94A3B8;margin-bottom:12px;line-height:1.65;">
       ${isAr
         ? "تنويه: هذا التقييم ذاتي مؤتمت مدعوم بتوقيع Ed25519 وختم SHA-256، وليس شهادة تدقيق خارجي مستقل. • المستويات: VERIFIED (اختبار سلوكي حي) | ACTIVE (تحقق وجود البنية) | DECLARED (معلن)."
         : "Disclaimer: Automated self-assessment backed by Ed25519 signature & SHA-256 hash, not an independent third-party audit. • Levels: VERIFIED (live behavioral test) | ACTIVE (presence checked) | DECLARED."}
     </div>
 
-    <div class="tc-seal-box">
-      <button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:30px;padding:0 12px;font-size:11px;margin-inline-end:8px;background:#090C10;border:1px solid rgba(255,255,255,0.1);color:#E2E8F0;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent=isAr?'تم النسخ ✓':'Copied ✓';setTimeout(()=>this.textContent=isAr?'نسخ SHA-256':'Copy SHA-256',1800)">${isAr ? "نسخ SHA-256" : "Copy SHA-256"}</button>
-      <span style="color:#94A3B8;font-size:11.5px;">${isAr ? "الختم الحي:" : "Live SHA-256 Seal:"}</span>
-      <span id="liveSealVal" dir="ltr" style="unicode-bidi:isolate;"><span id="sv">${pageSeal}</span></span>
+    <div class="tc-seal-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.08);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="color:#CBD5E1;font-size:12px;font-weight:700;">${isAr ? "الختم الحي للشهادة (SHA-256):" : "Live Certificate Seal (SHA-256):"}</span>
+        <button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:28px;padding:0 12px;font-size:11px;background:#090C10;border:1px solid rgba(16,185,129,0.35);color:#6EE7B7;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent=isAr?'تم النسخ ✓':'Copied ✓';setTimeout(()=>this.textContent=isAr?'نسخ SHA-256':'Copy SHA-256',1800)">${isAr ? "نسخ SHA-256" : "Copy SHA-256"}</button>
+      </div>
+      <div id="liveSealVal" dir="ltr" style="unicode-bidi:isolate;font-family:'JetBrains Mono',monospace;font-size:11px;color:#E2E8F0;word-break:break-all;line-height:1.5;"><span id="sv">${pageSeal}</span></div>
     </div>
 
-    <div class="tc-verify-row">
-      <input id="vi" class="tc-verify-input" dir="ltr" placeholder="${isAr ? "الصق بصمة SHA-256 للتحقق الفوري من سلامة الشهادة..." : "Paste SHA-256 Seal to verify integrity..."}">
-      <button onclick="vs()" class="tc-verify-btn" style="background:#090C10;border:1px solid rgba(16,185,129,0.4);color:#6EE7B7;">${isAr ? "تحقق من الختم" : "Verify Seal"}</button>
+    <div class="tc-verify-row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <input id="vi" class="tc-verify-input" dir="ltr" style="flex:1;min-width:200px;color:#F8FAFC;font-size:12px;padding:0 12px;" placeholder="${isAr ? "الصق بصمة SHA-256 للتحقق الفوري..." : "Paste SHA-256 Seal to verify integrity..."}">
+      <button onclick="vs()" class="tc-verify-btn" style="padding:0 16px;background:#090C10;border:1px solid rgba(16,185,129,0.45);color:#6EE7B7;font-size:12px;cursor:pointer;">${isAr ? "تحقق من الختم" : "Verify Seal"}</button>
       <span id="vr" style="font-size:12px;"></span>
     </div>
   </div>
@@ -789,7 +806,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
   <!-- شريط فلاتر القطاعات مع العداد الديناميكي -->
   <div style="margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-    <span id="tcSectorLabel" style="font-size:12px;font-weight:700;color:#94A3B8;">${isAr ? "القطاع:" : "Sector:"}</span>
+    <span id="tcSectorLabel" style="font-size:12px;font-weight:700;color:#CBD5E1;margin-inline-end:6px;">${isAr ? "القطاع:" : "Sector:"}</span>
     <button class="sb on" onclick="fs('all',this)">${isAr ? `الكل (${totalControlsCount})` : `All (${totalControlsCount})`}</button>
     <button class="sb" onclick="fs('fintech',this)">${isAr ? "التقنية المالية (FinTech)" : "FinTech"}</button>
     <button class="sb" onclick="fs('health',this)">${isAr ? "الرعاية الصحية (Health)" : "Healthcare"}</button>
