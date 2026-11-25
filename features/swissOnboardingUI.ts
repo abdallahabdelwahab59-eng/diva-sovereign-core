@@ -81,6 +81,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
   const stepParam = _u.searchParams.get("step") || "1";
   const preEmail = (_u.searchParams.get("email") || "").replace(/[<>"']/g, "");
   const dispParam = (_u.searchParams.get("dispatch") || "").replace(/[<>"']/g, "");
+  const totpParam = (_u.searchParams.get("totp") || "").replace(/[<>"']/g, "");
   const lang = new URL(req.url).searchParams.get("lang") === "en" ? "en" : "ar";
   function postJson(url, data) {
   return new Promise((resolve, reject) => {
@@ -112,7 +113,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
   </div><div class="nav"><span style="color:#2DD4BF;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;"><span class="live-dot"></span>DIVA CORE // AUTH GATE</span><div style="display:flex;align-items:center;gap:12px;"><a href="/login?lang=${lang}" style="color:#5EEAD4;text-decoration:none;font-weight:600;">${isAr ? "تسجيل الدخول" : "Sign In"}</a><span style="color:rgba(255,255,255,.18)">|</span><a href="/signup?lang=${isAr ? "en" : "ar"}" style="color:#94A3B8;text-decoration:none;font-weight:600;">${isAr ? "English" : "العربية"}</a></div></div>
   <div class="sw"><span id="shield-emblem" class="cr" style="font-family:'JetBrains Mono',monospace;font-size:13px;">D</span><span>${isAr ? "عزل سحابي وتشفير متكامل لحماية بيانات المؤسسات" : "ISOLATED TENANT CLOUD • END-TO-END ENCRYPTION"}</span></div>
   <div class="cd"><div class="st"><div class="sp on" id="s1">01 // ${isAr ? "الحساب" : "ACCOUNT"}</div><div class="sp" id="s2">02 // ${isAr ? "رمز البريد" : "OTP"}</div><div class="sp" id="s3">03 // ${isAr ? "التحقق الثنائي" : "2FA"}</div></div>
-  <div id="p1" ${stepParam === "2" ? "hidden" : ""}2" ? "display:none !important;" : ""}"><h1>${isAr ? "إنشاء حساب مؤسسي جديد" : "Create Enterprise Account"}</h1><p class="sub">${isAr ? "أدخل بيانات منشأتك وكلمة المرور، ثم تحقق من بريدك الإلكتروني لتفعيل حسابك." : "Enter your organization details and password, then verify your email."}</p>
+  <div id="p1" ${stepParam !== "1" ? "hidden" : ""}><h1>${isAr ? "إنشاء حساب مؤسسي جديد" : "Create Enterprise Account"}</h1><p class="sub">${isAr ? "أدخل بيانات منشأتك وكلمة المرور، ثم تحقق من بريدك الإلكتروني لتفعيل حسابك." : "Enter your organization details and password, then verify your email."}</p>
   <div class="fl"><label><span>${isAr ? "نطاق حفظ البيانات السيادي" : "Sovereign Jurisdiction"}</span><span class="tp">${isAr ? "معيار ISO-27001" : "ISO-27001 CERTIFIED"}</span></label><input type="hidden" id="jur" value="GLOBAL-195"/>
   <div id="jur-wrap" style="position:relative;">
     <button type="button" id="jur-btn" onclick="toggleJurMenu(event)" style="width:100%;padding:12px 15px;border-radius:12px;background:#07090D;border:1px solid rgba(255,255,255,.13);color:#F8FAFC;font-size:13px;font-family:inherit;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:border-color .2s,box-shadow .2s;">
@@ -134,8 +135,8 @@ export function renderSwissOnboardingPage(req: Request): Response {
   <div class="r2"><div class="fl"><label><span>${isAr ? "كلمة المرور" : "Password"}</span></label><div style="position:relative;"><input id="pw" type="password" dir="ltr" placeholder="••••••••" style="padding-left:14px;padding-right:58px;"/><button type="button" id="pw-toggle-btn" onclick="togglePw()" style="position:absolute;top:50%;right:10px;transform:translateY(-50%);background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.28);border-radius:7px;color:#5EEAD4;letter-spacing:0.2px;cursor:pointer;font-size:10.5px;font-weight:600;padding:3px 8px;font-family:inherit;transition:all .2s;">${isAr ? "إظهار" : "Show"}</button></div><div style="height:3px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden;"><div id="pw-bar" style="height:100%;width:0%;transition:width .25s,background .25s;"></div></div></div><div class="fl"><label><span>${isAr ? "تأكيد كلمة المرور" : "Confirm"}</span></label><input id="cpw" type="password" dir="ltr" placeholder="••••••••"/></div></div>
   <button class="btn" id="b1" onclick="sendOtp()">${isAr ? "متابعة التفعيل وتوثيق الهوية" : "Continue & Verify Identity"}</button><div class="er" id="e1"></div>
   <div style="text-align:center;margin-top:14px;font-size:12px;color:#94A3B8;">${isAr ? "لديك حساب مؤسسي بالفعل؟" : "Already have an enterprise account?"} <a href="/login?lang=${lang}" style="color:#2DD4BF;text-decoration:none;font-weight:700;">${isAr ? "تسجيل الدخول" : "Sign in"}</a></div><div class="tm"><strong style="color:#E2E8F0">${isAr ? "شروط الاستخدام وحماية البيانات:" : "Terms of Use:"}</strong> ${isAr ? 'بمتابعتك فإنك توافق على شروط الخدمة وعزل بيانات منشأتك بالكامل.' : 'By continuing you agree to the Terms of Service.'}</div></div>
-  <div id="p2" style="${stepParam === "2" ? "display:block;" : "display:none;"}"><h1>${isAr ? "أدخل رمز التحقق (6 أرقام)" : "Enter 6-Digit Code"}</h1><p class="sub" id="d2">${stepParam === "2" ? (isAr ? "تم إرسال رمز التحقق (6 أرقام) إلى: " + preEmail  : "Sent 6-digit code to: " + preEmail) : ""}</p><div class="fl"><label><span>${isAr ? "الرمز المرسل لبريدك" : "6-Digit Code"}</span><span class="tp">${isAr ? "صالح 5 دقائق" : "VALID 5 MIN"}</span></label><input id="otp" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:8px"/></div><button class="btn" id="b2" onclick="verOtp()">${isAr ? "تأكيد الرمز وإنشاء الحساب" : "Confirm & Create Account"}</button><div class="er" id="e2"></div></div>
-  <div id="p3" style="display:none"><h1>${isAr ? "تم تفعيل حسابك بنجاح" : "Account Activated"}</h1><p class="sub">${isAr ? "أضف مفتاح المصادقة الثنائية (2FA) في تطبيق التحقق على هاتفك لتأمين حسابك:" : "Add this setup key to Google Authenticator:"}</p><div class="sc" id="totp" dir="ltr"></div><a href="/?lang=${lang}" class="btn">${isAr ? "الدخول إلى مساحة العمل ←" : "Enter Workspace →"}</a></div></div></div>
+  <div id="p2" ${stepParam === "2" ? "" : "hidden"}><h1>${isAr ? "أدخل رمز التحقق (6 أرقام)" : "Enter 6-Digit Code"}</h1><p class="sub" id="d2">${stepParam === "2" ? (isAr ? "تم إرسال رمز التحقق (6 أرقام) إلى: " + preEmail  : "Sent 6-digit code to: " + preEmail) : ""}</p><div class="fl"><label><span>${isAr ? "الرمز المرسل لبريدك" : "6-Digit Code"}</span><span class="tp">${isAr ? "صالح 5 دقائق" : "VALID 5 MIN"}</span></label><input id="otp" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:8px"/></div><button class="btn" id="b2" onclick="verOtp()">${isAr ? "تأكيد الرمز وإنشاء الحساب" : "Confirm & Create Account"}</button><div class="er" id="e2"></div></div>
+  <div id="p3" ${stepParam === "3" ? "" : "hidden"}><h1>${isAr ? "تم تفعيل حسابك بنجاح" : "Account Activated"}</h1><p class="sub">${isAr ? "أضف مفتاح المصادقة الثنائية (2FA) في تطبيق التحقق على هاتفك لتأمين حسابك:" : "Add this setup key to Google Authenticator:"}</p><div class="sc" id="totp" dir="ltr"></div><a href="/?lang=${lang}" class="btn">${isAr ? "الدخول إلى مساحة العمل ←" : "Enter Workspace →"}</a></div></div></div>
   <script>
   const isAr = ${isAr};
   function toggleJurMenu(ev) {
@@ -215,39 +216,19 @@ export function renderSwissOnboardingPage(req: Request): Response {
     document.body.appendChild(f);
     f.submit();
   }
-  async function verOtp() {
-    const e = document.getElementById("e2"), b = document.getElementById("b2");
-    e.style.display = "none";
-    const email = document.getElementById("em").value.trim(), code = document.getElementById("otp").value.trim();
-    b.disabled = true;
-    try {
-      const r = await fetch(["https://", "a", "p", "i", "://"].join(""), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) });
-      const d = await r.json();
-      if (!r.ok || !d.success) throw new Error(d.error || ("HTTP_" + r.status));
-      document.getElementById("p2").setAttribute("hidden", "");
-      document.getElementById("p3").style.display = "block";
-      document.getElementById("s2").classList.remove("on");
-      document.getElementById("s3").classList.add("on");
-      document.getElementById("totp").textContent = d.totpSecret; const qr = document.getElementById("totp-qr"); if (qr) qr.src = "https://qrserver.com" + encodeURIComponent("otpauth://totp/DIVA-Core:" + email + "?secret=" + d.totpSecret + "&issuer=DIVA-Core");
-    } catch {
-      e.textContent = isAr ? "الرمز غير صحيح أو منتهي الصلاحية." : "Invalid or expired code.";
-      e.style.display = "block";
-    } finally {
-      b.disabled = false;
+  function verOtp() {
+    const em = document.getElementById("em").value.trim(), code = document.getElementById("otp").value.trim();
+    if (code.length !== 6) {
+      const el = document.getElementById("otp"); el.style.border = "1px solid #EF4444"; el.style.boxShadow = "0 0 12px rgba(239,68,68,0.4)";
+      return;
     }
+    const f = document.createElement("form");
+    f.method = "POST";
+    f.action = "/api/onboarding/verify-otp";
+    Object.entries({ email: em, code }).forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); });
+    document.body.appendChild(f);
+    f.submit();
   }
-
-  (function() {
-    const p = new URLSearchParams(window.location.search);
-    if (p.get("step") === "2" && p.get("email")) {
-      document.getElementById("em").value = p.get("email");
-      document.getElementById("p1").remove();
-      document.getElementById("p1").style.cssText = "display:none !important"; document.getElementById("p2").style.display = "block";
-      document.getElementById("s1").classList.remove("on");
-      document.getElementById("s2").classList.add("on");
-      const disp = p.get("dispatch") || ""; document.getElementById("d2").textContent = (isAr ? "تم إرسال 6 أرقام إلى: " : "Sent 6 digits to: ") + p.get("email") + (disp ? " [" + disp + "]" : "");
-    }
-  })();
 </script></body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
