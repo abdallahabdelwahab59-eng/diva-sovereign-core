@@ -452,6 +452,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
       <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/trust-center">${isAr ? "مركز الثقة" : "Trust Center"}</a>
       <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/workspace?lang=${lang}">${isAr ? "بوابة الشركات" : "Enterprise Portal"}</a>
       <a class="nav-a" style="display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;" href="/?lang=${otherLang}">${isAr ? "English" : "العربية"}</a>
+      <a class="nav-a" style="grid-column:1 / -1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;text-align:center;border-color:rgba(239,68,68,.35);color:#FCA5A5;" href="/logout">${isAr ? "تسجيل الخروج الآمن" : "Secure Sign Out"}</a>
     </div>
   </div>
 
