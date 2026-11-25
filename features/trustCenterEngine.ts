@@ -936,10 +936,28 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   <!-- ترويسة مركز الثقة وأزرار الشهادات -->
   <div class="tc-header">
     <div class="tc-brand">
-      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="10" fill="#090C10" stroke="rgba(16,185,129,0.35)" stroke-width="1.2"/><polygon points="21,8 32,14.5 32,27.5 21,34 10,27.5 10,14.5" fill="none" stroke="#E4E4E7" stroke-width="2"/><circle cx="21" cy="21" r="3.5" fill="#10B981"/></svg>
+      <div style="width:48px;height:48px;border-radius:13px;background:linear-gradient(145deg,#131b18 0%,#050706 100%);border:1px solid rgba(52,211,153,0.45);border-top-color:rgba(167,243,208,0.6);box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.2),inset 0 -3px 6px rgba(0,0,0,0.88),0 6px 18px rgba(2,44,34,0.9);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+  <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+    <defs>
+      <linearGradient id="divaHex3d" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="55%" stop-color="#94A3B8"/>
+        <stop offset="100%" stop-color="#475569"/>
+      </linearGradient>
+      <radialGradient id="divaCoreGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#A7F3D0"/>
+        <stop offset="55%" stop-color="#10B981"/>
+        <stop offset="100%" stop-color="#022C22"/>
+      </radialGradient>
+    </defs>
+    <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="rgba(6,78,59,0.28)" stroke="url(#divaHex3d)" stroke-width="2.1"/>
+    <polygon points="18,8 26.5,13 26.5,23 18,28 9.5,23 9.5,13" fill="none" stroke="rgba(52,211,153,0.45)" stroke-width="1"/>
+    <circle cx="18" cy="18" r="4.2" fill="url(#divaCoreGlow)"/>
+  </svg>
+</div>
       <div>
-        <h1 class="tc-title">${isAr ? "مركز الثقة السيادي — DIVA Core" : "DIVA Core — Trust Center"}</h1>
-        <div class="tc-subtitle">${isAr ? `مركز الثقة والسيادة الرقمية • التقييم الذاتي المؤتمت (${totalControlsCount} ضابطاً)` : `Automated Self-Assessment & Cryptographic Attestation (${totalControlsCount} Controls)`}</div>
+        <h1 class="tc-title" style="background:linear-gradient(180deg,#FFFFFF 0%,#CBD5E1 65%,#64748B 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px rgba(0,0,0,0.95)) drop-shadow(0 4px 10px rgba(6,78,59,0.45));font-weight:800;">${isAr ? "DIVA Core — الثقة السيادية" : "DIVA Core — Sovereign Trust"}</h1>
+        <div class="tc-subtitle">${isAr ? `شهادات أمان موقّعة رقمياً • ${totalControlsCount} ضابطاً` : `Signed Security Attestations • ${totalControlsCount} Controls`}</div>
       </div>
     </div>
 
