@@ -935,30 +935,47 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
   <!-- ترويسة مركز الثقة وأزرار الشهادات -->
   <div class="tc-header">
-    <div class="tc-brand">
-      <div style="width:48px;height:48px;border-radius:13px;background:linear-gradient(145deg,#131b18 0%,#050706 100%);border:1px solid rgba(52,211,153,0.45);border-top-color:rgba(167,243,208,0.6);box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.2),inset 0 -3px 6px rgba(0,0,0,0.88),0 6px 18px rgba(2,44,34,0.9);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-  <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
-    <defs>
-      <linearGradient id="divaHex3d" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#FFFFFF"/>
-        <stop offset="55%" stop-color="#94A3B8"/>
-        <stop offset="100%" stop-color="#475569"/>
-      </linearGradient>
-      <radialGradient id="divaCoreGlow" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#A7F3D0"/>
-        <stop offset="55%" stop-color="#10B981"/>
-        <stop offset="100%" stop-color="#022C22"/>
-      </radialGradient>
-    </defs>
-    <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="rgba(6,78,59,0.28)" stroke="url(#divaHex3d)" stroke-width="2.1"/>
-    <polygon points="18,8 26.5,13 26.5,23 18,28 9.5,23 9.5,13" fill="none" stroke="rgba(52,211,153,0.45)" stroke-width="1"/>
-    <circle cx="18" cy="18" r="4.2" fill="url(#divaCoreGlow)"/>
-  </svg>
-</div>
-      <div>
-        <h1 class="tc-title" style="background:linear-gradient(180deg,#FFFFFF 0%,#CBD5E1 65%,#64748B 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px rgba(0,0,0,0.95)) drop-shadow(0 4px 10px rgba(6,78,59,0.45));font-weight:800;">${isAr ? "DIVA Core — الثقة السيادية" : "DIVA Core — Sovereign Trust"}</h1>
-        <div class="tc-subtitle">${isAr ? `شهادات أمان موقّعة رقمياً • ${totalControlsCount} ضابطاً` : `Signed Security Attestations • ${totalControlsCount} Controls`}</div>
+    <div class="tc-brand" style="display:flex;align-items:center;gap:12px;min-width:0;overflow:visible;">
+      <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(145deg,#18201d 0%,#050706 100%);border:1px solid rgba(52,211,153,0.45);border-top-color:rgba(255,255,255,0.28);box-shadow:inset 0 2px 2px rgba(255,255,255,0.22),inset 0 -4px 8px rgba(0,0,0,0.92),0 8px 20px rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="topFace3d" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </linearGradient>
+            <linearGradient id="leftFace3d" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#94A3B8"/>
+              <stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+            <linearGradient id="rightFace3d" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#0F172A"/>
+            </linearGradient>
+            <radialGradient id="gemCore3d" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ECFDF5"/>
+              <stop offset="40%" stop-color="#10B981"/>
+              <stop offset="100%" stop-color="#022C22"/>
+            </radialGradient>
+          </defs>
+          <!-- الوجه العلوي المضيء للمجسم السداسي 3D -->
+          <polygon points="20,3 34,11 20,19 6,11" fill="url(#topFace3d)"/>
+          <!-- الوجه الأيسر متوسط الإضاءة -->
+          <polygon points="6,11 20,19 20,36 6,28" fill="url(#leftFace3d)"/>
+          <!-- الوجه الأيمن ذو الظل العميق -->
+          <polygon points="34,11 34,28 20,36 20,19" fill="url(#rightFace3d)"/>
+          <!-- حواف التحديد المعدنية -->
+          <polyline points="6,11 20,19 34,11" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="0.9"/>
+          <line x1="20" y1="19" x2="20" y2="36" stroke="rgba(255,255,255,0.35)" stroke-width="0.9"/>
+          <!-- الجوهرة الزمردية البارزة في القلب -->
+          <circle cx="20" cy="19" r="5.2" fill="#04130E" stroke="#34D399" stroke-width="1.2"/>
+          <circle cx="20" cy="19" r="3.6" fill="url(#gemCore3d)"/>
+        </svg>
       </div>
+      <div style="min-width:0;flex:1;">
+        <h1 class="tc-title" style="margin:0;font-size:clamp(18px,5vw,23px);font-weight:800;line-height:1.25;color:#F8FAFC !important;letter-spacing:-0.01em;text-shadow:0 1px 0 #CBD5E1,0 2px 0 #64748B,0 3px 0 #334155,0 5px 12px rgba(0,0,0,0.95);">${isAr ? "DIVA Core — الثقة السيادية" : "DIVA Core Trust"}</h1>
+        <div class="tc-subtitle" style="margin-top:3px;font-size:12px;color:#94A3B8;line-height:1.4;">${isAr ? `شهادات أمان موقّعة رقمياً • ${totalControlsCount} ضابطاً` : `Signed Security Attestations • ${totalControlsCount} Controls`}</div>
+      </div>
+    </div>
     </div>
 
     <div class="tc-actions">
