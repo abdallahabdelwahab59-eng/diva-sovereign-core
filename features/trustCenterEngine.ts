@@ -499,6 +499,31 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     color: #e2e8f0 !important;
     box-shadow: inset 0 1.5px 1px rgba(226, 232, 240, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.8), 0 4px 14px rgba(9, 13, 20, 0.85) !important;
   }
+
+  .tc-header {
+    position: relative !important;
+    overflow: hidden !important;
+    background:
+      radial-gradient(ellipse 46% 68% at 50% 42%, rgba(16, 185, 129, 0.085) 0%, rgba(6, 78, 59, 0.03) 45%, transparent 78%),
+      linear-gradient(180deg, rgba(16, 20, 22, 0.85) 0%, #060809 100%) !important;
+  }
+  .tc-header::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 74px;
+    transform: translateX(-50%);
+    width: 140px;
+    height: 115px;
+    background: radial-gradient(ellipse at top, rgba(52, 211, 153, 0.14) 0%, rgba(16, 185, 129, 0.04) 48%, transparent 78%);
+    filter: blur(14px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .tc-header > * {
+    position: relative;
+    z-index: 1;
+  }
 </style>
 <style id="diva-trust-obsidian-glass">
   html, body {
@@ -956,8 +981,8 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
         </svg>
       </div>
       <div style="min-width:0;flex:1;">
-        <h1 class="tc-title" style="margin:0;font-size:clamp(18px,4.8vw,22px);font-weight:800;line-height:1.25;color:#F8FAFC !important;text-shadow:0 1px 0 #94A3B8,0 2px 0 #475569,0 4px 10px rgba(0,0,0,0.9);">${isAr ? "DIVA Core — الثقة السيادية" : "DIVA Core Trust"}</h1>
-        <div class="tc-subtitle" style="margin-top:3px;font-size:12px;color:#94A3B8;line-height:1.4;">${isAr ? `شهادات أمان موقّعة رقمياً • ${totalControlsCount} ضابطاً` : `Signed Security Attestations • ${totalControlsCount} Controls`}</div>
+        <h1 class="tc-title" style="margin:0;font-size:clamp(18px,4.8vw,22px);font-weight:800;line-height:1.25;color:#F8FAFC !important;text-shadow:0 1px 0 #94A3B8,0 2px 0 #475569,0 4px 10px rgba(0,0,0,0.9);">${isAr ? "DIVA Core — الثقة التشفيرية" : "DIVA Core — Cryptographic Trust"}</h1>
+        <div class="tc-subtitle" style="margin-top:3px;font-size:12px;color:#94A3B8;line-height:1.4;">${isAr ? `تقييم ذاتي مؤتمت بتوقيع Ed25519 • ${totalControlsCount} ضابطاً` : `Automated Ed25519 Self-Assessment • ${totalControlsCount} Controls`}</div>
       </div>
     </div>
     </div>
