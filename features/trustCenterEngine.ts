@@ -977,20 +977,20 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
       <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
       <div style="display:flex;flex-direction:column;gap:3px;">
         <span style="color:#64748B;font-size:11px;">${isAr ? "سُلم الإثبات" : "Evidence Ladder"}</span>
-        <div style="color:#E2E8F0;text-align:${isAr ? 'left' : 'right'};">${isAr ? '<bdi dir="ltr">VERIFIED</bdi> (اختبار سلوكي حي) &larr; <bdi dir="ltr">ACTIVE</bdi> (تحقق البنية) &larr; <bdi dir="ltr">DECLARED</bdi> (معلن).' : '<bdi dir="ltr">VERIFIED</bdi> (live behavioral test) &rarr; <bdi dir="ltr">ACTIVE</bdi> (infrastructure checked) &rarr; <bdi dir="ltr">DECLARED</bdi> (declared).'}</div>
+        <div style="color:#E2E8F0;text-align:${isAr ? 'left' : 'right'};">${isAr ? '<span style="white-space:nowrap;"><bdi dir="ltr">VERIFIED</bdi> (اختبار سلوكي حي)</span> &larr; <span style="white-space:nowrap;"><bdi dir="ltr">ACTIVE</bdi> (تحقق البنية)</span> &larr; <span style="white-space:nowrap;"><bdi dir="ltr">DECLARED</bdi> (معلن)</span>' : '<span style="white-space:nowrap;"><bdi dir="ltr">VERIFIED</bdi> (live test)</span> &rarr; <span style="white-space:nowrap;"><bdi dir="ltr">ACTIVE</bdi> (checked)</span> &rarr; <span style="white-space:nowrap;"><bdi dir="ltr">DECLARED</bdi> (declared)</span>'}</div>
       </div>
     </div>
 
     <div class="tc-seal-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.08);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span style="color:#CBD5E1;font-size:12px;font-weight:700;">${isAr ? "الختم الحي للشهادة (SHA-256):" : "Live Certificate Seal (SHA-256):"}</span>
+        <span style="color:#CBD5E1;font-size:12px;font-weight:700;white-space:nowrap;">${isAr ? "الختم الحي (SHA-256):" : "Live SHA-256 Seal:"}</span>
         <button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:28px;padding:0 12px;font-size:11px;background:#090C10;border:1px solid rgba(16,185,129,0.35);color:#6EE7B7;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent=isAr?'تم النسخ ✓':'Copied ✓';setTimeout(()=>this.textContent=isAr?'نسخ SHA-256':'Copy SHA-256',1800)">${isAr ? "نسخ SHA-256" : "Copy SHA-256"}</button>
       </div>
       <div id="liveSealVal" dir="ltr" style="unicode-bidi:isolate;font-family:'JetBrains Mono',monospace;font-size:11px;color:#E2E8F0;word-break:break-all;line-height:1.5;"><span id="sv">${pageSeal}</span></div>
     </div>
 
     <div class="tc-verify-row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <input id="vi" class="tc-verify-input" dir="${isAr ? 'rtl' : 'ltr'}" style="flex:1;min-width:200px;color:#F8FAFC;font-size:12px;padding:0 12px;unicode-bidi:plaintext;" placeholder="${isAr ? "الصق بصمة SHA-256 للتحقق الفوري..." : "Paste SHA-256 Seal to verify integrity..."}">
+      <input id="vi" class="tc-verify-input" dir="${isAr ? 'rtl' : 'ltr'}" style="flex:1;min-width:200px;color:#F8FAFC;font-size:12px;padding:0 12px;unicode-bidi:plaintext;" placeholder="${isAr ? "الصق بصمة SHA-256 هنا للتحقق الفوري" : "Paste SHA-256 Seal to verify integrity..."}">
       <button onclick="vs()" class="tc-verify-btn" style="padding:0 16px;background:#090C10;border:1px solid rgba(16,185,129,0.45);color:#6EE7B7;font-size:12px;cursor:pointer;">${isAr ? "تحقق من الختم" : "Verify Seal"}</button>
       <span id="vr" style="font-size:12px;"></span>
     </div>
