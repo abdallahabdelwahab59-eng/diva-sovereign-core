@@ -1230,10 +1230,10 @@ async function runLiveProbe(mode){
   scr.textContent="Probing Cloudflare Edge ("+mode+")...";
   try{
     var t0=performance.now();
-    var normRes=await fetch("/trust-center/sandbox-probe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"normal"})});
+    var normRes=await fetch("/trust-center/sandbox-token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({probeMode:"normal"})});
     var normMs=Math.max(1,Math.round(performance.now()-t0));
     var t1=performance.now();
-    var atkRes=await fetch("/trust-center/sandbox-probe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:mode})});
+    var atkRes=await fetch("/trust-center/sandbox-token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({probeMode:mode})});
     var atkMs=Math.max(1,Math.round(performance.now()-t1));
     var data=await atkRes.json();
     if(cmp){
