@@ -548,6 +548,21 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     stroke-dasharray: 90 90;
     animation: divaEcgFlow 2.6s linear infinite;
   }
+
+  .sbx-btn-emerald {
+    background: linear-gradient(180deg, #073b2d 0%, #021c15 100%) !important;
+    border: 1px solid #0d9488 !important;
+    border-top-color: #34d399 !important;
+    color: #99f6e4 !important;
+    box-shadow: inset 0 1.5px 1px rgba(167, 243, 208, 0.42), inset 0 -2px 4px rgba(0, 0, 0, 0.78), 0 4px 14px rgba(2, 44, 34, 0.85) !important;
+  }
+  .sbx-btn-amber {
+    background: linear-gradient(180deg, #3d1a04 0%, #140801 100%) !important;
+    border: 1px solid #b45309 !important;
+    border-top-color: #fbbf24 !important;
+    color: #fde68a !important;
+    box-shadow: inset 0 1.5px 1px rgba(253, 230, 138, 0.38), inset 0 -3px 6px rgba(0, 0, 0, 0.85), 0 4px 14px rgba(69, 26, 3, 0.75) !important;
+  }
 </style>
 <style id="diva-trust-obsidian-glass">
   html, body {
@@ -1214,15 +1229,15 @@ async function gs(){
         var cid='sbx_cmd_'+idx;
         h+='<div dir="ltr" style="margin-bottom:10px;padding:10px;border-radius:12px;background:#070a09;border:1px solid rgba(255,255,255,0.08);"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-family:monospace;font-size:12px;font-weight:700;color:#6EE7B7;">'+item.t+'</span><button type="button" class="tc-btn" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpCmdEl(this, '+q+cid+q+')">'+(ar?'نسخ الأمر':'Copy Command')+'</button></div><pre id="'+cid+'" style="margin:0;padding:10px;border-radius:8px;background:#040605;border:1px solid rgba(255,255,255,0.05);color:#CBD5E1;font-family:monospace;font-size:11px;white-space:pre-wrap;word-break:break-all;line-height:1.5;">'+item.c.replace(/</g,'&lt;')+'</pre></div>';
       });
-      o.innerHTML=h;
-    }else{
+      o.innerHTML=h;b.classList.remove("sbx-btn-amber");b.classList.add("sbx-btn-emerald");
+    }else{b.classList.remove("sbx-btn-emerald");b.classList.add("sbx-btn-amber");
       var waitMsg=ar?("تم إصدار رمز نشط لهذا العنوان (الحد الصارم: رمز واحد كل ساعة). متاح للتجديد بعد: "+(d.retryAfter||"60m")):("Rate limit enforced (1 token per IP per hour). Next token available after: "+(d.retryAfter||"60m"));
       o.innerHTML='<div style="padding:12px;border-radius:10px;background:linear-gradient(180deg,#3d1a04 0%,#140801 100%);border:1px solid #b45309;border-top-color:#fbbf24;color:#fde68a;box-shadow:inset 0 1.5px 1px rgba(253,230,138,0.38),inset 0 -3px 6px rgba(0,0,0,0.85),0 6px 18px rgba(69,26,3,0.75);font-size:12px;line-height:1.6;">'+waitMsg+'</div>';
     }
   }catch(e){alert("Error");}
   b.disabled=false;b.innerHTML=oldHtml;
 }
-function cpData(btn){
+function cpData(btn){var gb=document.getElementById("gb");if(gb){gb.classList.remove("sbx-btn-emerald");gb.classList.add("sbx-btn-amber");}
   var txt=btn.getAttribute("data-copy")||"";
   var ar=document.documentElement.lang==="ar";
   navigator.clipboard.writeText(txt);
