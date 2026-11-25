@@ -476,6 +476,29 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     color: #e2e8f0 !important;
     box-shadow: inset 0 1.5px 1px rgba(226, 232, 240, 0.3), inset 0 -2px 4px rgba(0, 0, 0, 0.8), 0 4px 12px rgba(9, 13, 20, 0.8) !important;
   }
+
+  /* إبراز ثلاثي الأبعاد موحد للفئات الحقيقية الثلاث .st-verified / .st-active / .st-declared */
+  .st-verified, .diva-icon-box, .tc-badge-ok, .sb.on {
+    background: linear-gradient(180deg, #073b2d 0%, #021c15 100%) !important;
+    border: 1px solid #0d9488 !important;
+    border-top-color: #34d399 !important;
+    color: #99f6e4 !important;
+    box-shadow: inset 0 1.5px 1px rgba(167, 243, 208, 0.42), inset 0 -2px 4px rgba(0, 0, 0, 0.78), 0 4px 14px rgba(2, 44, 34, 0.85) !important;
+  }
+  .st-active {
+    background: linear-gradient(180deg, #451a03 0%, #1c0a00 100%) !important;
+    border: 1px solid #d97706 !important;
+    border-top-color: #fbbf24 !important;
+    color: #fde68a !important;
+    box-shadow: inset 0 1.5px 1px rgba(253, 230, 138, 0.42), inset 0 -2px 4px rgba(0, 0, 0, 0.78), 0 4px 14px rgba(69, 26, 3, 0.8) !important;
+  }
+  .st-declared {
+    background: linear-gradient(180deg, #1e293b 0%, #090d14 100%) !important;
+    border: 1px solid #475569 !important;
+    border-top-color: #94a3b8 !important;
+    color: #e2e8f0 !important;
+    box-shadow: inset 0 1.5px 1px rgba(226, 232, 240, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.8), 0 4px 14px rgba(9, 13, 20, 0.85) !important;
+  }
 </style>
 <style id="diva-trust-obsidian-glass">
   html, body {
