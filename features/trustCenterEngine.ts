@@ -1261,14 +1261,19 @@ function vs(){
     ?'<b style="color:#6EE7B7">'+(ar?"✓ الختم متطابق وسليم (AUTHENTIC)":"✓ AUTHENTIC")+'</b>'
     :'<b style="color:#f87171">'+(ar?"✕ الختم غير متطابق (MISMATCH)":"✕ MISMATCH")+'</b>';
 }
-function cpAll(){
-  var b=document.getElementById("cpBtn"),ta=document.getElementById("rawV4Payload");
-  var ar=document.documentElement.lang==="ar";
-  if(!ta)return;ta.select();ta.setSelectionRange(0,99999);
-  try{document.execCommand("copy");}catch(e){}
-  if(navigator.clipboard){navigator.clipboard.writeText(ta.value).catch(function(){});}
+async function cpAll(){
+  var b=document.getElementById("cpBtn"),ar=document.documentElement.lang==="ar";
   var old=b.innerHTML;
-  b.innerText=ar?"✓ تم نسخ شهادة V5 الموقعة":"✓ V5 Ed25519 Attestation Copied!";
+  b.innerText=ar?"جاري جلب الشهادة...":"Fetching V5...";
+  try{
+    var r=await fetch("/trust-center/attestation-v5.json");
+    var txt=await r.text();
+    if(navigator.clipboard){await navigator.clipboard.writeText(txt);}
+    else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);}
+    b.innerText=ar?"✓ تم نسخ شهادة V5 الموقعة":"✓ V5 Ed25519 Attestation Copied!";
+  }catch(e){
+    b.innerText=ar?"تعذّر النسخ":"Copy Failed";
+  }
   setTimeout(function(){b.innerHTML=old;},2000);
 }
 async function gs(){
