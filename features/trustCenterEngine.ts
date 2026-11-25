@@ -730,6 +730,72 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     box-shadow: 0 4px 12px rgba(0,0,0,0.6) !important;
   }
 </style>
+
+<style id="diva-obsidian-iconbox-theme">
+  body {
+    background: #070a09 !important;
+    color: #E2E8F0 !important;
+  }
+  .tc-header, .tc-status-panel, .tc-sandbox-panel, .cc {
+    background: #0e1211 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 14px !important;
+  }
+  .tc-btn, .tc-btn-primary, .tc-btn-secondary, .tc-verify-btn {
+    background: #121715 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #E2E8F0 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    transition: border-color 0.2s, background 0.2s !important;
+  }
+  .tc-btn:hover, .tc-btn-primary:hover, .tc-btn-secondary:hover, .tc-verify-btn:hover {
+    background: #161d1a !important;
+    border-color: rgba(52, 211, 153, 0.35) !important;
+  }
+  .diva-icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: #0b120f;
+    border: 1px solid #1f4d3b;
+    color: #34d399;
+    flex-shrink: 0;
+  }
+  .sb {
+    background: #121715 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #94A3B8 !important;
+    border-radius: 10px !important;
+    padding: 7px 12px !important;
+  }
+  .sb.on {
+    background: #0d1713 !important;
+    border: 1px solid #1f4d3b !important;
+    color: #34d399 !important;
+  }
+  /* تحويل زر العودة للأعلى العائم من دائرة بيضاء إلى مربع فحمي هادئ في الزاوية */
+  body > button:last-of-type, #scrollTopBtn, .scroll-top, button[aria-label*="top" i], button[title*="top" i] {
+    background: #121715 !important;
+    color: #94A3B8 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 10px !important;
+    width: 34px !important;
+    height: 34px !important;
+    right: 12px !important;
+    left: auto !important;
+    bottom: 12px !important;
+    transform: none !important;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.65) !important;
+  }
+</style>
 </head><body>
 <div class="tc-shell" style="padding-bottom:104px;">
   <!-- شريط التحكم العلوي الموحد -->
@@ -750,10 +816,10 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     </div>
 
     <div class="tc-actions">
-      <button id="cpBtn" onclick="cpAll()" class="tc-btn tc-btn-primary">${isAr ? "نسخ شهادة V5 الموقعة (Ed25519)" : "Copy Full V5 Ed25519 Attestation"}</button>
-      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/attestation-v5.json')">${isAr ? "ملف JSON الخام (V5)" : "Raw JSON V5"}</button>
-      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/public-key.json')">${isAr ? "المفتاح العام (Public Key)" : "Public Key"}</button>
-      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/sovereign-charter?lang=' + (document.documentElement.lang || 'ar'))">${isAr ? "معايير الأمان والحوكمة (STD-01..09)" : "Governance Standards (STD-01..09)"}</button>
+      <button id="cpBtn" onclick="cpAll()" class="tc-btn tc-btn-primary"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>${isAr ? "نسخ شهادة V5 الموقعة (Ed25519)" : "Copy Full V5 Ed25519 Attestation"}</button>
+      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/attestation-v5.json')"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>${isAr ? "ملف JSON الخام (V5)" : "Raw JSON V5"}</button>
+      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/public-key.json')"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>${isAr ? "المفتاح العام (Public Key)" : "Public Key"}</button>
+      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/sovereign-charter?lang=' + (document.documentElement.lang || 'ar'))"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>${isAr ? "معايير الأمان والحوكمة (STD-01..09)" : "Governance Standards (STD-01..09)"}</button>
     </div>
   </div>
 
@@ -800,7 +866,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   <div class="tc-sandbox-panel">
     <h2 class="tc-sandbox-title">${isAr ? "بيئة اختبار معزولة على الحافة ومتحقق الإعدام الفوري" : "Live Isolated Edge Sandbox & Proof-of-Shredding Verifier"}</h2>
     <p class="tc-sandbox-desc">${isAr ? "إصدار رمز مؤقت لمدة 60 دقيقة (1 لكل IP في الساعة) لاختبار منع الاحتفاظ بالبيانات وحظر الحقن وفق <bdi dir='ltr'>RFC 7807</bdi>." : "Generate a 60-min ephemeral token (1/IP/hr) to test Zero-Retention & RFC 7807 injection blocking."}</p>
-    <button id="gb" onclick="gs()" class="tc-btn tc-btn-primary">${isAr ? "إصدار رمز ساندبوكس مؤقت (60 دقيقة)" : "Generate Live 60-Min Sandbox Token"}</button>
+    <button id="gb" onclick="gs()" class="tc-btn tc-btn-primary"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>${isAr ? "إصدار رمز ساندبوكس مؤقت (60 دقيقة)" : "Generate Live 60-Min Sandbox Token"}</button>
     <div id="so" class="tc-sandbox-out"></div>
   </div>
 
