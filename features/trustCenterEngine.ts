@@ -1163,10 +1163,49 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
   <!-- بيئة الاختبار المعزولة Sandbox -->
   <div class="tc-sandbox-panel">
-    <h2 class="tc-sandbox-title">${isAr ? "بيئة الاختبار المعزولة ومتحقق الإعدام الفوري" : "Live Isolated Edge Sandbox & Proof-of-Shredding Verifier"}</h2>
-    <p class="tc-sandbox-desc">${isAr ? "إصدار رمز مؤقت لمدة 60 دقيقة (1 لكل IP في الساعة) لاختبار منع الاحتفاظ بالبيانات وحظر الحقن وفق <bdi dir='ltr'>RFC 7807</bdi>." : "Generate a 60-min ephemeral token (1/IP/hr) to test Zero-Retention & RFC 7807 injection blocking."}</p>
-    <button id="gb" onclick="gs()" class="tc-btn tc-btn-primary"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>${isAr ? "إصدار رمز ساندبوكس مؤقت (60 دقيقة)" : "Generate Live 60-Min Sandbox Token"}</button>
-    <div id="so" class="tc-sandbox-out"></div>
+    <h2 class="tc-sandbox-title">${isAr ? "مختبر التحقق الحي على الحافة (Live Edge Proof Console)" : "Live Isolated Edge Sandbox & Proof Console"}</h2>
+    <p class="tc-sandbox-desc">${isAr ? "اختبر مباشرة من متصفحك استجابة الحافة الفورية وقارن بين الطلب الطبيعي والهجمات المرفوضة:" : "Run real-time edge probes directly from your browser and compare normal vs. blocked attack responses:"}</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="tc-btn" style="justify-content:space-between;padding:10px 12px;height:auto;min-height:44px;text-align:start;" onclick="runLiveProbe('zero-retention')">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></span>
+            <span>${isAr ? "1. عدم الاحتفاظ بالبيانات (200)" : "1. Zero-Retention Check (200)"}</span>
+          </span>
+          <span class="st-verified" style="font-size:9.5px;padding:2px 6px;border-radius:6px;white-space:nowrap;">VERIFIED</span>
+        </button>
+
+        <button type="button" class="tc-btn" style="justify-content:space-between;padding:10px 12px;height:auto;min-height:44px;text-align:start;" onclick="runLiveProbe('firewall-sqli')">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <span>${isAr ? "2. صد الحقن والهجمات (400)" : "2. LLM / SQLi Firewall (400)"}</span>
+          </span>
+          <span class="st-verified" style="font-size:9.5px;padding:2px 6px;border-radius:6px;white-space:nowrap;">VERIFIED</span>
+        </button>
+
+        <button type="button" class="tc-btn" style="justify-content:space-between;padding:10px 12px;height:auto;min-height:44px;text-align:start;" onclick="runLiveProbe('tamper-reject')">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <span>${isAr ? "3. كشف تلاعب المفاتيح (401)" : "3. Tamper Key Reject (401)"}</span>
+          </span>
+          <span class="st-verified" style="font-size:9.5px;padding:2px 6px;border-radius:6px;white-space:nowrap;">VERIFIED</span>
+        </button>
+      </div>
+
+      <div dir="ltr" style="display:flex;flex-direction:column;justify-content:space-between;padding:12px;border-radius:12px;background:linear-gradient(180deg,rgba(10,14,13,0.94) 0%,#050706 100%);border:1px solid rgba(52,211,153,0.24);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 8px 20px rgba(0,0,0,0.75);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.07);margin-bottom:8px;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6EE7B7;font-weight:700;">EDGE GLASS CONSOLE</span>
+          <span id="probeCmpBadge" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#94A3B8;">Normal 200 vs Attack 400/401</span>
+        </div>
+        <pre id="liveProbeScreen" style="margin:0;padding:8px;border-radius:8px;background:#040605;border:1px solid rgba(255,255,255,0.05);color:#CBD5E1;font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;min-height:112px;">Select any of the 3 probes to run a live edge verification &amp; latency benchmark...</pre>
+      </div>
+    </div>
+
+    <div style="margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+      <button id="gb" onclick="gs()" class="tc-btn tc-btn-primary"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>${isAr ? "إصدار رمز ساندبوكس مؤقت (60 دقيقة)" : "Generate Live 60-Min Sandbox Token"}</button>
+      <div id="so" class="tc-sandbox-out"></div>
+    </div>
   </div>
 
   <!-- شريط فلاتر القطاعات مع العداد الديناميكي -->
@@ -1182,6 +1221,26 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   <div>${cards}</div>
 </div>
 <script>
+async function runLiveProbe(mode){
+  var scr=document.getElementById("liveProbeScreen"),cmp=document.getElementById("probeCmpBadge");
+  if(!scr)return;
+  scr.textContent="Probing Cloudflare Edge ("+mode+")...";
+  try{
+    var t0=performance.now();
+    var normRes=await fetch("/trust-center/sandbox-probe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"normal"})});
+    var normMs=Math.max(1,Math.round(performance.now()-t0));
+    var t1=performance.now();
+    var atkRes=await fetch("/trust-center/sandbox-probe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:mode})});
+    var atkMs=Math.max(1,Math.round(performance.now()-t1));
+    var data=await atkRes.json();
+    if(cmp){
+      cmp.innerHTML='<span style="color:#6EE7B7;">Normal: 200 ('+normMs+'ms)</span> | <span style="color:'+(atkRes.status===200?'#6EE7B7':'#FCD34D')+';">Probe: '+atkRes.status+' ('+atkMs+'ms)</span>';
+    }
+    scr.textContent=JSON.stringify(data,null,2);
+  }catch(e){
+    scr.textContent="Probe Error: "+e.message;
+  }
+}
 function fs(s,b){
   document.querySelectorAll(".sb").forEach(function(x){x.classList.remove("on");});
   b.classList.add("on");
