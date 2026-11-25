@@ -391,7 +391,10 @@ document.addEventListener("DOMContentLoaded", async function(){
   const probes = { "CTRL-SEC-01":"firewall-sqli","CTRL-SEC-02":"zero-retention","CTRL-SEC-04":"tamper-reject","CTRL-SEC-14":"firewall-sqli" };
 
   document.querySelectorAll(".card").forEach(function(card){
-    card.style.cssText += ";cursor:pointer;overflow:hidden;max-width:100%;box-sizing:border-box;";
+    card.style.overflow = "hidden";
+    card.style.maxWidth = "100%";
+    card.style.boxSizing = "border-box";
+    card.style.cursor = "pointer";
     const codeEl = card.querySelector(".code");
     const code = codeEl ? codeEl.textContent.trim() : "";
     const cid = map[code] || "CTRL-SEC-01";
@@ -459,8 +462,7 @@ document.addEventListener("DOMContentLoaded", async function(){
           const r = await fetch("/trust-center/sandbox-token", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({probeMode:pm}) });
           const ms = Math.max(1, Math.round(performance.now() - t0));
           const jd = await r.json();
-          out.textContent = "HTTP " + r.status + " (" + ms + "ms)
-" + JSON.stringify(jd, null, 2);
+          out.textContent = "HTTP " + r.status + " (" + ms + "ms) -> " + JSON.stringify(jd, null, 2);
         } catch (err) { out.textContent = "Error: " + err.message; }
       };
       row.appendChild(runBtn);
