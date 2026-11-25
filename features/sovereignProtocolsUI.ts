@@ -391,7 +391,7 @@ document.addEventListener("DOMContentLoaded", async function(){
   const probes = { "CTRL-SEC-01":"firewall-sqli","CTRL-SEC-02":"zero-retention","CTRL-SEC-04":"tamper-reject","CTRL-SEC-14":"firewall-sqli" };
 
   document.querySelectorAll(".card").forEach(function(card){
-    card.style.cursor = "pointer";
+    card.style.cssText += ";cursor:pointer;overflow:hidden;max-width:100%;box-sizing:border-box;";
     const codeEl = card.querySelector(".code");
     const code = codeEl ? codeEl.textContent.trim() : "";
     const cid = map[code] || "CTRL-SEC-01";
@@ -405,32 +405,32 @@ document.addEventListener("DOMContentLoaded", async function(){
     const lbl = (ver ? "VERIFIED • TESTED (" : (chk ? "ACTIVE • CHECKED (" : "DECLARED (")) + cid + ")";
 
     const ft = document.createElement("div");
-    ft.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);";
+    ft.style.cssText = "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);";
     ft.innerHTML = "<span dir=ltr class='std-live-badge " + bCls + "'><span style='width:6px;height:6px;border-radius:50%;background:" + dot + ";'></span>" + lbl + "</span><span dir=ltr style='font-family:monospace;font-size:10.5px;color:#CBD5E1;white-space:nowrap;'>SHA-256 SEALED &#9662;</span>";
     card.appendChild(ft);
 
     const dr = document.createElement("div");
-    dr.style.cssText = "display:none;margin-top:10px;padding:10px;border-radius:10px;background:#050706;border:1px solid rgba(52,211,153,0.22);font-size:11px;line-height:1.55;color:#CBD5E1;";
+    dr.style.cssText = "display:none;margin-top:12px;padding:12px;border-radius:12px;background:linear-gradient(180deg,#080c0a 0%,#040605 100%);border:1px solid rgba(52,211,153,0.28);box-shadow:inset 0 2px 8px rgba(0,0,0,0.85);font-size:11px;line-height:1.6;color:#CBD5E1;max-width:100%;box-sizing:border-box;overflow:hidden;";
     const obs = (item.behaviorTest && item.behaviorTest.observed) || (item.liveVerification && item.liveVerification.detail) || "Automated telemetry registered in V5 attestation.";
     const pm = probes[cid] || "";
 
     const h1 = document.createElement("div");
     h1.dir = "ltr";
-    h1.style.cssText = "font-family:monospace;color:#6EE7B7;margin-bottom:4px;";
-    h1.textContent = "Control: " + cid + " | Status: " + cls;
+    h1.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.07);font-family:monospace;font-size:11px;color:#6EE7B7;font-weight:700;";
+    h1.innerHTML = "<span>" + cid + "</span><span style='color:#94A3B8;font-weight:400;'>" + cls + "</span>";
 
     const h2 = document.createElement("div");
     h2.dir = "ltr";
-    h2.style.cssText = "font-family:monospace;font-size:10px;color:#94A3B8;word-break:break-word;margin-bottom:8px;";
+    h2.style.cssText = "padding:8px 10px;border-radius:8px;background:#030404;border:1px solid rgba(255,255,255,0.06);font-family:monospace;font-size:10.5px;color:#E2E8F0;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin-bottom:10px;";
     h2.textContent = obs;
 
     const row = document.createElement("div");
-    row.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+    row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;";
 
     const cpBtn = document.createElement("button");
     cpBtn.type = "button";
     cpBtn.className = "nav-btn";
-    cpBtn.style.cssText = "min-height:30px;padding:0 10px;font-size:10.5px;";
+    cpBtn.style.cssText = "min-height:32px;padding:0 12px;font-size:11px;";
     cpBtn.textContent = isAr ? "نسخ الدليل" : "Copy Proof";
     cpBtn.onclick = function(ev){
       ev.stopPropagation();
@@ -442,14 +442,14 @@ document.addEventListener("DOMContentLoaded", async function(){
 
     const out = document.createElement("pre");
     out.dir = "ltr";
-    out.style.cssText = "display:none;margin:8px 0 0;padding:8px;border-radius:8px;background:#030404;color:#A7F3D0;font-family:monospace;font-size:10px;white-space:pre-wrap;";
+    out.style.cssText = "display:none;margin:10px 0 0;padding:10px;border-radius:8px;background:#020303;border:1px solid rgba(52,211,153,0.2);color:#A7F3D0;font-family:monospace;font-size:10px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box;";
 
     if (pm) {
       const runBtn = document.createElement("button");
       runBtn.type = "button";
       runBtn.className = "nav-btn";
-      runBtn.style.cssText = "min-height:30px;padding:0 10px;font-size:10.5px;border-color:#0d9488 !important;color:#6EE7B7 !important;";
-      runBtn.textContent = "Run Live";
+      runBtn.style.cssText = "min-height:32px;padding:0 12px;font-size:11px;border-color:#0d9488 !important;color:#6EE7B7 !important;";
+      runBtn.textContent = isAr ? "تشغيل حي (Run Live)" : "Run Live";
       runBtn.onclick = async function(ev){
         ev.stopPropagation();
         out.style.display = "block";
@@ -458,7 +458,9 @@ document.addEventListener("DOMContentLoaded", async function(){
           const t0 = performance.now();
           const r = await fetch("/trust-center/sandbox-token", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({probeMode:pm}) });
           const ms = Math.max(1, Math.round(performance.now() - t0));
-          out.textContent = "HTTP " + r.status + " (" + ms + "ms) -> " + JSON.stringify(await r.json());
+          const jd = await r.json();
+          out.textContent = "HTTP " + r.status + " (" + ms + "ms)
+" + JSON.stringify(jd, null, 2);
         } catch (err) { out.textContent = "Error: " + err.message; }
       };
       row.appendChild(runBtn);
