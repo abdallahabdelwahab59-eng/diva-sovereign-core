@@ -1150,7 +1150,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
         const ck = request.headers.get("cookie") || "";
         const m = ck.match(/diva_session=(sess_[a-f0-9]+)/);
         if (m && env?.DB) {
-          const valid = await env.DB.prepare("SELECT sess_id FROM diva_active_sessions WHERE sess_id = ? AND expires_at > ?").bind(m, Math.floor(Date.now()/1000)).first().catch(() => null);
+          const valid = await env.DB.prepare("SELECT sess_id FROM diva_active_sessions WHERE sess_id = ? AND expires_at > ?").bind(String(m.at(1)), Math.floor(Date.now()/1000)).first().catch(() => null);
           if (valid) return await renderMainEnterprisePortal(request, env);
         }
         return renderPublicGatewayPage(request);
