@@ -1173,10 +1173,10 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   <div style="margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
     <span id="tcSectorLabel" style="font-size:12px;font-weight:700;color:#CBD5E1;margin-inline-end:6px;">${isAr ? "القطاع:" : "Sector:"}</span>
     <button class="sb on" onclick="fs('all',this)">${isAr ? `الكل (${totalControlsCount})` : `All (${totalControlsCount})`}</button>
-    <button class="sb" onclick="fs('fintech',this)">${isAr ? "التقنية المالية (FinTech)" : "FinTech"}</button>
-    <button class="sb" onclick="fs('health',this)">${isAr ? "الرعاية الصحية (Health)" : "Healthcare"}</button>
-    <button class="sb" onclick="fs('gov',this)">${isAr ? "القطاع الحكومي (Gov)" : "Government"}</button>
-    <button class="sb" onclick="fs('saas',this)">${isAr ? "الذكاء الاصطناعي والسحابة" : "AI & SaaS"}</button>
+    <button class="sb" onclick="fs('fintech',this)">${isAr ? "التقنية المالية (6)" : "FinTech (6)"}</button>
+    <button class="sb" onclick="fs('health',this)">${isAr ? "الرعاية الصحية (5)" : "Healthcare (5)"}</button>
+    <button class="sb" onclick="fs('gov',this)">${isAr ? "القطاع الحكومي (7)" : "Government (7)"}</button>
+    <button class="sb" onclick="fs('saas',this)">${isAr ? "الذكاء الاصطناعي (7)" : "AI & SaaS (7)"}</button>
   </div>
 
   <div>${cards}</div>

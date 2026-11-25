@@ -1,7 +1,7 @@
 [
   {
     "id": "CTRL-SEC-01",
-    "sec": "fintech health gov saas",
+    "sec": "gov saas",
     "t": "Edge input sanitization",
     "s": "ISO 27001:2022 A.8.28 (reference)",
     "en": "Rejects malformed and injection-style payloads with HTTP 400. Tested with a sample payload.",
@@ -9,7 +9,7 @@
   },
   {
     "id": "CTRL-SEC-02",
-    "sec": "fintech health gov saas",
+    "sec": "health saas",
     "t": "Zero-retention header (demo)",
     "s": "ISO 27001:2022 A.8.10 (reference)",
     "en": "Optional X-Zero-Retention mode skips ledger writes. Independent verification pending.",
@@ -17,7 +17,7 @@
   },
   {
     "id": "CTRL-SEC-03",
-    "sec": "fintech health gov saas",
+    "sec": "fintech health gov",
     "t": "Append-only audit hash chain",
     "s": "ISO 27001:2022 A.8.15 (reference)",
     "en": "Ledger entries are chained with SHA-256. Verified by spot-check; full-chain verification pending.",
@@ -25,7 +25,7 @@
   },
   {
     "id": "CTRL-SEC-04",
-    "sec": "fintech health gov saas",
+    "sec": "fintech saas",
     "t": "API-key authentication and scope access control",
     "s": "ISO 27001:2022 A.5.15, A.8.3 (reference)",
     "en": "Requests without a valid key get 401; keys outside their scope get 403; revoked keys are rejected.",
@@ -33,7 +33,7 @@
   },
   {
     "id": "CTRL-SEC-05",
-    "sec": "fintech saas gov",
+    "sec": "fintech saas",
     "t": "Rate limiting on sandbox-token endpoint",
     "s": "RFC 7807 (reference)",
     "en": "One active sandbox token per IP per hour; further requests receive HTTP 429.",
@@ -41,7 +41,7 @@
   },
   {
     "id": "CTRL-SEC-06",
-    "sec": "fintech saas gov",
+    "sec": "gov saas",
     "t": "Load resilience (not yet load-tested)",
     "s": "ISO 27001:2022 A.8.6 (reference)",
     "en": "Smoke test only. A published load-test report is pending.",
@@ -49,7 +49,7 @@
   },
   {
     "id": "CTRL-SEC-07",
-    "sec": "gov fintech health",
+    "sec": "health gov saas",
     "t": "Tenant isolation",
     "s": "ISO 27001:2022 A.8.22 (reference)",
     "en": "Zero-trust server-enforced tenant binding and B-Tree composite indexes verified via live cross-tenant isolation probe (0 leaks).",
@@ -57,7 +57,7 @@
   },
   {
     "id": "CTRL-SEC-08",
-    "sec": "gov fintech health",
+    "sec": "gov",
     "t": "Deferred batch sync (idempotent replay)",
     "s": "ISO 27001:2022 A.5.30 (reference)",
     "en": "Replays deferred batches without loss or duplicates. Extended-outage testing is pending.",
@@ -65,7 +65,7 @@
   },
   {
     "id": "CTRL-SEC-09",
-    "sec": "fintech gov",
+    "sec": "fintech",
     "t": "AML / sanctions screening",
     "s": "FATF recommendations (reference)",
     "en": "Screening checks on transactions. Test coverage and list sources are pending documentation.",
@@ -73,7 +73,7 @@
   },
   {
     "id": "CTRL-SEC-10",
-    "sec": "saas fintech gov health",
+    "sec": "gov",
     "t": "Signed telemetry and edge updates",
     "s": "ISO 27001:2022 A.8.32 (reference)",
     "en": "Declared. No recorded deployment verification yet.",
@@ -81,7 +81,7 @@
   },
   {
     "id": "CTRL-SEC-11",
-    "sec": "saas fintech health gov",
+    "sec": "health",
     "t": "Data subject rights handling",
     "s": "GDPR Art. 15-17 (reference)",
     "en": "Erasure request workflow exists. End-to-end verification is pending.",
@@ -97,7 +97,7 @@
   },
   {
     "id": "CTRL-SEC-13",
-    "sec": "health gov",
+    "sec": "health",
     "t": "PHI protection (encryption at rest)",
     "s": "HIPAA Security Rule (reference)",
     "en": "PHI encryption. HIPAA also requires BAAs and a risk analysis.",
@@ -105,7 +105,7 @@
   },
   {
     "id": "CTRL-SEC-14",
-    "sec": "saas fintech health gov",
+    "sec": "saas",
     "t": "Prompt-injection and LLM input defenses",
     "s": "OWASP LLM Top 10 (reference)",
     "en": "Input filtering against prompt-injection. A broader test suite is pending.",
@@ -113,7 +113,7 @@
   },
   {
     "id": "CTRL-ECON-01",
-    "sec": "fintech gov saas",
+    "sec": "fintech gov",
     "t": "Tri-seal economic kernel, TLV tax invoicing & progressive 2FA gate",
     "t_ar": "النواة الاقتصادية ثلاثية الختم والفوترة الضريبية وبوابة المصادقة الثنائية",
     "s": "ISO 27001:2022 A.8.15 & SOC2 CC6.1 (reference)",
