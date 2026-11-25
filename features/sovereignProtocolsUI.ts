@@ -376,7 +376,7 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
 
 
 <script id="diva-exact-charter-sync">
-(async function(){
+document.addEventListener("DOMContentLoaded", async function(){
   const isAr = document.documentElement.lang === "ar";
   let byId = {};
   try {
@@ -406,7 +406,7 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
 
     const ft = document.createElement("div");
     ft.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);";
-    ft.innerHTML = "<span dir=ltr class=\"std-live-badge " + bCls + "\"><span style=\"width:6px;height:6px;border-radius:50%;background:" + dot + ";\"></span>" + lbl + "</span><span dir=ltr style=\"font-family:monospace;font-size:10.5px;color:#CBD5E1;white-space:nowrap;\">SHA-256 SEALED &#9662;</span>";
+    ft.innerHTML = "<span dir=ltr class='std-live-badge " + bCls + "'><span style='width:6px;height:6px;border-radius:50%;background:" + dot + ";'></span>" + lbl + "</span><span dir=ltr style='font-family:monospace;font-size:10.5px;color:#CBD5E1;white-space:nowrap;'>SHA-256 SEALED &#9662;</span>";
     card.appendChild(ft);
 
     const dr = document.createElement("div");
@@ -474,7 +474,7 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
       dr.style.display = (dr.style.display === "none") ? "block" : "none";
     });
   });
-})();
+});
 </script></body>
 </html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
