@@ -935,46 +935,31 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
   <!-- ترويسة مركز الثقة وأزرار الشهادات -->
   <div class="tc-header">
-    <div class="tc-brand" style="display:flex;align-items:center;gap:12px;min-width:0;overflow:visible;">
-      <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(145deg,#18201d 0%,#050706 100%);border:1px solid rgba(52,211,153,0.45);border-top-color:rgba(255,255,255,0.28);box-shadow:inset 0 2px 2px rgba(255,255,255,0.22),inset 0 -4px 8px rgba(0,0,0,0.92),0 8px 20px rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-        <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+    <div class="tc-brand" style="display:flex;align-items:center;gap:14px;width:100%;margin-bottom:14px;">
+      <div style="width:48px;height:48px;border-radius:13px;background:linear-gradient(145deg,#151d1a 0%,#060807 100%);border:1px solid rgba(52,211,153,0.42);border-top-color:rgba(167,243,208,0.55);box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.2),inset 0 -3px 6px rgba(0,0,0,0.9),0 6px 16px rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true">
           <defs>
-            <linearGradient id="topFace3d" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="hexRim3d" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#FFFFFF"/>
-              <stop offset="100%" stop-color="#CBD5E1"/>
-            </linearGradient>
-            <linearGradient id="leftFace3d" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#94A3B8"/>
+              <stop offset="50%" stop-color="#94A3B8"/>
               <stop offset="100%" stop-color="#334155"/>
             </linearGradient>
-            <linearGradient id="rightFace3d" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#475569"/>
-              <stop offset="100%" stop-color="#0F172A"/>
-            </linearGradient>
-            <radialGradient id="gemCore3d" cx="35%" cy="35%" r="65%">
+            <radialGradient id="hexCore3d" cx="35%" cy="35%" r="65%">
               <stop offset="0%" stop-color="#ECFDF5"/>
-              <stop offset="40%" stop-color="#10B981"/>
+              <stop offset="45%" stop-color="#10B981"/>
               <stop offset="100%" stop-color="#022C22"/>
             </radialGradient>
           </defs>
-          <!-- الوجه العلوي المضيء للمجسم السداسي 3D -->
-          <polygon points="20,3 34,11 20,19 6,11" fill="url(#topFace3d)"/>
-          <!-- الوجه الأيسر متوسط الإضاءة -->
-          <polygon points="6,11 20,19 20,36 6,28" fill="url(#leftFace3d)"/>
-          <!-- الوجه الأيمن ذو الظل العميق -->
-          <polygon points="34,11 34,28 20,36 20,19" fill="url(#rightFace3d)"/>
-          <!-- حواف التحديد المعدنية -->
-          <polyline points="6,11 20,19 34,11" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="0.9"/>
-          <line x1="20" y1="19" x2="20" y2="36" stroke="rgba(255,255,255,0.35)" stroke-width="0.9"/>
-          <!-- الجوهرة الزمردية البارزة في القلب -->
-          <circle cx="20" cy="19" r="5.2" fill="#04130E" stroke="#34D399" stroke-width="1.2"/>
-          <circle cx="20" cy="19" r="3.6" fill="url(#gemCore3d)"/>
+          <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="rgba(6,78,59,0.25)" stroke="url(#hexRim3d)" stroke-width="2.2"/>
+          <polygon points="18,8.5 26,13.2 26,22.8 18,27.5 10,22.8 10,13.2" fill="none" stroke="rgba(52,211,153,0.45)" stroke-width="1"/>
+          <circle cx="18" cy="18" r="4.2" fill="url(#hexCore3d)"/>
         </svg>
       </div>
       <div style="min-width:0;flex:1;">
-        <h1 class="tc-title" style="margin:0;font-size:clamp(18px,5vw,23px);font-weight:800;line-height:1.25;color:#F8FAFC !important;letter-spacing:-0.01em;text-shadow:0 1px 0 #CBD5E1,0 2px 0 #64748B,0 3px 0 #334155,0 5px 12px rgba(0,0,0,0.95);">${isAr ? "DIVA Core — الثقة السيادية" : "DIVA Core Trust"}</h1>
+        <h1 class="tc-title" style="margin:0;font-size:clamp(18px,4.8vw,22px);font-weight:800;line-height:1.25;color:#F8FAFC !important;text-shadow:0 1px 0 #94A3B8,0 2px 0 #475569,0 4px 10px rgba(0,0,0,0.9);">${isAr ? "DIVA Core — الثقة السيادية" : "DIVA Core Trust"}</h1>
         <div class="tc-subtitle" style="margin-top:3px;font-size:12px;color:#94A3B8;line-height:1.4;">${isAr ? `شهادات أمان موقّعة رقمياً • ${totalControlsCount} ضابطاً` : `Signed Security Attestations • ${totalControlsCount} Controls`}</div>
       </div>
+    </div>
     </div>
     </div>
 
@@ -997,22 +982,38 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     </div>
 
     <!-- بطاقة هوية الشهادة المختصرة (Attestation Metadata) -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.07);font-size:12px;line-height:1.5;">
-      <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "معرّف الشهادة" : "Attestation ID"}</span><bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:11.5px;word-break:break-all;">${escHtml(v5Obj?.attestationId || "ATT-V5-LIVE")}</bdi></div>
-      <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "تاريخ الإصدار" : "Issued At"}</span><bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:11.5px;">${escHtml(String(v5Obj?.signingMetadata?.signedAt || pageUtc).replace("T"," ").slice(0,19))} UTC</bdi></div>
-      <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "صلاحية التوقيع" : "Valid Until"}</span><bdi dir="ltr" style="color:#6EE7B7;font-family:'JetBrains Mono',monospace;font-size:11.5px;">${escHtml(v5Obj?.signingMetadata?.expiresAt ? String(v5Obj.signingMetadata.expiresAt).replace("T"," ").slice(0,19) + " UTC" : "24h Rolling Window")}</bdi></div>
-      <div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#64748B;font-size:11px;">${isAr ? "نطاق العزل" : "Isolation Scope"}</span><bdi style="color:#F8FAFC;font-size:11.5px;">${isAr ? "معزول بالكامل (Prod / Sandbox)" : "Strictly Isolated (Prod / Sandbox)"}</bdi></div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin:12px 0;padding:12px;border-radius:10px;background:#060809;border:1px solid rgba(255,255,255,0.07);font-size:12px;line-height:1.5;">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <span style="color:#64748B;font-size:11px;">${isAr ? "معرّف الشهادة" : "Attestation ID"}</span>
+        <bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:12px;text-align:${isAr ? 'left' : 'right'};">${escHtml(v5Obj?.attestationId || "ATT-V5-LIVE")}</bdi>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <span style="color:#64748B;font-size:11px;">${isAr ? "تاريخ الإصدار" : "Issued At"}</span>
+        <bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;text-align:${isAr ? 'left' : 'right'};">${escHtml(String(v5Obj?.signingMetadata?.signedAt || pageUtc).replace("T"," ").slice(0,19))} UTC</bdi>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <span style="color:#64748B;font-size:11px;">${isAr ? "صلاحية التوقيع" : "Valid Until"}</span>
+        <bdi dir="ltr" style="color:#6EE7B7;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;text-align:${isAr ? 'left' : 'right'};">${escHtml(v5Obj?.signingMetadata?.expiresAt ? String(v5Obj.signingMetadata.expiresAt).replace("T"," ").slice(0,19) + " UTC" : "24h Rolling Window")}</bdi>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <span style="color:#64748B;font-size:11px;">${isAr ? "نطاق العزل" : "Isolation Scope"}</span>
+        <div style="color:#F8FAFC;font-size:12px;text-align:${isAr ? 'left' : 'right'};">${isAr ? 'معزول بالكامل (<bdi dir="ltr">Prod / Sandbox</bdi>)' : 'Strictly Isolated (<bdi dir="ltr">Prod / Sandbox</bdi>)'}</div>
+      </div>
     </div>
 
+    <!-- مربع النطاق والضمان التشفيري وسُلم الإثبات -->
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;padding:12px;border-radius:10px;background:#060809;border:1px solid rgba(255,255,255,0.07);font-size:12px;line-height:1.6;">
       <div style="display:flex;flex-direction:column;gap:3px;">
         <span style="color:#64748B;font-size:11px;">${isAr ? "النطاق والضمان التشفيري" : "Scope & Cryptographic Assurance"}</span>
-        <div style="color:#F8FAFC;text-align:${isAr ? 'left' : 'right'};">${isAr ? 'تقييم ذاتي مؤتمت موقّع رقمياً بـ <bdi dir="ltr">Ed25519</bdi> ومختوم ببصمة <bdi dir="ltr">SHA-256</bdi> (وليس تدقيقاً خارجياً مستقلاً).' : 'Automated self-assessment signed with <bdi dir="ltr">Ed25519</bdi> and sealed with <bdi dir="ltr">SHA-256</bdi> (not an independent external audit).'}</div>
+        <div style="color:#F8FAFC;text-align:${isAr ? 'left' : 'right'};">${isAr ? 'تقييم ذاتي مؤتمت موقّع رقمياً بـ <bdi dir="ltr" style="white-space:nowrap;">Ed25519</bdi> ومختوم ببصمة <bdi dir="ltr" style="white-space:nowrap;">SHA-256</bdi> (وليس تدقيقاً خارجياً مستقلاً).' : 'Automated self-assessment signed with <bdi dir="ltr" style="white-space:nowrap;">Ed25519</bdi> and sealed with <bdi dir="ltr" style="white-space:nowrap;">SHA-256</bdi> (not an independent external audit).'}</div>
       </div>
       <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
       <div style="display:flex;flex-direction:column;gap:3px;">
         <span style="color:#64748B;font-size:11px;">${isAr ? "سُلم الإثبات" : "Evidence Ladder"}</span>
-        <div style="color:#E2E8F0;text-align:${isAr ? 'left' : 'right'};">${isAr ? '<span style="white-space:nowrap;"><bdi dir="ltr">VERIFIED</bdi> (اختبار سلوكي حي)</span> &larr; <span style="white-space:nowrap;"><bdi dir="ltr">ACTIVE</bdi> (تحقق البنية)</span> &larr; <span style="white-space:nowrap;"><bdi dir="ltr">DECLARED</bdi> (معلن)</span>' : '<span style="white-space:nowrap;"><bdi dir="ltr">VERIFIED</bdi> (live test)</span> &rarr; <span style="white-space:nowrap;"><bdi dir="ltr">ACTIVE</bdi> (checked)</span> &rarr; <span style="white-space:nowrap;"><bdi dir="ltr">DECLARED</bdi> (declared)</span>'}</div>
+        <div style="color:#E2E8F0;text-align:${isAr ? 'left' : 'right'};">${isAr ? '<span style="white-space:nowrap;"><bdi dir="ltr">VERIFIED</bdi> (اختبار حي)</span> &larr; <span style="white-space:nowrap;"><bdi dir="ltr">ACTIVE</bdi> (تحقق بنية)</span> &larr; <span style="white-space:nowrap;"><bdi dir="ltr">DECLARED</bdi> (مُعلَن)</span>' : '<span style="white-space:nowrap;"><bdi dir="ltr">VERIFIED</bdi> (live test)</span> &rarr; <span style="space:nowrap;"><bdi dir="ltr">ACTIVE</bdi> (checked)</span> &rarr; <span style="white-space:nowrap;"><bdi dir="ltr">DECLARED</bdi> (declared)</span>'}</div>
       </div>
     </div>
 
