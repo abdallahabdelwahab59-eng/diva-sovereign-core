@@ -62,8 +62,11 @@ export async function handleAuthNotification(request: Request, env: any): Promis
 export async function sendDivaSecurityMail(env: any, email: string, type: "OTP" | "SECURITY_ALERT", code: string): Promise<{ ok: boolean; status: number; detail: string }> {
   const key = String(env?.RESEND_API_KEY || "").trim();
   if (!key) return { ok: false, status: 500, detail: "MISSING_KEY" };
-  const factory = new DivaEmailFactory(env);
-  const renderedEmail = factory.render({ type, code });
+  const factory: any = new DivaEmailFactory(env);
+  const renderedEmail = typeof factory.render === "function" ? factory.render({ type, code }) : {
+    subject: "[" + code + "] DIVA Core Sovereign Verification Code",
+    html: "<div style=\"font-family:sans-serif;background:#06080C;color:#F8FAFC;padding:28px;border-radius:16px;border:1px solid #1E293B;max-width:480px;margin:auto\"><h2 style=\"color:#2DD4BF;margin:0 0 12px\">DIVA CORE // ENTERPRISE GATE</h2><p style=\"color:#CBD5E1;font-size:14px\">رمز التحقق المؤسسي الخاص بك (صالح لمدة 5 دقائق):</p><div style=\"font-size:32px;font-weight:bold;letter-spacing:8px;color:#2DD4BF;background:#0B0F17;padding:16px;border-radius:12px;text-align:center;margin:18px 0;border:1px solid rgba(45,212,191,0.3)\">" + code + "</div><p style=\"color:#64748B;font-size:12px\">Sovereign Edge Cloud • Isolated Tenant Protection</p></div>"
+  };
   const res = await fetch("https://resend.com", {
     method: "POST",
     headers: {
