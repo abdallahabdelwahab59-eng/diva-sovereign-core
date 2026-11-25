@@ -430,7 +430,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
             : "";
           if (targetAct) {
             complianceControl = await executeComplianceControl(targetAct, { ...pay, email: pay?.email || pay?.purge_email }, env);
-            if (env?.DB) {
+            if (env?.DB && zeroRetention === false) {
               const logId = "cmp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
               await env.DB.prepare(
                 `INSERT INTO diva_compliance_logs (id, tenant_id, control_id, action_type, status, created_at) VALUES (?, ?, ?, ?, ?, ?)`
@@ -451,7 +451,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
           engine: engineSlug,
           mode: "demo",
           note: "Demo route: the request is screened and the optional compliance control is evaluated. No module is executed and nothing is written to the execution ledger.",
-          complianceControl,
+          zeroRetention, persistedRows: zeroRetention ? 0 : (complianceControl ? 1 : 0), complianceControl,
           timestamp: new Date().toISOString()
         }), { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } });
       } 
@@ -1276,7 +1276,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
         return new Response(JSON.stringify({ success: false, error: 'FORBIDDEN_SALES_SCOPE_ONLY' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
       }
 
-      if (env?.DB) {
+      if (env?.DB && zeroRetention === false) {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS security_audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT, actor_name TEXT, actor_role TEXT, action_type TEXT, details TEXT, created_at TEXT)").run().catch(() => {});
         await env.DB.prepare("ALTER TABLE security_audit_log ADD COLUMN tenant_id TEXT").run().catch(() => {});
         await env.DB.prepare("INSERT INTO security_audit_log (tenant_id, actor_name, actor_role, action_type, details, created_at) VALUES (?, ?, ?, ?, ?, datetime('now'))").bind(activeKey, sEmp || 'Admin', roleUp, act, eType || 'COMMAND').run().catch(() => {});
