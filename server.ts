@@ -337,7 +337,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
     pathname === '/sign' ||
     pathname.startsWith('/sign/') ||
     pathname === '/verify' ||
-    pathname.startsWith('/verify/') || pathname === '/signup' || pathname === '/login' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/') || pathname === '/api/v1/security/tenant-policy' || pathname.startsWith('/api/v1/billing/');
+    pathname.startsWith('/verify/') || pathname === '/signup' || pathname === '/login' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/') || pathname.startsWith('/api/auth/') || pathname === '/api/v1/security/tenant-policy' || pathname.startsWith('/api/v1/billing/');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
@@ -1316,6 +1316,36 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
     }
 
     
+    
+    if (cleanPath === "/api/auth/recovery/send" && request.method === "POST") {
+      const b = await request.json() as any;
+      const email = String(b.email || "").trim().toLowerCase();
+      if (!email) return new Response(JSON.stringify({ success: false }), { status: 400 });
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const exp = Math.floor(Date.now() / 1000) + 600;
+      const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email + ":" + code));
+      const otpHash = Array.from(new Uint8Array(hashBuf)).map(x => x.toString(16).padStart(2, "0")).join("");
+      await env.DB.prepare("INSERT INTO diva_otp_verifications (email, otp_hash, payload_json, expires_at) VALUES (?, ?, '{}', ?) ON CONFLICT(email) DO UPDATE SET otp_hash = excluded.otp_hash, expires_at = excluded.expires_at").bind(email, otpHash, exp).run();
+      await sendDivaSecurityMail(env, email, "OTP", code);
+      return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (cleanPath === "/api/auth/recovery/confirm" && request.method === "POST") {
+      const b = await request.json() as any;
+      const email = String(b.email || "").trim().toLowerCase();
+      const code = String(b.code || "").trim();
+      const newPw = String(b.newPassword || "");
+      if (!email || code.length !== 6 || newPw.length < 8) return new Response(JSON.stringify({ success: false }), { status: 400 });
+      const row: any = await env.DB.prepare("SELECT otp_hash, expires_at FROM diva_otp_verifications WHERE email = ?").bind(email).first();
+      const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email + ":" + code));
+      const expected = Array.from(new Uint8Array(hashBuf)).map(x => x.toString(16).padStart(2, "0")).join("");
+      if (!row || Number(row.expires_at) < Math.floor(Date.now() / 1000) || row.otp_hash !== expected) return new Response(JSON.stringify({ success: false, error: "INVALID_CODE" }), { status: 401 });
+      const pwBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("DIVA_SALT_V1:" + newPw));
+      const pwHash = Array.from(new Uint8Array(pwBuf)).map(x => x.toString(16).padStart(2, "0")).join("");
+      await env.DB.prepare("UPDATE diva_enterprise_accounts SET password_hash = ? WHERE email = ?").bind(pwHash, email).run();
+      await env.DB.prepare("DELETE FROM diva_otp_verifications WHERE email = ?").bind(email).run();
+      return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+
     if (cleanPath === "/api/v1/billing/webhook" && request.method === "POST") {
       try {
         const mode = String(env?.BILLING_MODE || "SANDBOX").toUpperCase();

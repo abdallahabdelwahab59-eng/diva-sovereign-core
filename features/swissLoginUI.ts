@@ -192,12 +192,46 @@ async function checkTenantPolicy(){
   }catch(_){}
 }
 
-async function doLogin(){const e=document.getElementById("el"),b=document.getElementById("bl");e.style.display="none";const body={email:document.getElementById("em").value.trim(),password:document.getElementById("pw").value,totpCode:document.getElementById("t2").value.trim()};b.disabled=true;try{const r=await sendDivaSecurityMail(env, email, "OTP", code); if (false) await fetch("", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"ERR");window.location.href="/?lang=${lang}";}catch(err){
+async function doLogin(){
+  const e=document.getElementById("el"),b=document.getElementById("bl");e.style.display="none";
+  const body={email:document.getElementById("em").value.trim(),password:document.getElementById("pw").value,totpCode:document.getElementById("t2").value.trim()};
+  b.disabled=true;
+  try{
+    const r=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok||!d.success)throw new Error(d.error||"ERR");
+    window.location.href="/?lang=${lang}";
+  }catch(err){
     const sh=document.getElementById("shield-emblem");
     if(sh){sh.style.background="linear-gradient(135deg,#EF4444,#B91C1C)";sh.style.color="#FFF";sh.style.boxShadow="0 0 14px rgba(239,68,68,0.5)";}
-    const targets=err.message==="INVALID_2FA_CODE"?["t2"]:["em","pw","t2"]; e.textContent=err.message==="INVALID_2FA_CODE"?(isAr?"رمز المصادقة الثنائية (6 أرقام) غير صحيح — افتح تطبيق المصادقة على هاتفك.":"Invalid 6-digit 2FA code from your authenticator app."):(isAr?"تأكد من البريد وكلمة المرور ورمز المصادقة (6 أرقام).":"Verify email, password, and 6-digit 2FA code."); e.style.display="block";
+    const targets=err.message==="INVALID_2FA_CODE"?["t2"]:["em","pw","t2"];
+    e.textContent=err.message==="INVALID_2FA_CODE"?(isAr?"رمز المصادقة الثنائية (6 أرقام) غير صحيح — تحقق من تطبيق المصادقة.":"Invalid 6-digit 2FA code from your authenticator app."):(isAr?"تحقق من البريد الإلكتروني وكلمة المرور ورمز المصادقة (6 أرقام).":"Verify email, password, and 6-digit 2FA code.");
+    e.style.display="block";
     targets.forEach(id=>{const el=document.getElementById(id);if(el){el.style.border="1px solid #EF4444";el.style.boxShadow="0 0 12px rgba(239,68,68,0.4)";}});
-  }finally{b.disabled=false;}}</script><div id="rec-modal" style="display:none;position:fixed;inset:0;background:rgba(3,5,8,0.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;z-index:99;">
+  }finally{b.disabled=false;}
+}
+function openRec(){document.getElementById("rec-modal").style.display="flex";document.getElementById("rec-em").value=document.getElementById("em").value;}
+async function sendRec(){
+  const em=document.getElementById("rec-em").value.trim();
+  if(!em.includes("@"))return;
+  const r=await fetch("/api/auth/recovery/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})});
+  if(r.ok){
+    document.getElementById("rec-s1").style.display="none";
+    document.getElementById("rec-s2").style.display="block";
+    document.getElementById("rec-sub").textContent=isAr?"تم إرسال رمز الاستعادة إلى بريدك الإلكتروني.":"Recovery code dispatched to your email.";
+  }
+}
+async function confRec(){
+  const em=document.getElementById("rec-em").value.trim(),code=document.getElementById("rec-cd").value.trim(),newPassword=document.getElementById("rec-npw").value;
+  const r=await fetch("/api/auth/recovery/confirm",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,code,newPassword})});
+  const d=await r.json();
+  if(r.ok&&d.success){
+    document.getElementById("rec-modal").style.display="none";
+    document.getElementById("em").value=em;
+    document.getElementById("pw").value=newPassword;
+  }
+}
+</script><div id="rec-modal" style="display:none;position:fixed;inset:0;background:rgba(3,5,8,0.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;z-index:99;">
     <div class="cd" style="width:100%;max-width:420px;position:relative;">
       <button onclick="document.getElementById('rec-modal').style.display='none'" style="position:absolute;top:14px;inset-inline-end:14px;background:none;border:none;color:#94A3B8;font-size:18px;cursor:pointer;">✕</button>
       <h1 style="font-size:18px;">${isAr ? "استعادة الوصول للمنشأة" : "Enterprise Access Recovery"}</h1>
