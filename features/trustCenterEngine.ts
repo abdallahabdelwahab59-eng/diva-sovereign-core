@@ -124,7 +124,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
     const probeText = lv.probe ? escHtml(lv.probe) : (isAr ? "قيد الفحص" : "unprobed");
     const rawDetail = lv.detail ? (isAr ? lv.detail : String(lv.detail).replace("اختبار انقطاع ممتد فعلي", "extended outage test pending")) : "";
     const detailText = rawDetail ? escHtml(rawDetail) : (isAr ? "لا توجد تفاصيل فحص حية" : "No live probe detail");
-    const titleText = isAr ? (AR_TITLES[c.id] || escHtml(c.t)) : escHtml(c.t);
+    const titleText = isAr ? (AR_TITLES[c.id] || escHtml(isArLang && c.t_ar ? c.t_ar : c.t)) : escHtml(isArLang && c.t_ar ? c.t_ar : c.t);
     const descText = isAr ? escHtml(c.ar) : escHtml(c.en);
     return `<div class="cc" data-s="${escHtml(c.sec)}" style="background:linear-gradient(165deg, #1d2028 0%, #111318 100%);border:1px solid rgba(255,255,255,0.15);border-top:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:18px;margin-bottom:14px;box-sizing:border-box;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.55);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
