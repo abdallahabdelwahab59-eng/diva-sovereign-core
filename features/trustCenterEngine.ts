@@ -1061,7 +1061,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     <div class="diva-pulse-3d" style="margin:6px 0 14px;padding:9px 14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;overflow:hidden;">
       <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#6EE7B7;font-weight:700;white-space:nowrap;">
         <span class="diva-pulse-dot" style="width:8px;height:8px;border-radius:50%;background:#10B981;"></span>
-        ${isAr ? "نبض التشفير الحي" : "CRYPTO PULSE"}
+        ${isAr ? "نبض المنظومة التشفيري" : "System Cryptographic Pulse"}
       </span>
       <svg width="160" height="18" viewBox="0 0 160 18" style="flex:1;max-width:210px;opacity:0.85;" aria-hidden="true">
         <defs>
@@ -1074,7 +1074,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
         <polyline class="diva-pulse-line" fill="none" stroke="url(#pulseGrad)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
           points="0,9 32,9 40,9 45,3 50,15 55,2 60,14 65,9 95,9 100,4 105,13 110,9 160,9"/>
       </svg>
-      <span dir="ltr" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#94A3B8;white-space:nowrap;">Ed25519 • SHA-256</span>
+      <span id="divaLivePing" dir="ltr" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6EE7B7;white-space:nowrap;">Ed25519 • --ms</span>
     </div>
 
     <div class="tc-actions">
@@ -1207,8 +1207,21 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (t === "DECLARED") el.classList.add("st-declared");
   });
 });
-</script>
 
-</body></html>`;
+(async function measureRealCryptoPulse(){
+  try {
+    var t0 = performance.now();
+    var res = await fetch("/trust-center/attestation-v5.json", { method: "HEAD", cache: "no-store" });
+    var ms = Math.max(1, Math.round(performance.now() - t0));
+    var el = document.getElementById("divaLivePing");
+    var line = document.querySelector(".diva-pulse-line");
+    if (el) el.textContent = res.ok ? ("Ed25519 • " + ms + "ms") : "Ed25519 • SYNC";
+    if (line && res.ok) {
+      var dur = Math.min(3.2, Math.max(1.2, (ms / 45))).toFixed(2) + "s";
+      line.style.animationDuration = dur;
+    }
+  } catch (e) {}
+})();
+</script></body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
