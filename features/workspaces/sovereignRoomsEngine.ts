@@ -139,26 +139,62 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     }
 
     if (action === "CFO_BRIEFING") {
-      const lang = String(body.lang || "ar");
+      const sessionLang = String(body.lang || "ar");
       const userQuestion = String(body.question || "").trim();
-      const langInstruction = lang === "ja" ? "Write strictly in Japanese." : lang === "fr" ? "Write strictly in French." : lang === "en" ? "Write strictly in executive English." : "اكتب باللغة العربية الفصحى الرصينة والمنضبطة.";
-      const stats = await getRoomsLiveStats(env?.DB);
-      const balLines = Object.entries(stats.balances || {}).map(([c, v]: any) => `${c}: صافي=${v.net.toLocaleString()} (إيرادات=${v.inflows.toLocaleString()} | مصروفات=${v.outflows.toLocaleString()})`).join(" ؛ ");
-      const txSummary = (stats.recent || []).slice(0, 12).map((r: any) => `[${r.tx_type === "INVOICE" ? "إيراد" : "مصروف"} | الجهة: "${r.counterparty}" | المبلغ: ${r.amount_usd} ${r.currency || "USD"} | الحالة: ${r.status}]`).join(" ، ");
-      let briefing = stats.recent.length === 0 ? "السجل المالي فارغ حالياً (صفر عمليات)." : `1. السيولة المفصولة حسب العملة: ${balLines}. 2. القيود المعتمدة: ${stats.sealedCount} والمعلقة للمدير: ${stats.pendingList.length}. 3. المحظورات: ${stats.blockedCount}.`;
+      const detectedLang = /[\u0600-\u06FF]/.test(userQuestion) ? "ar"
+        : /[\u3040-\u30FF\u4E00-\u9FAF]/.test(userQuestion) ? "ja"
+        : /^[A-Za-z0-9\s.,?!'"-]+$/.test(userQuestion) && userQuestion.length > 3 ? (sessionLang === "fr" ? "fr" : "en")
+        : sessionLang;
 
-      if (env?.AI && stats.recent.length > 0) {
+      const langRule = detectedLang === "ja"
+        ? "Write strictly in 100% pure, natural Japanese (日本語). Do NOT insert Arabic or English words except exact company names in quotes."
+        : detectedLang === "fr"
+        ? "Write strictly in 100% pure, executive French (Français). Do NOT insert Arabic or English words except exact company names in quotes."
+        : detectedLang === "en"
+        ? "Write strictly in 100% pure, executive English. Do NOT insert Arabic words except exact company names in quotes."
+        : "اكتب باللغة العربية الفصحى الرصينة والواضحة بنسبة 100%. يُمنع إدخال أي كلمات إنجليزية أو رموز برمجية داخل النص.";
+
+      const stats = await getRoomsLiveStats(env?.DB);
+      const balLines = Object.entries(stats.balances || {}).map(([c, v]: any) =>
+        `${c}: NET=${v.net.toLocaleString()} | INFLOWS=${v.inflows.toLocaleString()} | OUTFLOWS=${v.outflows.toLocaleString()}`
+      ).join(" ; ");
+      const txSummary = (stats.recent || []).slice(0, 12).map((r: any) =>
+        `[${r.tx_type} | Entity: "${r.counterparty}" | Amount: ${r.amount_usd} ${r.currency || "USD"} | Status: ${r.status}]`
+      ).join(" , ");
+
+      let briefing = stats.recent.length === 0
+        ? "السجل المالي فارغ حالياً. أدخل أول فاتورة أو أمر صرف وسأقوم بتحليل الأرقام وتقديم خطة عمل فورية."
+        : `• صافي السيولة: ${balLines}. • القيود المعتمدة: ${stats.sealedCount}. • العمليات المحظورة: ${stats.blockedCount}.`;
+
+      if (env?.AI && (stats.recent.length > 0 || userQuestion.length > 0)) {
         const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
         const aiRes: any = await env.AI.run(model, {
           temperature: 0.05,
+          max_tokens: 750,
           messages: [
-            { role: "system", content: "You are an elite Sovereign AI CFO advising a CEO. Do NOT just list raw database fields or print English words like SEALED/PendingCEO. Instead, calculate profit margins, identify client concentration risks, and give sharp, high-value executive financial advice in clean, natural prose with bullet points based ONLY on the exact numbers provided. Keep quoted company names exact. " + langInstruction },
-            { role: "user", content: (userQuestion ? `CEO QUESTION: "${userQuestion}" | ` : "") + `PER-CURRENCY TOTALS: ${balLines} | Verified=${stats.sealedCount} | PendingCEO=${stats.pendingList.length} | Blocked=${stats.blockedCount} | Tx: ${txSummary}` }
+            {
+              role: "system",
+              content: "You are an elite Sovereign AI CFO. Deliver a concise, complete 3-bullet executive analysis: (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: NEVER show step-by-step arithmetic equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence or trailing asterisk, and keep company names in quotes exact. " + langRule
+            },
+            {
+              role: "user",
+              content: (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + (stats.recent.length === 0 ? "LEDGER_STATE: Empty (0 transactions). Provide a sharp 3-bullet strategic answer. | " : "") + `TOTALS: ${balLines || "0"} | Verified=${stats.sealedCount} | PendingCEO=${stats.pendingList.length} | Blocked=${stats.blockedCount} | LEDGER: ${txSummary}`
+            }
           ]
         }).catch(() => null);
-        if (aiRes?.response) briefing = String(aiRes.response).replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>").replace(/\n/g, "<br/>").trim();
+
+        if (aiRes?.response) {
+          let clean = String(aiRes.response)
+            .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>")
+            .replace(/^\s*\*\s+/gm, "• ")
+            .replace(/[\*•\-\s]+$/, "")
+            .trim();
+          briefing = clean.replace(/\n/g, "<br/>");
+        }
       }
-      return new Response(JSON.stringify({ success: true, briefing, stats, seal: await sha256Hex(`CFO|${Date.now()}`) }), { headers });
+
+      const seal = await sha256Hex(`CFO|${stats.sealedCount}|${Date.now()}`);
+      return new Response(JSON.stringify({ success: true, briefing, stats, seal }), { headers });
     }
 
     return new Response(JSON.stringify({ success: false, error: "UNKNOWN_ACTION" }), { status: 400, headers });
