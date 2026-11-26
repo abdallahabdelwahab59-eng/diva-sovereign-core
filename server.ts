@@ -9,7 +9,7 @@ import { executeComplianceControl } from "./features/sovereignComplianceControls
 import { renderMainEnterprisePortal } from "./features/mainPortalUI";
 import { handleTrustCenter } from "./features/trustCenterEngine";
 import { renderSovereignProtocolsPage } from "./features/sovereignProtocolsUI";
-import { renderTreasurySuite } from "./features/workspaces/treasurySuiteUI";
+import { renderSovereignRooms } from "./features/workspaces/sovereignRoomsUI";
 
 // =====================================================================
 // === DIVA Core Sovereign Edge - Master Server (server.ts)           ===
@@ -760,7 +760,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
   }          
             // 🔑 حارس التخويل الأمني للمسارات المحمية .5 🔐
       if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
-      return await renderTreasurySuite(request, env);
+      return await renderSovereignRooms(request, env);
     }
     if (pathname === "/product" || pathname.startsWith("/product/")) {
       return await renderProductOverviewPage(request, env);
