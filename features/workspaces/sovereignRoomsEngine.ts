@@ -145,15 +145,24 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
     if (action === "CFO_BRIEFING") {
       const stats = await getRoomsLiveStats(env?.DB);
-      let briefing = stats.sealedCount === 0 && stats.blockedCount === 0
-        ? "السجل فارغ حالياً (صفر عمليات). أدخل أول فاتورة أو افحص أول مورد وسيبدأ المستشار المالي بتحليل أرقام شركتك الحقيقية فوراً."
-        : `السيولة الفعلية المسجلة $${stats.liquidity.toLocaleString()} عبر ${stats.sealedCount} قيد مختوم، وتم إيقاف ${stats.blockedCount} محاولة مشبوهة بقيمة $${stats.savedFraud.toLocaleString()}.`;
-      if (env?.AI && (stats.sealedCount > 0 || stats.blockedCount > 0)) {
+      const txSummary = (stats.recent || []).slice(0, 10).map((r: any) =>
+        `[${r.tx_type === "INVOICE" ? "إيراد/فاتورة" : "مصروف/صرف"} | الجهة: ${r.counterparty} | المبلغ: $${r.amount_usd} | الحالة: ${r.status}]`
+      ).join(" ، ");
+      let briefing = stats.recent.length === 0
+        ? "السجل المالي فارغ حالياً (صفر عمليات). أدخل أول فاتورة أو أمر صرف وسأقوم بتحليل التدفقات النقدية وتقديم خطة عمل فورية."
+        : `الموقف النقدي الحالي: السيولة الصافية $${stats.liquidity.toLocaleString()} من إجمالي ${stats.sealedCount} معاملة موثقة. يُنصح بمراجعة بنود الصرف المتكررة وتوجيه الفائض لتعزيز الاحتياطي.`;
+      if (env?.AI && stats.recent.length > 0) {
         const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
         const aiRes: any = await env.AI.run(model, {
           messages: [
-            { role: "system", content: "You are a Sovereign AI CFO. Give a crisp 3-sentence Arabic financial strategy based strictly on these real D1 numbers." },
-            { role: "user", content: `Liquidity: $${stats.liquidity}, Blocked Fraud: $${stats.savedFraud}, Sealed Entries: ${stats.sealedCount}` }
+            {
+              role: "system",
+              content: "أنت كبير المستشارين الماليين (CFO) لشركة كبرى. اكتب تقريراً تنفيذياً قصيراً وذكياً في 3 نقاط محددة باللغة العربية السليمة بناءً على البيانات الفعلية المرفقة فقط. اذكر أسماء الجهات والأرقام الحقيقية بدقة، وقدّم نصيحة عملية لزيادة السيولة أو ضبط الصرف. ممنوع استخدام أي ترجمات حرفية ركيكة."
+            },
+            {
+              role: "user",
+              content: `صافي السيولة الحالية: $${stats.liquidity} | إجمالي المعاملات الموثقة: ${stats.sealedCount} | محاولات الاحتيال الموقوفة: ${stats.blockedCount} (بقيمة $${stats.savedFraud}) | سجل آخر المعاملات: ${txSummary}`
+            }
           ]
         }).catch(() => null);
         if (aiRes?.response) briefing = String(aiRes.response).trim();
