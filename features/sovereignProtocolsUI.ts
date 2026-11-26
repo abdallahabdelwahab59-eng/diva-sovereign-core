@@ -331,7 +331,7 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
   }
 </style>
 <style id="diva-force-3d-pills">
-  body .card .cat-pill {
+  body .card .badge {
     display: inline-flex !important;
     align-items: center !important;
     padding: 6px 15px !important;
