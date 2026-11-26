@@ -1099,55 +1099,58 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   }
 </style>
 <style id="diva-trust-cards-3d-relief">
-  /* 1. تجسيم بطاقات الضوابط الـ 15 بحواف زجاجية بارزة وظل عميق */
-  .tc-ctrl-card, .ctrl-card, [data-control-id] {
-    background: linear-gradient(165deg, #111815 0%, #070a09 60%, #030404 100%) !important;
-    border: 1px solid rgba(52, 211, 153, 0.18) !important;
-    border-top: 1.5px solid rgba(110, 231, 183, 0.38) !important;
-    border-bottom: 2px solid #000000 !important;
+  /* 1. تجسيم كروت الضوابط الـ 15 (.cc) بحواف زجاجية بارزة وظل 3D عميق */
+  body .cc {
+    background: linear-gradient(165deg, #131b18 0%, #080c0a 58%, #030404 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.24) !important;
+    border-top: 2px solid rgba(110, 231, 183, 0.48) !important;
+    border-bottom: 3px solid #000000 !important;
     border-radius: 16px !important;
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.08),
-      0 5px 0 #020303,
-      0 14px 28px rgba(0, 0, 0, 0.92) !important;
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.12),
+      0 6px 0 #010202,
+      0 16px 32px rgba(0, 0, 0, 0.94) !important;
     transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
   }
-  .tc-ctrl-card:hover, .ctrl-card:hover, [data-control-id]:hover {
+  body .cc:hover {
     transform: translateY(-3px) !important;
-    border-top-color: rgba(110, 231, 183, 0.65) !important;
+    border-top-color: rgba(110, 231, 183, 0.78) !important;
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.14),
-      0 7px 0 #020303,
-      0 18px 34px rgba(0, 0, 0, 0.96),
-      0 0 20px rgba(16, 185, 129, 0.12) !important;
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.18),
+      0 8px 0 #010202,
+      0 20px 38px rgba(0, 0, 0, 0.98),
+      0 0 22px rgba(16, 185, 129, 0.16) !important;
   }
 
-  /* 2. تجسيم كبسولات معرف الضابط (CTRL-SEC-XX) وشارات الحالة وأزرار الفلتر */
-  .tc-ctrl-id, .ctrl-id, .tc-filter-btn, .sector-pill, [data-sector] {
-    background: linear-gradient(180deg, #1b2220 0%, #070908 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    border-top: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  /* 2. تجسيم كبسولة معرف الضابط (CTRL-SEC-XX) وأزرار الفلتر */
+  body .cc > div:first-child > span:first-child,
+  body .fb {
+    background: linear-gradient(180deg, #1e2522 0%, #070908 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.26) !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.55) !important;
     border-bottom: 2px solid #000000 !important;
+    border-radius: 999px !important;
+    padding: 4px 12px !important;
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.2),
+      inset 0 1px 1px rgba(255, 255, 255, 0.25),
       0 3px 0 #000000,
-      0 6px 12px rgba(0, 0, 0, 0.85) !important;
+      0 6px 12px rgba(0, 0, 0, 0.88) !important;
   }
-  .tc-filter-btn.active, .sector-pill.active, [data-sector].active {
+  body .fb.act {
     background: linear-gradient(180deg, #0f261e 0%, #050e0b 100%) !important;
-    border-color: rgba(52, 211, 153, 0.48) !important;
-    border-top-color: rgba(167, 243, 208, 0.75) !important;
+    border-color: rgba(52, 211, 153, 0.52) !important;
+    border-top-color: rgba(167, 243, 208, 0.82) !important;
     color: #6EE7B7 !important;
   }
 
   /* 3. حفر داخلي غائر لصندوق PROBE / RESULT لإبراز التباين الثلاثي الأبعاد */
-  .tc-probe-box, .probe-box, [data-control-id] pre, [data-control-id] code {
+  body .cc > div[dir="ltr"] {
     background: #030504 !important;
-    border: 1px solid rgba(255, 255, 255, 0.06) !important;
-    border-top: 1px solid #000000 !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 11px !important;
-    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-top: 1.5px solid #000000 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 12px !important;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.96) !important;
   }
 </style>
 </head><body>
