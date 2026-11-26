@@ -127,7 +127,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       }
 
       async function callApi(payload) {
-        var r = await fetch("/api/v1/rooms/action", {
+        var r = await fetch("/workspace/action", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)

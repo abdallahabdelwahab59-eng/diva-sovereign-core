@@ -760,7 +760,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
     return await FeedbackEngine.handleFeedbackEndpoint(request, env);
   }          
             // 🔑 حارس التخويل الأمني للمسارات المحمية .5 🔐
-      if (pathname === "/api/v1/rooms/action" && request.method === "POST") {
+      if (pathname === "/workspace/action" && request.method === "POST") {
       return await handleRoomsApi(request, env);
     }
     if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
