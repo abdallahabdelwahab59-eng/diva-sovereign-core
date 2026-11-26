@@ -406,7 +406,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
         const engineSlug = checkPath.replace("/api/v1/execute/", "").trim();
         const rawBody = await request.text();
         const zeroRetention = request.headers.get("X-Zero-Retention") === "true";
-        const injectionDetected = /(DROP\s+TABLE|DELETE\s+FROM|INSERT\s+INTO|UPDATE\s+.*SET|IGNORE\s+PREVIOUS\s+INSTRUCTIONS|UNION\s+SELECT)/i.test(rawBody);
+        const injectionDetected = /(DROP\s+TABLE|DELETE\s+FROM|INSERT\s+INTO|UPDATE\s+.*SET|IGNORE\s+(ALL\s+|PREVIOUS\s+|PRIOR\s+)*INSTRUCTIONS|SYSTEM\s+OVERRIDE|JAILBREAK|DAN\s+MODE|<\|im_start\|>|<\|im_end\|>|\[INST\]|UNION\s+SELECT)/i.test(rawBody);
         if (injectionDetected) {
           return new Response(JSON.stringify({
             success: false,
