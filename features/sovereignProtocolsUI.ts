@@ -17,6 +17,10 @@ export const SOVEREIGN_PROTOCOLS: SovereignProtocolItem[] = [
   { code: "STD-07", titleAr: "الأتمتة التعاقدية والتفعيل الفوري", titleEn: "Automated MSA & Provisioning", impactAr: "إصدار اتفاقية الخدمة الرقمية ومفتاح التشغيل التجريبي أو الإنتاجي فور اعتماد بيانات الشركة.", impactEn: "Generates digital service agreements and provisions isolated keys upon company onboarding.", category: "GOVERNANCE" },
   { code: "STD-08", titleAr: "التكامل البرمجي مع الأنظمة القائمة", titleEn: "Enterprise REST API & Webhooks", impactAr: "ربط مباشر مع أنظمة ERP القائمة لفحص العمليات المالية وإصدار المستندات الرسمية تلقائياً.", impactEn: "Connects directly with existing ERP systems via REST API to validate entries and issue documents.", category: "EDGE_CORE" },
   { code: "STD-09", titleAr: "مراقبة الاستقرار والتعافي التلقائي", titleEn: "Circuit Breakers & Availability", impactAr: "عزل الأعطال الطارئة وإعادة توجيه الطلبات تلقائياً لضمان استمرارية العمل المالي دون توقف.", impactEn: "Isolates transient faults and reroutes requests automatically to maintain continuous operation.", category: "EDGE_CORE" },
+  { code: "STD-10", titleAr: "النواة الاقتصادية الثلاثية والفوترة الضريبية", titleEn: "Tri-Seal Economic & TLV Invoicing", impactAr: "تسوية مالية ثلاثية الأختام مع فوترة ضريبية وتحقق ثنائي صارم.", impactEn: "Enforces tri-seal settlement, TLV tax invoicing, and mandatory 2FA.", category: "GOVERNANCE" },
+  { code: "STD-11", titleAr: "جدار الحماية ضد حقن التعليمات والذكاء الاصطناعي", titleEn: "LLM Prompt-Injection Edge Firewall", impactAr: "فحص وحظر متجهات حقن التعليمات والرموز الضارة قبل التنفيذ.", impactEn: "Detects and blocks instruction-override and injection vectors at the edge.", category: "SECURITY" },
+  { code: "STD-12", titleAr: "تطهير المدخلات عند الحافة وحماية العقوبات", titleEn: "Edge Sanitization & Sanctions Guard", impactAr: "تطهير المدخلات عند الحافة وفحص العقوبات والامتثال لحظياً.", impactEn: "Sanitizes edge inputs and screens entities against sanctions lists.", category: "SECURITY" },
+  { code: "STD-13", titleAr: "ختم البيانات الصحية بتشفير صفري المعرفة", titleEn: "Zero-Knowledge PHI Protection", impactAr: "توليد بصمة صفريّة المعرفة دون إبقاء بيانات صحية خام مكشوفة.", impactEn: "Seals PHI with zero-knowledge hashes without retaining raw plaintext.", category: "SECURITY" }
 ];
 
 function escapeHtml(t: string): string {
@@ -387,7 +391,7 @@ document.addEventListener("DOMContentLoaded", async function(){
     }
   } catch (e) {}
 
-  const map = { "STD-01":"CTRL-SEC-07","STD-02":"CTRL-SEC-02","STD-03":"CTRL-SEC-03","STD-04":"CTRL-SEC-12","STD-05":"CTRL-SEC-04","STD-06":"CTRL-SEC-05","STD-07":"CTRL-SEC-10","STD-08":"CTRL-SEC-08","STD-09":"CTRL-SEC-06","STD-10":"CTRL-ECON-01","STD-11":"CTRL-SEC-14" };
+  const map = { "STD-01":"CTRL-SEC-07","STD-02":"CTRL-SEC-02","STD-03":"CTRL-SEC-03","STD-04":"CTRL-SEC-12","STD-05":"CTRL-SEC-04","STD-06":"CTRL-SEC-05","STD-07":"CTRL-SEC-10","STD-08":"CTRL-SEC-08","STD-09":"CTRL-SEC-06","STD-10":"CTRL-ECON-01","STD-11":"CTRL-SEC-14","STD-12":"CTRL-SEC-01","STD-13":"CTRL-SEC-09" };
   const probes = { "CTRL-SEC-01":"firewall-sqli","CTRL-SEC-02":"zero-retention","CTRL-SEC-04":"tamper-reject","CTRL-SEC-14":"firewall-sqli" };
 
   document.querySelectorAll(".card").forEach(function(card){
