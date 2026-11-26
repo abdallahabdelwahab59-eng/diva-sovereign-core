@@ -141,7 +141,10 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     if (action === "CFO_BRIEFING") {
       const sessionLang = String(body.lang || "ar");
       const userQuestion = String(body.question || "").trim();
-      const detectedLang = sessionLang;
+      const detectedLang = /[\u0600-\u06FF]/.test(userQuestion) ? "ar"
+        : /[\u3040-\u30FF\u4E00-\u9FAF]/.test(userQuestion) ? "ja"
+        : /^[A-Za-z0-9\s.,?!'"-]+$/.test(userQuestion) && userQuestion.length > 3 ? (sessionLang === "fr" ? "fr" : "en")
+        : sessionLang;
 
       const langRule = detectedLang === "ja"
         ? "Write strictly in 100% pure, natural Japanese (日本語). Do NOT insert Arabic or English words except exact company names in quotes."

@@ -282,6 +282,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var oldM = document.getElementById("divaPrintModal");
         if (oldM) oldM.remove();
         var isRtl = document.documentElement.dir === "rtl";
+        var pLang = "${lang}";
+        var pLabels = ({
+          ar: { to: "اسم العميل / الجهة", desc: "البيان", amt: "القيمة", net: "المبلغ الصافي", vat: "ضريبة القيمة المضافة", tot: "الإجمالي النهائي شامل الضريبة", btn: "🖨️ طباعة أو حفظ PDF" },
+          en: { to: "Billed To", desc: "Description", amt: "Amount", net: "Net Amount", vat: "VAT", tot: "Grand Total (Incl. Tax)", btn: "🖨️ Print / Save PDF" },
+          ja: { to: "請求先・取引先", desc: "項目", amt: "金額", net: "純額（税抜）", vat: "消費税 (VAT)", tot: "合計金額（税込）", btn: "🖨️ 印刷 / PDF保存" },
+          fr: { to: "Facturé à", desc: "Description", amt: "Montant", net: "Montant Net", vat: "TVA", tot: "Total TTC", btn: "🖨️ Imprimer / Enregistrer PDF" }
+        })[pLang] || { to: "Billed To", desc: "Description", amt: "Amount", net: "Net Amount", vat: "VAT", tot: "Grand Total", btn: "🖨️ Print / Save PDF" };
         var m = document.createElement("div");
         m.id = "divaPrintModal";
         m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(2,6,4,0.92);overflow-y:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center;";
@@ -290,18 +297,18 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             '<div><h2 style="margin:0;color:#065f46;font-size:18px;">DIVA SOVEREIGN TREASURY</h2><div style="font-size:12px;color:#475569;">Cryptographically Sealed Tax Document</div></div>' +
             '<div style="text-align:end;font-size:13px;"><strong>' + invData.invNo + '</strong><br/><span style="font-size:11px;color:#64748b;">' + invData.date + '</span></div>' +
           '</div>' +
-          '<p style="font-size:15px;margin:0 0 16px;"><strong>${isEn ? "Billed To" : "اسم العميل / الجهة"}:</strong> ' + invData.party + '</p>' +
+          '<p style="font-size:15px;margin:0 0 16px;"><strong>' + pLabels.to + ':</strong> ' + invData.party + '</p>' +
           '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px;">' +
-            '<thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">${isEn ? "Description" : "البيان"}</th><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">${isEn ? "Amount" : "القيمة"}</th></tr></thead>' +
+            '<thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">' + pLabels.desc + '</th><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">' + pLabels.amt + '</th></tr></thead>' +
             '<tbody>' +
-              '<tr><td style="border:1px solid #cbd5e1;padding:10px;">${isEn ? "Net Amount" : "المبلغ الصافي"}</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.net + ' ' + invData.currency + '</td></tr>' +
-              '<tr><td style="border:1px solid #cbd5e1;padding:10px;">${isEn ? "VAT" : "ضريبة القيمة المضافة"} (' + invData.taxRate + '%)</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.vat + ' ' + invData.currency + '</td></tr>' +
-              '<tr style="background:#ecfdf5;font-weight:bold;"><td style="border:1px solid #cbd5e1;padding:10px;">${isEn ? "Grand Total" : "الإجمالي النهائي شامل الضريبة"}</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.total + ' ' + invData.currency + '</td></tr>' +
+              '<tr><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.net + '</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.net + ' ' + invData.currency + '</td></tr>' +
+              '<tr><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.vat + ' (' + invData.taxRate + '%)</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.vat + ' ' + invData.currency + '</td></tr>' +
+              '<tr style="background:#ecfdf5;font-weight:bold;"><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.tot + '</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.total + ' ' + invData.currency + '</td></tr>' +
             '</tbody>' +
           '</table>' +
           '<div style="padding:12px;background:#f8fafc;border:1px dashed #64748b;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;color:#334155;"><strong>SHA-256 SEAL:</strong><br/>' + invData.seal + '</div>' +
           '<div class="no-print" style="margin-top:20px;display:flex;gap:10px;justify-content:center;">' +
-            '<button type="button" onclick="window.print()" style="flex:1;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">🖨️ ${isEn ? "Print / Save PDF" : "طباعة أو حفظ PDF"}</button>' +
+            '<button type="button" onclick="window.print()" style="flex:1;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">' + pLabels.btn + '</button>' +
             '<button type="button" onclick="this.parentElement.parentElement.parentElement.remove()" style="padding:12px 18px;background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">✕</button>' +
           '</div>' +
         '</div>';
