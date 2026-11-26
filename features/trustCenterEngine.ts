@@ -1200,19 +1200,22 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     <!-- مربع النطاق والضمان التشفيري وسُلم الإثبات -->
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;padding:12px;border-radius:10px;background:#060809;border:1px solid rgba(255,255,255,0.07);font-size:12px;line-height:1.6;">
       <div style="display:flex;flex-direction:column;gap:3px;">
-        <span style="color:#64748B;font-size:11px;">${isAr ? "النطاق والضمان التشفيري" : "Scope & Cryptographic Assurance"}</span>
-        <div style="color:#F8FAFC;text-align:${isAr ? 'right' : 'left'};">${isAr ? 'تقييم ذاتي مؤتمت موقّع رقمياً بـ <bdi dir="ltr" style="white-space:nowrap;">Ed25519</bdi> ومختوم ببصمة <bdi dir="ltr" style="white-space:nowrap;">SHA-256</bdi> (وليس تدقيقاً خارجياً مستقلاً).' : 'Automated self-assessment signed with <bdi dir="ltr" style="white-space:nowrap;">Ed25519</bdi> and sealed with <bdi dir="ltr" style="white-space:nowrap;">SHA-256</bdi> (not an independent external audit).'}</div>
-      </div>
-      <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
-      <div style="display:flex;flex-direction:column;gap:3px;">
-        <span style="color:#64748B;font-size:11px;">${isAr ? "سُلم الإثبات" : "Evidence Ladder"}</span>
-        <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px;">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:linear-gradient(180deg,#0b1914 0%,#050c09 100%);border:1px solid rgba(52,211,153,0.34);">
-    <span style="font-size:12px;font-weight:700;color:#6EE7B7;">${isAr ? '1. اختبار سلوكي حي' : '1. Live Behavioral Test'}</span>
-    <bdi dir="ltr" style="font-family:monospace;font-size:11px;color:#A7F3D0;">BEHAVIOR_TESTED • VERIFIED</bdi>
+    <span style="color:#64748B;font-size:11px;">${isAr ? "النطاق والضمان التشفيري" : "Scope & Cryptographic Assurance"}</span>
+    <div style="color:#F8FAFC;text-align:${isAr ? "right" : "left"};">${isAr ? "تقييم ذاتي مؤتمت موقّع رقمياً بـ <bdi dir=\"ltr\">Ed25519</bdi> ومختوم ببصمة <bdi dir=\"ltr\">SHA-256</bdi> (وليس تدقيقاً خارجياً مستقلاً)." : "Automated self-assessment signed with <bdi dir=\"ltr\">Ed25519</bdi> and sealed with <bdi dir=\"ltr\">SHA-256</bdi> (not an independent external audit)."}</div>
   </div>
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:#090c0b;border:1px solid rgba(255,255,255,0.12);">
-    <span style="font-size:12px;font-weight:600;color:#E2E8F0;">${isAr ? '2. تحقق من البنية' : '2. Architecture Check'}</span>
+  <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
+  <div style="display:flex;flex-direction:column;gap:6px;">
+    <span style="color:#64748B;font-size:11px;">${isAr ? "سُلّم الإثبات" : "Evidence Ladder"}</span>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:linear-gradient(180deg,#0b1914 0%,#050c09 100%);border:1px solid rgba(52,211,153,0.34);"><span style="font-size:12px;font-weight:700;color:#6EE7B7;">${isAr ? "1. اختبار سلوكي حي" : "1. Live Behavioral Test"}</span><bdi dir="ltr" style="font-family:monospace;font-size:11px;color:#A7F3D0;">BEHAVIOR_TESTED • VERIFIED</bdi></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:#090c0b;border:1px solid rgba(255,255,255,0.12);"><span style="font-size:12px;font-weight:600;color:#E2E8F0;">${isAr ? "2. تحقق من البنية" : "2. Architecture Check"}</span><bdi dir="ltr" style="font-family:monospace;font-size:11px;color:#CBD5E1;">PRESENCE_CHECKED • ACTIVE</bdi></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:#070908;border:1px solid rgba(255,255,255,0.08);"><span style="font-size:12px;font-weight:600;color:#94A3B8;">${isAr ? "3. سياسة مُعلَنة" : "3. Declared Policy"}</span><bdi dir="ltr" style="font-family:monospace;font-size:11px;color:#94A3B8;">DECLARED</bdi></div>
+    </div>
+  </div>
+</div>
+<div class="tc-seal-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.08);">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <span style="color:#CBD5E1;font-size:12px;font-weight:700;white-space:nowrap;">${isAr ? "الختم التشفيري الموقّع" : "Signed Core SHA-256"}</span>
     <bdi dir="ltr" style="font-family:monospace;font-size:11px;color:#CBD5E1;">PRESENCE_CHECKED • ACTIVE</bdi>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:#070908;border:1px solid rgba(255,255,255,0.08);">
