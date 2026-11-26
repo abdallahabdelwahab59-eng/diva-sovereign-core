@@ -330,6 +330,29 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
     box-shadow: inset 0 1.5px 1px rgba(241,245,249,0.42), inset 0 -2px 4px rgba(0,0,0,0.85), 0 5px 12px rgba(2,6,23,0.88) !important;
   }
 </style>
+<style id="diva-force-3d-pills">
+  body .card .cat-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 5px 14px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, #24302c 0%, #0a0e0c 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.42) !important;
+    border-top-color: rgba(167, 243, 208, 0.7) !important;
+    border-bottom-color: #000000 !important;
+    color: #F8FAFC !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.28), inset 0 -2px 4px rgba(0,0,0,0.9), 0 5px 12px rgba(0,0,0,0.88) !important;
+  }
+  body .card .std-badge-3d-declared {
+    background: linear-gradient(180deg, #2c3b4f 0%, #0d131c 100%) !important;
+    border: 1px solid #64748b !important;
+    border-top-color: #e2e8f0 !important;
+    border-bottom-color: #020617 !important;
+    color: #f8fafc !important;
+    box-shadow: inset 0 1.5px 1px rgba(248,250,252,0.45), inset 0 -2px 4px rgba(0,0,0,0.88), 0 5px 12px rgba(2,6,23,0.9) !important;
+  }
+</style>
 </head>
 <body>
   <main class="wrap">
