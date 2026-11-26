@@ -194,7 +194,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
         <div style="color:#E4E4E7;white-space:normal !important;word-break:break-word !important;overflow-wrap:anywhere !important;display:block !important;"><strong style="color:#A1A1AA;">RESULT:</strong> ${detailText.replace(/_/g, " ")}</div>
       </div>
     </div>`;
-  }).join("");
+  }).join("") + `<div style="margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#0b100e 0%,#060807 100%);border:1px solid rgba(52,211,153,0.24);text-align:center;color:#94A3B8;font-size:12.5px;line-height:1.75;box-shadow:0 8px 24px rgba(0,0,0,0.85);">${isAr ? "هذا السجل يعرض الضوابط الأمنية والتشغيلية الـ ١٤ المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> ومختومة ببصمة <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (تقييم تقني مؤتمت وليس تدقيقاً خارجياً مستقلاً)." : "This registry displays the 14 security &amp; operational controls live-bound to the automated self-attestation signed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> and sealed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (automated technical self-assessment, not an independent external audit)."}</div>`;
   const embeddedJsonStr = JSON.stringify(v5Obj, null, 2);
   const initialLang = isAr ? "ar" : "en";
   const html = `<!DOCTYPE html><html lang="${initialLang}" dir="${initialLang === "en" ? "ltr" : "rtl"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DIVA Sovereign Trust Center</title><style>
