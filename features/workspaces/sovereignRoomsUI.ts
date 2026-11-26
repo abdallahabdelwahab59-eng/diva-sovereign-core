@@ -13,6 +13,9 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   })[lang] || {};
   const st = await getRoomsLiveStats(env?.DB);
   const balEntries = Object.entries(st.balances || {});
+  const activeCur = (st.recent && st.recent[0] && st.recent[0].currency) ? String(st.recent[0].currency).toUpperCase() : "USD";
+  const curTaxMap: Record<string, string> = { EGP: "14", SAR: "15", AED: "5", EUR: "20", GBP: "20", JPY: "10", USD: "0" };
+  const activeTax = curTaxMap[activeCur] || "15";
 
   const html = `<!DOCTYPE html>
 <html lang="${lang}" dir="${dir}">
@@ -85,27 +88,16 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       <div class="grid-2" style="margin-top:6px;">
         <div>
           <label class="lbl">${L.cur}</label>
-          <input type="hidden" id="globalCurrency" value="USD" />
+          <input type="hidden" id="globalCurrency" value="${activeCur}" />
           <div class="pill-grp" id="curPills" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
-            <button type="button" class="pill-btn" data-val="EGP">EGP</button>
-            <button type="button" class="pill-btn" data-val="SAR">SAR</button>
-            <button type="button" class="pill-btn" data-val="AED">AED</button>
-            <button type="button" class="pill-btn active" data-val="USD">USD</button>
-            <button type="button" class="pill-btn" data-val="EUR">EUR</button>
-            <button type="button" class="pill-btn" data-val="GBP">GBP</button>
-            <button type="button" class="pill-btn" data-val="JPY">JPY</button>
+            ${["EGP","SAR","AED","USD","EUR","GBP","JPY"].map(c => `<button type="button" class="pill-btn${c === activeCur ? " active" : ""}" data-val="${c}">${c}</button>`).join("")}
           </div>
         </div>
         <div>
           <label class="lbl">${L.tax}</label>
-          <input type="hidden" id="globalTaxRate" value="15" />
+          <input type="hidden" id="globalTaxRate" value="${activeTax}" />
           <div class="pill-grp" id="taxPills" style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;">
-            <button type="button" class="pill-btn" data-val="0">0%</button>
-            <button type="button" class="pill-btn" data-val="5">5%</button>
-            <button type="button" class="pill-btn" data-val="10">10%</button>
-            <button type="button" class="pill-btn" data-val="14">14%</button>
-            <button type="button" class="pill-btn active" data-val="15">15%</button>
-            <button type="button" class="pill-btn" data-val="20">20%</button>
+            ${["0","5","10","14","15","20"].map(t => `<button type="button" class="pill-btn${t === activeTax ? " active" : ""}" data-val="${t}">${t}%</button>`).join("")}
           </div>
         </div>
       </div>
