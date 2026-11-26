@@ -80,6 +80,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       if (amount <= 0) return new Response(JSON.stringify({ success: false, error: "INVALID_AMOUNT", message: "يرجى إدخال مبلغ صحيح أكبر من الصفر." }), { status: 400, headers });
 
       const currency = String(body.currency || "USD").toUpperCase();
+      const lang = String(body.lang || "ar");
       const taxRate = Math.max(0, Math.min(100, Number(body.taxRate ?? 15)));
       const cleanName = cmd.replace(/(\d+(?:\.\d+)?)/g, "").replace(/أصدر|فاتورة|ضريبية|بقيمة|دولار|ريال|جنيه|اصرف|تحويل|إلى|لـ|لشركة|شركة/g, "").trim();
       const counterparty = String(body.explicitParty || "").trim() || (cleanName.length >= 2 ? (rawCmd.includes("شركة") ? "شركة " + cleanName : cleanName) : "عميل مباشر");
@@ -95,11 +96,11 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const total = Number((amount + vat).toFixed(2));
       const now = new Date().toISOString();
       let status = "SEALED";
-      let aiSummary = `تم احتساب الضريبة (${taxRate}%) وختم العملية بعملة ${currency}.`;
+      let aiSummary = lang === "ja" ? `消費税(${taxRate}%)を計算し、${currency}建てで暗号化封印しました。` : lang === "fr" ? `TVA (${taxRate}%) calculée et opération scellée en ${currency}.` : lang === "en" ? `Calculated ${taxRate}% tax and cryptographically sealed in ${currency}.` : `تم احتساب الضريبة (${taxRate}%) وختم العملية بعملة ${currency}.`;
 
       if (isDuplicate) {
         status = "BLOCKED";
-        aiSummary = `حظر تلقائي: عملية مكررة لنفس الجهة (${counterparty}) وبنفس المبلغ (${amount} ${currency}).`;
+        aiSummary = lang === "ja" ? `自動ブロック：同一取引先（${counterparty}）・同額（${amount} ${currency}）の重複取引です。` : lang === "fr" ? `Blocage auto : opération en double pour ${counterparty} (${amount} ${currency}).` : lang === "en" ? `Auto-blocked: duplicate transaction for ${counterparty} (${amount} ${currency}).` : `حظر تلقائي: عملية مكررة لنفس الجهة (${counterparty}) وبنفس المبلغ (${amount} ${currency}).`;
       } else if (txType === "DISBURSE" && amount >= 5000) {
         status = "PENDING_CEO";
         aiSummary = `بانتظار اعتماد المدير التنفيذي: مبلغ الصرف (${amount.toLocaleString()} ${currency}) يتجاوز حد الصلاحية.`;

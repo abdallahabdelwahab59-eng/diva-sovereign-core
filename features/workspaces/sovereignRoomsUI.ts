@@ -319,7 +319,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var h = '<div class="res-head"><strong style="color:' + (isWarn ? '#FBBF24' : '#6EE7B7') + ';">' + title + '</strong><span class="badge ' + (isWarn ? 'badge-blk' : 'badge-ok') + '">' + (isWarn ? 'ALERT' : 'SEALED') + '</span></div>';
         rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;"><span style="color:#94A3B8;">' + r.k + '</span><strong style="text-align:end;">' + r.v + '</strong></div>'; });
         if (seal) h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;">SHA-256: ' + seal + '</div>';
-        if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">🖨️ ${isEn ? "Print / Save Official Tax Invoice (PDF)" : "طباعة أو حفظ الفاتورة الضريبية (PDF)"}</button>';
+        if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">' + (typeof rLabels !== "undefined" ? rLabels.prt : "🖨️ Print / Save PDF") + '</button>';
         el.innerHTML = h;
         if (printObj) { document.getElementById("btnPrintLastInv").addEventListener("click", function() { printTaxInvoice(printObj); }); }
         if (printObj) { document.getElementById("btnPrintLastInv").addEventListener("click", function() { printTaxInvoice(printObj); }); }
@@ -343,21 +343,28 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           explicitParty: party,
           explicitAmount: amt,
           currency: document.getElementById("globalCurrency").value,
-          taxRate: Number(document.getElementById("globalTaxRate").value)
+          taxRate: Number(document.getElementById("globalTaxRate").value),
+          lang: "${lang}"
         });
         btn.disabled = false;
         if (res.success) {
           refreshDashboard(res.stats);
           var isWarn = res.status !== "SEALED";
+          var rLabels = ({
+            ar: { inc: "تفصيل فاتورة الإيراد المختومة", pay: "تفصيل أمر الصرف المختوم", dup: "تم الحظر: عملية مكررة", ceo: "معلّق بانتظار اعتماد المدير", ref: "رقم المرجع", ent: "الجهة", net: "المبلغ الصافي", vat: "قيمة الضريبة", tot: "الإجمالي النهائي", st: "حالة الرقابة", prt: "🖨️ طباعة أو حفظ الفاتورة الضريبية (PDF)" },
+            en: { inc: "Income Invoice Sealed", pay: "Payment Voucher Sealed", dup: "Blocked: Duplicate Entry", ceo: "Held for CEO Approval", ref: "Reference No.", ent: "Entity", net: "Net Amount", vat: "Tax / VAT", tot: "Grand Total", st: "Control Status", prt: "🖨️ Print / Save Official Tax Invoice (PDF)" },
+            ja: { inc: "売上請求書・暗号化封印完了", pay: "支払伝票・暗号化封印完了", dup: "自動ブロック：重複取引", ceo: "経営者承認待ち（保留）", ref: "参照番号", ent: "取引先", net: "純額（税抜）", vat: "消費税 (VAT)", tot: "合計金額（税込）", st: "管理ステータス", prt: "🖨️ 公式請求書を印刷 / PDF保存" },
+            fr: { inc: "Facture de Revenu Scellée", pay: "Bon de Paiement Scellé", dup: "Bloqué : Doublon Détecté", ceo: "En attente d'approbation CEO", ref: "N° Référence", ent: "Entité", net: "Montant Net", vat: "TVA", tot: "Total TTC", st: "Statut de Contrôle", prt: "🖨️ Imprimer / Enregistrer la Facture (PDF)" }
+          })["${lang}"] || { inc: "Income Invoice Sealed", pay: "Payment Voucher Sealed", dup: "Blocked: Duplicate Entry", ceo: "Held for CEO Approval", ref: "Reference No.", ent: "Entity", net: "Net Amount", vat: "Tax / VAT", tot: "Grand Total", st: "Control Status", prt: "🖨️ Print / Save Official Tax Invoice (PDF)" };
           var invNo = "INV-" + Date.now().toString().slice(-6);
           var pObj = res.status === "SEALED" ? { invNo: invNo, date: new Date().toLocaleString(), party: res.counterparty, net: Number(res.amount).toLocaleString(), vat: Number(res.vat).toLocaleString(), taxRate: res.taxRate, total: Number(res.total).toLocaleString(), currency: res.currency, seal: res.seal } : null;
-          showRes("neuralOut", res.status === "BLOCKED" ? "${isEn ? "Blocked: Duplicate Entry" : "تم الحظر: عملية مكررة"}" : res.status === "PENDING_CEO" ? "${isEn ? "Held for CEO Approval" : "معلّق بانتظار اعتماد المدير"}" : res.txType === "DISBURSE" ? "${isEn ? "Payment Voucher Sealed" : "تفصيل أمر الصرف المختوم في السجل"}" : "${isEn ? "Income Invoice Sealed" : "تفصيل فاتورة الإيراد المختومة في السجل"}", [
-            { k: "${isEn ? "Reference No." : "رقم المرجع"}", v: invNo },
-            { k: "${isEn ? "Entity" : "الجهة"}", v: res.counterparty },
-            { k: "${isEn ? "Net Amount" : "المبلغ الصافي"}", v: Number(res.amount).toLocaleString() + " " + res.currency },
-            { k: "${isEn ? "Tax / VAT" : "قيمة الضريبة"} (" + res.taxRate + "%)", v: Number(res.vat).toLocaleString() + " " + res.currency },
-            { k: "${isEn ? "Grand Total" : "الإجمالي النهائي"}", v: Number(res.total).toLocaleString() + " " + res.currency },
-            { k: "${isEn ? "Control Status" : "حالة الرقابة"}", v: res.aiSummary }
+          showRes("neuralOut", res.status === "BLOCKED" ? rLabels.dup : res.status === "PENDING_CEO" ? rLabels.ceo : (res.txType === "DISBURSE" ? rLabels.pay : rLabels.inc), [
+            { k: rLabels.ref, v: invNo },
+            { k: rLabels.ent, v: res.counterparty },
+            { k: rLabels.net, v: Number(res.amount).toLocaleString() + " " + res.currency },
+            { k: rLabels.vat + " (" + res.taxRate + "%)", v: Number(res.vat).toLocaleString() + " " + res.currency },
+            { k: rLabels.tot, v: Number(res.total).toLocaleString() + " " + res.currency },
+            { k: rLabels.st, v: res.aiSummary }
           ], res.seal, isWarn, pObj);
         }
       });
