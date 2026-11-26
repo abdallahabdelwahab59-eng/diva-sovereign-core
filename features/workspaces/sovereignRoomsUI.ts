@@ -2,9 +2,15 @@ import { TREASURY_CSS } from "./treasuryStyles";
 import { getRoomsLiveStats } from "./sovereignRoomsEngine";
 
 export async function renderSovereignRooms(request: Request, env: any): Promise<Response> {
-  const lang = new URL(request.url).searchParams.get("lang") || "ar";
+    const lang = new URL(request.url).searchParams.get("lang") || "ar";
   const dir = lang === "ar" ? "rtl" : "ltr";
   const isEn = lang !== "ar";
+  const L: any = ({
+    ar: { sub: "نظام الخزينة الذكية وحراسة الأموال", title: "لوحة قيادة الخزينة والرقابة المالية", reset: "تصفير (0)", recTitle: "١. تسجيل فاتورة أو أمر صرف (دقيق ومنظم)", opType: "نوع العملية", inv: "+ إيراد", pay: "- صرف", party: "اسم الشركة أو الجهة", amt: "المبلغ الصافي", cur: "العملة", tax: "نسبة الضريبة", saveBtn: "اعتماد وتسجيل العملية في الخزينة", tab1: "غرفة المدير والاعتمادات", tab2: "فحص حسابات الموردين (IBAN)", cfoTitle: "شاشة المستشار المالي السيادي (3D Console)", cfoPh: "اكتب سؤالك للمستشار المالي هنا...", ledTitle: "سجل العمليات الموثّق" },
+    en: { sub: "SOVEREIGN TREASURY & FRAUD GUARD", title: "DIVA Executive Command", reset: "Reset (0)", recTitle: "1. Record Invoice or Payment (100% Exact)", opType: "Operation Type", inv: "+ Invoice", pay: "- Payment", party: "Company / Client Name", amt: "Amount", cur: "Currency", tax: "Tax / VAT Rate", saveBtn: "Record & Seal Transaction", tab1: "Executive Cockpit & Approvals", tab2: "IBAN & Sanctions Guard", cfoTitle: "Sovereign AI CFO 3D Console", cfoPh: "Write your question to AI CFO here...", ledTitle: "Live Cryptographic Ledger" },
+    ja: { sub: "ソブリン財務管理・不正防止システム", title: "DIVA 経営財務コマンドセンター", reset: "リセット (0)", recTitle: "1. 請求書・支払いの登録（高精度）", opType: "取引種別", inv: "+ 売上請求", pay: "- 支払い", party: "取引先・企業名", amt: "純額", cur: "通貨", tax: "税率 (VAT)", saveBtn: "取引を承認して台帳に封印", tab1: "経営室・承認ゲート", tab2: "取引先IBAN・制裁検証", cfoTitle: "ソブリンAI CFO 3Dコンソール", cfoPh: "AI CFOへの質問をここに入力...", ledTitle: "暗号化台帳リアルタイム履歴" },
+    fr: { sub: "TRÉSORERIE SOUVERAINE & ANTI-FRAUDE", title: "Commandement Exécutif DIVA", reset: "Réinitialiser (0)", recTitle: "1. Enregistrer Facture ou Paiement", opType: "Type d'opération", inv: "+ Revenu", pay: "- Dépense", party: "Nom de l'entreprise", amt: "Montant net", cur: "Devise", tax: "Taux de TVA", saveBtn: "Valider et Sceller l'opération", tab1: "Salle du Directeur & Approbations", tab2: "Garde IBAN & Sanctions", cfoTitle: "Console 3D du Directeur Financier IA", cfoPh: "Posez votre question au CFO IA ici...", ledTitle: "Journal Cryptographique en Direct" }
+  })[lang] || {};
   const st = await getRoomsLiveStats(env?.DB);
   const balEntries = Object.entries(st.balances || {});
 
@@ -37,11 +43,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   <div class="container">
     <div class="hero-hdr">
       <div>
-        <div style="font-size:11px;color:#6EE7B7;font-weight:700;"><span class="pulse"></span>${isEn ? "SOVEREIGN TREASURY & FRAUD GUARD" : "نظام الخزينة الذكية وحراسة الأموال"}</div>
-        <h1 style="margin:4px 0 0;font-size:19px;color:#F8FAFC;">${isEn ? "DIVA Executive Command" : "لوحة قيادة الخزينة والرقابة المالية"}</h1>
+        <div style="font-size:11px;color:#6EE7B7;font-weight:700;"><span class="pulse"></span>${L.sub}</div>
+        <h1 style="margin:4px 0 0;font-size:19px;color:#F8FAFC;">${L.title}</h1>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" id="btnResetDb" class="btn-secondary" style="border-color:rgba(239,68,68,0.45);color:#FCA5A5;">${isEn ? "Reset (0)" : "تصفير (0)"}</button>
+        <button type="button" id="btnResetDb" class="btn-secondary" style="border-color:rgba(239,68,68,0.45);color:#FCA5A5;">${L.reset}</button>
         <a href="?lang=ar" class="btn-secondary">العربية</a>
         <a href="?lang=en" class="btn-secondary">English</a>
         <a href="?lang=ja" class="btn-secondary">日本語</a>
@@ -50,30 +56,30 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     </div>
 
     <div class="card">
-      <h4><span>${isEn ? "1. Record Invoice or Payment (100% Exact)" : "١. تسجيل فاتورة أو أمر صرف (دقيق ومنظم)"}</span><span class="badge badge-ok">AUTO-GUARD</span></h4>
+      <h4><span>${L.recTitle}</span><span class="badge badge-ok">AUTO-GUARD</span></h4>
       <div class="grid-3">
         <div>
-          <label class="lbl">${isEn ? "Operation Type" : "نوع العملية"}</label>
+          <label class="lbl">${L.opType}</label>
           <input type="hidden" id="txTypeSel" value="INVOICE" />
           <div class="pill-grp" id="typePills">
-            <button type="button" class="pill-btn active" data-val="INVOICE">${isEn ? "+ Invoice" : "+ إيراد"}</button>
-            <button type="button" class="pill-btn" data-val="DISBURSE">${isEn ? "- Payment" : "- صرف"}</button>
+            <button type="button" class="pill-btn active" data-val="INVOICE">${L.inv}</button>
+            <button type="button" class="pill-btn" data-val="DISBURSE">${L.pay}</button>
           </div>
         </div>
         <div>
-          <label class="lbl">${isEn ? "Company / Client Name" : "اسم الشركة أو الجهة"}</label>
+          <label class="lbl">${L.party}</label>
           <input id="txPartyInp" type="text" placeholder="${isEn ? "e.g., Al Hamd Co" : "مثال: شركة الحمد"}" />
         </div>
         <div>
-          <label class="lbl">${isEn ? "Amount" : "المبلغ الصافي"}</label>
+          <label class="lbl">${L.amt}</label>
           <input id="txAmtInp" type="text" inputmode="decimal" placeholder="10000" />
         </div>
       </div>
       <div class="grid-2" style="margin-top:6px;">
         <div>
-          <label class="lbl">${isEn ? "Currency" : "العملة"}</label>
+          <label class="lbl">${L.cur}</label>
           <input type="hidden" id="globalCurrency" value="USD" />
-          <div class="pill-grp" id="curPills">
+          <div class="pill-grp" id="curPills" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
             <button type="button" class="pill-btn" data-val="EGP">EGP</button>
             <button type="button" class="pill-btn" data-val="SAR">SAR</button>
             <button type="button" class="pill-btn" data-val="AED">AED</button>
@@ -84,7 +90,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           </div>
         </div>
         <div>
-          <label class="lbl">${isEn ? "Tax / VAT Rate" : "نسبة الضريبة"}</label>
+          <label class="lbl">${L.tax}</label>
           <input type="hidden" id="globalTaxRate" value="15" />
           <div class="pill-grp" id="taxPills">
             <button type="button" class="pill-btn" data-val="0">0%</button>
@@ -95,12 +101,12 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           </div>
         </div>
       </div>
-      <button id="neuralExecBtn" type="button" class="btn-primary">${isEn ? "Record & Seal Transaction" : "اعتماد وتسجيل العملية في الخزينة"}</button>
+      <button id="neuralExecBtn" type="button" class="btn-primary">${L.saveBtn}</button>
       <div id="neuralOut" class="res-box" style="display:none;"></div>
     </div>
     <div class="nav-bar" id="roomTabs">
-      <button type="button" class="nav-btn" data-room="room_exec" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">${isEn ? "Executive Cockpit & Approvals" : "غرفة المدير والاعتمادات"}</button>
-      <button type="button" class="nav-btn" data-room="room_sentinel">${isEn ? "IBAN & Sanctions Guard" : "فحص حسابات الموردين (IBAN)"}</button>
+      <button type="button" class="nav-btn" data-room="room_exec" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">${L.tab1}</button>
+      <button type="button" class="nav-btn" data-room="room_sentinel">${L.tab2}</button>
     </div>
 
     <div id="room_exec" class="room-panel active">
@@ -121,7 +127,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
 
       <div class="cfo-3d-cockpit">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong style="font-size:15px;color:#F8FAFC;">${isEn ? "Sovereign AI CFO 3D Console" : "شاشة المستشار المالي السيادي (3D Console)"}</strong>
+          <strong style="font-size:15px;color:#F8FAFC;">${L.cfoTitle}</strong>
           <span class="badge badge-ok">LLAMA 3.3 • 3D GLASS</span>
         </div>
 
@@ -140,13 +146,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         </div>
 
         <div class="cfo-bottom-dock">
-          <input id="cfoQuestionInp" class="cfo-dock-inp" type="text" placeholder="${isEn ? "Write your question to AI CFO here..." : "اكتب سؤالك للمستشار المالي هنا..."}" />
+          <input id="cfoQuestionInp" class="cfo-dock-inp" type="text" placeholder="${L.cfoPh}" />
           <button type="button" id="btnAiCfo" class="btn-primary cfo-dock-btn" title="${isEn ? "Send" : "إرسال"}">➤</button>
         </div>
       </div>
 
       <div class="card">
-        <h4><span>${isEn ? "Live Cryptographic Ledger" : "سجل العمليات الموثّق"}</span><span class="badge badge-ok">D1 LIVE</span></h4>
+        <h4><span>${L.ledTitle}</span><span class="badge badge-ok">D1 LIVE</span></h4>
         <div id="liveLedgerList">
           ${st.recent.length === 0
             ? `<div style="color:#94A3B8;font-size:13px;">${isEn ? "No transactions recorded yet." : "لا توجد عمليات مسجلة بعد. ابدأ بتسجيل أول فاتورة في الأعلى."}</div>`
