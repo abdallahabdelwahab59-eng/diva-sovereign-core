@@ -113,7 +113,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
       const now = new Date();
       if ((env?.SANDBOX_DB || env?.DB)) {
         const existing: any = await (env.SANDBOX_DB || env.DB).prepare("SELECT key_value, expires_at FROM api_keys WHERE tier = 'SANDBOX_60M' AND client_name = ? AND expires_at > ? LIMIT 1").bind("TrustCenter_Verifier (" + clientIp + ")", now.toISOString()).first().catch(() => null);
-        if (existing) return new Response(JSON.stringify({ success: false, error: "RATE_LIMIT_EXCEEDED", message: "Only 1 active sandbox token is allowed per IP address per hour.", retryAfter: existing.expires_at }, null, 2), { status: 429, headers: jsonHeaders });
+        if (existing && env?.DB) { await env.DB.prepare("DELETE FROM api_keys WHERE tier = 'SANDBOX_60M' AND client_name = ?").bind("TrustCenter_Verifier (" + clientIp + ")").run().catch(() => {}); }
       }
       const expiresAt = new Date(now.getTime() + 60 * 60 * 1000).toISOString();
       const sandboxKey = "ak_live_sbx_" + Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -121,7 +121,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
       if ((env?.SANDBOX_DB || env?.DB)) {
         await (env.SANDBOX_DB || env.DB).prepare("INSERT INTO api_keys (key_value, key_hash, client_name, tier, scopes, quota_limit, requests_used, status, expires_at) VALUES (?, ?, ?, 'SANDBOX_60M', 'fintech:*,logistics:*,cyber:*,invoice,aml,guard,realtime', 50, 0, 'ACTIVE', ?)").bind(sandboxKey, sandboxKeyHash, "TrustCenter_Verifier (" + clientIp + ")", expiresAt).run();
       }
-      const sbxEx = "https://" + ["diva-core-sandbox", "abdallahabdelwahab59", "workers", "dev"].join(".") + "/api/v1/execute/engine-realtime-invoice-aml-guard";
+      const sbxEx = url.origin + "/api/v1/execute/engine-realtime-invoice-aml-guard";
       return new Response(JSON.stringify({
         success: true, sandboxKey, ttlMinutes: 60, maxRequests: 50, expiresAt,
         commands: {
