@@ -23,6 +23,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .pill-btn{flex:1 1 auto;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#040605;color:#94A3B8;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s ease;text-align:center}
     .pill-btn.active{background:linear-gradient(180deg,#0f261e 0%,#050e0b 100%);border-color:rgba(52,211,153,0.65);color:#6EE7B7;box-shadow:0 0 12px rgba(16,185,129,0.2)}
     .pill-btn.active-exp{background:linear-gradient(180deg,#2b1c08 0%,#120b03 100%);border-color:rgba(251,191,36,0.65);color:#FBBF24;box-shadow:0 0 12px rgba(251,191,36,0.18)}
+    .cfo-3d-cockpit{background:radial-gradient(circle at 50% 0%,rgba(16,185,129,0.14) 0%,rgba(6,10,8,0.98) 70%);border:1px solid rgba(52,211,153,0.35);border-top:2px solid rgba(167,243,208,0.65);border-bottom:4px solid #000;border-radius:20px;padding:18px;box-shadow:inset 0 2px 14px rgba(16,185,129,0.12),0 18px 40px rgba(0,0,0,0.95);margin-bottom:16px}
+    .cfo-3d-screen{min-height:280px;max-height:460px;overflow-y:auto;background:linear-gradient(180deg,#030504 0%,#070c0a 100%);border:1px solid rgba(52,211,153,0.22);border-top:2px solid #000;border-radius:15px;padding:18px;box-shadow:inset 0 6px 18px rgba(0,0,0,0.95),0 1px 0 rgba(110,231,183,0.18);display:flex;flex-direction:column;justify-content:space-between;font-size:14px;line-height:1.85;color:#E2E8F0}
+    .cfo-bottom-dock{margin-top:12px;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#0d1411 0%,#050807 100%);border:1px solid rgba(52,211,153,0.4);border-top:1.5px solid rgba(110,231,183,0.55);border-radius:14px;padding:6px 8px;box-shadow:0 8px 20px rgba(0,0,0,0.9)}
+    .cfo-dock-inp{flex:1;height:44px !important;border:none !important;background:transparent !important;box-shadow:none !important;font-size:14px !important;color:#F8FAFC !important;padding:0 10px !important}
+    .cfo-dock-btn{width:46px !important;height:44px !important;margin:0 !important;padding:0 !important;border-radius:11px !important;font-size:16px !important;display:flex;align-items:center;justify-content:center}
     .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 10px #34D399;margin-inline-end:6px}
     .ledger-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-radius:10px;background:#040605;border:1px solid rgba(255,255,255,0.08);margin-top:8px;font-size:13px}
     .pending-box{padding:12px 14px;border-radius:12px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.35);margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
@@ -112,18 +117,30 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         </div>
       </div>
 
-      <div class="card">
-        <h4><span>${isEn ? "Sovereign AI CFO Briefing & Q&A" : "المستشار المالي الذكي (تقرير وأسئلة مباشرة)"}</span><span class="badge badge-ok">EXACT MATH</span></h4>
-        <div style="margin-bottom:10px;">
-          <input id="cfoQuestionInp" type="text" placeholder="${isEn ? "Ask your CFO anything (e.g., Can we afford a 20,000 expense?)" : "اسأل المستشار المالي أي سؤال (مثال: هل السيولة تسمح بصرف 20,000؟)"}" />
-          <div class="pill-grp" id="cfoQuickPills" style="margin-top:6px;">
-            <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Give me a full executive financial summary" : "أعطني ملخصاً مالياً تنفيذياً شاملاً"}">${isEn ? "Full Summary" : "ملخص شامل"}</button>
-            <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Can we safely approve a new 15,000 expense right now?" : "هل تسمح السيولة الحالية بصرف 15,000 بأمان؟"}">${isEn ? "15k Spend Check" : "اختبار صرف 15 ألف"}</button>
-            <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Identify any fraud risks or duplicate attempts" : "ما هي مخاطر الاحتيال أو التكرار المرصودة؟"}">${isEn ? "Risk Audit" : "فحص المخاطر"}</button>
-          </div>
+      <div class="cfo-3d-cockpit">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:15px;color:#F8FAFC;">${isEn ? "Sovereign AI CFO 3D Console" : "شاشة المستشار المالي السيادي (3D Console)"}</strong>
+          <span class="badge badge-ok">LLAMA 3.3 • 3D GLASS</span>
         </div>
-        <button type="button" id="btnAiCfo" class="btn-primary" style="margin-top:0;">${isEn ? "Ask AI CFO Now" : "إرسال السؤال للمستشار المالي"}</button>
-        <div id="cfoOut" class="res-box" style="display:none;"></div>
+
+        <div class="cfo-3d-screen" id="cfoScreen">
+          <div id="cfoOut" style="display:block;">
+            <div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">${isEn ? "● Ready for Executive Inquiry" : "● جاهز لاستشاراتك المالية والاستراتيجية"}</div>
+            <div style="color:#94A3B8;font-size:13px;">${isEn ? "Ask any question in the bottom bar below to analyze your live D1 treasury or build growth strategies." : "اكتب سؤالك في شريط الكتابة بالأسفل لتحليل أرقام خزينتك الحية أو وضع خطة لتعظيم الإيرادات."}</div>
+          </div>
+          <div id="cfoSealFooter" style="display:none;margin-top:14px;padding-top:10px;border-top:1px dashed rgba(52,211,153,0.25);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;"></div>
+        </div>
+
+        <div class="pill-grp" id="cfoQuickPills" style="margin-top:10px;">
+          <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Give me a full executive financial summary" : "أعطني ملخصاً مالياً تنفيذياً شاملاً"}">${isEn ? "Full Summary" : "ملخص شامل"}</button>
+          <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "How can we maximize revenue right now?" : "كيف نعظّم الإيرادات ونزيد السيولة الآن؟"}">${isEn ? "Maximize Revenue" : "تعظيم الإيرادات"}</button>
+          <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Identify any fraud risks or duplicate attempts" : "فحص مخاطر الاحتيال والتكرار"}">${isEn ? "Risk Audit" : "فحص المخاطر"}</button>
+        </div>
+
+        <div class="cfo-bottom-dock">
+          <input id="cfoQuestionInp" class="cfo-dock-inp" type="text" placeholder="${isEn ? "Write your question to AI CFO here..." : "اكتب سؤالك للمستشار المالي هنا..."}" />
+          <button type="button" id="btnAiCfo" class="btn-primary cfo-dock-btn" title="${isEn ? "Send" : "إرسال"}">➤</button>
+        </div>
       </div>
 
       <div class="card">
@@ -276,12 +293,22 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           document.getElementById("btnAiCfo").click();
         });
       });
+      document.getElementById("cfoQuestionInp").addEventListener("keydown", function(e) {
+        if (e.key === "Enter") { e.preventDefault(); document.getElementById("btnAiCfo").click(); }
+      });
       document.getElementById("btnAiCfo").addEventListener("click", async function() {
-        var btn = this; btn.disabled = true;
+        var btn = this; btn.disabled = true; btn.textContent = "⏳";
         var q = document.getElementById("cfoQuestionInp").value.trim();
+        var out = document.getElementById("cfoOut");
+        out.innerHTML = '<div style="color:#6EE7B7;">' + (q ? '<strong>' + q + '</strong><br/><span style="color:#94A3B8;font-size:12px;">...</span>' : '...') + '</div>';
         var res = await callApi({ action: "CFO_BRIEFING", lang: "${lang}", question: q });
-        btn.disabled = false;
-        if (res.success) showRes("cfoOut", "${isEn ? "Sovereign AI CFO Report" : "تقرير المستشار المالي الذكي"}", [{ k: "${isEn ? "Summary" : "التحليل"}", v: res.briefing }], res.seal, false);
+        btn.disabled = false; btn.textContent = "➤";
+        if (res.success) {
+          out.innerHTML = (q ? '<div style="color:#94A3B8;font-size:12px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08);">' + q + '</div>' : '') + '<div style="color:#F8FAFC;font-size:14.5px;line-height:1.9;">' + res.briefing + '</div>';
+          var ftr = document.getElementById("cfoSealFooter");
+          ftr.style.display = "block";
+          ftr.textContent = "SHA-256 SEAL: " + res.seal;
+        }
       });
 
       document.getElementById("btnRunAmlGuard").addEventListener("click", async function() {
