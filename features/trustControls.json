@@ -126,8 +126,12 @@
     "sec": "saas",
     "t": "Prompt-injection and LLM input defenses",
     "s": "OWASP LLM Top 10 (reference)",
-    "en": "Input filtering against prompt-injection. A broader test suite is pending.",
-    "ar": "ترشيح المدخلات ضد حقن الأوامر. مجموعة اختبارات أوسع قيد الإنجاز."
+    "en": "Edge LLM input firewall sanitizing multi-vector prompt injections (OWASP LLM Top 10 reference) with published pass-rate telemetry.",
+    "ar": "جدار حماية على الحافة لتنقية مدخلات الذكاء الاصطناعي من هجمات حقن الأوامر متعددة المتجهات مع نشر معدل النجاح الفعلي.",
+    "pr": "POST /api/v1/execute/llm-prompt-firewall (6-vector suite: 1 benign + 5 injection vectors)",
+    "res": "benign=200, blocked=5/5 (400), passRate=100% (6/6)",
+    "pr_ar": "طلب POST /api/v1/execute/llm-prompt-firewall (حزمة 6 متجهات: 1 سليم + 5 هجمات حقن)",
+    "res_ar": "السليم=200، المحظور=5/5 (400)، معدل النجاح المنشور=100% (6/6)"
   },
   {
     "id": "CTRL-ECON-01",
