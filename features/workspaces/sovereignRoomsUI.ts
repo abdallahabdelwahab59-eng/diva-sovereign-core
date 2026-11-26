@@ -29,8 +29,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .pill-btn{flex:1 1 auto;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#040605;color:#94A3B8;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s ease;text-align:center}
     .pill-btn.active{background:linear-gradient(180deg,#0f261e 0%,#050e0b 100%);border-color:rgba(52,211,153,0.65);color:#6EE7B7;box-shadow:0 0 12px rgba(16,185,129,0.2)}
     .pill-btn.active-exp{background:linear-gradient(180deg,#2b1c08 0%,#120b03 100%);border-color:rgba(251,191,36,0.65);color:#FBBF24;box-shadow:0 0 12px rgba(251,191,36,0.18)}
+    .chat-msg-user{align-self:flex-start;background:linear-gradient(180deg,#123529 0%,#081c15 100%);border:1px solid rgba(52,211,153,0.45);color:#ECFDF5;padding:10px 14px;border-radius:14px 14px 4px 14px;margin-bottom:10px;max-width:88%;font-size:13.5px;box-shadow:0 4px 12px rgba(0,0,0,0.6)}
+    .chat-msg-ai{align-self:stretch;background:rgba(15,23,20,0.85);border:1px solid rgba(255,255,255,0.09);border-top:1px solid rgba(110,231,183,0.28);color:#F8FAFC;padding:14px;border-radius:14px;margin-bottom:14px;font-size:14px;line-height:1.85}
+    .chat-seal{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.25);font-family:monospace;font-size:10.5px;color:#6EE7B7;word-break:break-all}
     .cfo-3d-cockpit{background:radial-gradient(circle at 50% 0%,rgba(16,185,129,0.14) 0%,rgba(6,10,8,0.98) 70%);border:1px solid rgba(52,211,153,0.35);border-top:2px solid rgba(167,243,208,0.65);border-bottom:4px solid #000;border-radius:20px;padding:18px;box-shadow:inset 0 2px 14px rgba(16,185,129,0.12),0 18px 40px rgba(0,0,0,0.95);margin-bottom:16px}
-    .cfo-3d-screen{min-height:280px;max-height:460px;overflow-y:auto;background:linear-gradient(180deg,#030504 0%,#070c0a 100%);border:1px solid rgba(52,211,153,0.22);border-top:2px solid #000;border-radius:15px;padding:18px;box-shadow:inset 0 6px 18px rgba(0,0,0,0.95),0 1px 0 rgba(110,231,183,0.18);display:flex;flex-direction:column;justify-content:space-between;font-size:14px;line-height:1.85;color:#E2E8F0}
+    .cfo-3d-screen{min-height:280px;max-height:460px;overflow-y:auto;background:linear-gradient(180deg,#030504 0%,#070c0a 100%);border:1px solid rgba(52,211,153,0.22);border-top:2px solid #000;border-radius:15px;padding:18px;box-shadow:inset 0 6px 18px rgba(0,0,0,0.95),0 1px 0 rgba(110,231,183,0.18);display:flex;flex-direction:column;justify-content:flex-start;gap:4px;font-size:14px;line-height:1.85;color:#E2E8F0}
     .cfo-bottom-dock{margin-top:12px;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#0d1411 0%,#050807 100%);border:1px solid rgba(52,211,153,0.4);border-top:1.5px solid rgba(110,231,183,0.55);border-radius:14px;padding:6px 8px;box-shadow:0 8px 20px rgba(0,0,0,0.9)}
     .cfo-dock-inp{flex:1;height:44px !important;border:none !important;background:transparent !important;box-shadow:none !important;font-size:14px !important;color:#F8FAFC !important;padding:0 10px !important}
     .cfo-dock-btn{width:46px !important;height:44px !important;margin:0 !important;padding:0 !important;border-radius:11px !important;font-size:16px !important;display:flex;align-items:center;justify-content:center}
@@ -129,7 +132,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       <div class="cfo-3d-cockpit">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
           <strong style="font-size:15px;color:#F8FAFC;">${L.cfoTitle}</strong>
-          <span class="badge badge-ok">LLAMA 3.3 • 3D GLASS</span>
+          <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="btnClearChat" class="btn-secondary" style="padding:4px 10px;font-size:11px;">${isEn ? "Clear Chat" : "مسح المحادثة"}</button><span class="badge badge-ok">CLAUDE-STYLE • D1</span></div>
         </div>
 
         <div class="cfo-3d-screen" id="cfoScreen">
@@ -291,7 +294,9 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;"><span style="color:#94A3B8;">' + r.k + '</span><strong style="text-align:end;">' + r.v + '</strong></div>'; });
         if (seal) h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;">SHA-256: ' + seal + '</div>';
         if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">🖨️ ${isEn ? "Print / Save Official Tax Invoice (PDF)" : "طباعة أو حفظ الفاتورة الضريبية (PDF)"}</button>';
+        if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">🖨️ ${isEn ? "Print / Save Official Tax Invoice (PDF)" : "طباعة أو حفظ الفاتورة الضريبية (PDF)"}</button>';
         el.innerHTML = h;
+        if (printObj) { document.getElementById("btnPrintLastInv").addEventListener("click", function() { printTaxInvoice(printObj); }); }
         if (printObj) { document.getElementById("btnPrintLastInv").addEventListener("click", function() { printTaxInvoice(printObj); }); }
       }
 
@@ -338,21 +343,32 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           document.getElementById("btnAiCfo").click();
         });
       });
+      document.getElementById("btnClearChat").addEventListener("click", function() {
+        document.getElementById("cfoOut").innerHTML = '<div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">${L.readyTitle}</div><div style="color:#94A3B8;font-size:13px;">${L.readySub}</div>';
+      });
       document.getElementById("cfoQuestionInp").addEventListener("keydown", function(e) {
         if (e.key === "Enter") { e.preventDefault(); document.getElementById("btnAiCfo").click(); }
       });
+      var firstChatTurn = true;
       document.getElementById("btnAiCfo").addEventListener("click", async function() {
         var btn = this; btn.disabled = true; btn.textContent = "⏳";
-        var q = document.getElementById("cfoQuestionInp").value.trim();
+        var inp = document.getElementById("cfoQuestionInp");
+        var q = inp.value.trim();
+        inp.value = "";
         var out = document.getElementById("cfoOut");
-        out.innerHTML = '<div style="color:#6EE7B7;">' + (q ? '<strong>' + q + '</strong><br/><span style="color:#94A3B8;font-size:12px;">...</span>' : '...') + '</div>';
+        var scr = document.getElementById("cfoScreen");
+        if (firstChatTurn) { out.innerHTML = ""; firstChatTurn = false; }
+        var askLabel = q || "${L.qSum}";
+        out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + askLabel + '</div>');
+        var loadingId = "ai_load_" + Date.now();
+        out.insertAdjacentHTML("beforeend", '<div id="' + loadingId + '" class="chat-msg-ai" style="color:#6EE7B7;">...</div>');
+        scr.scrollTop = scr.scrollHeight;
         var res = await callApi({ action: "CFO_BRIEFING", lang: "${lang}", question: q });
         btn.disabled = false; btn.textContent = "➤";
-        if (res.success) {
-          out.innerHTML = (q ? '<div style="color:#94A3B8;font-size:12px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08);">' + q + '</div>' : '') + '<div style="color:#F8FAFC;font-size:14.5px;line-height:1.9;">' + res.briefing + '</div>';
-          var ftr = document.getElementById("cfoSealFooter");
-          ftr.style.display = "block";
-          ftr.textContent = "SHA-256 SEAL: " + res.seal;
+        var loadEl = document.getElementById(loadingId);
+        if (res.success && loadEl) {
+          loadEl.innerHTML = '<div>' + res.briefing + '</div><div class="chat-seal">SHA-256 SEAL: ' + res.seal + '</div>';
+          scr.scrollTop = scr.scrollHeight;
         }
       });
 
