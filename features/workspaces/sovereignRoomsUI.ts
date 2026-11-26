@@ -6,10 +6,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   const dir = lang === "ar" ? "rtl" : "ltr";
   const isEn = lang !== "ar";
   const L: any = ({
-    ar: { sub: "نظام الخزينة الذكية وحراسة الأموال", title: "لوحة قيادة الخزينة والرقابة المالية", reset: "تصفير (0)", recTitle: "١. تسجيل فاتورة أو أمر صرف (دقيق ومنظم)", opType: "نوع العملية", inv: "+ إيراد", pay: "- صرف", party: "اسم الشركة أو الجهة", amt: "المبلغ الصافي", cur: "العملة", tax: "نسبة الضريبة", saveBtn: "اعتماد وتسجيل العملية في الخزينة", tab1: "غرفة المدير والاعتمادات", tab2: "فحص حسابات الموردين (IBAN)", cfoTitle: "شاشة المستشار المالي السيادي (3D Console)", cfoPh: "اكتب سؤالك للمستشار المالي هنا...", ledTitle: "سجل العمليات الموثّق" },
-    en: { sub: "SOVEREIGN TREASURY & FRAUD GUARD", title: "DIVA Executive Command", reset: "Reset (0)", recTitle: "1. Record Invoice or Payment (100% Exact)", opType: "Operation Type", inv: "+ Invoice", pay: "- Payment", party: "Company / Client Name", amt: "Amount", cur: "Currency", tax: "Tax / VAT Rate", saveBtn: "Record & Seal Transaction", tab1: "Executive Cockpit & Approvals", tab2: "IBAN & Sanctions Guard", cfoTitle: "Sovereign AI CFO 3D Console", cfoPh: "Write your question to AI CFO here...", ledTitle: "Live Cryptographic Ledger" },
-    ja: { sub: "ソブリン財務管理・不正防止システム", title: "DIVA 経営財務コマンドセンター", reset: "リセット (0)", recTitle: "1. 請求書・支払いの登録（高精度）", opType: "取引種別", inv: "+ 売上請求", pay: "- 支払い", party: "取引先・企業名", amt: "純額", cur: "通貨", tax: "税率 (VAT)", saveBtn: "取引を承認して台帳に封印", tab1: "経営室・承認ゲート", tab2: "取引先IBAN・制裁検証", cfoTitle: "ソブリンAI CFO 3Dコンソール", cfoPh: "AI CFOへの質問をここに入力...", ledTitle: "暗号化台帳リアルタイム履歴" },
-    fr: { sub: "TRÉSORERIE SOUVERAINE & ANTI-FRAUDE", title: "Commandement Exécutif DIVA", reset: "Réinitialiser (0)", recTitle: "1. Enregistrer Facture ou Paiement", opType: "Type d'opération", inv: "+ Revenu", pay: "- Dépense", party: "Nom de l'entreprise", amt: "Montant net", cur: "Devise", tax: "Taux de TVA", saveBtn: "Valider et Sceller l'opération", tab1: "Salle du Directeur & Approbations", tab2: "Garde IBAN & Sanctions", cfoTitle: "Console 3D du Directeur Financier IA", cfoPh: "Posez votre question au CFO IA ici...", ledTitle: "Journal Cryptographique en Direct" }
+    ar: { sub: "نظام الخزينة الذكية وحراسة الأموال", title: "لوحة قيادة الخزينة والرقابة المالية", reset: "تصفير (0)", recTitle: "١. تسجيل فاتورة أو أمر صرف (دقيق ومنظم)", opType: "نوع العملية", inv: "+ إيراد", pay: "- صرف", party: "اسم الشركة أو الجهة", amt: "المبلغ الصافي", cur: "العملة", tax: "نسبة الضريبة", saveBtn: "اعتماد وتسجيل العملية في الخزينة", tab1: "غرفة المدير والاعتمادات", tab2: "فحص حسابات الموردين (IBAN)", cfoTitle: "شاشة المستشار المالي السيادي (3D Console)", cfoPh: "اكتب سؤالك للمستشار المالي هنا...", ledTitle: "سجل العمليات الموثّق", netLiq: "صافي السيولة", netBal: "صافي رصيد", blkFraud: "عمليات مشبوهة أُوقفت", sealedEnt: "القيود المعتمدة", readyTitle: "● جاهز لاستشاراتك المالية والاستراتيجية", readySub: "اكتب سؤالك في شريط الكتابة بالأسفل لتحليل أرقام خزينتك الحية أو وضع خطة لتعظيم الإيرادات.", qSum: "ملخص شامل", qRev: "تعظيم الإيرادات", qRisk: "فحص المخاطر", noTx: "لا توجد عمليات مسجلة بعد. ابدأ بتسجيل أول فاتورة في الأعلى.", vTitle: "فحص حسابات الموردين ومنع تغيير الـ IBAN", vName: "اسم المورد", vAmt: "المبلغ", vBtn: "فحص واعتماد حساب المورد" },
+    en: { sub: "SOVEREIGN TREASURY & FRAUD GUARD", title: "DIVA Executive Command", reset: "Reset (0)", recTitle: "1. Record Invoice or Payment (100% Exact)", opType: "Operation Type", inv: "+ Invoice", pay: "- Payment", party: "Company / Client Name", amt: "Amount", cur: "Currency", tax: "Tax / VAT Rate", saveBtn: "Record & Seal Transaction", tab1: "Executive Cockpit & Approvals", tab2: "IBAN & Sanctions Guard", cfoTitle: "Sovereign AI CFO 3D Console", cfoPh: "Write your question to AI CFO here...", ledTitle: "Live Cryptographic Ledger", netLiq: "Net Liquidity", netBal: "Net Balance", blkFraud: "Blocked Fraud / Duplicates", sealedEnt: "Sealed Entries", readyTitle: "● Ready for Executive Inquiry", readySub: "Ask any question in the bottom bar below to analyze your live D1 treasury or build growth strategies.", qSum: "Full Summary", qRev: "Maximize Revenue", qRisk: "Risk Audit", noTx: "No transactions recorded yet.", vTitle: "Vendor IBAN & Anti-Fraud Guard", vName: "Vendor Name", vAmt: "Amount", vBtn: "Verify Vendor & IBAN" },
+    ja: { sub: "ソブリン財務管理・不正防止システム", title: "DIVA 経営財務コマンドセンター", reset: "リセット (0)", recTitle: "1. 請求書・支払いの登録（高精度）", opType: "取引種別", inv: "+ 売上請求", pay: "- 支払い", party: "取引先・企業名", amt: "純額", cur: "通貨", tax: "税率 (VAT)", saveBtn: "取引を承認して台帳に封印", tab1: "経営室・承認ゲート", tab2: "取引先IBAN・制裁検証", cfoTitle: "ソブリンAI CFO 3Dコンソール", cfoPh: "AI CFOへの質問をここに入力...", ledTitle: "暗号化台帳リアルタイム履歴", netLiq: "純流動性残高", netBal: "純残高", blkFraud: "阻止された不正・重複取引", sealedEnt: "暗号化封印済み件数", readyTitle: "● 財務・戦略コンサルティング待機中", readySub: "下の入力欄に質問を入力すると、リアルタイム台帳の分析や収益最大化戦略を作成します。", qSum: "総合財務サマリー", qRev: "収益最大化プラン", qRisk: "不正・重複リスク監査", noTx: "取引はまだ記録されていません。上のフォームから最初の請求書を登録してください。", vTitle: "取引先IBAN検証・不正送金防止ガード", vName: "取引先・ベンダー名", vAmt: "送金額", vBtn: "取引先とIBANを検証・承認" },
+    fr: { sub: "TRÉSORERIE SOUVERAINE & ANTI-FRAUDE", title: "Commandement Exécutif DIVA", reset: "Réinitialiser (0)", recTitle: "1. Enregistrer Facture ou Paiement", opType: "Type d'opération", inv: "+ Revenu", pay: "- Dépense", party: "Nom de l'entreprise", amt: "Montant net", cur: "Devise", tax: "Taux de TVA", saveBtn: "Valider et Sceller l'opération", tab1: "Salle du Directeur & Approbations", tab2: "Garde IBAN & Sanctions", cfoTitle: "Console 3D du Directeur Financier IA", cfoPh: "Posez votre question au CFO IA ici...", ledTitle: "Journal Cryptographique en Direct", netLiq: "Liquidité Nette", netBal: "Solde Net", blkFraud: "Fraudes / Doublons Bloqués", sealedEnt: "Écritures Scellées", readyTitle: "● Prêt pour vos demandes financières", readySub: "Posez votre question dans la barre ci-dessous pour analyser votre trésorerie en direct.", qSum: "Résumé Complet", qRev: "Maximiser les Revenus", qRisk: "Audit des Risques", noTx: "Aucune transaction enregistrée pour le moment.", vTitle: "Garde IBAN & Protection Anti-Fraude", vName: "Nom du Fournisseur", vAmt: "Montant", vBtn: "Vérifier le Fournisseur & IBAN" }
   })[lang] || {};
   const st = await getRoomsLiveStats(env?.DB);
   const balEntries = Object.entries(st.balances || {});
@@ -112,10 +112,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     <div id="room_exec" class="room-panel active">
       <div class="grid-3" style="margin-bottom:16px;" id="currencyCardsGrid">
         ${balEntries.length === 0
-          ? `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Net Liquidity" : "صافي السيولة"}</div><div class="kpi-val">0.00</div></div>`
-          : balEntries.map(([c, v]: any) => `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Net Balance" : "صافي رصيد"} (${c})</div><div class="kpi-val">${Number(v.net).toLocaleString()} ${c}</div></div>`).join("")}
-        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Blocked Fraud / Duplicates" : "عمليات مشبوهة أُوقفت"}</div><div id="kpiFraud" class="kpi-val" style="color:#FBBF24;">${st.blockedCount}</div></div>
-        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Sealed Entries" : "القيود المعتمدة"}</div><div id="kpiSealed" class="kpi-val">${st.sealedCount}</div></div>
+          ? `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netLiq}</div><div class="kpi-val">0.00</div></div>`
+          : balEntries.map(([c, v]: any) => `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netBal} (${c})</div><div class="kpi-val">${Number(v.net).toLocaleString()} ${c}</div></div>`).join("")}
+        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.blkFraud}</div><div id="kpiFraud" class="kpi-val" style="color:#FBBF24;">${st.blockedCount}</div></div>
+        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.sealedEnt}</div><div id="kpiSealed" class="kpi-val">${st.sealedCount}</div></div>
       </div>
 
       <div class="card" id="pendingCeoCard" style="${st.pendingList.length === 0 ? "display:none;" : ""}">
@@ -133,16 +133,16 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
 
         <div class="cfo-3d-screen" id="cfoScreen">
           <div id="cfoOut" style="display:block;">
-            <div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">${isEn ? "● Ready for Executive Inquiry" : "● جاهز لاستشاراتك المالية والاستراتيجية"}</div>
-            <div style="color:#94A3B8;font-size:13px;">${isEn ? "Ask any question in the bottom bar below to analyze your live D1 treasury or build growth strategies." : "اكتب سؤالك في شريط الكتابة بالأسفل لتحليل أرقام خزينتك الحية أو وضع خطة لتعظيم الإيرادات."}</div>
+            <div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">${L.readyTitle}</div>
+            <div style="color:#94A3B8;font-size:13px;">${L.readySub}</div>
           </div>
           <div id="cfoSealFooter" style="display:none;margin-top:14px;padding-top:10px;border-top:1px dashed rgba(52,211,153,0.25);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;"></div>
         </div>
 
         <div class="pill-grp" id="cfoQuickPills" style="margin-top:10px;">
-          <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Give me a full executive financial summary" : "أعطني ملخصاً مالياً تنفيذياً شاملاً"}">${isEn ? "Full Summary" : "ملخص شامل"}</button>
-          <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "How can we maximize revenue right now?" : "كيف نعظّم الإيرادات ونزيد السيولة الآن؟"}">${isEn ? "Maximize Revenue" : "تعظيم الإيرادات"}</button>
-          <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Identify any fraud risks or duplicate attempts" : "فحص مخاطر الاحتيال والتكرار"}">${isEn ? "Risk Audit" : "فحص المخاطر"}</button>
+          <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Give me a full executive financial summary" : "أعطني ملخصاً مالياً تنفيذياً شاملاً"}">${L.qSum}</button>
+          <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "How can we maximize revenue right now?" : "كيف نعظّم الإيرادات ونزيد السيولة الآن؟"}">${L.qRev}</button>
+          <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Identify any fraud risks or duplicate attempts" : "فحص مخاطر الاحتيال والتكرار"}">${L.qRisk}</button>
         </div>
 
         <div class="cfo-bottom-dock">
@@ -155,7 +155,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         <h4><span>${L.ledTitle}</span><span class="badge badge-ok">D1 LIVE</span></h4>
         <div id="liveLedgerList">
           ${st.recent.length === 0
-            ? `<div style="color:#94A3B8;font-size:13px;">${isEn ? "No transactions recorded yet." : "لا توجد عمليات مسجلة بعد. ابدأ بتسجيل أول فاتورة في الأعلى."}</div>`
+            ? `<div style="color:#94A3B8;font-size:13px;">${L.noTx}</div>`
             : st.recent.map((r: any) => `<div class="ledger-row"><div><strong style="color:${r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#FBBF24" : "#6EE7B7"};">${r.tx_type === "INVOICE" ? (isEn ? "INVOICE" : "إيراد") : (isEn ? "PAYMENT" : "صرف")}</strong> • ${r.counterparty}</div><div><strong>${Number(r.amount_usd).toLocaleString()} ${r.currency || "USD"}</strong> <span class="badge ${r.status === "SEALED" || r.status === "CLEARED" ? "badge-ok" : "badge-blk"}">${r.status}</span></div></div>`).join("")}
         </div>
       </div>
@@ -163,13 +163,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
 
     <div id="room_sentinel" class="room-panel">
       <div class="card">
-        <h4><span>${isEn ? "Vendor IBAN & Anti-Fraud Guard" : "فحص حسابات الموردين ومنع تغيير الـ IBAN"}</span><span class="badge badge-ok">IBAN LOCK</span></h4>
+        <h4><span>${L.vTitle}</span><span class="badge badge-ok">IBAN LOCK</span></h4>
         <div class="grid-3">
-          <div><label class="lbl">${isEn ? "Vendor Name" : "اسم المورد"}</label><input id="amlVendor" type="text" placeholder="Gulf Horizon" /></div>
+          <div><label class="lbl">${L.vName}</label><input id="amlVendor" type="text" placeholder="Gulf Horizon" /></div>
           <div><label class="lbl">IBAN</label><input id="amlIban" type="text" placeholder="SA0380000000608010167519" dir="ltr" /></div>
-          <div><label class="lbl">${isEn ? "Amount" : "المبلغ"}</label><input id="amlAmt" type="text" inputmode="decimal" placeholder="10000" /></div>
+          <div><label class="lbl">${L.vAmt}</label><input id="amlAmt" type="text" inputmode="decimal" placeholder="10000" /></div>
         </div>
-        <button type="button" id="btnRunAmlGuard" class="btn-primary">${isEn ? "Verify Vendor & IBAN" : "فحص واعتماد حساب المورد"}</button>
+        <button type="button" id="btnRunAmlGuard" class="btn-primary">${L.vBtn}</button>
         <div id="amlOut" class="res-box" style="display:none;"></div>
       </div>
     </div>
@@ -209,10 +209,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var grid = document.getElementById("currencyCardsGrid");
         var entries = Object.entries(st.balances || {});
         var cardsHtml = entries.length === 0
-          ? '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Net Liquidity" : "صافي السيولة"}</div><div class="kpi-val">0.00</div></div>'
-          : entries.map(function(kv) { return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Net Balance" : "صافي رصيد"} (' + kv + ')</div><div class="kpi-val">' + Number(kv.net).toLocaleString() + ' ' + kv + '</div></div>'; }).join("");
-        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Blocked Fraud / Duplicates" : "عمليات مشبوهة أُوقفت"}</div><div class="kpi-val" style="color:#FBBF24;">' + st.blockedCount + '</div></div>';
-        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Sealed Entries" : "القيود المعتمدة"}</div><div class="kpi-val">' + st.sealedCount + '</div></div>';
+          ? '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netLiq}</div><div class="kpi-val">0.00</div></div>'
+          : entries.map(function(kv) { return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netBal} (' + kv + ')</div><div class="kpi-val">' + Number(kv.net).toLocaleString() + ' ' + kv + '</div></div>'; }).join("");
+        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.blkFraud}</div><div class="kpi-val" style="color:#FBBF24;">' + st.blockedCount + '</div></div>';
+        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.sealedEnt}</div><div class="kpi-val">' + st.sealedCount + '</div></div>';
         grid.innerHTML = cardsHtml;
 
         var pCard = document.getElementById("pendingCeoCard");
