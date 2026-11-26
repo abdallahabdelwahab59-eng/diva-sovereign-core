@@ -378,7 +378,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var loadEl = document.getElementById(loadingId);
         if (res.success && loadEl) {
           var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span><button type="button" class="copy-msg-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.innerText);this.textContent=\'✓\';">${isEn ? "Copy" : "نسخ"}</button></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + res.seal.slice(0, 24) + '...</div>';
+          loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span><button type="button" class="copy-msg-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.innerText);this.textContent=&apos;✓&apos;;">${isEn ? "Copy" : "نسخ"}</button></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + res.seal.slice(0, 24) + '...</div>';
           scr.scrollTop = scr.scrollHeight;
         }
       });
