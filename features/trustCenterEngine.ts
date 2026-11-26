@@ -1131,12 +1131,12 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     <div style="display:flex;flex-direction:column;gap:9px;margin:12px 0;padding:12px;border-radius:10px;background:#060809;border:1px solid rgba(255,255,255,0.07);font-size:12px;line-height:1.5;">
       <div style="display:flex;flex-direction:column;gap:2px;">
         <span style="color:#64748B;font-size:11px;">${isAr ? "معرّف الشهادة" : "Attestation ID"}</span>
-        <bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:12px;text-align:${isAr ? 'left' : 'right'};">${escHtml(v5Obj?.attestationId || "ATT-V5-LIVE")}</bdi>
+        <bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:12px;text-align:${isAr ? 'left' : 'right'};">${escHtml(v5Obj?.payload?.attestationId || v5Obj?.attestationId || "DIVA-SA-V5")}</bdi>
       </div>
       <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
       <div style="display:flex;flex-direction:column;gap:2px;">
         <span style="color:#64748B;font-size:11px;">${isAr ? "تاريخ الإصدار" : "Issued At"}</span>
-        <bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;text-align:${isAr ? 'left' : 'right'};">${escHtml(String(v5Obj?.signingMetadata?.signedAt || pageUtc).replace("T"," ").slice(0,19))} UTC</bdi>
+        <bdi dir="ltr" style="color:#F8FAFC;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;text-align:${isAr ? 'left' : 'right'};">${escHtml(String(v5Obj?.payload?.issuedAt || v5Obj?.signingMetadata?.signedAt || pageUtc).replace("T"," ").slice(0,19))} UTC</bdi>
       </div>
       <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
       <div style="display:flex;flex-direction:column;gap:2px;">
