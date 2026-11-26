@@ -20,7 +20,8 @@ export const SOVEREIGN_PROTOCOLS: SovereignProtocolItem[] = [
   { code: "STD-10", titleAr: "النواة الاقتصادية الثلاثية والفوترة الضريبية", titleEn: "Tri-Seal Economic & TLV Invoicing", impactAr: "تسوية مالية ثلاثية الأختام مع فوترة ضريبية وتحقق ثنائي صارم.", impactEn: "Enforces tri-seal settlement, TLV tax invoicing, and mandatory 2FA.", category: "GOVERNANCE" },
   { code: "STD-11", titleAr: "جدار الحماية ضد حقن التعليمات والذكاء الاصطناعي", titleEn: "LLM Prompt-Injection Edge Firewall", impactAr: "فحص وحظر متجهات حقن التعليمات والرموز الضارة قبل التنفيذ.", impactEn: "Detects and blocks instruction-override and injection vectors at the edge.", category: "SECURITY" },
   { code: "STD-12", titleAr: "تطهير المدخلات عند الحافة وحماية العقوبات", titleEn: "Edge Sanitization & Sanctions Guard", impactAr: "تطهير المدخلات عند الحافة وفحص العقوبات والامتثال لحظياً.", impactEn: "Sanitizes edge inputs and screens entities against sanctions lists.", category: "SECURITY" },
-  { code: "STD-13", titleAr: "ختم البيانات الصحية بتشفير صفري المعرفة", titleEn: "Zero-Knowledge PHI Protection", impactAr: "توليد بصمة صفريّة المعرفة دون إبقاء بيانات صحية خام مكشوفة.", impactEn: "Seals PHI with zero-knowledge hashes without retaining raw plaintext.", category: "SECURITY" }
+  { code: "STD-13", titleAr: "ختم البيانات الصحية بتشفير صفري المعرفة", titleEn: "Zero-Knowledge PHI Protection", impactAr: "توليد بصمة صفريّة المعرفة دون إبقاء بيانات صحية خام مكشوفة.", impactEn: "Seals PHI with zero-knowledge hashes without retaining raw plaintext.", category: "SECURITY" },
+  { code: "STD-14", titleAr: "فحص العقوبات ومكافحة غسل الأموال الهجين", titleEn: "Hybrid AML & Sanctions Watchlist Screening", impactAr: "فحص الكيانات والمعاملات عبر OpenSanctions (OFAC/UN/EU) والقوائم المرجعية على الحافة.", impactEn: "Screens entities via OpenSanctions live matching (OFAC/UN/EU) and edge reference watchlists.", category: "GOVERNANCE" },
 ];
 
 function escapeHtml(t: string): string {
@@ -353,7 +354,7 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
       </div>
     </section>
     <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));">
-      <button type="button" class="f-btn active" data-c="">${isAr ? "الكل (11)" : "All (11)"}</button>
+      <button type="button" class="f-btn active" data-c="">${isAr ? "الكل (14)" : "All (14)"}</button>
       <button type="button" class="f-btn" data-c="SECURITY">${catLabels.SECURITY}</button>
       <button type="button" class="f-btn" data-c="GOVERNANCE">${catLabels.GOVERNANCE}</button>
       <button type="button" class="f-btn" data-c="EDGE_CORE">${catLabels.EDGE_CORE}</button>
@@ -391,7 +392,7 @@ document.addEventListener("DOMContentLoaded", async function(){
     }
   } catch (e) {}
 
-  const map = { "STD-01":"CTRL-SEC-07","STD-02":"CTRL-SEC-02","STD-03":"CTRL-SEC-03","STD-04":"CTRL-SEC-12","STD-05":"CTRL-SEC-04","STD-06":"CTRL-SEC-05","STD-07":"CTRL-SEC-10","STD-08":"CTRL-SEC-08","STD-09":"CTRL-SEC-06","STD-10":"CTRL-ECON-01","STD-11":"CTRL-SEC-14","STD-12":"CTRL-SEC-01","STD-13":"CTRL-SEC-09" };
+  const map = { "STD-01":"CTRL-SEC-07","STD-02":"CTRL-SEC-02","STD-03":"CTRL-SEC-03","STD-04":"CTRL-SEC-12","STD-05":"CTRL-SEC-04","STD-06":"CTRL-SEC-05","STD-07":"CTRL-SEC-10","STD-08":"CTRL-SEC-08","STD-09":"CTRL-SEC-06","STD-10":"CTRL-ECON-01","STD-11":"CTRL-SEC-14","STD-12":"CTRL-SEC-01","STD-13":"CTRL-SEC-13","STD-14":"CTRL-SEC-09" };
   const probes = { "CTRL-SEC-01":"firewall-sqli","CTRL-SEC-02":"zero-retention","CTRL-SEC-04":"tamper-reject","CTRL-SEC-14":"firewall-sqli" };
 
   document.querySelectorAll(".card").forEach(function(card){
