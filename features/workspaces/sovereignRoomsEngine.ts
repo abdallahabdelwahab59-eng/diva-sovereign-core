@@ -24,7 +24,8 @@ export async function getRoomsLiveStats(db: any) {
   if (!db) return { liquidity: 0, savedFraud: 0, blockedCount: 0, sealedCount: 0, recent: [] };
   const rows: any = await db.prepare("SELECT id, tx_type, counterparty, amount_usd, vat_usd, status, ai_note, seal_hash, created_at FROM sovereign_rooms_ledger ORDER BY id DESC LIMIT 25").all().catch(() => ({ results: [] }));
   const list = rows?.results || [];
-  let liquidity = 0;
+  let totalInflows = 0;
+  let totalOutflows = 0;
   let savedFraud = 0;
   let blockedCount = 0;
   let sealedCount = 0;
@@ -34,11 +35,12 @@ export async function getRoomsLiveStats(db: any) {
       savedFraud += Number(r.amount_usd || 0);
     } else {
       sealedCount++;
-      if (r.tx_type === "INVOICE") liquidity += Number(r.amount_usd || 0);
-      else if (r.tx_type === "DISBURSE") liquidity -= Number(r.amount_usd || 0);
+      if (r.tx_type === "INVOICE") totalInflows += Number(r.amount_usd || 0);
+      else if (r.tx_type === "DISBURSE") totalOutflows += Number(r.amount_usd || 0);
     }
   }
-  return { liquidity, savedFraud, blockedCount, sealedCount, recent: list };
+  const liquidity = Number((totalInflows - totalOutflows).toFixed(2));
+  return { liquidity, totalInflows, totalOutflows, savedFraud, blockedCount, sealedCount, recent: list };
 }
 
 export async function handleRoomsApi(request: Request, env: any): Promise<Response> {
@@ -146,25 +148,27 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
     if (action === "CFO_BRIEFING") {
       const lang = String(body.lang || "ar");
-      const langInstruction = lang === "ja" ? "Write strictly in fluent professional Japanese (日本語)." : lang === "fr" ? "Write strictly in fluent professional French (Français)." : lang === "en" ? "Write strictly in fluent executive English." : "اكتب باللغة العربية الفصحى التنفيذية السليمة.";
+      const currency = String(body.currency || "USD").toUpperCase();
+      const langInstruction = lang === "ja" ? "Write strictly in fluent professional Japanese (日本語)." : lang === "fr" ? "Write strictly in fluent professional French (Français)." : lang === "en" ? "Write strictly in fluent executive English." : "اكتب باللغة العربية الفصحى الرصينة والمنضبطة إملائياً.";
       const stats = await getRoomsLiveStats(env?.DB);
-      const txSummary = (stats.recent || []).slice(0, 10).map((r: any) =>
-        `[${r.tx_type === "INVOICE" ? "إيراد" : "مصروف"} | الجهة: ${r.counterparty} | المبلغ: ${r.amount_usd} | الحالة: ${r.status === "BLOCKED" ? "محظورة" : "معتمدة"}]`
+      const txSummary = (stats.recent || []).slice(0, 12).map((r: any) =>
+        `[${r.tx_type === "INVOICE" ? "إيراد" : "مصروف"} | الجهة: "${r.counterparty}" | المبلغ: ${r.amount_usd} ${currency} | الحالة: ${r.status === "BLOCKED" ? "محظورة" : "معتمدة"}]`
       ).join(" ، ");
       let briefing = stats.recent.length === 0
         ? "السجل المالي فارغ حالياً (صفر عمليات). أدخل أول فاتورة أو أمر صرف وسأقوم بتحليل التدفقات النقدية وتقديم خطة عمل فورية."
-        : `الموقف النقدي الحالي: السيولة الصافية $${stats.liquidity.toLocaleString()} من إجمالي ${stats.sealedCount} معاملة موثقة. يُنصح بمراجعة بنود الصرف المتكررة وتوجيه الفائض لتعزيز الاحتياطي.`;
+        : `1. صافي السيولة: ${stats.liquidity.toLocaleString()} ${currency}. 2. إجمالي الإيرادات: ${stats.totalInflows.toLocaleString()} ${currency} وإجمالي المصروفات: ${stats.totalOutflows.toLocaleString()} ${currency}. 3. محاولات الاحتيال الموقوفة: ${stats.blockedCount} بقيمة ${stats.savedFraud.toLocaleString()} ${currency}.`;
       if (env?.AI && stats.recent.length > 0) {
         const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
         const aiRes: any = await env.AI.run(model, {
+          temperature: 0.05,
           messages: [
             {
               role: "system",
-              content: "You are an elite Sovereign AI CFO. Write a sharp 3-point executive financial briefing based ONLY on the live D1 data provided. Cite exact company names and figures. " + langInstruction
+              content: "You are a Sovereign AI CFO. Write a crisp 3-point executive report using ONLY the exact pre-calculated totals provided below. NEVER perform mental math or alter any number. Keep all company/entity names in quotes EXACTLY as spelled without transliteration or typos. " + langInstruction
             },
             {
               role: "user",
-              content: `صافي السيولة الحالية: $${stats.liquidity} | إجمالي المعاملات الموثقة: ${stats.sealedCount} | محاولات الاحتيال الموقوفة: ${stats.blockedCount} (بقيمة $${stats.savedFraud}) | سجل آخر المعاملات: ${txSummary}`
+              content: `PRE-CALCULATED EXACT TOTALS (${currency}): Net Liquidity = ${stats.liquidity.toLocaleString()} | Total Inflows (Revenues) = ${stats.totalInflows.toLocaleString()} | Total Outflows (Expenses) = ${stats.totalOutflows.toLocaleString()} | Verified Transactions = ${stats.sealedCount} | Blocked Fraud = ${stats.blockedCount} (Value = ${stats.savedFraud.toLocaleString()}) | Transactions: ${txSummary}`
             }
           ]
         }).catch(() => null);
