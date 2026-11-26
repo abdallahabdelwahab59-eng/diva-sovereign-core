@@ -198,7 +198,7 @@ async function execWing(act, extra, outId){
         '<div>' + L.aNet + '<b dir="ltr">$' + Number(p.annualNetProfitImpactUsd || 0).toLocaleString() + '</b></div>' +
         '<div>' + L.buf + '<b dir="ltr">$' + Number(p.recommendedLiquidityBufferUsd || 0).toLocaleString() + '</b> (' + (rtl ? "المتاح: " : "Cash: ") + '<b dir="ltr">$' + Number(anc.availableTreasuryCashUsd || 0).toLocaleString() + '</b>)</div>' +
         '<div>' + (rtl ? "نقطة التعادل: " : "Break-Even: ") + '<b>' + Number(p.breakEvenMonths || 0) + (rtl ? " أشهر" : " Months") + '</b> | ' + (rtl ? "تغطية السيولة: " : "Coverage: ") + '<b dir="ltr">' + (window.__baseCurrency || "USD") + " " + (p.liquidityCoverageRatio || 1) + 'x</b></div>' +
-        '<button type="button" class="btn-primary" style="margin-top:10px;" onclick="execWing(\'EXECUTE_EXPANSION\',{newBranches:' + Number(p.expansionBranches || 1) + ',branchPrefix:\'EXP-2026\'},\'out_6a\')">' + (rtl ? "اعتماد وتأسيس الفروع وربطها بالقيود فوراً" : "EXECUTE & PROVISION BRANCHES") + '</button></div>';
+          '<button type="button" class="btn-primary" style="margin-top:10px;" onclick="execWing(&apos;EXECUTE_EXPANSION&apos;,{newBranches:' + Number(p.expansionBranches || 1) + ',branchPrefix:&apos;EXP-2026-&apos;},&apos;out_6a&apos;)">' + (rtl ? "اعتماد وتأسيس الفروع وربطها بالقيود" : "EXECUTE & PROVISION BRANCHES") + '</button></div>';
     } else if(act === "EXECUTE_EXPANSION"){
       var brs = (d.provisionedBranches || []).join(", ");
       var rtl2 = document.documentElement.dir === "rtl";
