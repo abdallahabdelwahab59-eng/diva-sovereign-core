@@ -92,9 +92,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         <div>
           <label class="lbl">${L.tax}</label>
           <input type="hidden" id="globalTaxRate" value="15" />
-          <div class="pill-grp" id="taxPills">
+          <div class="pill-grp" id="taxPills" style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;">
             <button type="button" class="pill-btn" data-val="0">0%</button>
             <button type="button" class="pill-btn" data-val="5">5%</button>
+            <button type="button" class="pill-btn" data-val="10">10%</button>
             <button type="button" class="pill-btn" data-val="14">14%</button>
             <button type="button" class="pill-btn active" data-val="15">15%</button>
             <button type="button" class="pill-btn" data-val="20">20%</button>
@@ -190,6 +191,18 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       bindPillGroup("typePills", "txTypeSel", true);
       bindPillGroup("curPills", "globalCurrency", false);
       bindPillGroup("taxPills", "globalTaxRate", false);
+      var curToTax = { EGP: "14", SAR: "15", AED: "5", EUR: "20", GBP: "20", JPY: "10", USD: "0" };
+      document.querySelectorAll("#curPills .pill-btn").forEach(function(cb) {
+        cb.addEventListener("click", function() {
+          var tVal = curToTax[cb.getAttribute("data-val")];
+          if (tVal !== undefined) {
+            document.getElementById("globalTaxRate").value = tVal;
+            document.querySelectorAll("#taxPills .pill-btn").forEach(function(tb) {
+              tb.classList.toggle("active", tb.getAttribute("data-val") === tVal);
+            });
+          }
+        });
+      });
       var tabs = document.querySelectorAll("#roomTabs .nav-btn");
       tabs.forEach(function(btn) {
         btn.addEventListener("click", function() {
