@@ -1098,6 +1098,58 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     box-shadow: inset 0 1px 1px rgba(167, 243, 208, 0.16), 0 4px 12px rgba(0, 0, 0, 0.78) !important;
   }
 </style>
+<style id="diva-trust-cards-3d-relief">
+  /* 1. تجسيم بطاقات الضوابط الـ 15 بحواف زجاجية بارزة وظل عميق */
+  .tc-ctrl-card, .ctrl-card, [data-control-id] {
+    background: linear-gradient(165deg, #111815 0%, #070a09 60%, #030404 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.18) !important;
+    border-top: 1.5px solid rgba(110, 231, 183, 0.38) !important;
+    border-bottom: 2px solid #000000 !important;
+    border-radius: 16px !important;
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.08),
+      0 5px 0 #020303,
+      0 14px 28px rgba(0, 0, 0, 0.92) !important;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
+  }
+  .tc-ctrl-card:hover, .ctrl-card:hover, [data-control-id]:hover {
+    transform: translateY(-3px) !important;
+    border-top-color: rgba(110, 231, 183, 0.65) !important;
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.14),
+      0 7px 0 #020303,
+      0 18px 34px rgba(0, 0, 0, 0.96),
+      0 0 20px rgba(16, 185, 129, 0.12) !important;
+  }
+
+  /* 2. تجسيم كبسولات معرف الضابط (CTRL-SEC-XX) وشارات الحالة وأزرار الفلتر */
+  .tc-ctrl-id, .ctrl-id, .tc-filter-btn, .sector-pill, [data-sector] {
+    background: linear-gradient(180deg, #1b2220 0%, #070908 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+    border-bottom: 2px solid #000000 !important;
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.2),
+      0 3px 0 #000000,
+      0 6px 12px rgba(0, 0, 0, 0.85) !important;
+  }
+  .tc-filter-btn.active, .sector-pill.active, [data-sector].active {
+    background: linear-gradient(180deg, #0f261e 0%, #050e0b 100%) !important;
+    border-color: rgba(52, 211, 153, 0.48) !important;
+    border-top-color: rgba(167, 243, 208, 0.75) !important;
+    color: #6EE7B7 !important;
+  }
+
+  /* 3. حفر داخلي غائر لصندوق PROBE / RESULT لإبراز التباين الثلاثي الأبعاد */
+  .tc-probe-box, .probe-box, [data-control-id] pre, [data-control-id] code {
+    background: #030504 !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-top: 1px solid #000000 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 11px !important;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95) !important;
+  }
+</style>
 </head><body>
 <div class="tc-shell" style="padding-bottom:116px;">
   <!-- شريط التحكم العلوي الموحد -->
