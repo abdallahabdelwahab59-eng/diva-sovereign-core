@@ -155,9 +155,23 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         : "اكتب باللغة العربية الفصحى الرصينة والواضحة بنسبة 100%. يُمنع إدخال أي كلمات إنجليزية أو رموز برمجية داخل النص.";
 
       const stats = await getRoomsLiveStats(env?.DB);
-      const balLines = Object.entries(stats.balances || {}).map(([c, v]: any) =>
-        `${c}: NET=${v.net.toLocaleString()} | INFLOWS=${v.inflows.toLocaleString()} | OUTFLOWS=${v.outflows.toLocaleString()}`
-      ).join(" ; ");
+      const balLines = Object.entries(stats.balances || {}).map(([c, v]: any) => {
+        const margin = v.inflows > 0 ? ((v.net / v.inflows) * 100).toFixed(1) + "%" : "0%";
+        return `${c}: NET=${v.net.toLocaleString()} | INFLOWS=${v.inflows.toLocaleString()} | OUTFLOWS=${v.outflows.toLocaleString()} | EXACT_PROFIT_MARGIN=${margin}`;
+      }).join(" ; ");
+      const clientTotals: Record<string, number> = {};
+      let grandInflows = 0;
+      for (const r of (stats.recent || [])) {
+        if (r.tx_type === "INVOICE" && r.status !== "BLOCKED") {
+          const amt = Number(r.amount_usd || 0);
+          clientTotals[r.counterparty] = (clientTotals[r.counterparty] || 0) + amt;
+          grandInflows += amt;
+        }
+      }
+      const topClient = Object.entries(clientTotals).sort((a, b) => b - a);
+      const topClientInfo = topClient && grandInflows > 0
+        ? `TOP_CLIENT="${topClient}" (EXACT_REVENUE_SHARE=${((topClient / grandInflows) * 100).toFixed(1)}%)`
+        : "TOP_CLIENT=NONE";
       const txSummary = (stats.recent || []).slice(0, 12).map((r: any) =>
         `[${r.tx_type} | Entity: "${r.counterparty}" | Amount: ${r.amount_usd} ${r.currency || "USD"} | Status: ${r.status}]`
       ).join(" , ");
@@ -174,11 +188,11 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           messages: [
             {
               role: "system",
-              content: "You are an elite Sovereign AI CFO. Deliver a concise, complete 3-bullet executive analysis: (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: NEVER show step-by-step arithmetic equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence or trailing asterisk, and keep company names in quotes exact. " + langRule
+              content: "You are an elite Sovereign AI CFO. Deliver a concise, complete 3-bullet executive analysis: (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: Use ONLY the EXACT_PROFIT_MARGIN and EXACT_REVENUE_SHARE percentages provided—NEVER calculate percentages yourself. NEVER show arithmetic equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence or trailing asterisk, and wrap company names consistently as «Name». " + langRule
             },
             {
               role: "user",
-              content: (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + (stats.recent.length === 0 ? "LEDGER_STATE: Empty (0 transactions). Provide a sharp 3-bullet strategic answer. | " : "") + `TOTALS: ${balLines || "0"} | Verified=${stats.sealedCount} | PendingCEO=${stats.pendingList.length} | Blocked=${stats.blockedCount} | LEDGER: ${txSummary}`
+              content: (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + (stats.recent.length === 0 ? "LEDGER_STATE: Empty (0 transactions). Provide a sharp 3-bullet strategic answer. | " : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | PendingCEO=${stats.pendingList.length} | Blocked=${stats.blockedCount} | LEDGER: ${txSummary}`
             }
           ]
         }).catch(() => null);
