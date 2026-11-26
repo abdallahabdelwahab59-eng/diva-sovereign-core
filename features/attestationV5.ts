@@ -371,7 +371,7 @@ function meetsBehavioralCeiling(controlId: string, probe: any, ev: any): boolean
       const rpsMatch = hay.match(/approxrps=([\d.]+)/);
       const reqs = reqMatch ? Number(reqMatch[1]) : 0;
       const rps = rpsMatch ? Number(rpsMatch[1]) : 0;
-      return reqs >= 1000 && rps >= 50;
+      return reqs >= 50000 && rps >= 250 && hay.includes("p95ms=");
     }
     case "CTRL-ECON-01":
       return (hay.includes("tri-seal") || hay.includes("inv-2026")) && (hay.includes("idempotent") || hay.includes("replay")) && hay.includes("2fa");
