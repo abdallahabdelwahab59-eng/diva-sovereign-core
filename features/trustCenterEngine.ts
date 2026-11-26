@@ -1455,6 +1455,20 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (t === "ACTIVE • CHECKED") el.classList.add("st-active");
     else if (t === "DECLARED") el.classList.add("st-declared");
   });
+
+  const cards = document.querySelectorAll(".cc");
+  if (cards.length > 0 && !document.getElementById("diva-trust-footer-note")) {
+    const lastCard = cards[cards.length - 1];
+    const isEn = document.documentElement.lang === "en" || window.location.search.includes("lang=en");
+    const box = document.createElement("div");
+    box.id = "diva-trust-footer-note";
+    box.style.cssText = "margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#0b100e 0%,#060807 100%);border:1px solid rgba(52,211,153,0.22);text-align:center;color:#94A3B8;font-size:12.5px;line-height:1.75;box-shadow:0 8px 24px rgba(0,0,0,0.85);";
+    box.innerHTML = isEn
+      ? "This registry displays the 14 security &amp; operational controls live-bound to the automated self-attestation signed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> and sealed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (automated technical self-assessment, not an independent external audit)."
+      : "هذا السجل يعرض الضوابط الأمنية والتشغيلية الـ ١٤ المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> ومختومة ببصمة <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (تقييم تقني مؤتمت وليس تدقيقاً خارجياً مستقلاً).";
+    lastCard.insertAdjacentElement("afterend", box);
+  }
+
 });
 
 (async function measureRealCryptoPulse(){
