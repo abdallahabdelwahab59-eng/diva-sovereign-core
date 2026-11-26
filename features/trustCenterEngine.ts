@@ -113,7 +113,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
       const now = new Date();
       if ((env?.SANDBOX_DB || env?.DB)) {
         const existing: any = await (env.SANDBOX_DB || env.DB).prepare("SELECT key_value, expires_at FROM api_keys WHERE tier = 'SANDBOX_60M' AND client_name = ? AND expires_at > ? LIMIT 1").bind("TrustCenter_Verifier (" + clientIp + ")", now.toISOString()).first().catch(() => null);
-        if (existing && env?.DB) { await env.DB.prepare("DELETE FROM api_keys WHERE tier = 'SANDBOX_60M' AND client_name = ?").bind("TrustCenter_Verifier (" + clientIp + ")").run().catch(() => {}); }
+        if (existing) return new Response(JSON.stringify({ success: false, error: "RATE_LIMIT_EXCEEDED", message: "Only 1 active sandbox token is allowed per IP address per hour.", retryAfter: existing.expires_at }, null, 2), { status: 429, headers: jsonHeaders });
       }
       const expiresAt = new Date(now.getTime() + 60 * 60 * 1000).toISOString();
       const sandboxKey = "ak_live_sbx_" + Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b => b.toString(16).padStart(2, "0")).join("");
