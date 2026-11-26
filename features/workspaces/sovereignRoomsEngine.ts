@@ -87,7 +87,9 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         }
       }
 
-      const vat = Number((amount * 0.15).toFixed(2));
+      const taxRate = Math.max(0, Math.min(100, Number(body.taxRate ?? 15)));
+      const currency = String(body.currency || "USD").toUpperCase();
+      const vat = Number((amount * (taxRate / 100)).toFixed(2));
       const now = new Date().toISOString();
       const seal = await sha256Hex(`${txType}|${counterparty}|${amount}|${now}`);
       if (env?.DB && amount > 0) {
@@ -95,7 +97,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           .bind(txType, counterparty, amount, vat, aiSummary, seal, now).run();
       }
       const stats = await getRoomsLiveStats(env?.DB);
-      return new Response(JSON.stringify({ success: true, txType, counterparty, amount, vat, total: amount + vat, aiSummary, seal, stats }), { headers });
+      return new Response(JSON.stringify({ success: true, txType, counterparty, amount, vat, taxRate, currency, total: Number((amount + vat).toFixed(2)), aiSummary, seal, stats }), { headers });
     }
 
     if (action === "VISION_SCAN") {

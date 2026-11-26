@@ -146,6 +146,25 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     </div>
     <div class="card">
       <h4><span>${L.cmdTitle}</span><span class="badge badge-ok">LLAMA 3.3 + D1</span></h4>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <select id="globalCurrency" style="flex:1 1 130px;height:42px;">
+          <option value="USD">USD ($) • Global</option>
+          <option value="SAR">SAR (ر.س) • Saudi Arabia</option>
+          <option value="AED">AED (د.إ) • UAE</option>
+          <option value="EGP">EGP (ج.م) • Egypt</option>
+          <option value="EUR">EUR (€) • Europe</option>
+          <option value="GBP">GBP (£) • UK</option>
+          <option value="JPY">JPY (¥) • Japan</option>
+        </select>
+        <select id="globalTaxRate" style="flex:1 1 130px;height:42px;">
+          <option value="15">VAT / Tax: 15%</option>
+          <option value="0">Tax Exempt: 0%</option>
+          <option value="5">VAT: 5%</option>
+          <option value="14">VAT: 14%</option>
+          <option value="20">VAT: 20%</option>
+          <option value="25">VAT: 25%</option>
+        </select>
+      </div>
       <div class="cmd-wrap">
         <input id="neuralCmdInput" class="cmd-input" type="text" value="" placeholder="${L.cmdPh}" />
         <button id="neuralExecBtn" type="button" class="btn-primary cmd-btn">${L.cmdBtn}</button>
@@ -263,13 +282,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var cmd = document.getElementById("neuralCmdInput").value.trim();
         if (!cmd) return;
         var btn = this; btn.disabled = true; btn.textContent = "...";
-        var res = await callApi({ action: "NEURAL_CMD", command: cmd });
+        var res = await callApi({ action: "NEURAL_CMD", command: cmd, currency: document.getElementById("globalCurrency").value, taxRate: Number(document.getElementById("globalTaxRate").value) });
         btn.disabled = false; btn.textContent = "${L.cmdBtn}";
         if (res.success) {
           updateUiFromStats(res.stats);
           showRes("neuralOut", res.txType === "INVOICE" ? "${isEn ? "Invoice Recorded in D1" : "تم تسجيل الفاتورة وختمها في D1"}" : "${isEn ? "Disbursement Recorded in D1" : "تم تسجيل أمر الصرف وختمه في D1"}", [
             { k: "${isEn ? "Counterparty" : "الجهة"}", v: res.counterparty },
-            { k: "${isEn ? "Amount + 15% VAT" : "المبلغ + الضريبة 15%"}", v: "$" + Number(res.total).toLocaleString() },
+            { k: "${isEn ? "Amount + 15% VAT" : "المبلغ + الضريبة 15%"}", v: Number(res.total).toLocaleString() + " " + (res.currency || "USD") + " (" + (res.taxRate ?? 15) + "%)" },
             { k: "${isEn ? "AI Insight" : "ملاحظة الذكاء الاصطناعي"}", v: res.aiSummary }
           ], res.seal, false);
         }
@@ -277,7 +296,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
 
       document.getElementById("btnAiCfo").addEventListener("click", async function() {
         var btn = this; btn.disabled = true; btn.textContent = "...";
-        var res = await callApi({ action: "CFO_BRIEFING", lang: "${lang}" });
+        var res = await callApi({ action: "CFO_BRIEFING", lang: "${lang}", currency: document.getElementById("globalCurrency").value });
         btn.disabled = false; btn.textContent = "${L.cfoBtn}";
         if (res.success) {
           updateUiFromStats(res.stats);
