@@ -1216,20 +1216,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 <div class="tc-seal-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.08);">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
     <span style="color:#CBD5E1;font-size:12px;font-weight:700;white-space:nowrap;">${isAr ? "الختم التشفيري الموقّع" : "Signed Core SHA-256"}</span>
-    <bdi dir="ltr" style="font-family:monospace;font-size:11px;color:#CBD5E1;">PRESENCE_CHECKED • ACTIVE</bdi>
-  </div>
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:#070908;border:1px solid rgba(255,255,255,0.08);">
-    <span style="font-size:12px;font-weight:600;color:#94A3B8;">${isAr ? '3. سياسة مُعلَنة' : '3. Declared Policy'}</span>
-    <bdi dir="ltr" style="font-family:monospace;font-size:11px;color:#94A3B8;">DECLARED</bdi>
-  </div>
-</div>
-      </div>
-    </div>
-
-    <div class="tc-seal-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.08);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span style="color:#CBD5E1;font-size:12px;font-weight:700;white-space:nowrap;">${isAr ? 'الختم التشفيري الموقّع' : 'Signed Core <bdi dir="ltr">SHA-256</bdi>:'}</span>
-        <button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:28px;padding:0 12px;font-size:11px;background:#090C10;border:1px solid rgba(16,185,129,0.35);color:#6EE7B7;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent=isAr?'تم النسخ ✓':'Copied ✓';setTimeout(()=>this.textContent=isAr?'نسخ SHA-256':'Copy SHA-256',1800)">${isAr ? "نسخ SHA-256" : "Copy SHA-256"}</button>
+    <button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:28px;padding:0 12px;font-size:11px;background:#090C10;border:1px solid rgba(16,185,129,0.35);color:#6EE7B7;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent=isAr?'تم النسخ ✓':'Copied ✓';setTimeout(()=>this.textContent=isAr?'نسخ SHA-256':'Copy SHA-256',1800)">${isAr ? "نسخ SHA-256" : "Copy SHA-256"}</button>
       </div>
       <div id="liveSealVal" dir="ltr" style="unicode-bidi:isolate;font-family:'JetBrains Mono',monospace;font-size:11px;color:#E2E8F0;word-break:break-all;line-height:1.5;"><span id="sv">${pageSeal}</span></div>
     </div>
