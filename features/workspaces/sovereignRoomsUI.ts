@@ -228,7 +228,12 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var entries = Object.entries(st.balances || {});
         var cardsHtml = entries.length === 0
           ? '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netLiq}</div><div class="kpi-val">0.00</div></div>'
-          : entries.map(function(kv) { return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netBal} (' + kv + ')</div><div class="kpi-val">' + Number(kv.net).toLocaleString() + ' ' + kv + '</div></div>'; }).join("");
+          : entries.map(function(kv) {
+              var cCode = Array.isArray(kv) ? kv.at(0) : "USD";
+              var cData = (Array.isArray(kv) && kv.at(1)) ? kv.at(1) : {};
+              var netVal = Number(cData.net || 0);
+              return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netBal}</div><div class="kpi-val">' + netVal.toLocaleString() + ' ' + cCode + '</div></div>';
+            }).join("");
         cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.blkFraud}</div><div class="kpi-val" style="color:#FBBF24;">' + st.blockedCount + '</div></div>';
         cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.sealedEnt}</div><div class="kpi-val">' + st.sealedCount + '</div></div>';
         grid.innerHTML = cardsHtml;
@@ -274,21 +279,33 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       bindCeoBtns();
 
       function printTaxInvoice(invData) {
-        var w = window.open("", "_blank");
-        if (!w) { alert("يرجى السماح بالنوافذ المنبثقة للطباعة"); return; }
+        var oldM = document.getElementById("divaPrintModal");
+        if (oldM) oldM.remove();
         var isRtl = document.documentElement.dir === "rtl";
-        w.document.write('<!DOCTYPE html><html dir="' + document.documentElement.dir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Tax Invoice</title><style>body{font-family:system-ui,-apple-system,sans-serif;padding:20px;color:#0f172a;max-width:680px;margin:auto;font-size:15px}.hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #059669;padding-bottom:16px;margin-bottom:24px}.tbl{width:100%;border-collapse:collapse;margin:20px 0}.tbl th,.tbl td{border:1px solid #cbd5e1;padding:12px;text-align:' + (isRtl ? 'right' : 'left') + '}.tbl th{background:#f1f5f9}.seal{margin-top:24px;padding:14px;background:#f8fafc;border:1px dashed #64748b;font-family:monospace;font-size:11px;word-break:break-all}@media print{.no-print{display:none}}</style></head><body>');
-        w.document.write('<div class="hdr"><div><h2 style="margin:0;color:#065f46;">DIVA SOVEREIGN TREASURY</h2><div style="font-size:12px;color:#475569;">Cryptographically Sealed Tax Document</div></div><div style="text-align:end;"><strong>' + invData.invNo + '</strong><br/><span style="font-size:12px;color:#64748b;">' + invData.date + '</span></div></div>');
-        w.document.write('<p><strong>${isEn ? "Billed To / Counterparty" : "اسم العميل / الجهة"}:</strong> ' + invData.party + '</p>');
-        w.document.write('<table class="tbl"><thead><tr><th>${isEn ? "Description" : "البيان"}</th><th>${isEn ? "Amount" : "القيمة"}</th></tr></thead><tbody>');
-        w.document.write('<tr><td>${isEn ? "Net Amount (Before Tax)" : "المبلغ الصافي (قبل الضريبة)"}</td><td>' + invData.net + ' ' + invData.currency + '</td></tr>');
-        w.document.write('<tr><td>${isEn ? "Value Added Tax (VAT)" : "ضريبة القيمة المضافة"} (' + invData.taxRate + '%)</td><td>' + invData.vat + ' ' + invData.currency + '</td></tr>');
-        w.document.write('<tr style="background:#ecfdf5;font-weight:bold;"><td>${isEn ? "Grand Total (Incl. Tax)" : "الإجمالي النهائي شامل الضريبة"}</td><td>' + invData.total + ' ' + invData.currency + '</td></tr>');
-        w.document.write('</tbody></table>');
-        w.document.write('<div class="seal"><strong>SHA-256 CRYPTOGRAPHIC SEAL:</strong><br/>' + invData.seal + '</div>');
-        w.document.write('<div class="no-print" style="margin-top:24px;text-align:center;"><button onclick="window.print()" style="padding:12px 28px;background:#059669;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ ${isEn ? "Print / Save PDF" : "طباعة أو حفظ كملف PDF"}</button></div>');
-        w.document.write('</body></html>');
-        w.document.close();
+        var m = document.createElement("div");
+        m.id = "divaPrintModal";
+        m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(2,6,4,0.92);overflow-y:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center;";
+        m.innerHTML = '<div id="divaPrintableSheet" style="background:#ffffff;color:#0f172a;width:100%;max-width:640px;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.9);font-family:system-ui,-apple-system,sans-serif;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #059669;padding-bottom:14px;margin-bottom:18px;">' +
+            '<div><h2 style="margin:0;color:#065f46;font-size:18px;">DIVA SOVEREIGN TREASURY</h2><div style="font-size:12px;color:#475569;">Cryptographically Sealed Tax Document</div></div>' +
+            '<div style="text-align:end;font-size:13px;"><strong>' + invData.invNo + '</strong><br/><span style="font-size:11px;color:#64748b;">' + invData.date + '</span></div>' +
+          '</div>' +
+          '<p style="font-size:15px;margin:0 0 16px;"><strong>${isEn ? "Billed To" : "اسم العميل / الجهة"}:</strong> ' + invData.party + '</p>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px;">' +
+            '<thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">${isEn ? "Description" : "البيان"}</th><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">${isEn ? "Amount" : "القيمة"}</th></tr></thead>' +
+            '<tbody>' +
+              '<tr><td style="border:1px solid #cbd5e1;padding:10px;">${isEn ? "Net Amount" : "المبلغ الصافي"}</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.net + ' ' + invData.currency + '</td></tr>' +
+              '<tr><td style="border:1px solid #cbd5e1;padding:10px;">${isEn ? "VAT" : "ضريبة القيمة المضافة"} (' + invData.taxRate + '%)</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.vat + ' ' + invData.currency + '</td></tr>' +
+              '<tr style="background:#ecfdf5;font-weight:bold;"><td style="border:1px solid #cbd5e1;padding:10px;">${isEn ? "Grand Total" : "الإجمالي النهائي شامل الضريبة"}</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.total + ' ' + invData.currency + '</td></tr>' +
+            '</tbody>' +
+          '</table>' +
+          '<div style="padding:12px;background:#f8fafc;border:1px dashed #64748b;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;color:#334155;"><strong>SHA-256 SEAL:</strong><br/>' + invData.seal + '</div>' +
+          '<div class="no-print" style="margin-top:20px;display:flex;gap:10px;justify-content:center;">' +
+            '<button type="button" onclick="window.print()" style="flex:1;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">🖨️ ${isEn ? "Print / Save PDF" : "طباعة أو حفظ PDF"}</button>' +
+            '<button type="button" onclick="document.getElementById(\'divaPrintModal\').remove()" style="padding:12px 18px;background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">✕</button>' +
+          '</div>' +
+        '</div>';
+        document.body.appendChild(m);
       }
       function showRes(id, title, rows, seal, isWarn, printObj) {
         var el = document.getElementById(id); el.style.display = "block";
