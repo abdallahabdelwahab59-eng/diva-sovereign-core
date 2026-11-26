@@ -233,17 +233,6 @@ const CONTROL_SPECS: Record<string, {
       };
     }
   },
-  "CTRL-ECON-01": {
-    title: "Tri-seal economic kernel, TLV tax invoicing & progressive 2FA gate",
-    standard: "ISO 27001:2022 A.8.15 & SOC2 CC6.1 (reference)",
-    level: "PRESENCE_CHECKED",
-    nextStep: "Run scripts/verify-economic-core.sh Tri-Seal behavioral probe",
-    presenceFn: (ctx: any) => ({
-      ok: Boolean(ctx?.dbReachable),
-      probe: "D1 economic kernel tables & progressive 2FA policy active",
-      detail: "diva_economic_ledger, diva_tax_invoices, diva_sovereign_contracts, diva_idempotency_keys present"
-    })
-  },
   "CTRL-SEC-14": {
     title: "Prompt-injection and LLM input defenses",
     standard: "OWASP LLM Top 10 (reference only)",
@@ -373,8 +362,6 @@ function meetsBehavioralCeiling(controlId: string, probe: any, ev: any): boolean
       const rps = rpsMatch ? Number(rpsMatch[1]) : 0;
       return reqs >= 50000 && rps >= 250 && hay.includes("p95ms=");
     }
-    case "CTRL-ECON-01":
-      return (hay.includes("tri-seal") || hay.includes("inv-2026")) && (hay.includes("idempotent") || hay.includes("replay")) && hay.includes("2fa");
     case "CTRL-SEC-09":
       return hay.includes("blocked_sanction_match") && hay.includes("cleared") && hay.includes("listsource") && hay.includes("updatefrequency");
     case "CTRL-SEC-12":
