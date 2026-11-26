@@ -448,7 +448,7 @@ document.addEventListener("DOMContentLoaded", async function(){
   } catch (e) {}
 
   const map = { "STD-01":"CTRL-SEC-07","STD-02":"CTRL-SEC-02","STD-03":"CTRL-SEC-03","STD-04":"CTRL-SEC-12","STD-05":"CTRL-SEC-04","STD-06":"CTRL-SEC-05","STD-07":"CTRL-SEC-10","STD-08":"CTRL-SEC-08","STD-09":"CTRL-SEC-06","STD-10":"CTRL-ECON-01","STD-11":"CTRL-SEC-14","STD-12":"CTRL-SEC-01","STD-13":"CTRL-SEC-13","STD-14":"CTRL-SEC-09" };
-  const probes = { "CTRL-SEC-01":"firewall-sqli","CTRL-SEC-02":"zero-retention","CTRL-SEC-03":"sha256-seal","CTRL-SEC-04":"tamper-reject","CTRL-SEC-05":"rate-limit-burst","CTRL-SEC-06":"declared-telemetry","CTRL-SEC-07":"tenant-isolation","CTRL-SEC-08":"idempotent-replay","CTRL-SEC-09":"aml-sanctions","CTRL-SEC-10":"declared-telemetry","CTRL-SEC-11":"gdpr-erasure","CTRL-SEC-12":"pci-tokenize","CTRL-SEC-13":"hipaa-zk-seal","CTRL-SEC-14":"firewall-sqli","CTRL-ECON-01":"tri-seal-econ" };
+  const probes = { "CTRL-SEC-01":"firewall-sqli","CTRL-SEC-02":"zero-retention","CTRL-SEC-03":"sha256-seal","CTRL-SEC-04":"tamper-reject","CTRL-SEC-05":"rate-limit-burst","CTRL-SEC-06":"declared-telemetry","CTRL-SEC-07":"tenant-isolation","CTRL-SEC-08":"idempotent-replay","CTRL-SEC-09":"aml-sanctions","CTRL-SEC-10":"declared-telemetry","CTRL-SEC-11":"gdpr-erasure","CTRL-SEC-12":"pci-tokenize","CTRL-SEC-13":"hipaa-zk-seal","CTRL-SEC-14":"llm-prompt-injection","CTRL-ECON-01":"tri-seal-econ" };
 
   document.querySelectorAll(".card").forEach(function(card){
     card.style.overflow = "hidden";

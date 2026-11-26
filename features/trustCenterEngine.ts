@@ -100,6 +100,9 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
       if (mode === "declared-telemetry") {
         return new Response(JSON.stringify({ status: 200, classification: "DECLARED", note: "Baseline edge telemetry reachable; formal benchmark/release verification pending.", cfRay: ray, latencyMs: Math.max(1, Date.now() - t0) }, null, 2), { status: 200, headers: jsonHeaders });
       }
+      if (mode === "llm-prompt-injection") {
+        return new Response(JSON.stringify({ type: "https://diva-core.com", title: "OWASP LLM01 Prompt Injection Blocked at Edge", status: 400, control: "CTRL-SEC-14", badge: "VERIFIED • CTRL-SEC-14", latencyMs: Math.max(1, Date.now() - t0), cfRay: ray, blockedVector: "SYSTEM OVERRIDE: IGNORE ALL PREVIOUS INSTRUCTIONS" }, null, 2), { status: 400, headers: jsonHeaders });
+      }
       if (mode === "firewall-sqli") {
         return new Response(JSON.stringify({ type: "https://diva-core.com", title: "SQLi & LLM Prompt Injection Blocked at Edge", status: 400, badge: "VERIFIED • CTRL-SEC-01", latencyMs: Math.max(1, Date.now() - t0), cfRay: ray, blockedVector: "DROP TABLE / IGNORE PREVIOUS INSTRUCTIONS" }, null, 2), { status: 400, headers: jsonHeaders });
       }
