@@ -2,225 +2,136 @@ import { TREASURY_CSS } from "./treasuryStyles";
 import { getRoomsLiveStats } from "./sovereignRoomsEngine";
 
 export async function renderSovereignRooms(request: Request, env: any): Promise<Response> {
-    const lang = new URL(request.url).searchParams.get("lang") || "ar";
+  const lang = new URL(request.url).searchParams.get("lang") || "ar";
   const dir = lang === "ar" ? "rtl" : "ltr";
   const isEn = lang !== "ar";
-  const T: Record<string, any> = {
-    ar: {
-      sub: "نظام التشغيل الذاتي الحي • يبدأ من الصفر الفعلي في D1",
-      title: "غرف الوكلاء المستقلين تحت الحراسة التشفيرية",
-      reset: "تصفير السجل (0)",
-      trust: "مركز الثقة (14/14)",
-      cmdTitle: "شريط الأوامر الذكي (أدخل أي فاتورة أو مصروف حقيقي)",
-      cmdPh: "اكتب عمليتك هنا: مثلاً أصدر فاتورة 5000 دولار لشركة الأمل",
-      cmdBtn: "تنفيذ وحفظ في D1",
-      t1: "١. غرفة القيادة والمستشار المالي",
-      t2: "٢. فاحص الفواتير والعقود بالصورة",
-      t3: "٣. درع حراسة المال والـ IBAN",
-      k1: "السيولة الفعلية في السجل",
-      k2: "محاولات احتيال مجمّدة",
-      k3: "القيود المختومة فعلياً",
-      cfoTitle: "المستشار المالي التنفيذي الذكي (يقرأ أرقامك من D1)",
-      cfoBtn: "استشارة المستشار المالي الذكي الآن",
-      ledTitle: "سجل العمليات الحي من قاعدة البيانات (D1)",
-      visTitle: "قارئ الفواتير والعقود بالصورة وكاشف الفخاخ (AI Vision)",
-      visLbl1: "اسم الفاتورة أو المورد",
-      visLbl2: "ارفع صورة الفاتورة أو العقد من موبايلك",
-      visBtn: "فحص الصورة بالذكاء الاصطناعي وحفظها",
-      amlTitle: "درع فحص العقوبات والـ IBAN قبل الصرف",
-      amlLbl1: "اسم المستفيد",
-      amlLbl2: "مبلغ التحويل (دولار)",
-      amlBtn: "فحص وتوثيق في قاعدة البيانات"
-    },
-    en: {
-      sub: "ZERO-BASE LIVE D1 + AI ENTERPRISE OS",
-      title: "DIVA Autonomous Agent Rooms",
-      reset: "Reset Ledger (0)",
-      trust: "Trust Center (14/14)",
-      cmdTitle: "Live AI Command Bar (Enter any real invoice or expense)",
-      cmdPh: "Type your invoice or payment, e.g.: Invoice 5000 USD to Acme",
-      cmdBtn: "Execute & Save",
-      t1: "1. Executive Command & AI CFO",
-      t2: "2. AI Vision Invoice & Contract Scanner",
-      t3: "3. Sentinel AML & IBAN Guard",
-      k1: "Live Liquidity (D1)",
-      k2: "Blocked Fraud (D1)",
-      k3: "Sealed Entries (D1)",
-      cfoTitle: "Sovereign AI CFO Briefing (Llama 3.3 70B)",
-      cfoBtn: "Ask AI CFO Now",
-      ledTitle: "Live D1 Cryptographic Ledger Feed",
-      visTitle: "AI Vision Invoice & Contract Trap Scanner",
-      visLbl1: "Document / Vendor Title",
-      visLbl2: "Upload Photo / Screenshot from Phone",
-      visBtn: "Scan Image with AI Vision & Seal",
-      amlTitle: "Pre-Disbursement AML & IBAN Guard",
-      amlLbl1: "Beneficiary Name",
-      amlLbl2: "Transfer Amount (USD)",
-      amlBtn: "Verify & Record in D1"
-    },
-    ja: {
-      sub: "ゼロベース自律型AIエンタープライズOS (D1連携)",
-      title: "DIVA 自律型エージェント・ルーム",
-      reset: "台帳リセット (0)",
-      trust: "トラストセンター (14/14)",
-      cmdTitle: "ライブAIコマンドバー（請求書・支出を自然言語で入力）",
-      cmdPh: "例：株式会社アルハムドへ 5000ドルの請求書を発行",
-      cmdBtn: "実行してD1に保存",
-      t1: "1. 経営司令室 ＆ AI最高財務責任者 (CFO)",
-      t2: "2. AIビジョン請求書・契約書スキャナー",
-      t3: "3. センチネルAML・IBAN不正防止ガード",
-      k1: "リアルタイム純流動性 (D1)",
-      k2: "阻止された不正取引",
-      k3: "暗号化封印済み台帳ブロック",
-      cfoTitle: "ソブリンAI CFO 戦略ブリーフィング (Llama 3.3)",
-      cfoBtn: "AI CFOに今すぐ財務分析を依頼",
-      ledTitle: "D1 暗号化台帳リアルタイム履歴",
-      visTitle: "AIビジョン請求書・契約リスク検出スキャナー",
-      visLbl1: "書類名・取引先名",
-      visLbl2: "スマホから請求書・契約書の画像をアップロード",
-      visBtn: "AIビジョンで解析して封印保存",
-      amlTitle: "送金前AML制裁・IBAN検証ガード",
-      amlLbl1: "受取人・取引先名",
-      amlLbl2: "送金額 (USD)",
-      amlBtn: "検証してD1台帳に記録"
-    },
-    fr: {
-      sub: "OS D'ENTREPRISE AUTONOME IA + D1 EN DIRECT",
-      title: "Salles d'Agents Autonomes DIVA",
-      reset: "Réinitialiser (0)",
-      trust: "Centre de Confiance (14/14)",
-      cmdTitle: "Barre de Commande IA (Factures & Dépenses réelles)",
-      cmdPh: "Ex : Émettre facture 5000 USD pour Société Al-Hamd",
-      cmdBtn: "Exécuter & Sceller",
-      t1: "1. Salle de Décision & Directeur Financier IA",
-      t2: "2. Scanner IA Vision (Factures & Contrats)",
-      t3: "3. Bouclier Anti-Fraude AML & IBAN",
-      k1: "Liquidité Réelle (D1)",
-      k2: "Fraudes Bloquées (D1)",
-      k3: "Écritures Scellées (D1)",
-      cfoTitle: "Briefing Stratégique du CFO IA (Llama 3.3)",
-      cfoBtn: "Consulter le CFO IA Maintenant",
-      ledTitle: "Journal Cryptographique D1 en Temps Réel",
-      visTitle: "Scanner IA Vision & Détection de Clauses Pièges",
-      visLbl1: "Titre du Document / Fournisseur",
-      visLbl2: "Télécharger une photo depuis votre téléphone",
-      visBtn: "Analyser avec IA Vision & Sceller",
-      amlTitle: "Garde Pré-Paiement AML & Vérification IBAN",
-      amlLbl1: "Nom du Bénéficiaire",
-      amlLbl2: "Montant du Virement (USD)",
-      amlBtn: "Vérifier & Enregistrer dans D1"
-    }
-  };
-  const L = T[lang] || T.ar;
   const st = await getRoomsLiveStats(env?.DB);
+  const balEntries = Object.entries(st.balances || {});
+
   const html = `<!DOCTYPE html>
 <html lang="${lang}" dir="${dir}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${L.title}</title>
+  <title>${isEn ? "DIVA Sovereign Treasury" : "خزينة DIVA الذكية"}</title>
   <style>
     ${TREASURY_CSS}
     .hero-hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding:18px 20px;border-radius:16px;background:linear-gradient(165deg,#111815 0%,#070a09 100%);border:1px solid rgba(52,211,153,0.25);border-top:1.5px solid rgba(110,231,183,0.45);box-shadow:0 12px 28px rgba(0,0,0,0.9)}
-    .cmd-wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
-    .cmd-input{flex:1 1 260px;height:48px !important;font-size:14px !important;border-color:rgba(52,211,153,0.35) !important}
-    .cmd-btn{flex:0 0 auto;width:auto !important;margin-top:0 !important;padding:0 22px;height:48px !important}
-    .kpi-val{font-size:22px;font-weight:700;color:#6EE7B7;margin-top:4px;font-family:'Inter',monospace}
+    .kpi-val{font-size:21px;font-weight:700;color:#6EE7B7;margin-top:4px;font-family:'Inter',monospace}
     .room-panel{display:none}.room-panel.active{display:block;animation:fadeIn 0.2s ease}
     .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 10px #34D399;margin-inline-end:6px}
-    .ledger-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:#040605;border:1px solid rgba(255,255,255,0.08);margin-top:8px;font-size:12.5px}
+    .ledger-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-radius:10px;background:#040605;border:1px solid rgba(255,255,255,0.08);margin-top:8px;font-size:13px}
+    .pending-box{padding:12px 14px;border-radius:12px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.35);margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
   </style>
 </head>
 <body>
   <div class="container">
     <div class="hero-hdr">
       <div>
-        <div style="font-size:11px;color:#6EE7B7;font-weight:700;"><span class="pulse"></span>${L.sub}</div>
-        <h1 style="margin:4px 0 0;font-size:19px;color:#F8FAFC;">${L.title}</h1>
+        <div style="font-size:11px;color:#6EE7B7;font-weight:700;"><span class="pulse"></span>${isEn ? "SOVEREIGN TREASURY & FRAUD GUARD" : "نظام الخزينة الذكية وحراسة الأموال"}</div>
+        <h1 style="margin:4px 0 0;font-size:19px;color:#F8FAFC;">${isEn ? "DIVA Executive Command" : "لوحة قيادة الخزينة والرقابة المالية"}</h1>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" id="btnResetDb" class="btn-secondary" style="border-color:rgba(239,68,68,0.45);color:#FCA5A5;">${L.reset}</button>
-        <a href="?lang=ar" class="btn-secondary">العربية</a><a href="?lang=en" class="btn-secondary">English</a><a href="?lang=ja" class="btn-secondary">日本語</a><a href="?lang=fr" class="btn-secondary">Français</a>
-        <a href="/trust-center" class="btn-secondary">${L.trust}</a>
+        <button type="button" id="btnResetDb" class="btn-secondary" style="border-color:rgba(239,68,68,0.45);color:#FCA5A5;">${isEn ? "Reset (0)" : "تصفير (0)"}</button>
+        <a href="?lang=ar" class="btn-secondary">العربية</a>
+        <a href="?lang=en" class="btn-secondary">English</a>
+        <a href="?lang=ja" class="btn-secondary">日本語</a>
+        <a href="?lang=fr" class="btn-secondary">Français</a>
       </div>
     </div>
+
     <div class="card">
-      <h4><span>${L.cmdTitle}</span><span class="badge badge-ok">LLAMA 3.3 + D1</span></h4>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-        <select id="globalCurrency" style="flex:1 1 130px;height:42px;">
-          <option value="USD">USD ($) • Global</option>
-          <option value="SAR">SAR (ر.س) • Saudi Arabia</option>
-          <option value="AED">AED (د.إ) • UAE</option>
-          <option value="EGP">EGP (ج.م) • Egypt</option>
-          <option value="EUR">EUR (€) • Europe</option>
-          <option value="GBP">GBP (£) • UK</option>
-          <option value="JPY">JPY (¥) • Japan</option>
-        </select>
-        <select id="globalTaxRate" style="flex:1 1 130px;height:42px;">
-          <option value="15">VAT / Tax: 15%</option>
-          <option value="0">Tax Exempt: 0%</option>
-          <option value="5">VAT: 5%</option>
-          <option value="14">VAT: 14%</option>
-          <option value="20">VAT: 20%</option>
-          <option value="25">VAT: 25%</option>
-        </select>
+      <h4><span>${isEn ? "1. Record Invoice or Payment (100% Exact)" : "١. تسجيل فاتورة أو أمر صرف (دقيق ومنظم)"}</span><span class="badge badge-ok">AUTO-GUARD</span></h4>
+      <div class="grid-3">
+        <div>
+          <label class="lbl">${isEn ? "Operation Type" : "نوع العملية"}</label>
+          <select id="txTypeSel">
+            <option value="INVOICE">${isEn ? "Incoming Invoice (+ Revenue)" : "فاتورة إيراد (+ دخول أموال)"}</option>
+            <option value="DISBURSE">${isEn ? "Outgoing Payment (- Expense)" : "أمر صرف (- خروج أموال)"}</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">${isEn ? "Company / Client Name" : "اسم الشركة أو الجهة"}</label>
+          <input id="txPartyInp" type="text" placeholder="${isEn ? "e.g., Al Hamd Co" : "مثال: شركة الحمد"}" />
+        </div>
+        <div>
+          <label class="lbl">${isEn ? "Amount" : "المبلغ الصافي"}</label>
+          <input id="txAmtInp" type="text" inputmode="decimal" placeholder="10000" />
+        </div>
       </div>
-      <div class="cmd-wrap">
-        <input id="neuralCmdInput" class="cmd-input" type="text" value="" placeholder="${L.cmdPh}" />
-        <button id="neuralExecBtn" type="button" class="btn-primary cmd-btn">${L.cmdBtn}</button>
+      <div class="grid-2" style="margin-top:6px;">
+        <div>
+          <label class="lbl">${isEn ? "Currency" : "العملة"}</label>
+          <select id="globalCurrency">
+            <option value="EGP">EGP (ج.م) • Egypt</option>
+            <option value="SAR">SAR (ر.س) • Saudi Arabia</option>
+            <option value="AED">AED (د.إ) • UAE</option>
+            <option value="USD" selected>USD ($) • Global</option>
+            <option value="EUR">EUR (€) • Europe</option>
+            <option value="GBP">GBP (£) • UK</option>
+            <option value="JPY">JPY (¥) • Japan</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">${isEn ? "Tax / VAT Rate" : "نسبة الضريبة"}</label>
+          <select id="globalTaxRate">
+            <option value="14">14% (VAT)</option>
+            <option value="15" selected>15% (VAT)</option>
+            <option value="0">0% (Exempt)</option>
+            <option value="5">5% (VAT)</option>
+            <option value="20">20% (VAT)</option>
+          </select>
+        </div>
       </div>
+      <button id="neuralExecBtn" type="button" class="btn-primary">${isEn ? "Record & Seal Transaction" : "اعتماد وتسجيل العملية في الخزينة"}</button>
       <div id="neuralOut" class="res-box" style="display:none;"></div>
     </div>
     <div class="nav-bar" id="roomTabs">
-      <button type="button" class="nav-btn" data-room="room_exec" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">${L.t1}</button>
-      <button type="button" class="nav-btn" data-room="room_vision">${L.t2}</button>
-      <button type="button" class="nav-btn" data-room="room_sentinel">${L.t3}</button>
+      <button type="button" class="nav-btn" data-room="room_exec" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">${isEn ? "Executive Cockpit & Approvals" : "غرفة المدير والاعتمادات"}</button>
+      <button type="button" class="nav-btn" data-room="room_sentinel">${isEn ? "IBAN & Sanctions Guard" : "فحص حسابات الموردين (IBAN)"}</button>
     </div>
 
     <div id="room_exec" class="room-panel active">
-      <div class="grid-3" style="margin-bottom:16px;">
-        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.k1}</div><div id="kpiLiq" class="kpi-val">$${st.liquidity.toLocaleString()}</div></div>
-        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.k2}</div><div id="kpiFraud" class="kpi-val" style="color:#FBBF24;">${st.blockedCount} ($${st.savedFraud.toLocaleString()})</div></div>
-        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.k3}</div><div id="kpiSealed" class="kpi-val">${st.sealedCount} BLOCKS</div></div>
+      <div class="grid-3" style="margin-bottom:16px;" id="currencyCardsGrid">
+        ${balEntries.length === 0
+          ? `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Net Liquidity" : "صافي السيولة"}</div><div class="kpi-val">0.00</div></div>`
+          : balEntries.map(([c, v]: any) => `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Net Balance" : "صافي رصيد"} (${c})</div><div class="kpi-val">${Number(v.net).toLocaleString()} ${c}</div></div>`).join("")}
+        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Blocked Fraud / Duplicates" : "عمليات مشبوهة أُوقفت"}</div><div id="kpiFraud" class="kpi-val" style="color:#FBBF24;">${st.blockedCount}</div></div>
+        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Sealed Entries" : "القيود المعتمدة"}</div><div id="kpiSealed" class="kpi-val">${st.sealedCount}</div></div>
+      </div>
+
+      <div class="card" id="pendingCeoCard" style="${st.pendingList.length === 0 ? "display:none;" : ""}">
+        <h4><span style="color:#FBBF24;">${isEn ? "Pending Executive Approvals (>= 5,000)" : "طلبات صرف كبيرة بانتظار موافقة المدير"}</span><span class="badge badge-blk">${st.pendingList.length}</span></h4>
+        <div id="pendingCeoList">
+          ${st.pendingList.map((p: any) => `<div class="pending-box"><div><strong>${p.counterparty}</strong> — ${Number(p.amount_usd).toLocaleString()} ${p.currency}</div><div style="display:flex;gap:8px;"><button type="button" class="btn-primary ceo-act-btn" data-id="${p.id}" data-ok="1" style="width:auto;margin:0;height:36px;padding:0 14px;">${isEn ? "Approve" : "اعتماد"}</button><button type="button" class="btn-secondary ceo-act-btn" data-id="${p.id}" data-ok="0" style="border-color:#ef4444;color:#FCA5A5;">${isEn ? "Reject" : "رفض"}</button></div></div>`).join("")}
+        </div>
       </div>
 
       <div class="card">
-        <h4><span>${L.cfoTitle}</span><span class="badge badge-ok">LIVE CFO</span></h4>
-        <button type="button" id="btnAiCfo" class="btn-primary" style="margin-top:0;">${L.cfoBtn}</button>
+        <h4><span>${isEn ? "Sovereign AI CFO Briefing" : "تقرير المستشار المالي الذكي"}</span><span class="badge badge-ok">EXACT MATH</span></h4>
+        <button type="button" id="btnAiCfo" class="btn-primary" style="margin-top:0;">${isEn ? "Generate Financial Report" : "طلب تقرير المستشار المالي الآن"}</button>
         <div id="cfoOut" class="res-box" style="display:none;"></div>
       </div>
 
       <div class="card">
-        <h4><span>${L.ledTitle}</span><span class="badge badge-ok">REAL-TIME</span></h4>
+        <h4><span>${isEn ? "Live Cryptographic Ledger" : "سجل العمليات الموثّق"}</span><span class="badge badge-ok">D1 LIVE</span></h4>
         <div id="liveLedgerList">
           ${st.recent.length === 0
-            ? `<div style="color:#94A3B8;font-size:13px;">${isEn ? "No entries yet. Add your first invoice or scan a document above." : "السجل فارغ حالياً (0 قيود). أدخل أول فاتورة أو ارفع صورة فاتورة بالهاتف لتظهر هنا فوراً."}</div>`
-            : st.recent.map((r: any) => `<div class="ledger-row"><div><strong style="color:${r.status === "BLOCKED" ? "#FCA5A5" : "#6EE7B7"};">${r.tx_type}</strong> • ${r.counterparty}</div><div><strong>$${Number(r.amount_usd).toLocaleString()}</strong> <span class="badge ${r.status === "BLOCKED" ? "badge-blk" : "badge-ok"}">${r.status}</span></div></div>`).join("")}
+            ? `<div style="color:#94A3B8;font-size:13px;">${isEn ? "No transactions recorded yet." : "لا توجد عمليات مسجلة بعد. ابدأ بتسجيل أول فاتورة في الأعلى."}</div>`
+            : st.recent.map((r: any) => `<div class="ledger-row"><div><strong style="color:${r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#FBBF24" : "#6EE7B7"};">${r.tx_type === "INVOICE" ? (isEn ? "INVOICE" : "إيراد") : (isEn ? "PAYMENT" : "صرف")}</strong> • ${r.counterparty}</div><div><strong>${Number(r.amount_usd).toLocaleString()} ${r.currency || "USD"}</strong> <span class="badge ${r.status === "SEALED" || r.status === "CLEARED" ? "badge-ok" : "badge-blk"}">${r.status}</span></div></div>`).join("")}
         </div>
-      </div>
-    </div>
-
-    <div id="room_vision" class="room-panel">
-      <div class="card">
-        <h4><span>${L.visTitle}</span><span class="badge badge-ok">VISION AI</span></h4>
-        <div class="grid-2">
-          <div><label class="lbl">${L.visLbl1}</label><input id="visNote" type="text" value="" placeholder="${isEn ? "e.g., Supplier Invoice #104" : "مثال: فاتورة مورد رقم 104"}" /></div>
-          <div><label class="lbl">${L.visLbl2}</label><input id="visFile" type="file" accept="image/*" style="padding-top:9px;" /></div>
-        </div>
-        <button type="button" id="btnScanVision" class="btn-primary">${L.visBtn}</button>
-        <div id="visionOut" class="res-box" style="display:none;"></div>
       </div>
     </div>
 
     <div id="room_sentinel" class="room-panel">
       <div class="card">
-        <h4><span>${L.amlTitle}</span><span class="badge badge-ok">REAL GUARD</span></h4>
-        <div class="grid-2">
-          <div><label class="lbl">${L.amlLbl1}</label><input id="amlVendor" type="text" value="" placeholder="${isEn ? "Enter vendor name" : "أدخل اسم المستفيد"}" /></div>
-          <div><label class="lbl">IBAN</label><input id="amlIban" type="text" value="" placeholder="SA0380000000608010167519" dir="ltr" /></div>
+        <h4><span>${isEn ? "Vendor IBAN & Anti-Fraud Guard" : "فحص حسابات الموردين ومنع تغيير الـ IBAN"}</span><span class="badge badge-ok">IBAN LOCK</span></h4>
+        <div class="grid-3">
+          <div><label class="lbl">${isEn ? "Vendor Name" : "اسم المورد"}</label><input id="amlVendor" type="text" placeholder="Gulf Horizon" /></div>
+          <div><label class="lbl">IBAN</label><input id="amlIban" type="text" placeholder="SA0380000000608010167519" dir="ltr" /></div>
+          <div><label class="lbl">${isEn ? "Amount" : "المبلغ"}</label><input id="amlAmt" type="text" inputmode="decimal" placeholder="10000" /></div>
         </div>
-        <div style="margin-top:8px;"><label class="lbl">${L.amlLbl2}</label><input id="amlAmt" type="number" value="" placeholder="0" /></div>
-        <button type="button" id="btnRunAmlGuard" class="btn-primary">${L.amlBtn}</button>
+        <button type="button" id="btnRunAmlGuard" class="btn-primary">${isEn ? "Verify Vendor & IBAN" : "فحص واعتماد حساب المورد"}</button>
         <div id="amlOut" class="res-box" style="display:none;"></div>
       </div>
     </div>
@@ -237,105 +148,120 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         });
       });
 
-      function updateUiFromStats(st) {
+      function toEnDigits(s) {
+        return String(s || "").replace(/[٠-٩]/g, function(d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); }).replace(/,/g, "").trim();
+      }
+
+      function refreshDashboard(st) {
         if (!st) return;
-        document.getElementById("kpiLiq").textContent = "$" + Number(st.liquidity || 0).toLocaleString();
-        document.getElementById("kpiFraud").textContent = st.blockedCount + " ($" + Number(st.savedFraud || 0).toLocaleString() + ")";
-        document.getElementById("kpiSealed").textContent = st.sealedCount + " BLOCKS";
+        var grid = document.getElementById("currencyCardsGrid");
+        var entries = Object.entries(st.balances || {});
+        var cardsHtml = entries.length === 0
+          ? '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Net Liquidity" : "صافي السيولة"}</div><div class="kpi-val">0.00</div></div>'
+          : entries.map(function(kv) { return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Net Balance" : "صافي رصيد"} (' + kv + ')</div><div class="kpi-val">' + Number(kv.net).toLocaleString() + ' ' + kv + '</div></div>'; }).join("");
+        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Blocked Fraud / Duplicates" : "عمليات مشبوهة أُوقفت"}</div><div class="kpi-val" style="color:#FBBF24;">' + st.blockedCount + '</div></div>';
+        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Sealed Entries" : "القيود المعتمدة"}</div><div class="kpi-val">' + st.sealedCount + '</div></div>';
+        grid.innerHTML = cardsHtml;
+
+        var pCard = document.getElementById("pendingCeoCard");
+        var pList = document.getElementById("pendingCeoList");
+        if (Array.isArray(st.pendingList) && st.pendingList.length > 0) {
+          pCard.style.display = "block";
+          pList.innerHTML = st.pendingList.map(function(p) {
+            return '<div class="pending-box"><div><strong>' + p.counterparty + '</strong> — ' + Number(p.amount_usd).toLocaleString() + ' ' + p.currency + '</div><div style="display:flex;gap:8px;"><button type="button" class="btn-primary ceo-act-btn" data-id="' + p.id + '" data-ok="1" style="width:auto;margin:0;height:36px;padding:0 14px;">${isEn ? "Approve" : "اعتماد"}</button><button type="button" class="btn-secondary ceo-act-btn" data-id="' + p.id + '" data-ok="0" style="border-color:#ef4444;color:#FCA5A5;">${isEn ? "Reject" : "رفض"}</button></div></div>';
+          }).join("");
+          bindCeoBtns();
+        } else {
+          pCard.style.display = "none";
+        }
+
         var feed = document.getElementById("liveLedgerList");
         if (Array.isArray(st.recent) && st.recent.length > 0) {
           feed.innerHTML = st.recent.map(function(r) {
-            var blk = r.status === "BLOCKED";
-            return '<div class="ledger-row"><div><strong style="color:' + (blk ? '#FCA5A5' : '#6EE7B7') + ';">' + r.tx_type + '</strong> • ' + r.counterparty + '</div><div><strong>$' + Number(r.amount_usd).toLocaleString() + '</strong> <span class="badge ' + (blk ? 'badge-blk' : 'badge-ok') + '">' + r.status + '</span></div></div>';
+            var blk = r.status === "BLOCKED", pend = r.status === "PENDING_CEO";
+            var clr = blk ? "#FCA5A5" : pend ? "#FBBF24" : "#6EE7B7";
+            return '<div class="ledger-row"><div><strong style="color:' + clr + ';">' + (r.tx_type === "INVOICE" ? "${isEn ? "INVOICE" : "إيراد"}" : "${isEn ? "PAYMENT" : "صرف"}") + '</strong> • ' + r.counterparty + '</div><div><strong>' + Number(r.amount_usd).toLocaleString() + ' ' + (r.currency || "USD") + '</strong> <span class="badge ' + ((r.status === "SEALED" || r.status === "CLEARED") ? "badge-ok" : "badge-blk") + '">' + r.status + '</span></div></div>';
           }).join("");
         } else {
-          feed.innerHTML = '<div style="color:#94A3B8;font-size:13px;">${isEn ? "Ledger reset to 0. Enter your first invoice above." : "تم تصفير السجل (0 قيود). أدخل أول فاتورة أو ارفع صورة فاتورة للاختبار."}</div>';
+          feed.innerHTML = '<div style="color:#94A3B8;font-size:13px;">${isEn ? "No transactions recorded yet." : "لا توجد عمليات مسجلة بعد."}</div>';
         }
       }
 
       async function callApi(payload) {
-        var r = await fetch("/workspace/action", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        var r = await fetch("/workspace/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         return await r.json();
       }
 
-      function showRes(id, title, rows, seal, isErr) {
+      function bindCeoBtns() {
+        document.querySelectorAll(".ceo-act-btn").forEach(function(btn) {
+          btn.addEventListener("click", async function() {
+            btn.disabled = true;
+            var res = await callApi({ action: "CEO_DECISION", id: Number(btn.getAttribute("data-id")), approve: btn.getAttribute("data-ok") === "1" });
+            if (res.success) refreshDashboard(res.stats);
+          });
+        });
+      }
+      bindCeoBtns();
+
+      function showRes(id, title, rows, seal, isWarn) {
         var el = document.getElementById(id); el.style.display = "block";
-        var badge = isErr ? '<span class="badge" style="background:#3f1111;color:#FCA5A5;border:1px solid #ef4444;">BLOCKED</span>' : '<span class="badge badge-ok">SAVED IN D1</span>';
-        var h = '<div class="res-head"><strong style="color:' + (isErr ? '#FCA5A5' : '#6EE7B7') + ';">' + title + '</strong>' + badge + '</div>';
+        var h = '<div class="res-head"><strong style="color:' + (isWarn ? '#FBBF24' : '#6EE7B7') + ';">' + title + '</strong><span class="badge ' + (isWarn ? 'badge-blk' : 'badge-ok') + '">' + (isWarn ? 'ALERT' : 'SEALED') + '</span></div>';
         rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;"><span style="color:#94A3B8;">' + r.k + '</span><strong style="text-align:end;">' + r.v + '</strong></div>'; });
-        h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;">SHA-256: ' + seal + '</div>';
+        if (seal) h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;">SHA-256: ' + seal + '</div>';
         el.innerHTML = h;
       }
 
       document.getElementById("btnResetDb").addEventListener("click", async function() {
-        var btn = this; btn.disabled = true;
+        this.disabled = true;
         var res = await callApi({ action: "RESET_LEDGER" });
-        btn.disabled = false;
-        if (res.success) updateUiFromStats(res.stats);
+        this.disabled = false;
+        if (res.success) { refreshDashboard(res.stats); document.getElementById("neuralOut").style.display = "none"; }
       });
 
       document.getElementById("neuralExecBtn").addEventListener("click", async function() {
-        var cmd = document.getElementById("neuralCmdInput").value.trim();
-        if (!cmd) return;
-        var btn = this; btn.disabled = true; btn.textContent = "...";
-        var res = await callApi({ action: "NEURAL_CMD", command: cmd, currency: document.getElementById("globalCurrency").value, taxRate: Number(document.getElementById("globalTaxRate").value) });
-        btn.disabled = false; btn.textContent = "${L.cmdBtn}";
+        var party = document.getElementById("txPartyInp").value.trim() || "عميل مباشر";
+        var amt = Number(toEnDigits(document.getElementById("txAmtInp").value));
+        if (!amt || amt <= 0) { alert("${isEn ? "Please enter a valid amount" : "يرجى إدخال مبلغ صحيح أكبر من الصفر"}"); return; }
+        var btn = this; btn.disabled = true;
+        var res = await callApi({
+          action: "NEURAL_CMD",
+          txType: document.getElementById("txTypeSel").value,
+          explicitParty: party,
+          explicitAmount: amt,
+          currency: document.getElementById("globalCurrency").value,
+          taxRate: Number(document.getElementById("globalTaxRate").value)
+        });
+        btn.disabled = false;
         if (res.success) {
-          updateUiFromStats(res.stats);
-          showRes("neuralOut", res.txType === "INVOICE" ? "${isEn ? "Invoice Recorded in D1" : "تم تسجيل الفاتورة وختمها في D1"}" : "${isEn ? "Disbursement Recorded in D1" : "تم تسجيل أمر الصرف وختمه في D1"}", [
-            { k: "${isEn ? "Counterparty" : "الجهة"}", v: res.counterparty },
-            { k: "${isEn ? "Amount + 15% VAT" : "المبلغ + الضريبة 15%"}", v: Number(res.total).toLocaleString() + " " + (res.currency || "USD") + " (" + (res.taxRate ?? 15) + "%)" },
-            { k: "${isEn ? "AI Insight" : "ملاحظة الذكاء الاصطناعي"}", v: res.aiSummary }
-          ], res.seal, false);
+          refreshDashboard(res.stats);
+          var isWarn = res.status !== "SEALED";
+          showRes("neuralOut", res.status === "BLOCKED" ? "${isEn ? "Blocked: Duplicate Entry" : "تم الحظر: عملية مكررة"}" : res.status === "PENDING_CEO" ? "${isEn ? "Held for CEO Approval" : "معلّق بانتظار اعتماد المدير"}" : "${isEn ? "Recorded & Sealed" : "تم الاعتماد والختم في السجل"}", [
+            { k: "${isEn ? "Entity" : "الجهة"}", v: res.counterparty },
+            { k: "${isEn ? "Total + Tax" : "الإجمالي شامل الضريبة"} (" + res.taxRate + "%)", v: Number(res.total).toLocaleString() + " " + res.currency },
+            { k: "${isEn ? "Status Note" : "ملاحظة الرقابة"}", v: res.aiSummary }
+          ], res.seal, isWarn);
         }
       });
 
       document.getElementById("btnAiCfo").addEventListener("click", async function() {
-        var btn = this; btn.disabled = true; btn.textContent = "...";
-        var res = await callApi({ action: "CFO_BRIEFING", lang: "${lang}", currency: document.getElementById("globalCurrency").value });
-        btn.disabled = false; btn.textContent = "${L.cfoBtn}";
-        if (res.success) {
-          updateUiFromStats(res.stats);
-          showRes("cfoOut", "${isEn ? "Sovereign AI CFO Strategy" : "توصية المستشار المالي الذكي (Llama 3.3)"}", [{ k: "${isEn ? "Analysis" : "التحليل التنفيذي"}", v: res.briefing }], res.seal, false);
-        }
-      });
-
-      document.getElementById("btnScanVision").addEventListener("click", async function() {
-        var note = document.getElementById("visNote").value.trim() || "فاتورة ممسوحة ضوئياً";
-        var fileInput = document.getElementById("visFile");
-        var btn = this; btn.disabled = true; btn.textContent = "...";
-        var imageBytes = [];
-        if (fileInput.files && fileInput.files[0]) {
-          var buf = await fileInput.files[0].arrayBuffer();
-          imageBytes = Array.from(new Uint8Array(buf));
-        }
-        var res = await callApi({ action: "VISION_SCAN", note: note, imageBytes: imageBytes });
-        btn.disabled = false; btn.textContent = "${L.visBtn}";
-        if (res.success) {
-          updateUiFromStats(res.stats);
-          showRes("visionOut", "${isEn ? "AI Vision Document Report" : "تقرير فحص الوثيقة بالرؤية الذكية"}", [
-            { k: "${isEn ? "Extracted Amount" : "المبلغ المستخرج"}", v: "$" + Number(res.extractedAmount || 0).toLocaleString() },
-            { k: "${isEn ? "AI Vision Reading" : "قراءة الذكاء الاصطناعي"}", v: res.analysis }
-          ], res.seal, false);
-        }
+        var btn = this; btn.disabled = true;
+        var res = await callApi({ action: "CFO_BRIEFING", lang: "${lang}" });
+        btn.disabled = false;
+        if (res.success) showRes("cfoOut", "${isEn ? "Sovereign AI CFO Report" : "تقرير المستشار المالي الذكي"}", [{ k: "${isEn ? "Summary" : "التحليل"}", v: res.briefing }], res.seal, false);
       });
 
       document.getElementById("btnRunAmlGuard").addEventListener("click", async function() {
         var vendor = document.getElementById("amlVendor").value.trim();
         var iban = document.getElementById("amlIban").value.trim();
-        var amt = Number(document.getElementById("amlAmt").value || 0);
+        var amt = Number(toEnDigits(document.getElementById("amlAmt").value)) || 0;
         if (!vendor) return;
-        var btn = this; btn.disabled = true; btn.textContent = "...";
-        var res = await callApi({ action: "AML_CHECK", vendor: vendor, iban: iban, amount: amt });
-        btn.disabled = false; btn.textContent = "${L.amlBtn}";
+        var btn = this; btn.disabled = true;
+        var res = await callApi({ action: "AML_CHECK", vendor: vendor, iban: iban, amount: amt, currency: document.getElementById("globalCurrency").value });
+        btn.disabled = false;
         if (res.success) {
-          updateUiFromStats(res.stats);
-          showRes("amlOut", res.blocked ? "${isEn ? "Blocked — Money Protected!" : "تم الحظر وحماية المال!"}" : "${isEn ? "Cleared — Safe to Pay" : "سليم ومصرح بالصرف"}", [
-            { k: "${isEn ? "Vendor" : "المستفيد"}", v: res.vendor },
+          refreshDashboard(res.stats);
+          showRes("amlOut", res.blocked ? "${isEn ? "Blocked — Money Protected!" : "تم الحظر وحماية المال!"}" : "${isEn ? "Vendor IBAN Verified" : "حساب المورد سليم ومعتمد"}", [
+            { k: "${isEn ? "Vendor" : "المورد"}", v: res.vendor },
             { k: "IBAN", v: res.iban || "-" },
             { k: "${isEn ? "Verdict" : "الحكم"}", v: res.reason }
           ], res.seal, res.blocked);
