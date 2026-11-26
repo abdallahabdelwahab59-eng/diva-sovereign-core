@@ -19,6 +19,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .hero-hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding:18px 20px;border-radius:16px;background:linear-gradient(165deg,#111815 0%,#070a09 100%);border:1px solid rgba(52,211,153,0.25);border-top:1.5px solid rgba(110,231,183,0.45);box-shadow:0 12px 28px rgba(0,0,0,0.9)}
     .kpi-val{font-size:21px;font-weight:700;color:#6EE7B7;margin-top:4px;font-family:'Inter',monospace}
     .room-panel{display:none}.room-panel.active{display:block;animation:fadeIn 0.2s ease}
+    .pill-grp{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+    .pill-btn{flex:1 1 auto;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#040605;color:#94A3B8;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s ease;text-align:center}
+    .pill-btn.active{background:linear-gradient(180deg,#0f261e 0%,#050e0b 100%);border-color:rgba(52,211,153,0.65);color:#6EE7B7;box-shadow:0 0 12px rgba(16,185,129,0.2)}
+    .pill-btn.active-exp{background:linear-gradient(180deg,#2b1c08 0%,#120b03 100%);border-color:rgba(251,191,36,0.65);color:#FBBF24;box-shadow:0 0 12px rgba(251,191,36,0.18)}
     .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 10px #34D399;margin-inline-end:6px}
     .ledger-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-radius:10px;background:#040605;border:1px solid rgba(255,255,255,0.08);margin-top:8px;font-size:13px}
     .pending-box{padding:12px 14px;border-radius:12px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.35);margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
@@ -45,10 +49,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       <div class="grid-3">
         <div>
           <label class="lbl">${isEn ? "Operation Type" : "نوع العملية"}</label>
-          <select id="txTypeSel">
-            <option value="INVOICE">${isEn ? "Incoming Invoice (+ Revenue)" : "فاتورة إيراد (+ دخول أموال)"}</option>
-            <option value="DISBURSE">${isEn ? "Outgoing Payment (- Expense)" : "أمر صرف (- خروج أموال)"}</option>
-          </select>
+          <input type="hidden" id="txTypeSel" value="INVOICE" />
+          <div class="pill-grp" id="typePills">
+            <button type="button" class="pill-btn active" data-val="INVOICE">${isEn ? "+ Invoice" : "+ إيراد"}</button>
+            <button type="button" class="pill-btn" data-val="DISBURSE">${isEn ? "- Payment" : "- صرف"}</button>
+          </div>
         </div>
         <div>
           <label class="lbl">${isEn ? "Company / Client Name" : "اسم الشركة أو الجهة"}</label>
@@ -138,6 +143,20 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   </div>
   <script>
     (function() {
+      function bindPillGroup(grpId, inputId, isType) {
+        var btns = document.querySelectorAll("#" + grpId + " .pill-btn");
+        btns.forEach(function(b) {
+          b.addEventListener("click", function() {
+            btns.forEach(function(x) { x.classList.remove("active", "active-exp"); });
+            var v = b.getAttribute("data-val");
+            document.getElementById(inputId).value = v;
+            b.classList.add(isType && v === "DISBURSE" ? "active-exp" : "active");
+          });
+        });
+      }
+      bindPillGroup("typePills", "txTypeSel", true);
+      bindPillGroup("curPills", "globalCurrency", false);
+      bindPillGroup("taxPills", "globalTaxRate", false);
       var tabs = document.querySelectorAll("#roomTabs .nav-btn");
       tabs.forEach(function(btn) {
         btn.addEventListener("click", function() {
