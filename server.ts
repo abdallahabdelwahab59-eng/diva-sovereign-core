@@ -10,6 +10,7 @@ import { renderMainEnterprisePortal } from "./features/mainPortalUI";
 import { handleTrustCenter } from "./features/trustCenterEngine";
 import { renderSovereignProtocolsPage } from "./features/sovereignProtocolsUI";
 import { renderSovereignRooms } from "./features/workspaces/sovereignRoomsUI";
+import { handleRoomsApi } from "./features/workspaces/sovereignRoomsEngine";
 
 // =====================================================================
 // === DIVA Core Sovereign Edge - Master Server (server.ts)           ===
@@ -759,7 +760,10 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
     return await FeedbackEngine.handleFeedbackEndpoint(request, env);
   }          
             // 🔑 حارس التخويل الأمني للمسارات المحمية .5 🔐
-      if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
+      if (pathname === "/api/v1/rooms/action" && request.method === "POST") {
+      return await handleRoomsApi(request, env);
+    }
+    if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
       return await renderSovereignRooms(request, env);
     }
     if (pathname === "/product" || pathname.startsWith("/product/")) {

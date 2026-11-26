@@ -1,8 +1,10 @@
 import { TREASURY_CSS } from "./treasuryStyles";
+import { getRoomsLiveStats } from "./sovereignRoomsEngine";
 
 export async function renderSovereignRooms(request: Request, env: any): Promise<Response> {
   const isEn = new URL(request.url).searchParams.get("lang") === "en";
   const dir = isEn ? "ltr" : "rtl";
+  const st = await getRoomsLiveStats(env?.DB);
   const html = `<!DOCTYPE html>
 <html lang="${isEn ? "en" : "ar"}" dir="${dir}">
 <head>
@@ -26,7 +28,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   <div class="container">
     <div class="hero-hdr">
       <div>
-        <div style="font-size:11px;color:#6EE7B7;font-weight:700;"><span class="pulse"></span>${isEn ? "AUTONOMOUS SOVEREIGN ENTERPRISE OS" : "نظام التشغيل الذاتي للشركات • الحراسة التشفيرية"}</div>
+        <div style="font-size:11px;color:#6EE7B7;font-weight:700;"><span class="pulse"></span>${isEn ? "LIVE AI + D1 SOVEREIGN ENTERPRISE OS" : "نظام التشغيل الذاتي المدعوم بـ AI وقاعدة بيانات D1"}</div>
         <h1 style="margin:4px 0 0;font-size:19px;color:#F8FAFC;">${isEn ? "DIVA Autonomous Agent Rooms" : "غرف الوكلاء المستقلين تحت الحراسة التشفيرية"}</h1>
       </div>
       <div style="display:flex;gap:8px;">
@@ -35,60 +37,45 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       </div>
     </div>
     <div class="card">
-      <h4><span>${isEn ? "Zero-Input Neural Command Bar" : "شريط الأوامر الذكي (تنفيذ بدون نماذج)"}</span><span class="badge badge-ok">SHA-256 + AML GUARD</span></h4>
+      <h4><span>${isEn ? "Live AI Neural Command Bar (Llama 3.3 70B + D1)" : "شريط الأوامر الذكي (محرك Llama 3.3 70B + قاعدة بيانات حية)"}</span><span class="badge badge-ok">LIVE AI + D1</span></h4>
       <div class="cmd-wrap">
-        <input id="neuralCmdInput" class="cmd-input" type="text" placeholder="${isEn ? "Issue tax invoice for 12500 USD to Nile Tech" : "مثال: أصدر فاتورة ضريبية بقيمة 12500 دولار لشركة النيل"}" />
-        <button id="neuralExecBtn" type="button" class="btn-primary cmd-btn">${isEn ? "Execute" : "تنفيذ عبر الوكلاء"}</button>
+        <input id="neuralCmdInput" class="cmd-input" type="text" placeholder="${isEn ? "Pay 15000 USD to Delta Cloud or Issue invoice 22000 USD" : "اكتب أمرك بحرية: أصدر فاتورة 22000 دولار لشركة الدلتا أو اصرف 8000 دولار"}" />
+        <button id="neuralExecBtn" type="button" class="btn-primary cmd-btn">${isEn ? "Execute AI" : "تنفيذ بالذكاء الاصطناعي"}</button>
       </div>
       <div class="chip-row">
-        <button type="button" class="chip" data-cmd="${isEn ? "Issue tax invoice 12500 USD" : "أصدر فاتورة ضريبية 12500 دولار"}">${isEn ? "+ Tax Invoice (12,500$)" : "+ فاتورة ضريبية (12,500$)"}</button>
-        <button type="button" class="chip" data-cmd="${isEn ? "AML & IBAN check 45000 USD" : "فحص امتثال ومطابقة IBAN بقيمة 45000 دولار"}">${isEn ? "+ AML & IBAN Check" : "+ فحص امتثال ومطابقة IBAN"}</button>
+        <button type="button" class="chip" data-cmd="${isEn ? "Issue invoice 22000 USD to Delta Sovereign" : "أصدر فاتورة ضريبية 22000 دولار لشركة الدلتا"}">${isEn ? "+ Real Invoice (+22,000$)" : "+ فاتورة حقيقية (+22,000$)"}</button>
+        <button type="button" class="chip" data-cmd="${isEn ? "Disburse 8500 USD to Cloud Infrastructure" : "اصرف 8500 دولار للبنية السحابية"}">${isEn ? "+ Real Disbursement (-8,500$)" : "+ صرف معتمد (-8,500$)"}</button>
       </div>
       <div id="neuralOut" class="res-box" style="display:none;"></div>
     </div>
     <div class="nav-bar" id="roomTabs">
-      <button type="button" class="nav-btn" data-room="room_exec" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">${isEn ? "1. Executive Decision Room" : "١. غرفة الحسم التنفيذي"}</button>
-      <button type="button" class="nav-btn" data-room="room_ledger">${isEn ? "2. Tax & Ledger Agent" : "٢. الوكيل المحاسبي والضريبي"}</button>
-      <button type="button" class="nav-btn" data-room="room_sentinel">${isEn ? "3. Sentinel AML Guard" : "٣. وكيل حراسة المال"}</button>
+      <button type="button" class="nav-btn" data-room="room_exec" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">${isEn ? "1. Executive Command & AI CFO" : "١. غرفة القيادة والمستشار المالي AI"}</button>
+      <button type="button" class="nav-btn" data-room="room_sentinel">${isEn ? "2. Sentinel AML & IBAN Guard" : "٢. درع حراسة المال والـ IBAN"}</button>
     </div>
 
     <div id="room_exec" class="room-panel active">
       <div class="grid-3" style="margin-bottom:16px;">
-        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Protected Liquidity" : "السيولة المحروسة"}</div><div class="kpi-val">$1,480,000</div></div>
-        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Blocked Fraud" : "محاولات مجمّدة"}</div><div class="kpi-val" style="color:#FBBF24;">3 ($94,200)</div></div>
-        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Sealed Blocks" : "القيود المختومة"}</div><div class="kpi-val">100% VERIFIED</div></div>
+        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Live Protected Liquidity (D1)" : "السيولة المحروسة الحية (D1)"}</div><div id="kpiLiq" class="kpi-val">$${st.liquidity.toLocaleString()}</div></div>
+        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Fraud Prevented (Saved)" : "أموال أُنقذت من الاحتيال"}</div><div id="kpiFraud" class="kpi-val" style="color:#FBBF24;">${st.blockedCount} ($${st.savedFraud.toLocaleString()})</div></div>
+        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${isEn ? "Sealed Ledger Blocks" : "القيود المختومة في السجل"}</div><div id="kpiSealed" class="kpi-val">${st.sealedCount} BLOCKS</div></div>
       </div>
-      <div class="card">
-        <h4><span>${isEn ? "Executive Decision Card" : "بطاقة قرار جاهزة للحسم"}</span><span class="badge badge-ok">AML PASSED</span></h4>
-        <div style="font-size:13px;color:#CBD5E1;margin-bottom:12px;">${isEn ? "Sentinel & Ledger agents prepared $18,400 disbursement with 15% VAT seal." : "أتمّ الوكلاء فحص المورد وتجهيز القيد الضريبي لصرف 18,400 دولار."}</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" id="btnApproveExec" class="btn-primary" style="width:auto;margin-top:0;padding:0 20px;">${isEn ? "Approve & Seal" : "اعتماد وتوقيع تشفيري"}</button>
-          <button type="button" id="btnFreezeExec" class="btn-secondary">${isEn ? "Freeze Order" : "تجميد الصرف"}</button>
-        </div>
-        <div id="execDecisionOut" class="res-box" style="display:none;"></div>
-      </div>
-    </div>
 
-    <div id="room_ledger" class="room-panel">
       <div class="card">
-        <h4><span>${isEn ? "Double-Entry Tax Engine" : "محرك القيد المزدوج والضريبة"}</span><span class="badge badge-ok">AUTO-VAT</span></h4>
-        <div class="grid-2">
-          <div><label class="lbl">${isEn ? "Client" : "الجهة"}</label><input id="ledClient" type="text" value="Al-Riyadh Logistics" /></div>
-          <div><label class="lbl">${isEn ? "Amount (USD)" : "المبلغ (دولار)"}</label><input id="ledAmount" type="number" value="24000" /></div>
-        </div>
-        <button type="button" id="btnRunLedgerAgent" class="btn-primary">${isEn ? "Seal Tax Entry" : "توليد القيد المختوم (SHA-256)"}</button>
-        <div id="ledgerOut" class="res-box" style="display:none;"></div>
+        <h4><span>${isEn ? "Sovereign AI CFO Strategic Briefing (Llama 3.3 70B)" : "المستشار المالي التنفيذي الذكي (يقرأ أرقام D1 الحية)"}</span><span class="badge badge-ok">LIVE CFO AI</span></h4>
+        <div style="font-size:13px;color:#CBD5E1;margin-bottom:12px;">${isEn ? "Generates live financial strategy directly from your D1 database balances." : "يُحلل أرصدة شركتك الفعلية في قاعدة البيانات الآن ويقدّم لك توصية تنفيذية فورية."}</div>
+        <button type="button" id="btnAiCfo" class="btn-primary" style="margin-top:0;">${isEn ? "Generate Live AI CFO Briefing" : "استشارة المستشار المالي الذكي الآن"}</button>
+        <div id="cfoOut" class="res-box" style="display:none;"></div>
       </div>
     </div>
 
     <div id="room_sentinel" class="room-panel">
       <div class="card">
-        <h4><span>${isEn ? "Pre-Disbursement AML & IBAN Guard" : "درع فحص العقوبات والـ IBAN"}</span><span class="badge badge-ok">&lt; 50ms</span></h4>
+        <h4><span>${isEn ? "Pre-Disbursement AML & IBAN Guard (D1 Persisted)" : "درع فحص العقوبات والـ IBAN قبل الصرف"}</span><span class="badge badge-ok">REAL GUARD</span></h4>
         <div class="grid-2">
-          <div><label class="lbl">${isEn ? "Beneficiary" : "المستفيد"}</label><input id="amlVendor" type="text" value="Gulf Horizon Trading" /></div>
+          <div><label class="lbl">${isEn ? "Vendor Name (Try 'Fake Shell Co' to test block)" : "اسم المستفيد (اكتب 'مورد وهمي' لاختبار الحظر)"}</label><input id="amlVendor" type="text" value="Gulf Horizon Trading" /></div>
           <div><label class="lbl">IBAN</label><input id="amlIban" type="text" value="SA0380000000608010167519" dir="ltr" /></div>
         </div>
-        <button type="button" id="btnRunAmlGuard" class="btn-primary">${isEn ? "Run AML & IBAN Check" : "فحص قبل خروج المال"}</button>
+        <button type="button" id="btnRunAmlGuard" class="btn-primary">${isEn ? "Verify & Record in D1" : "فحص وتوثيق في قاعدة البيانات"}</button>
         <div id="amlOut" class="res-box" style="display:none;"></div>
       </div>
     </div>
@@ -105,15 +92,27 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         });
       });
 
-      async function sha256(s) {
-        var h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-        return Array.from(new Uint8Array(h)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("").toUpperCase();
+      function updateKpis(st) {
+        if (!st) return;
+        document.getElementById("kpiLiq").textContent = "$" + Number(st.liquidity || 0).toLocaleString();
+        document.getElementById("kpiFraud").textContent = st.blockedCount + " ($" + Number(st.savedFraud || 0).toLocaleString() + ")";
+        document.getElementById("kpiSealed").textContent = st.sealedCount + " BLOCKS";
       }
 
-      function showRes(id, title, rows, seal) {
+      async function callApi(payload) {
+        var r = await fetch("/api/v1/rooms/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        return await r.json();
+      }
+
+      function showRes(id, title, rows, seal, isErr) {
         var el = document.getElementById(id); el.style.display = "block";
-        var h = '<div class="res-head"><strong style="color:#6EE7B7;">' + title + '</strong><span class="badge badge-ok">SEALED</span></div>';
-        rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span style="color:#94A3B8;">' + r.k + '</span><strong>' + r.v + '</strong></div>'; });
+        var badge = isErr ? '<span class="badge" style="background:#3f1111;color:#FCA5A5;border:1px solid #ef4444;">BLOCKED</span>' : '<span class="badge badge-ok">SEALED IN D1</span>';
+        var h = '<div class="res-head"><strong style="color:' + (isErr ? '#FCA5A5' : '#6EE7B7') + ';">' + title + '</strong>' + badge + '</div>';
+        rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;"><span style="color:#94A3B8;">' + r.k + '</span><strong style="text-align:end;">' + r.v + '</strong></div>'; });
         h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;">SHA-256: ' + seal + '</div>';
         el.innerHTML = h;
       }
@@ -123,28 +122,46 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       });
 
       document.getElementById("neuralExecBtn").addEventListener("click", async function() {
-        var cmd = document.getElementById("neuralCmdInput").value.trim() || "Tax Invoice 12500 USD";
-        var m = cmd.match(/(\d+)/); var amt = m ? Number(m) : 12500;
-        showRes("neuralOut", "${isEn ? "Autonomous Agent Receipt" : "إيصال التنفيذ الذاتي للوكلاء"}", [{ k: "Command", v: cmd }, { k: "Amount + 15% VAT", v: "$" + (amt * 1.15).toLocaleString() }, { k: "AML Guard", v: "PASSED (18ms)" }], await sha256(cmd + Date.now()));
+        var btn = this; btn.disabled = true; btn.textContent = "...";
+        var cmd = document.getElementById("neuralCmdInput").value.trim() || "Issue invoice 22000 USD";
+        var res = await callApi({ action: "NEURAL_CMD", command: cmd });
+        btn.disabled = false; btn.textContent = "${isEn ? "Execute AI" : "تنفيذ بالذكاء الاصطناعي"}";
+        if (res.success) {
+          updateKpis(res.stats);
+          showRes("neuralOut", res.txType === "INVOICE" ? "${isEn ? "AI Invoice Sealed in D1" : "فاتورة ضريبية مختومة في D1"}" : "${isEn ? "AI Disbursement Sealed in D1" : "أمر صرف مختوم في D1"}", [
+            { k: "${isEn ? "Counterparty" : "الجهة"}", v: res.counterparty },
+            { k: "${isEn ? "Total + 15% VAT" : "الإجمالي شامل الضريبة"}", v: "$" + Number(res.total).toLocaleString() },
+            { k: "${isEn ? "AI CFO Note" : "تحليل الذكاء الاصطناعي"}", v: res.aiSummary }
+          ], res.seal, false);
+        }
       });
 
-      document.getElementById("btnApproveExec").addEventListener("click", async function() {
-        showRes("execDecisionOut", "${isEn ? "Approved & Sealed" : "معتمد ومختوم تشفيرياً"}", [{ k: "Status", v: "LOCKED IN LEDGER" }, { k: "Amount", v: "$18,400.00" }], await sha256("APPROVE|" + Date.now()));
-      });
-
-      document.getElementById("btnFreezeExec").addEventListener("click", async function() {
-        showRes("execDecisionOut", "${isEn ? "Frozen by Executive Order" : "مجمّد بأمر تنفيذي"}", [{ k: "Escrow", v: "ZERO FUNDS RELEASED" }], await sha256("FREEZE|" + Date.now()));
-      });
-
-      document.getElementById("btnRunLedgerAgent").addEventListener("click", async function() {
-        var cl = document.getElementById("ledClient").value || "Client"; var amt = Number(document.getElementById("ledAmount").value || 0);
-        showRes("ledgerOut", "${isEn ? "Tax Block Sealed" : "تم ختم القيد الضريبي"}", [{ k: "Client", v: cl }, { k: "Total + VAT", v: "$" + (amt * 1.15).toLocaleString() }], await sha256(cl + amt + Date.now()));
+      document.getElementById("btnAiCfo").addEventListener("click", async function() {
+        var btn = this; btn.disabled = true; btn.textContent = "...";
+        var res = await callApi({ action: "CFO_BRIEFING" });
+        btn.disabled = false; btn.textContent = "${isEn ? "Generate Live AI CFO Briefing" : "استشارة المستشار المالي الذكي الآن"}";
+        if (res.success) {
+          updateKpis(res.stats);
+          showRes("cfoOut", "${isEn ? "Llama 3.3 70B Live CFO Strategy" : "توصية المستشار المالي الذكي (Llama 3.3 70B)"}", [
+            { k: "${isEn ? "Executive Advice" : "التوصية التنفيذية"}", v: res.briefing }
+          ], res.seal, false);
+        }
       });
 
       document.getElementById("btnRunAmlGuard").addEventListener("click", async function() {
-        var vn = document.getElementById("amlVendor").value || "Vendor"; var ib = document.getElementById("amlIban").value.trim().toUpperCase();
-        var ok = /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(ib);
-        showRes("amlOut", ok ? "${isEn ? "Clearance Granted" : "تصريح سلامة مالية"}" : "${isEn ? "IBAN Blocked" : "IBAN غير صالح"}", [{ k: "Vendor", v: vn }, { k: "IBAN", v: ib }], await sha256(vn + ib + Date.now()));
+        var btn = this; btn.disabled = true; btn.textContent = "...";
+        var vendor = document.getElementById("amlVendor").value.trim() || "Vendor";
+        var iban = document.getElementById("amlIban").value.trim();
+        var res = await callApi({ action: "AML_CHECK", vendor: vendor, iban: iban, amount: 45000 });
+        btn.disabled = false; btn.textContent = "${isEn ? "Verify & Record in D1" : "فحص وتوثيق في قاعدة البيانات"}";
+        if (res.success) {
+          updateKpis(res.stats);
+          showRes("amlOut", res.blocked ? "${isEn ? "Fraud / Invalid IBAN Blocked!" : "تم إيقاف العملية وحماية المال!"}" : "${isEn ? "IBAN & Sanctions Cleared" : "تم التصريح: الآيبان سليم و0 عقوبات"}", [
+            { k: "${isEn ? "Vendor" : "المستفيد"}", v: res.vendor },
+            { k: "IBAN", v: res.iban },
+            { k: "${isEn ? "Guard Verdict" : "حكم الدرع"}", v: res.reason }
+          ], res.seal, res.blocked);
+        }
       });
     })();
   </script>
