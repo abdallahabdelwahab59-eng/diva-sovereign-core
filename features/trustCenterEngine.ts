@@ -1486,7 +1486,7 @@ document.addEventListener("DOMContentLoaded", () => {
   } catch (e) {}
 })();
 </script><script id="diva-footer-injector">
-document.addEventListener("DOMContentLoaded", function() {
+(function() {
   var cards = document.querySelectorAll(".cc");
   if (cards.length > 0 && !document.getElementById("diva-trust-footer-note")) {
     var lastCard = cards.item(cards.length - 1);
@@ -1499,7 +1499,7 @@ document.addEventListener("DOMContentLoaded", function() {
       : "هذا السجل يعرض الضوابط الأمنية والتشغيلية الـ ١٤ المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> ومختومة ببصمة <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (تقييم تقني مؤتمت وليس تدقيقاً خارجياً مستقلاً).";
     lastCard.insertAdjacentElement("afterend", box);
   }
-});
+})();
 </script></body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
