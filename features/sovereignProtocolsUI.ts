@@ -334,28 +334,36 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
   body .card .cat-pill {
     display: inline-flex !important;
     align-items: center !important;
-    padding: 5px 14px !important;
+    padding: 6px 15px !important;
     border-radius: 999px !important;
-    background: linear-gradient(180deg, #16181a 0%, #050607 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    border-top-color: rgba(255, 255, 255, 0.45) !important;
-    color: #F8FAFC !important;
-    font-weight: 700 !important;
-    text-shadow: 0 0 8px rgba(255, 255, 255, 0.22) !important;
+    background: linear-gradient(180deg, #1f2226 0%, #050607 68%, #000000 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.34) !important;
+    border-top: 2px solid rgba(255, 255, 255, 0.72) !important;
+    border-bottom: 2px solid #000000 !important;
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+    transform: translateY(-1px) !important;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.35) !important;
     box-shadow:
-      inset 0 1.5px 1px rgba(255, 255, 255, 0.25),
-      0 0 14px rgba(255, 255, 255, 0.14),
-      0 5px 12px rgba(0, 0, 0, 0.9) !important;
+      inset 0 2px 2px rgba(255, 255, 255, 0.38),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.95),
+      0 4px 0 #000000,
+      0 0 18px rgba(255, 255, 255, 0.24),
+      0 8px 16px rgba(0, 0, 0, 0.95) !important;
   }
   body .card .std-badge-3d-declared {
-    background: linear-gradient(180deg, #1b1e22 0%, #07080a 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    border-top-color: rgba(255, 255, 255, 0.42) !important;
-    color: #F8FAFC !important;
+    background: linear-gradient(180deg, #22262b 0%, #060708 70%, #000000 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.34) !important;
+    border-top: 2px solid rgba(255, 255, 255, 0.68) !important;
+    border-bottom: 2px solid #000000 !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px) !important;
     box-shadow:
-      inset 0 1.5px 1px rgba(255, 255, 255, 0.25),
-      0 0 12px rgba(255, 255, 255, 0.12),
-      0 5px 12px rgba(0, 0, 0, 0.9) !important;
+      inset 0 2px 2px rgba(255, 255, 255, 0.35),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.95),
+      0 4px 0 #000000,
+      0 0 16px rgba(255, 255, 255, 0.2),
+      0 8px 16px rgba(0, 0, 0, 0.95) !important;
   }
 </style>
 </head>
