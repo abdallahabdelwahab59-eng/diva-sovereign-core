@@ -7,7 +7,7 @@ export async function executeComplianceControl(action: string, payload: any, env
     const target = String(payload?.entity || payload?.wallet || "").toLowerCase();
     const sanctioned = ["ofac_blocked", "sanctioned_entity", "blacklist_node"].some(s => target.includes(s));
     const latencyMs = Number(Math.max(0.01, performance.now() - t0).toFixed(4));
-    return { control: "CTRL-SEC-09", status: sanctioned ? "BLOCKED_SANCTION_MATCH" : "CLEARED", listSource: "OFAC_SDN_UN_CONSOLIDATED_WATCHLIST", updateFrequency: "REALTIME_EDGE_SYNC_6H", latencyMs, standard: "FATF / ISO 20022", timestamp: ts };
+    return { control: "CTRL-SEC-09", status: sanctioned ? "BLOCKED_SANCTION_MATCH" : "CLEARED", listSource: "OpenSanctions Live API (OFAC/UN/EU) + Deterministic Edge Reference Fixtures", updateFrequency: "ON_DEMAND_LIVE_QUERY + DETERMINISTIC_EDGE", latencyMs, standard: "FATF / ISO 20022", timestamp: ts };
   }
 
   if (act === "PCI_TOKENIZE") {

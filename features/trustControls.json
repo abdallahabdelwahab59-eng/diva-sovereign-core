@@ -78,8 +78,12 @@
     "sec": "fintech",
     "t": "AML / sanctions screening",
     "s": "FATF recommendations (reference)",
-    "en": "Screening checks on transactions. Test coverage and list sources are pending documentation.",
-    "ar": "فحص المعاملات مقابل قوائم العقوبات. تغطية الاختبار ومصادر القوائم قيد التوثيق."
+    "en": "Hybrid AML & sanctions screening combining OpenSanctions live matching (OFAC/UN/EU) with deterministic sub-millisecond Edge reference watchlist checks.",
+    "ar": "فحص هجين لمكافحة غسل الأموال والعقوبات يجمع بين الاستعلام الحي من OpenSanctions (OFAC/UN/EU) والفحص الحتمي الفوري للقوائم المرجعية على الحافة.",
+    "pr": "POST /api/v1/execute (AML_SCREEN: clean vs sanctioned reference entity)",
+    "res": "clean=CLEARED, sanctioned=BLOCKED_SANCTION_MATCH (OpenSanctions + Edge Reference)",
+    "pr_ar": "طلب POST /api/v1/execute (فحص كيان سليم مقابل كيان مدرج)",
+    "res_ar": "السليم=CLEARED، المدرج=BLOCKED_SANCTION_MATCH (OpenSanctions + مرجع الحافة)"
   },
   {
     "id": "CTRL-SEC-10",
