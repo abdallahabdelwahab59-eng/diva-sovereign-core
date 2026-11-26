@@ -285,9 +285,17 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
     border-top-color: rgba(110, 231, 183, 0.5) !important;
   }
   .cat-pill {
-    background: #050706 !important;
-    border: 1px solid rgba(255,255,255,0.1) !important;
-    color: #CBD5E1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, #1d2623 0%, #080b0a 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.28) !important;
+    border-top-color: rgba(167, 243, 208, 0.45) !important;
+    border-bottom-color: #000 !important;
+    color: #E2E8F0 !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -2px 4px rgba(0,0,0,0.85), 0 4px 10px rgba(0,0,0,0.8) !important;
   }
   .std-live-badge {
     display: inline-flex !important;
@@ -314,11 +322,12 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
     box-shadow: inset 0 1.5px 1px rgba(253,230,138,0.42), inset 0 -2px 4px rgba(0,0,0,0.78), 0 4px 12px rgba(69,26,3,0.8) !important;
   }
   .std-badge-3d-declared {
-    background: linear-gradient(180deg, #1e293b 0%, #090d14 100%) !important;
-    border: 1px solid #475569 !important;
-    border-top-color: #94a3b8 !important;
-    color: #e2e8f0 !important;
-    box-shadow: inset 0 1.5px 1px rgba(226,232,240,0.35), inset 0 -2px 4px rgba(0,0,0,0.8), 0 4px 12px rgba(9,13,20,0.85) !important;
+    background: linear-gradient(180deg, #273549 0%, #0b1018 100%) !important;
+    border: 1px solid #64748b !important;
+    border-top-color: #cbd5e1 !important;
+    border-bottom-color: #020617 !important;
+    color: #f1f5f9 !important;
+    box-shadow: inset 0 1.5px 1px rgba(241,245,249,0.42), inset 0 -2px 4px rgba(0,0,0,0.85), 0 5px 12px rgba(2,6,23,0.88) !important;
   }
 </style>
 </head>
