@@ -375,6 +375,8 @@ function meetsBehavioralCeiling(controlId: string, probe: any, ev: any): boolean
     }
     case "CTRL-ECON-01":
       return (hay.includes("tri-seal") || hay.includes("inv-2026")) && (hay.includes("idempotent") || hay.includes("replay")) && hay.includes("2fa");
+    case "CTRL-SEC-09":
+      return hay.includes("blocked_sanction_match") && hay.includes("cleared") && hay.includes("listsource") && hay.includes("updatefrequency");
     case "CTRL-SEC-10":
       return hay.includes("signature_verified=true") || (hay.includes("signed") && hay.includes("verified"));
     default:
