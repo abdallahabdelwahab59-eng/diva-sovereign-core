@@ -4,6 +4,7 @@ import { getRoomsLiveStats } from "./sovereignRoomsEngine";
 export async function renderSovereignRooms(request: Request, env: any): Promise<Response> {
     const lang = new URL(request.url).searchParams.get("lang") || "ar";
   const dir = lang === "ar" ? "rtl" : "ltr";
+  const isEn = lang !== "ar";
   const T: Record<string, any> = {
     ar: {
       sub: "نظام التشغيل الذاتي الحي • يبدأ من الصفر الفعلي في D1",
@@ -113,7 +114,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   const L = T[lang] || T.ar;
   const st = await getRoomsLiveStats(env?.DB);
   const html = `<!DOCTYPE html>
-<html lang="${isEn ? "en" : "ar"}" dir="${dir}">
+<html lang="${lang}" dir="${dir}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
