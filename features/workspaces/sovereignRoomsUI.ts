@@ -68,7 +68,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         </div>
         <div>
           <label class="lbl">${L.party}</label>
-          <input id="txPartyInp" type="text" placeholder="${isEn ? "e.g., Al Hamd Co" : "مثال: شركة الحمد"}" />
+          <input id="txPartyInp" type="text" placeholder="" />
         </div>
         <div>
           <label class="lbl">${L.amt}</label>
