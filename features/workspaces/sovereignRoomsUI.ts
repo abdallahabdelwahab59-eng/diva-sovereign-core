@@ -302,7 +302,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           '<div style="padding:12px;background:#f8fafc;border:1px dashed #64748b;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;color:#334155;"><strong>SHA-256 SEAL:</strong><br/>' + invData.seal + '</div>' +
           '<div class="no-print" style="margin-top:20px;display:flex;gap:10px;justify-content:center;">' +
             '<button type="button" onclick="window.print()" style="flex:1;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">🖨️ ${isEn ? "Print / Save PDF" : "طباعة أو حفظ PDF"}</button>' +
-            '<button type="button" onclick="document.getElementById(\'divaPrintModal\').remove()" style="padding:12px 18px;background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">✕</button>' +
+            '<button type="button" onclick="this.parentElement.parentElement.parentElement.remove()" style="padding:12px 18px;background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">✕</button>' +
           '</div>' +
         '</div>';
         document.body.appendChild(m);
