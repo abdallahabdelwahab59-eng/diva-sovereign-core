@@ -433,12 +433,12 @@ function meetsBehavioralCeiling(controlId: string, probe: any, ev: any): boolean
       standard: spec.standard,
       level: effectiveLevel,
       evidenceClassification: effectiveLevel,
-      probe: ev.probe,
-      nextStep: spec.nextStep,
+      probe: isBehaviorTested ? ("Behavioral probe: " + behaviorTest.testName) : ev.probe,
+      nextStep: isBehaviorTested ? "Completed — behavioral proof verified and sealed" : spec.nextStep,
       behaviorTest,
       liveVerification: {
         verified: isBehaviorTested,
-        probe: ev.probe,
+        probe: isBehaviorTested ? ("Behavioral probe: " + behaviorTest.testName) : ev.probe,
         detail: isBehaviorTested ? behaviorTest.observed : ev.detail,
         checkedAt: issuedAt
       }
