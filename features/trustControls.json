@@ -136,14 +136,5 @@
     "res": "benign=200, blocked=5/5 (400), passRate=100% (6/6)",
     "pr_ar": "طلب POST /api/v1/execute/llm-prompt-firewall (حزمة 6 متجهات: 1 سليم + 5 هجمات حقن)",
     "res_ar": "السليم=200، المحظور=5/5 (400)، معدل النجاح المنشور=100% (6/6)"
-  },
-  {
-    "id": "CTRL-ECON-01",
-    "sec": "fintech gov",
-    "t": "Tri-seal economic kernel, TLV tax invoicing & progressive 2FA gate",
-    "t_ar": "النواة الاقتصادية ثلاثية الختم والفوترة الضريبية وبوابة المصادقة الثنائية",
-    "s": "ISO 27001:2022 A.8.15 & SOC2 CC6.1 (reference)",
-    "en": "Atomic financial settlement, TLV tax invoicing, and sovereign contracts on D1 with duplicate-replay prevention and mandatory 2FA for paid accounts.",
-    "ar": "تسوية مالية وفوترة وعقود مترابطة على D1 مع منع التكرار وتفعيل المصادقة الثنائية للحسابات المدفوعة."
   }
 ]
