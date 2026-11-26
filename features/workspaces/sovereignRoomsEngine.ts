@@ -152,7 +152,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         const aiRes: any = await env.AI.run(model, {
           temperature: 0.05,
           messages: [
-            { role: "system", content: "You are a Sovereign AI CFO. " + (userQuestion ? "Answer the CEO's specific question directly, concisely, and accurately using ONLY the exact pre-calculated per-currency totals and ledger data provided. " : "Write a 3-point executive report using ONLY the exact pre-calculated per-currency totals. ") + "NEVER mix currencies or alter numbers. Keep quoted company names exact. " + langInstruction },
+            { role: "system", content: "You are an elite Sovereign AI CFO advising a CEO. Do NOT just list raw database fields or print English words like SEALED/PendingCEO. Instead, calculate profit margins, identify client concentration risks, and give sharp, high-value executive financial advice in clean, natural prose with bullet points based ONLY on the exact numbers provided. Keep quoted company names exact. " + langInstruction },
             { role: "user", content: (userQuestion ? `CEO QUESTION: "${userQuestion}" | ` : "") + `PER-CURRENCY TOTALS: ${balLines} | Verified=${stats.sealedCount} | PendingCEO=${stats.pendingList.length} | Blocked=${stats.blockedCount} | Tx: ${txSummary}` }
           ]
         }).catch(() => null);

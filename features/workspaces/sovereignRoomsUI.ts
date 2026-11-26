@@ -29,9 +29,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .pill-btn{flex:1 1 auto;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#040605;color:#94A3B8;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s ease;text-align:center}
     .pill-btn.active{background:linear-gradient(180deg,#0f261e 0%,#050e0b 100%);border-color:rgba(52,211,153,0.65);color:#6EE7B7;box-shadow:0 0 12px rgba(16,185,129,0.2)}
     .pill-btn.active-exp{background:linear-gradient(180deg,#2b1c08 0%,#120b03 100%);border-color:rgba(251,191,36,0.65);color:#FBBF24;box-shadow:0 0 12px rgba(251,191,36,0.18)}
-    .chat-msg-user{align-self:flex-start;background:linear-gradient(180deg,#123529 0%,#081c15 100%);border:1px solid rgba(52,211,153,0.45);color:#ECFDF5;padding:10px 14px;border-radius:14px 14px 4px 14px;margin-bottom:10px;max-width:88%;font-size:13.5px;box-shadow:0 4px 12px rgba(0,0,0,0.6)}
-    .chat-msg-ai{align-self:stretch;background:rgba(15,23,20,0.85);border:1px solid rgba(255,255,255,0.09);border-top:1px solid rgba(110,231,183,0.28);color:#F8FAFC;padding:14px;border-radius:14px;margin-bottom:14px;font-size:14px;line-height:1.85}
-    .chat-seal{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.25);font-family:monospace;font-size:10.5px;color:#6EE7B7;word-break:break-all}
+    .cfo-hdr-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(52,211,153,0.18)}
+    .cfo-agent-id{display:flex;align-items:center;gap:10px}
+    .cfo-avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#10b981 0%,#064e3b 100%);border:1px solid rgba(167,243,208,0.6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#ecfdf5;box-shadow:0 4px 12px rgba(16,185,129,0.25)}
+    .chat-msg-user{align-self:flex-start;background:linear-gradient(180deg,#133a2d 0%,#091f17 100%);border:1px solid rgba(52,211,153,0.45);color:#ECFDF5;padding:11px 15px;border-radius:16px 16px 4px 16px;margin-bottom:12px;max-width:85%;font-size:14px;line-height:1.6;box-shadow:0 6px 16px rgba(0,0,0,0.65)}
+    .chat-msg-ai{align-self:stretch;background:linear-gradient(180deg,rgba(17,25,22,0.95) 0%,rgba(9,14,12,0.98) 100%);border:1px solid rgba(52,211,153,0.22);border-top:1px solid rgba(110,231,183,0.35);color:#F1F5F9;padding:15px;border-radius:16px;margin-bottom:14px;font-size:14px;line-height:1.85;box-shadow:0 8px 22px rgba(0,0,0,0.7)}
+    .ai-msg-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:11.5px;color:#6EE7B7}
+    .copy-msg-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#CBD5E1;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer}
     .cfo-3d-cockpit{background:radial-gradient(circle at 50% 0%,rgba(16,185,129,0.14) 0%,rgba(6,10,8,0.98) 70%);border:1px solid rgba(52,211,153,0.35);border-top:2px solid rgba(167,243,208,0.65);border-bottom:4px solid #000;border-radius:20px;padding:18px;box-shadow:inset 0 2px 14px rgba(16,185,129,0.12),0 18px 40px rgba(0,0,0,0.95);margin-bottom:16px}
     .cfo-3d-screen{min-height:280px;max-height:460px;overflow-y:auto;background:linear-gradient(180deg,#030504 0%,#070c0a 100%);border:1px solid rgba(52,211,153,0.22);border-top:2px solid #000;border-radius:15px;padding:18px;box-shadow:inset 0 6px 18px rgba(0,0,0,0.95),0 1px 0 rgba(110,231,183,0.18);display:flex;flex-direction:column;justify-content:flex-start;gap:4px;font-size:14px;line-height:1.85;color:#E2E8F0}
     .cfo-bottom-dock{margin-top:12px;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#0d1411 0%,#050807 100%);border:1px solid rgba(52,211,153,0.4);border-top:1.5px solid rgba(110,231,183,0.55);border-radius:14px;padding:6px 8px;box-shadow:0 8px 20px rgba(0,0,0,0.9)}
@@ -130,9 +134,15 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       </div>
 
       <div class="cfo-3d-cockpit">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong style="font-size:15px;color:#F8FAFC;">${L.cfoTitle}</strong>
-          <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="btnClearChat" class="btn-secondary" style="padding:4px 10px;font-size:11px;">${isEn ? "Clear Chat" : "مسح المحادثة"}</button><span class="badge badge-ok">CLAUDE-STYLE • D1</span></div>
+        <div class="cfo-hdr-bar">
+          <div class="cfo-agent-id">
+            <div class="cfo-avatar">AI</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:#F8FAFC;">${L.cfoTitle}</div>
+              <div style="font-size:11px;color:#34D399;">● ${isEn ? "Connected to Live D1 Ledger" : "متصل بسجل الخزينة الحي"}</div>
+            </div>
+          </div>
+          <button type="button" id="btnClearChat" class="btn-secondary" style="padding:6px 12px;font-size:11.5px;white-space:nowrap;">${isEn ? "New Chat" : "محادثة جديدة"}</button>
         </div>
 
         <div class="cfo-3d-screen" id="cfoScreen">
@@ -367,7 +377,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         btn.disabled = false; btn.textContent = "➤";
         var loadEl = document.getElementById(loadingId);
         if (res.success && loadEl) {
-          loadEl.innerHTML = '<div>' + res.briefing + '</div><div class="chat-seal">SHA-256 SEAL: ' + res.seal + '</div>';
+          var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span><button type="button" class="copy-msg-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.innerText);this.textContent=\'✓\';">${isEn ? "Copy" : "نسخ"}</button></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + res.seal.slice(0, 24) + '...</div>';
           scr.scrollTop = scr.scrollHeight;
         }
       });
