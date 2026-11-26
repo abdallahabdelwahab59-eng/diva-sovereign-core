@@ -2,7 +2,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { execSync } from 'child_process';
 
-const envTarget = process.argv[2] || 'sandbox';
+const envTarget = process.argv.length > 2 ? process.argv.slice(2) : "sandbox";
 const sha256File = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 
 console.log(`[1/4] Computing SHA-256 of source files...`);
@@ -14,7 +14,7 @@ const sourceHashes = {
 };
 
 console.log(`[2/4] Building deterministic bundle via Wrangler dry-run...`);
-execSync(`npx wrangler deploy server.ts --config wrangler.toml --env ${envTarget} --dry-run --outdir /tmp/diva_prov_out`, { stdio: 'pipe' });
+execSync(`npx wrangler deploy server.ts --config wrangler.toml --env="${envTarget === "production" ? "" : envTarget}" --dry-run --outdir /tmp/diva_prov_out`, { stdio: 'pipe' });
 const bundleSha256 = sha256File("/tmp/diva_prov_out/server.js");
 
 const manifest = {
@@ -33,7 +33,7 @@ fs.writeFileSync("features/buildManifest.json", JSON.stringify(manifest, null, 2
 console.log(`[3/4] Automated buildManifest.json generated. Bundle SHA-256: ${bundleSha256}`);
 
 console.log(`[4/4] Deploying to Cloudflare (${envTarget}) & capturing Version ID...`);
-const deployOut = execSync(`npx wrangler deploy server.ts --config wrangler.toml --env ${envTarget}`, { encoding: 'utf8' });
+const deployOut = execSync(`npx wrangler deploy server.ts --config wrangler.toml --env="${envTarget === "production" ? "" : envTarget}"`, { encoding: 'utf8' });
 const verMatch = deployOut.match(/Current Version ID:\s*([a-f0-9-]+)/i);
 const deployedVersionId = verMatch ? verMatch[1] : "UNKNOWN";
 
