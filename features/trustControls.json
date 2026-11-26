@@ -107,7 +107,11 @@
     "t": "Payment tokenization via PCI-compliant provider",
     "s": "PCI DSS v4.0 (provider compliance, not DIVA self-certification)",
     "en": "Card handling is delegated to a PCI-compliant provider. DIVA is not self-certified.",
-    "ar": "معالجة البطاقات مُسندة لمزوّد متوافق مع PCI. DIVA غير معتمدة ذاتيًا."
+    "ar": "معالجة البطاقات مُسندة لمزوّد متوافق مع PCI. DIVA غير معتمدة ذاتيًا.",
+    "pr": "POST /api/v1/execute/pci-vault-tokenizer (PCI_TOKENIZE test vector + D1 raw PAN scan)",
+    "res": "token=tok_pci_*, rawPanStored=false, D1 raw PAN scan=0 matches",
+    "pr_ar": "طلب POST /api/v1/execute/pci-vault-tokenizer + فحص خلو قاعدة البيانات من الأرقام الخام",
+    "res_ar": "توليد رمز tok_pci_*، عدم تخزين الرقم الخام (rawPanStored=false)، ومطابقة D1 = 0"
   },
   {
     "id": "CTRL-SEC-13",
