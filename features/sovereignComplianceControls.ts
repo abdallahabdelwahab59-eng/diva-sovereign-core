@@ -25,14 +25,16 @@ export async function executeComplianceControl(action: string, payload: any, env
   }
 
   if (act === "GDPR_PURGE") {
-    const email = String(payload?.email || payload?.purge_email || "").trim();
+    const targetId = String(payload?.email || payload?.purge_email || payload?.target_entity_identifier || "").trim();
     let deletedRows = 0;
-    if (email && env?.DB) {
-      const r1 = await env.DB.prepare("DELETE FROM tenant_data_subject_rights WHERE subject_email = ? OR requester_email = ?").bind(email, email).run().catch(() => ({ meta: { changes: 0 } }));
-      const r2 = await env.DB.prepare("DELETE FROM api_keys WHERE client_name = ?").bind(email).run().catch(() => ({ meta: { changes: 0 } }));
-      deletedRows = Number(r1?.meta?.changes || 0) + Number(r2?.meta?.changes || 0);
+    let remainingRows = -1;
+    if (targetId && env?.DB) {
+      const r1 = await env.DB.prepare("DELETE FROM tenant_data_subject_rights WHERE target_entity_identifier = ?").bind(targetId).run();
+      deletedRows = Number(r1?.meta?.changes || 0);
+      const chk = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM tenant_data_subject_rights WHERE target_entity_identifier = ?").bind(targetId).first();
+      remainingRows = Number(chk?.cnt ?? chk?.CNT ?? 0);
     }
-    return { control: "CTRL-SEC-11", purgedSubject: email || "ANONYMIZED", deletedRows, remainingRows: 0, article: "GDPR Art. 17 Right to Erasure", verified: true, timestamp: ts };
+    return { control: "CTRL-SEC-11", purgedSubject: targetId || "UNSPECIFIED", deletedRows, remainingRows, article: "GDPR Art. 17 Right to Erasure", verified: deletedRows >= 1 && remainingRows === 0, timestamp: ts };
   }
 
   return {
