@@ -366,6 +366,16 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
       0 8px 16px rgba(0, 0, 0, 0.95) !important;
   }
 </style>
+<style id="diva-edge-glass-emerald-charter">
+  body .card .std-badge-3d-verified, body .f-btn.active {
+    background: linear-gradient(180deg, #0b1914 0%, #050c09 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.34) !important;
+    border-top-color: rgba(110, 231, 183, 0.55) !important;
+    color: #6EE7B7 !important;
+    box-shadow: inset 0 1px 1px rgba(167, 243, 208, 0.16), 0 4px 12px rgba(0, 0, 0, 0.78) !important;
+  }
+  body .card .code { color: #6EE7B7 !important; }
+</style>
 </head>
 <body>
   <main class="wrap">

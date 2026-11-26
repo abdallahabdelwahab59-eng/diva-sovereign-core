@@ -1051,6 +1051,15 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     z-index: 0;
   }
 </style>
+<style id="diva-edge-glass-emerald-theme">
+  .badge-verified, .pill-active, .status-banner, .btn-primary, [class*="verified"] {
+    background: linear-gradient(180deg, #0b1914 0%, #050c09 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.34) !important;
+    border-top-color: rgba(110, 231, 183, 0.55) !important;
+    color: #6EE7B7 !important;
+    box-shadow: inset 0 1px 1px rgba(167, 243, 208, 0.16), 0 4px 12px rgba(0, 0, 0, 0.78) !important;
+  }
+</style>
 </head><body>
 <div class="tc-shell" style="padding-bottom:116px;">
   <!-- شريط التحكم العلوي الموحد -->
@@ -1113,7 +1122,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
       <button id="cpBtn" onclick="cpAll()" class="tc-btn tc-btn-primary"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>${isAr ? "نسخ شهادة V5 الموقعة (Ed25519)" : "Copy Full V5 Ed25519 Attestation"}</button>
       <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/attestation-v5.json')"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>${isAr ? "ملف JSON الخام (V5)" : "Raw JSON V5"}</button>
       <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/trust-center/public-key.json')"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>${isAr ? "المفتاح العام (Key)" : "Public Key"}</button>
-      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/sovereign-charter?lang=' + (document.documentElement.lang || 'ar'))"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>${isAr ? "معايير الأمان والحوكمة (STD-01..09)" : "Governance Standards (STD-01..09)"}</button>
+      <button type="button" class="tc-btn tc-btn-secondary" style="background:#090C10;color:#FAFAFA;border:1px solid rgba(255,255,255,0.08);" onclick="window.location.assign('/sovereign-charter?lang=' + (document.documentElement.lang || 'ar'))"><span class="diva-icon-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>${isAr ? "معايير الأمان والحوكمة (STD-01..14)" : "Governance Standards (STD-01..14)"}</button>
     </div>
   </div>
 
