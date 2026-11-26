@@ -72,25 +72,27 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       <div class="grid-2" style="margin-top:6px;">
         <div>
           <label class="lbl">${isEn ? "Currency" : "العملة"}</label>
-          <select id="globalCurrency">
-            <option value="EGP">EGP (ج.م) • Egypt</option>
-            <option value="SAR">SAR (ر.س) • Saudi Arabia</option>
-            <option value="AED">AED (د.إ) • UAE</option>
-            <option value="USD" selected>USD ($) • Global</option>
-            <option value="EUR">EUR (€) • Europe</option>
-            <option value="GBP">GBP (£) • UK</option>
-            <option value="JPY">JPY (¥) • Japan</option>
-          </select>
+          <input type="hidden" id="globalCurrency" value="USD" />
+          <div class="pill-grp" id="curPills">
+            <button type="button" class="pill-btn" data-val="EGP">EGP</button>
+            <button type="button" class="pill-btn" data-val="SAR">SAR</button>
+            <button type="button" class="pill-btn" data-val="AED">AED</button>
+            <button type="button" class="pill-btn active" data-val="USD">USD</button>
+            <button type="button" class="pill-btn" data-val="EUR">EUR</button>
+            <button type="button" class="pill-btn" data-val="GBP">GBP</button>
+            <button type="button" class="pill-btn" data-val="JPY">JPY</button>
+          </div>
         </div>
         <div>
           <label class="lbl">${isEn ? "Tax / VAT Rate" : "نسبة الضريبة"}</label>
-          <select id="globalTaxRate">
-            <option value="14">14% (VAT)</option>
-            <option value="15" selected>15% (VAT)</option>
-            <option value="0">0% (Exempt)</option>
-            <option value="5">5% (VAT)</option>
-            <option value="20">20% (VAT)</option>
-          </select>
+          <input type="hidden" id="globalTaxRate" value="15" />
+          <div class="pill-grp" id="taxPills">
+            <button type="button" class="pill-btn" data-val="0">0%</button>
+            <button type="button" class="pill-btn" data-val="5">5%</button>
+            <button type="button" class="pill-btn" data-val="14">14%</button>
+            <button type="button" class="pill-btn active" data-val="15">15%</button>
+            <button type="button" class="pill-btn" data-val="20">20%</button>
+          </div>
         </div>
       </div>
       <button id="neuralExecBtn" type="button" class="btn-primary">${isEn ? "Record & Seal Transaction" : "اعتماد وتسجيل العملية في الخزينة"}</button>
