@@ -55,11 +55,13 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     }
 
     if (action === "NEURAL_CMD") {
-      const cmd = String(body.command || "").trim();
+      const rawCmd = String(body.command || "").trim();
+      const cmd = rawCmd.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/,/g, "");
       let txType = /صرف|تحويل|دفع|مشتريات|pay|disburse|vendor|expense/i.test(cmd) ? "DISBURSE" : "INVOICE";
       const m = cmd.match(/(\d+(?:\.\d+)?)/);
-      let amount = m ? Number(m[1]) : 0;
-      let counterparty = "عميل مباشر";
+      let amount = m ? Number(m) : 0;
+      const cleanName = cmd.replace(/(\d+(?:\.\d+)?)/g, "").replace(/أصدر|فاتورة|ضريبية|بقيمة|دولار|ريال|اصرف|تحويل|إلى|لـ|لشركة|شركة/g, "").trim();
+      let counterparty = cleanName.length >= 2 ? (rawCmd.includes("شركة") ? "شركة " + cleanName : cleanName) : "عميل مباشر";
       let aiSummary = "تم تسجيل العملية وختمها تشفيرياً في سجل D1.";
 
       if (env?.AI && cmd) {
