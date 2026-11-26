@@ -764,7 +764,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
       return await handleRoomsApi(request, env);
     }
     if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
-      return await renderSovereignRooms(request, env);
+      const r = await renderSovereignRooms(request, env); const h = new Headers(r.headers); h.set("Content-Security-Policy", "default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; connect-src 'self';"); return new Response(r.body, { status: r.status, headers: h });
     }
     if (pathname === "/product" || pathname.startsWith("/product/")) {
       return await renderProductOverviewPage(request, env);
