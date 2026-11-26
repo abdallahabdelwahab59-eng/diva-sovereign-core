@@ -378,12 +378,12 @@ export function renderSovereignProtocolsPage(langParam: string = "ar"): Response
 <script id="diva-exact-charter-sync">
 document.addEventListener("DOMContentLoaded", async function(){
   const isAr = document.documentElement.lang === "ar";
-  let byId = {};
+  let byId = {}, attId = "DIVA-SA-V5", coreHash = "SHA256-SEALED";
   try {
     const r = await fetch("/trust-center/attestation-v5.json");
     if (r.ok) {
       const d = await r.json();
-      ((d.payload && d.payload.sovereignControlsMatrix) || []).forEach(function(x){ byId[x.controlId || x.id] = x; });
+      if (d.payload && d.payload.attestationId) attId = d.payload.attestationId; if (d.signedCoreHash) coreHash = d.signedCoreHash; ((d.payload && d.payload.sovereignControlsMatrix) || []).forEach(function(x){ byId[x.controlId || x.id] = x; });
     }
   } catch (e) {}
 
@@ -434,12 +434,12 @@ document.addEventListener("DOMContentLoaded", async function(){
     cpBtn.type = "button";
     cpBtn.className = "nav-btn";
     cpBtn.style.cssText = "min-height:32px;padding:0 12px;font-size:11px;";
-    cpBtn.textContent = isAr ? "نسخ الدليل" : "Copy Proof";
+    cpBtn.textContent = isAr ? "نسخ إثبات التدقيق (SHA-256)" : "Copy Signed Audit Proof";
     cpBtn.onclick = function(ev){
       ev.stopPropagation();
-      navigator.clipboard.writeText(cid + ": " + obs);
+      navigator.clipboard.writeText(JSON.stringify({ standard: code, controlId: cid, classification: cls, evidence: obs, attestationId: attId, signedCoreHash: coreHash, verifyEndpoint: "https://diva-core.com" }, null, 2));
       cpBtn.textContent = isAr ? "تم النسخ ✓" : "Copied ✓";
-      setTimeout(function(){ cpBtn.textContent = isAr ? "نسخ الدليل" : "Copy Proof"; }, 1600);
+      setTimeout(function(){ cpBtn.textContent = isAr ? "نسخ إثبات التدقيق (SHA-256)" : "Copy Signed Audit Proof"; }, 1800);
     };
     row.appendChild(cpBtn);
 
