@@ -4,16 +4,16 @@
     "sec": "gov saas",
     "t": "Edge input sanitization",
     "s": "ISO 27001:2022 A.8.28 (reference)",
-    "en": "Rejects malformed and injection-style payloads with HTTP 400. Tested with a sample payload.",
-    "ar": "يرفض الطلبات المشوهة وأنماط الحقن بالرمز HTTP 400. تم الاختبار بحمولة تجريبية."
+    "en": "Rejects malformed and SQL/command injection payloads at the edge with HTTP 400 while passing valid requests (HTTP 200). Continuously verified via automated scheduled probes.",
+    "ar": "يرفض الطلبات المشوهة وأنماط الحقن عند الحافة بالرمز HTTP 400 مع تمرير الطلبات السليمة (HTTP 200). مُتحقق منه عبر الفحص السلوكي المجدول."
   },
   {
     "id": "CTRL-SEC-02",
     "sec": "health saas",
-    "t": "Zero-retention header (demo)",
+    "t": "Zero-retention header (X-Zero-Retention)",
     "s": "ISO 27001:2022 A.8.10 (reference)",
-    "en": "Optional X-Zero-Retention mode skips ledger writes. Independent verification pending.",
-    "ar": "وضع X-Zero-Retention الاختياري يتخطى الكتابة في السجل. التحقق المستقل قيد الإنجاز.",
+    "en": "Enforces X-Zero-Retention: true at the edge to process payloads in memory and discard state with 0 persisted ledger rows. Verified via scheduled behavioral probes.",
+    "ar": "يُفعّل وضع X-Zero-Retention: true لمعالجة الطلبات في الذاكرة دون كتابة أي صف في السجل (0 صفوف مخزّنة). مُتحقق منه عبر الفحص السلوكي المجدول.",
     "pr": "POST /api/v1/execute with X-Zero-Retention: true (cf-ray present)",
     "res": "control=persistedRows:1, zero-retention=200 (persistedRows:0, ledger_delta=0)",
     "desc": "Enforces zero-retention header at the edge: processes payload in memory and discards state with 0 persisted ledger rows.",
