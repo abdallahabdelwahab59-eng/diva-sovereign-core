@@ -141,10 +141,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     if (action === "CFO_BRIEFING") {
       const sessionLang = String(body.lang || "ar");
       const userQuestion = String(body.question || "").trim();
-      const detectedLang = /[\u0600-\u06FF]/.test(userQuestion) ? "ar"
-        : /[\u3040-\u30FF\u4E00-\u9FAF]/.test(userQuestion) ? "ja"
-        : /^[A-Za-z0-9\s.,?!'"-]+$/.test(userQuestion) && userQuestion.length > 3 ? (sessionLang === "fr" ? "fr" : "en")
-        : sessionLang;
+      const detectedLang = sessionLang;
 
       const langRule = detectedLang === "ja"
         ? "Write strictly in 100% pure, natural Japanese (日本語). Do NOT insert Arabic or English words except exact company names in quotes."
@@ -168,10 +165,13 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           grandInflows += amt;
         }
       }
-      const sortedClients = Object.entries(clientTotals).sort((a, b) => Number(b) - Number(a));
-      const topEntry = sortedClients;
+      const sortedClients = Object.entries(clientTotals).sort((a, b) => Number(b[1]) - Number(a[1]));
+      const topEntry = sortedClients[0];
+      const topAmt = topEntry ? Number(topEntry[1]) : 0;
+      const rawShare = grandInflows > 0 && Number.isFinite(topAmt) ? (topAmt / grandInflows) * 100 : 0;
+      const shareStr = Number.isFinite(rawShare) ? rawShare.toFixed(1) + "%" : "0.0%";
       const topClientInfo = topEntry && grandInflows > 0
-        ? `Top Client: «${topEntry}» (Revenue Concentration: ${((Number(topEntry) / grandInflows) * 100).toFixed(1)}%)`
+        ? `Top Client: "${topEntry[0]}" (Revenue Share: ${shareStr})`
         : "Top Client: None";
       const txSummary = (stats.recent || []).slice(0, 12).map((r: any) =>
         `[${r.tx_type} | Entity: "${r.counterparty}" | Amount: ${r.amount_usd} ${r.currency || "USD"} | Status: ${r.status}]`
@@ -189,7 +189,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           messages: [
             {
               role: "system",
-              content: "You are an elite Sovereign AI CFO. Deliver a concise, complete 3-bullet executive analysis: (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: Use ONLY the exact Profit Margin and Revenue Concentration percentages provided—NEVER calculate percentages yourself and NEVER print variable labels like INFLOWS or EXACT_PROFIT_MARGIN. NEVER show equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence, and wrap company names as «Name». " + langRule
+              content: "You are an elite Sovereign AI CFO. Deliver a concise, complete 3-bullet executive analysis: (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: Use ONLY the exact Profit Margin and Revenue Share percentages provided—NEVER calculate percentages yourself and NEVER print variable labels or placeholders. NEVER show equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence, and keep exact company names inside quotes. " + langRule
             },
             {
               role: "user",
