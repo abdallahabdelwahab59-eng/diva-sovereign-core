@@ -140,6 +140,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
     if (action === "CFO_BRIEFING") {
       const lang = String(body.lang || "ar");
+      const userQuestion = String(body.question || "").trim();
       const langInstruction = lang === "ja" ? "Write strictly in Japanese." : lang === "fr" ? "Write strictly in French." : lang === "en" ? "Write strictly in executive English." : "اكتب باللغة العربية الفصحى الرصينة والمنضبطة.";
       const stats = await getRoomsLiveStats(env?.DB);
       const balLines = Object.entries(stats.balances || {}).map(([c, v]: any) => `${c}: صافي=${v.net.toLocaleString()} (إيرادات=${v.inflows.toLocaleString()} | مصروفات=${v.outflows.toLocaleString()})`).join(" ؛ ");
@@ -151,8 +152,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         const aiRes: any = await env.AI.run(model, {
           temperature: 0.05,
           messages: [
-            { role: "system", content: "You are a Sovereign AI CFO. Write a 3-point report using ONLY the exact pre-calculated per-currency totals. NEVER mix currencies or alter numbers. Keep quoted company names exact. " + langInstruction },
-            { role: "user", content: `PER-CURRENCY TOTALS: ${balLines} | Verified=${stats.sealedCount} | PendingCEO=${stats.pendingList.length} | Blocked=${stats.blockedCount} | Tx: ${txSummary}` }
+            { role: "system", content: "You are a Sovereign AI CFO. " + (userQuestion ? "Answer the CEO's specific question directly, concisely, and accurately using ONLY the exact pre-calculated per-currency totals and ledger data provided. " : "Write a 3-point executive report using ONLY the exact pre-calculated per-currency totals. ") + "NEVER mix currencies or alter numbers. Keep quoted company names exact. " + langInstruction },
+            { role: "user", content: (userQuestion ? `CEO QUESTION: "${userQuestion}" | ` : "") + `PER-CURRENCY TOTALS: ${balLines} | Verified=${stats.sealedCount} | PendingCEO=${stats.pendingList.length} | Blocked=${stats.blockedCount} | Tx: ${txSummary}` }
           ]
         }).catch(() => null);
         if (aiRes?.response) briefing = String(aiRes.response).replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>").replace(/\n/g, "<br/>").trim();

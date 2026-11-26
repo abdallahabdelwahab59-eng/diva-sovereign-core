@@ -113,8 +113,16 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       </div>
 
       <div class="card">
-        <h4><span>${isEn ? "Sovereign AI CFO Briefing" : "تقرير المستشار المالي الذكي"}</span><span class="badge badge-ok">EXACT MATH</span></h4>
-        <button type="button" id="btnAiCfo" class="btn-primary" style="margin-top:0;">${isEn ? "Generate Financial Report" : "طلب تقرير المستشار المالي الآن"}</button>
+        <h4><span>${isEn ? "Sovereign AI CFO Briefing & Q&A" : "المستشار المالي الذكي (تقرير وأسئلة مباشرة)"}</span><span class="badge badge-ok">EXACT MATH</span></h4>
+        <div style="margin-bottom:10px;">
+          <input id="cfoQuestionInp" type="text" placeholder="${isEn ? "Ask your CFO anything (e.g., Can we afford a 20,000 expense?)" : "اسأل المستشار المالي أي سؤال (مثال: هل السيولة تسمح بصرف 20,000؟)"}" />
+          <div class="pill-grp" id="cfoQuickPills" style="margin-top:6px;">
+            <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Give me a full executive financial summary" : "أعطني ملخصاً مالياً تنفيذياً شاملاً"}">${isEn ? "Full Summary" : "ملخص شامل"}</button>
+            <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Can we safely approve a new 15,000 expense right now?" : "هل تسمح السيولة الحالية بصرف 15,000 بأمان؟"}">${isEn ? "15k Spend Check" : "اختبار صرف 15 ألف"}</button>
+            <button type="button" class="pill-btn cfo-q-pill" data-q="${isEn ? "Identify any fraud risks or duplicate attempts" : "ما هي مخاطر الاحتيال أو التكرار المرصودة؟"}">${isEn ? "Risk Audit" : "فحص المخاطر"}</button>
+          </div>
+        </div>
+        <button type="button" id="btnAiCfo" class="btn-primary" style="margin-top:0;">${isEn ? "Ask AI CFO Now" : "إرسال السؤال للمستشار المالي"}</button>
         <div id="cfoOut" class="res-box" style="display:none;"></div>
       </div>
 
@@ -262,9 +270,16 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         }
       });
 
+      document.querySelectorAll(".cfo-q-pill").forEach(function(p) {
+        p.addEventListener("click", function() {
+          document.getElementById("cfoQuestionInp").value = p.getAttribute("data-q");
+          document.getElementById("btnAiCfo").click();
+        });
+      });
       document.getElementById("btnAiCfo").addEventListener("click", async function() {
         var btn = this; btn.disabled = true;
-        var res = await callApi({ action: "CFO_BRIEFING", lang: "${lang}" });
+        var q = document.getElementById("cfoQuestionInp").value.trim();
+        var res = await callApi({ action: "CFO_BRIEFING", lang: "${lang}", question: q });
         btn.disabled = false;
         if (res.success) showRes("cfoOut", "${isEn ? "Sovereign AI CFO Report" : "تقرير المستشار المالي الذكي"}", [{ k: "${isEn ? "Summary" : "التحليل"}", v: res.briefing }], res.seal, false);
       });
