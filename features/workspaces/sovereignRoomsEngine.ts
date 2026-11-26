@@ -145,6 +145,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     }
 
     if (action === "CFO_BRIEFING") {
+      const lang = String(body.lang || "ar");
+      const langInstruction = lang === "ja" ? "Write strictly in fluent professional Japanese (日本語)." : lang === "fr" ? "Write strictly in fluent professional French (Français)." : lang === "en" ? "Write strictly in fluent executive English." : "اكتب باللغة العربية الفصحى التنفيذية السليمة.";
       const stats = await getRoomsLiveStats(env?.DB);
       const txSummary = (stats.recent || []).slice(0, 10).map((r: any) =>
         `[${r.tx_type === "INVOICE" ? "إيراد" : "مصروف"} | الجهة: ${r.counterparty} | المبلغ: ${r.amount_usd} | الحالة: ${r.status === "BLOCKED" ? "محظورة" : "معتمدة"}]`
@@ -158,7 +160,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           messages: [
             {
               role: "system",
-              content: "أنت كبير المستشارين الماليين (CFO) لشركة كبرى. اكتب تقريراً تنفيذياً قصيراً وذكياً في 3 نقاط محددة باللغة العربية السليمة بناءً على البيانات الفعلية المرفقة فقط. اذكر أسماء الجهات والأرقام الحقيقية بدقة، وقدّم نصيحة عملية لزيادة السيولة أو ضبط الصرف. ممنوع استخدام أي ترجمات حرفية ركيكة."
+              content: "You are an elite Sovereign AI CFO. Write a sharp 3-point executive financial briefing based ONLY on the live D1 data provided. Cite exact company names and figures. " + langInstruction
             },
             {
               role: "user",

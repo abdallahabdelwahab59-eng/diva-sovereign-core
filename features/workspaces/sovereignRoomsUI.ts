@@ -2,7 +2,8 @@ import { TREASURY_CSS } from "./treasuryStyles";
 import { getRoomsLiveStats } from "./sovereignRoomsEngine";
 
 export async function renderSovereignRooms(request: Request, env: any): Promise<Response> {
-  const isEn = new URL(request.url).searchParams.get("lang") === "en";
+  const lang = new URL(request.url).searchParams.get("lang") || "ar";
+  const isEn = lang !== "ar";
   const dir = isEn ? "ltr" : "rtl";
   const st = await getRoomsLiveStats(env?.DB);
   const html = `<!DOCTYPE html>
@@ -32,7 +33,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" id="btnResetDb" class="btn-secondary" style="border-color:rgba(239,68,68,0.45);color:#FCA5A5;">${isEn ? "Reset Ledger (0)" : "تصفير السجل (0)"}</button>
-        <a href="?lang=${isEn ? "ar" : "en"}" class="btn-secondary">${isEn ? "العربية" : "English"}</a>
+        <a href="?lang=ar" class="btn-secondary">العربية</a><a href="?lang=en" class="btn-secondary">English</a><a href="?lang=ja" class="btn-secondary">日本語</a><a href="?lang=fr" class="btn-secondary">Français</a>
         <a href="/trust-center" class="btn-secondary">${isEn ? "Trust Center (14/14)" : "مركز الثقة (14/14)"}</a>
       </div>
     </div>
@@ -169,7 +170,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
 
       document.getElementById("btnAiCfo").addEventListener("click", async function() {
         var btn = this; btn.disabled = true; btn.textContent = "...";
-        var res = await callApi({ action: "CFO_BRIEFING" });
+        var res = await callApi({ action: "CFO_BRIEFING", lang: "${lang}" });
         btn.disabled = false; btn.textContent = "${isEn ? "Ask AI CFO Now" : "استشارة المستشار المالي الذكي الآن"}";
         if (res.success) {
           updateUiFromStats(res.stats);
