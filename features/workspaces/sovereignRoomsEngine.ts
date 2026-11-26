@@ -157,7 +157,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const stats = await getRoomsLiveStats(env?.DB);
       const balLines = Object.entries(stats.balances || {}).map(([c, v]: any) => {
         const margin = v.inflows > 0 ? ((v.net / v.inflows) * 100).toFixed(1) + "%" : "0%";
-        return `${c}: NET=${v.net.toLocaleString()} | INFLOWS=${v.inflows.toLocaleString()} | OUTFLOWS=${v.outflows.toLocaleString()} | EXACT_PROFIT_MARGIN=${margin}`;
+        return `${c} (Net: ${v.net.toLocaleString()}, Inflows: ${v.inflows.toLocaleString()}, Outflows: ${v.outflows.toLocaleString()}, Profit Margin: ${margin})`;
       }).join(" ; ");
       const clientTotals: Record<string, number> = {};
       let grandInflows = 0;
@@ -168,10 +168,11 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           grandInflows += amt;
         }
       }
-      const topClient = Object.entries(clientTotals).sort((a, b) => b - a);
-      const topClientInfo = topClient && grandInflows > 0
-        ? `TOP_CLIENT="${topClient}" (EXACT_REVENUE_SHARE=${((topClient / grandInflows) * 100).toFixed(1)}%)`
-        : "TOP_CLIENT=NONE";
+      const sortedClients = Object.entries(clientTotals).sort((a, b) => Number(b) - Number(a));
+      const topEntry = sortedClients;
+      const topClientInfo = topEntry && grandInflows > 0
+        ? `Top Client: «${topEntry}» (Revenue Concentration: ${((Number(topEntry) / grandInflows) * 100).toFixed(1)}%)`
+        : "Top Client: None";
       const txSummary = (stats.recent || []).slice(0, 12).map((r: any) =>
         `[${r.tx_type} | Entity: "${r.counterparty}" | Amount: ${r.amount_usd} ${r.currency || "USD"} | Status: ${r.status}]`
       ).join(" , ");
@@ -188,7 +189,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           messages: [
             {
               role: "system",
-              content: "You are an elite Sovereign AI CFO. Deliver a concise, complete 3-bullet executive analysis: (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: Use ONLY the EXACT_PROFIT_MARGIN and EXACT_REVENUE_SHARE percentages provided—NEVER calculate percentages yourself. NEVER show arithmetic equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence or trailing asterisk, and wrap company names consistently as «Name». " + langRule
+              content: "You are an elite Sovereign AI CFO. Deliver a concise, complete 3-bullet executive analysis: (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: Use ONLY the exact Profit Margin and Revenue Concentration percentages provided—NEVER calculate percentages yourself and NEVER print variable labels like INFLOWS or EXACT_PROFIT_MARGIN. NEVER show equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence, and wrap company names as «Name». " + langRule
             },
             {
               role: "user",
