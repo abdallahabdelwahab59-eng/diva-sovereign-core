@@ -67,6 +67,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       if (env?.AI && cmd) {
         const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
         const aiRes: any = await env.AI.run(model, {
+          temperature: 0.1,
           messages: [
             { role: "system", content: "Return ONLY valid JSON: {\"txType\":\"INVOICE\"|\"DISBURSE\",\"amount\":number,\"counterparty\":\"string\",\"advice\":\"short Arabic note\"}." },
             { role: "user", content: cmd }
@@ -146,7 +147,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     if (action === "CFO_BRIEFING") {
       const stats = await getRoomsLiveStats(env?.DB);
       const txSummary = (stats.recent || []).slice(0, 10).map((r: any) =>
-        `[${r.tx_type === "INVOICE" ? "إيراد/فاتورة" : "مصروف/صرف"} | الجهة: ${r.counterparty} | المبلغ: $${r.amount_usd} | الحالة: ${r.status}]`
+        `[${r.tx_type === "INVOICE" ? "إيراد" : "مصروف"} | الجهة: ${r.counterparty} | المبلغ: ${r.amount_usd} | الحالة: ${r.status === "BLOCKED" ? "محظورة" : "معتمدة"}]`
       ).join(" ، ");
       let briefing = stats.recent.length === 0
         ? "السجل المالي فارغ حالياً (صفر عمليات). أدخل أول فاتورة أو أمر صرف وسأقوم بتحليل التدفقات النقدية وتقديم خطة عمل فورية."
@@ -165,7 +166,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
             }
           ]
         }).catch(() => null);
-        if (aiRes?.response) briefing = String(aiRes.response).trim();
+        if (aiRes?.response) briefing = String(aiRes.response).replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>").replace(/\n/g, "<br/>").trim();
       }
       const seal = await sha256Hex(`CFO|${stats.liquidity}|${Date.now()}`);
       return new Response(JSON.stringify({ success: true, briefing, stats, seal }), { headers });
