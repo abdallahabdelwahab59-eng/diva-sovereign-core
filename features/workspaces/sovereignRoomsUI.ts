@@ -72,7 +72,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         </div>
         <div>
           <label class="lbl">${L.amt}</label>
-          <input id="txAmtInp" type="text" inputmode="decimal" placeholder="10000" />
+          <input id="txAmtInp" type="text" inputmode="decimal" placeholder="" />
         </div>
       </div>
       <div class="grid-2" style="margin-top:6px;">
@@ -165,9 +165,9 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       <div class="card">
         <h4><span>${L.vTitle}</span><span class="badge badge-ok">IBAN LOCK</span></h4>
         <div class="grid-3">
-          <div><label class="lbl">${L.vName}</label><input id="amlVendor" type="text" placeholder="Gulf Horizon" /></div>
-          <div><label class="lbl">IBAN</label><input id="amlIban" type="text" placeholder="SA0380000000608010167519" dir="ltr" /></div>
-          <div><label class="lbl">${L.vAmt}</label><input id="amlAmt" type="text" inputmode="decimal" placeholder="10000" /></div>
+          <div><label class="lbl">${L.vName}</label><input id="amlVendor" type="text" placeholder="" /></div>
+          <div><label class="lbl">IBAN</label><input id="amlIban" type="text" placeholder="" dir="ltr" /></div>
+          <div><label class="lbl">${L.vAmt}</label><input id="amlAmt" type="text" inputmode="decimal" placeholder="" /></div>
         </div>
         <button type="button" id="btnRunAmlGuard" class="btn-primary">${L.vBtn}</button>
         <div id="amlOut" class="res-box" style="display:none;"></div>
