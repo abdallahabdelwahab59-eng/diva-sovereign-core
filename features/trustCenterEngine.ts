@@ -1487,17 +1487,25 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script><script id="diva-footer-injector">
 (function() {
-  var cards = document.querySelectorAll(".cc");
-  if (cards.length > 0 && !document.getElementById("diva-trust-footer-note")) {
+  function placeFooterNote() {
+    var cards = document.querySelectorAll(".cc");
+    if (cards.length === 0 || document.getElementById("diva-trust-footer-note")) return false;
     var lastCard = cards.item(cards.length - 1);
     var isEn = document.documentElement.lang === "en" || window.location.search.indexOf("lang=en") !== -1;
     var box = document.createElement("div");
     box.id = "diva-trust-footer-note";
-    box.style.cssText = "margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#0b100e 0%,#060807 100%);border:1px solid rgba(52,211,153,0.22);text-align:center;color:#94A3B8;font-size:12.5px;line-height:1.75;box-shadow:0 8px 24px rgba(0,0,0,0.85);grid-column:1 / -1;";
+    box.style.cssText = "margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#0b100e 0%,#060807 100%);border:1px solid rgba(52,211,153,0.22);text-align:center;color:#94A3B8;font-size:12.5px;line-height:1.75;box-shadow:0 8px 24px rgba(0,0,0,0.85);grid-column:1 / -1;width:100%;box-sizing:border-box;";
     box.innerHTML = isEn
       ? "This registry displays the 14 security &amp; operational controls live-bound to the automated self-attestation signed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> and sealed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (automated technical self-assessment, not an independent external audit)."
       : "هذا السجل يعرض الضوابط الأمنية والتشغيلية الـ ١٤ المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> ومختومة ببصمة <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (تقييم تقني مؤتمت وليس تدقيقاً خارجياً مستقلاً).";
-    lastCard.insertAdjacentElement("afterend", box);
+    lastCard.parentNode.appendChild(box);
+    return true;
+  }
+  if (!placeFooterNote()) {
+    var obs = new MutationObserver(function() { if (placeFooterNote()) obs.disconnect(); });
+    obs.observe(document.body, { childList: true, subtree: true });
+    setTimeout(placeFooterNote, 300);
+    setTimeout(placeFooterNote, 1200);
   }
 })();
 </script></body></html>`;
