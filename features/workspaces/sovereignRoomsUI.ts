@@ -113,7 +113,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       <div class="grid-3" style="margin-bottom:16px;" id="currencyCardsGrid">
         ${balEntries.length === 0
           ? `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netLiq}</div><div class="kpi-val">0.00</div></div>`
-          : balEntries.map(([c, v]: any) => `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netBal} (${c})</div><div class="kpi-val">${Number(v.net).toLocaleString()} ${c}</div></div>`).join("")}
+          : balEntries.map(([c, v]: any) => `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netBal}</div><div class="kpi-val">${Number(v.net).toLocaleString()} ${c}</div></div>`).join("")}
         <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.blkFraud}</div><div id="kpiFraud" class="kpi-val" style="color:#FBBF24;">${st.blockedCount}</div></div>
         <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.sealedEnt}</div><div id="kpiSealed" class="kpi-val">${st.sealedCount}</div></div>
       </div>
@@ -137,7 +137,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           <button type="button" id="btnClearChat" class="btn-secondary" style="padding:6px 12px;font-size:11.5px;white-space:nowrap;">${isEn ? "New Chat" : "محادثة جديدة"}</button>
         </div>
 
-        <div class="cfo-3d-screen" id="cfoScreen">
+        <div class="cfo-3d-screen" id="cfoScreen" dir="${dir}">
           <div id="cfoOut" style="display:block;">
             <div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">${L.readyTitle}</div>
             <div style="color:#94A3B8;font-size:13px;">${L.readySub}</div>
