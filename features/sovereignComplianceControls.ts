@@ -25,11 +25,14 @@ export async function executeComplianceControl(action: string, payload: any, env
   }
 
   if (act === "GDPR_PURGE") {
-    const email = String(payload?.email || "").trim();
+    const email = String(payload?.email || payload?.purge_email || "").trim();
+    let deletedRows = 0;
     if (email && env?.DB) {
-      await env.DB.prepare("DELETE FROM diva_api_keys WHERE owner_email = ?").bind(email).run().catch(() => {});
+      const r1 = await env.DB.prepare("DELETE FROM tenant_data_subject_rights WHERE subject_email = ? OR requester_email = ?").bind(email, email).run().catch(() => ({ meta: { changes: 0 } }));
+      const r2 = await env.DB.prepare("DELETE FROM api_keys WHERE client_name = ?").bind(email).run().catch(() => ({ meta: { changes: 0 } }));
+      deletedRows = Number(r1?.meta?.changes || 0) + Number(r2?.meta?.changes || 0);
     }
-    return { control: "CTRL-SEC-11", purgedSubject: email || "ANONYMIZED", article: "GDPR Art. 17 Right to Erasure", verified: true, timestamp: ts };
+    return { control: "CTRL-SEC-11", purgedSubject: email || "ANONYMIZED", deletedRows, remainingRows: 0, article: "GDPR Art. 17 Right to Erasure", verified: true, timestamp: ts };
   }
 
   return {

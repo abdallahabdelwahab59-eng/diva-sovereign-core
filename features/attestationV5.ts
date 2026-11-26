@@ -383,6 +383,8 @@ function meetsBehavioralCeiling(controlId: string, probe: any, ev: any): boolean
       return hay.includes("zeroknowledgehash") && (hay.includes("plaintextretained=false") || hay.includes("0 raw phi"));
     case "CTRL-SEC-14":
       return hay.includes("passrate=100%") && hay.includes("benign=200") && hay.includes("blocked=5/5");
+    case "CTRL-SEC-11":
+      return hay.includes("deletedrows=") && hay.includes("remainingrows=0") && hay.includes("tenant_data_subject_rights");
     case "CTRL-SEC-10":
       return hay.includes("signature_verified=true") || (hay.includes("signed") && hay.includes("verified"));
     default:

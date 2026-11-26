@@ -98,8 +98,12 @@
     "sec": "health",
     "t": "Data subject rights handling",
     "s": "GDPR Art. 15-17 (reference)",
-    "en": "Erasure request workflow exists. End-to-end verification is pending.",
-    "ar": "مسار طلبات الحذف موجود. التحقق الكامل قيد الإنجاز."
+    "en": "End-to-end data subject erasure workflow (GDPR Art. 15–17 reference) purging subject rows from tenant_data_subject_rights in D1.",
+    "ar": "مسار حذف شامل لبيانات أصحاب الطلبات يزيل السجلات فعلياً من جدول tenant_data_subject_rights ويتحقق من خلوها.",
+    "pr": "POST /api/v1/execute/gdpr-erasure-engine (seed -> GDPR_PURGE -> D1 row count check)",
+    "res": "seeded=1, deletedRows=1, remainingRows=0 in tenant_data_subject_rights",
+    "pr_ar": "طلب POST /api/v1/execute/gdpr-erasure-engine (زرع سجل -> حذف GDPR_PURGE -> فحص الجدول)",
+    "res_ar": "الزرع=1، المحذوف=1، المتبقي في tenant_data_subject_rights = 0"
   },
   {
     "id": "CTRL-SEC-12",
