@@ -268,12 +268,31 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       }
       bindCeoBtns();
 
-      function showRes(id, title, rows, seal, isWarn) {
+      function printTaxInvoice(invData) {
+        var w = window.open("", "_blank");
+        if (!w) { alert("يرجى السماح بالنوافذ المنبثقة للطباعة"); return; }
+        var isRtl = document.documentElement.dir === "rtl";
+        w.document.write('<!DOCTYPE html><html dir="' + document.documentElement.dir + '"><head><meta charset="UTF-8"><title>Tax Invoice</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0f172a;max-width:720px;margin:auto}.hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #059669;padding-bottom:16px;margin-bottom:24px}.tbl{width:100%;border-collapse:collapse;margin:20px 0}.tbl th,.tbl td{border:1px solid #cbd5e1;padding:12px;text-align:' + (isRtl ? 'right' : 'left') + '}.tbl th{background:#f1f5f9}.seal{margin-top:24px;padding:14px;background:#f8fafc;border:1px dashed #64748b;font-family:monospace;font-size:11px;word-break:break-all}@media print{.no-print{display:none}}</style></head><body>');
+        w.document.write('<div class="hdr"><div><h2 style="margin:0;color:#065f46;">DIVA SOVEREIGN TREASURY</h2><div style="font-size:12px;color:#475569;">Cryptographically Sealed Tax Document</div></div><div style="text-align:end;"><strong>' + invData.invNo + '</strong><br/><span style="font-size:12px;color:#64748b;">' + invData.date + '</span></div></div>');
+        w.document.write('<p><strong>${isEn ? "Billed To / Counterparty" : "اسم العميل / الجهة"}:</strong> ' + invData.party + '</p>');
+        w.document.write('<table class="tbl"><thead><tr><th>${isEn ? "Description" : "البيان"}</th><th>${isEn ? "Amount" : "القيمة"}</th></tr></thead><tbody>');
+        w.document.write('<tr><td>${isEn ? "Net Amount (Before Tax)" : "المبلغ الصافي (قبل الضريبة)"}</td><td>' + invData.net + ' ' + invData.currency + '</td></tr>');
+        w.document.write('<tr><td>${isEn ? "Value Added Tax (VAT)" : "ضريبة القيمة المضافة"} (' + invData.taxRate + '%)</td><td>' + invData.vat + ' ' + invData.currency + '</td></tr>');
+        w.document.write('<tr style="background:#ecfdf5;font-weight:bold;"><td>${isEn ? "Grand Total (Incl. Tax)" : "الإجمالي النهائي شامل الضريبة"}</td><td>' + invData.total + ' ' + invData.currency + '</td></tr>');
+        w.document.write('</tbody></table>');
+        w.document.write('<div class="seal"><strong>SHA-256 CRYPTOGRAPHIC SEAL:</strong><br/>' + invData.seal + '</div>');
+        w.document.write('<div class="no-print" style="margin-top:24px;text-align:center;"><button onclick="window.print()" style="padding:12px 28px;background:#059669;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ ${isEn ? "Print / Save PDF" : "طباعة أو حفظ كملف PDF"}</button></div>');
+        w.document.write('</body></html>');
+        w.document.close();
+      }
+      function showRes(id, title, rows, seal, isWarn, printObj) {
         var el = document.getElementById(id); el.style.display = "block";
         var h = '<div class="res-head"><strong style="color:' + (isWarn ? '#FBBF24' : '#6EE7B7') + ';">' + title + '</strong><span class="badge ' + (isWarn ? 'badge-blk' : 'badge-ok') + '">' + (isWarn ? 'ALERT' : 'SEALED') + '</span></div>';
         rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;"><span style="color:#94A3B8;">' + r.k + '</span><strong style="text-align:end;">' + r.v + '</strong></div>'; });
         if (seal) h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;">SHA-256: ' + seal + '</div>';
+        if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">🖨️ ${isEn ? "Print / Save Official Tax Invoice (PDF)" : "طباعة أو حفظ الفاتورة الضريبية (PDF)"}</button>';
         el.innerHTML = h;
+        if (printObj) { document.getElementById("btnPrintLastInv").addEventListener("click", function() { printTaxInvoice(printObj); }); }
       }
 
       document.getElementById("btnResetDb").addEventListener("click", async function() {
@@ -300,11 +319,16 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (res.success) {
           refreshDashboard(res.stats);
           var isWarn = res.status !== "SEALED";
-          showRes("neuralOut", res.status === "BLOCKED" ? "${isEn ? "Blocked: Duplicate Entry" : "تم الحظر: عملية مكررة"}" : res.status === "PENDING_CEO" ? "${isEn ? "Held for CEO Approval" : "معلّق بانتظار اعتماد المدير"}" : "${isEn ? "Recorded & Sealed" : "تم الاعتماد والختم في السجل"}", [
+          var invNo = "INV-" + Date.now().toString().slice(-6);
+          var pObj = res.status === "SEALED" ? { invNo: invNo, date: new Date().toLocaleString(), party: res.counterparty, net: Number(res.amount).toLocaleString(), vat: Number(res.vat).toLocaleString(), taxRate: res.taxRate, total: Number(res.total).toLocaleString(), currency: res.currency, seal: res.seal } : null;
+          showRes("neuralOut", res.status === "BLOCKED" ? "${isEn ? "Blocked: Duplicate Entry" : "تم الحظر: عملية مكررة"}" : res.status === "PENDING_CEO" ? "${isEn ? "Held for CEO Approval" : "معلّق بانتظار اعتماد المدير"}" : "${isEn ? "Official Tax Receipt Sealed" : "تفصيل الفاتورة المختومة في السجل"}", [
+            { k: "${isEn ? "Reference No." : "رقم المرجع"}", v: invNo },
             { k: "${isEn ? "Entity" : "الجهة"}", v: res.counterparty },
-            { k: "${isEn ? "Total + Tax" : "الإجمالي شامل الضريبة"} (" + res.taxRate + "%)", v: Number(res.total).toLocaleString() + " " + res.currency },
-            { k: "${isEn ? "Status Note" : "ملاحظة الرقابة"}", v: res.aiSummary }
-          ], res.seal, isWarn);
+            { k: "${isEn ? "Net Amount" : "المبلغ الصافي"}", v: Number(res.amount).toLocaleString() + " " + res.currency },
+            { k: "${isEn ? "Tax / VAT" : "قيمة الضريبة"} (" + res.taxRate + "%)", v: Number(res.vat).toLocaleString() + " " + res.currency },
+            { k: "${isEn ? "Grand Total" : "الإجمالي النهائي"}", v: Number(res.total).toLocaleString() + " " + res.currency },
+            { k: "${isEn ? "Control Status" : "حالة الرقابة"}", v: res.aiSummary }
+          ], res.seal, isWarn, pObj);
         }
       });
 
