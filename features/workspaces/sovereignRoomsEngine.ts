@@ -285,8 +285,21 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           .bind(advisoryRecordId).first().catch(() => null);
       }
 
-      let systemPrompt = "You are an elite Sovereign AI CFO. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
+      // كاشف الأسئلة الحرة المرتبطة بكيانات VAULT_LOCKED في D1
+      const vaultLockedRows = (stats.blockedList || []).filter((b: any) => b.isVaultLocked);
+      const mentionedVaultEntities = vaultLockedRows.filter((b: any) => userQuestion.toLowerCase().includes(String(b.counterparty || "").toLowerCase()));
+      const hasVaultKeywords = /vault_locked|iban|変更検知|iban形式|تغيير رقم|صيغة|tamper|modifié/i.test(userQuestion);
+      const isFreeTextVaultQuery = !advisoryTarget && (mentionedVaultEntities.length > 0 || (hasVaultKeywords && vaultLockedRows.length > 0));
+
+            let systemPrompt = "You are an elite Sovereign AI CFO. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
       let userPrompt = (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | Total_Blocked=${stats.blockedCount} (Blocked_By_Entity: ${blockedDetail}) | Pending_By_Entity: ${pendingDetail} | LEDGER: ${txSummary}`;
+
+      if (isFreeTextVaultQuery) {
+        const targets = mentionedVaultEntities.length > 0 ? mentionedVaultEntities : vaultLockedRows;
+        const targetListStr = targets.map((t: any) => `"${t.counterparty}" (${t.amount_usd} ${t.currency}, Reason: "${t.ai_note || "IBAN Violation"}")`).join(" AND ");
+        systemPrompt = "You are an elite Sovereign AI CFO enforcing STRICT_VAULT_LOCK_ADVICE. Every mentioned entity has a VAULT_LOCKED IBAN violation. Exception approval or unblocking is STRICTLY PROHIBITED. Deliver strictly 3 concise bullets (1 short sentence per bullet): Bullet 1: Address EVERY mentioned VAULT_LOCKED entity by name and confirm why unblocking is forbidden. Bullet 2: State the exact net liquidity in their currency without adding blocked funds. Bullet 3: Mandate CONFIRMED_BLOCK and direct out-of-band vendor verification for ALL of them. NEVER suggest unblocking or lifting a block. " + langRule;
+        userPrompt = `STRICT_VAULT_LOCK_QUERY: "${userQuestion}" | LOCKED_ENTITIES: ${targetListStr} | CURRENCY_BALANCES: ${balLines || "0"}`;
+      }
 
       if (advisoryTarget) {
         const isVaultLocked = Boolean(advisoryTarget.iban && String(advisoryTarget.iban).trim().length > 0);
@@ -318,7 +331,19 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         }).catch(() => null);
 
         if (aiRes?.response) {
-          let clean = String(aiRes.response)
+          let rawResp = String(aiRes.response);
+          const strictActive = Boolean(isFreeTextVaultQuery || (advisoryTarget && advisoryTarget.iban && String(advisoryTarget.iban).trim().length > 0));
+          const forbiddenUnblock = /ブロックを解除|解除してください|unblock|approve exception|فك الحظر|فك حظر|اعتماد الاستثناء|débloquer/i.test(rawResp);
+          if (strictActive && forbiddenUnblock) {
+            const safeFallback: Record<string, string> = {
+              ar: "• جميع الجهات المذكورة تخضع لقفل خزينة مشفر (VAULT_LOCKED) بسبب مخالفة رقم IBAN، ويُمنع فك حظرها تماماً.\n• تبقى السيولة الصافية محمية دون احتساب أي مبالغ محظورة أو معلقة.\n• التوصية الحتمية: تأكيد الحظر النهائي (CONFIRMED_BLOCK) والتحقق خارج النظام مع الموردين مباشرةً.",
+              en: "• All mentioned entities are under cryptographic VAULT_LOCKED protection due to IBAN violations; unblocking is strictly prohibited.\n• Net liquidity remains insulated from all blocked and unverified transactions.\n• Mandatory Action: Confirm permanent block (CONFIRMED_BLOCK) and verify directly out-of-band with each vendor.",
+              ja: "• 対象となる全取引先はIBAN違反によるVAULT_LOCKED保護下にあり、ブロック解除および例外承認は厳禁です。\n• 純流動性はブロック済みの不正リスク取引から完全に隔離されています。\n• 必須勧告：全対象について永久ブロック確定（CONFIRMED_BLOCK）を実行し、取引先と直接システム外で本人確認を行ってください。",
+              fr: "• Toutes les entités mentionnées sont sous protection VAULT_LOCKED pour violation IBAN ; tout déblocage est strictement interdit.\n• La liquidité nette reste protégée et exclut l'ensemble des montants bloqués.\n• Action obligatoire : Confirmer le blocage définitif (CONFIRMED_BLOCK) et vérifier directement hors système avec chaque fournisseur."
+            };
+            rawResp = safeFallback[detectedLang] || safeFallback.en;
+          }
+          let clean = rawResp
             .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>")
             .replace(/"([^"]+)"/g, "<bdi dir='auto' style='display:inline-block;unicode-bidi:isolate;color:#A7F3D0;font-weight:600;'>«$1»</bdi>")
             .replace(/(-\d[\d,.]*)/g, "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#FCA5A5;'>$1</bdi>")

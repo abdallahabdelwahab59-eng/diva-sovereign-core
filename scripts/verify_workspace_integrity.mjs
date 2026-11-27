@@ -16,7 +16,8 @@ const checks = [
   ["Server-Side Director Isolation & Nonce Session", eng.includes("DIVA_DIR_V2|") && eng.includes("DIRECTOR_LOCK") && ui.includes("verifyDirectorSession")],
   ["JSON Data Bridge Isolation (Zero JS Quote Collision)", ui.includes('id="diva-ctx"')],
   ["Director Governance Vault Separation & Audit Trail", eng.includes("DIRECTOR_GOVERNANCE") && eng.includes("VAULT_LOCKED_NO_OVERRIDE") && ui.includes("directorAuditList")],
-  ["Structured Advisory Pipeline (D1 Record Hydration & Bidi Safe)", eng.includes("advisoryRecordId") && eng.includes("GOVERNANCE_POLICY") && ui.includes("data-advisory-id")]
+  ["Structured Advisory Pipeline (D1 Record Hydration & Bidi Safe)", eng.includes("advisoryRecordId") && eng.includes("GOVERNANCE_POLICY") && ui.includes("data-advisory-id")],
+  ["Strict Free-Text Vault Guard & Post-Sanitizer", eng.includes("STRICT_VAULT_LOCK_ADVICE") && eng.includes("forbiddenUnblock")]
 ];
 
 let failed = false;
@@ -25,4 +26,4 @@ for (const [name, ok] of checks) {
   else { console.log("PASS:", name); }
 }
 if (failed) process.exit(1);
-console.log("ALL_14_REGRESSION_GATES_PASSED");
+console.log("ALL_15_REGRESSION_GATES_PASSED");
