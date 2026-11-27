@@ -403,6 +403,21 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           if (typeof sendCfoBriefing === "function") sendCfoBriefing("حلل خطة التحوط ضد التضخم وتقلب الأسعار بناءً على المؤشر الحي: " + qI + " واربطها بسيولة شركتي الفعلية.", 0);
         });
       }
+    
+      setTimeout(function() { if (typeof loadMarketTelemetry === "function") loadMarketTelemetry("GC=F"); }, 250);
+      document.addEventListener("click", function(e) {
+        var exBtn = e.target && e.target.closest ? e.target.closest("#mktPresetPills .mkt-ex-btn") : null;
+        if (exBtn) {
+          document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x) { x.classList.remove("active"); });
+          exBtn.classList.add("active");
+          if (typeof loadMarketTelemetry === "function") loadMarketTelemetry(exBtn.getAttribute("data-q") || "GC=F");
+          return;
+        }
+        if (e.target && e.target.closest && e.target.closest("#btnFetchMkt")) {
+          var v = (document.getElementById("mktSearchInp") || {}).value || "";
+          if (v.trim() && typeof loadMarketTelemetry === "function") loadMarketTelemetry(v.trim());
+        }
+      });
     })();
   </script>
   <div style="display:none;"><span id="svg-ico-send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg></span><span id="svg-ico-print"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:6px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg></span><span id="svg-ico-alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:6px;"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span></div>
