@@ -100,6 +100,14 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .mkt-fx-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,0.1);font-size:11.5px;color:#94A3B8}
     .mkt-fx-chip{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:4px 9px;border-radius:8px;color:#E2E8F0;font-variant-numeric:tabular-nums}
 
+  
+    .mkt-terminal{perspective:1100px;transform-style:preserve-3d;background:radial-gradient(circle at 20% 0%,rgba(16,185,129,0.22),rgba(4,10,8,0.98) 70%);border:1px solid rgba(52,211,153,0.5);border-radius:24px;padding:20px;margin-bottom:20px;box-shadow:0 24px 60px rgba(0,0,0,0.92),0 0 32px rgba(16,185,129,0.14),inset 0 1px 1px rgba(255,255,255,0.16)}
+    .mkt-telemetry-grid{transform:translateZ(14px);background:linear-gradient(145deg,rgba(8,20,15,0.92),rgba(2,6,4,0.96));border:1px solid rgba(52,211,153,0.28);border-radius:18px;padding:16px;box-shadow:0 14px 30px rgba(0,0,0,0.75),inset 0 1px 0 rgba(110,231,183,0.15);transition:transform .3s ease,box-shadow .3s ease}
+    .mkt-telemetry-grid:hover{transform:translateZ(20px) rotateX(1.5deg);box-shadow:0 20px 40px rgba(0,0,0,0.85),0 0 24px rgba(16,185,129,0.22)}
+    .mkt-price-big{font-size:28px;font-weight:900;letter-spacing:-0.6px;color:#FFFFFF;text-shadow:0 0 18px rgba(52,211,153,0.45);font-variant-numeric:tabular-nums;margin:4px 0}
+    .mkt-ex-btn{box-shadow:0 6px 14px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.08)}
+    .mkt-fx-chip{box-shadow:0 4px 10px rgba(0,0,0,0.5);border-color:rgba(52,211,153,0.22)}
+
   </style>
 </head>
 <body>

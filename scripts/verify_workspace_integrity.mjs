@@ -18,6 +18,7 @@ const checks = [
   ["Director Governance Vault Separation & Audit Trail", eng.includes("DIRECTOR_GOVERNANCE") && eng.includes("VAULT_LOCKED_NO_OVERRIDE") && ui.includes("directorAuditList")],
   ["Structured Advisory Pipeline (D1 Record Hydration & Bidi Safe)", eng.includes("advisoryRecordId") && eng.includes("GOVERNANCE_POLICY") && ui.includes("data-advisory-id")],
   ["Strict Free-Text Vault Guard & Post-Sanitizer", eng.includes("STRICT_VAULT_LOCK_ADVICE") && eng.includes("forbiddenUnblock")],
+  ["Sovereign Live Markets & Commodities Terminal", eng.includes("MARKET_TELEMETRY") && ui.includes("sovereignMarketTerminal")],
   ["Sovereign Live Markets & Commodities Terminal", eng.includes("MARKET_TELEMETRY") && ui.includes("sovereignMarketTerminal")]
 ];
 
