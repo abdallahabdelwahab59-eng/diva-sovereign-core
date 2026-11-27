@@ -298,7 +298,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         const entityBlockedCount = entityRows.filter((r: any) => r.status === "BLOCKED" || r.status === "CONFIRMED_BLOCK").length;
 
         const policyDirective = isVaultLocked
-          ? "GOVERNANCE_POLICY: This record is VAULT_LOCKED due to IBAN tamper/format violation. Exception approval is STRICTLY PROHIBITED. You MUST recommend CONFIRMED_BLOCK and out-of-band vendor verification. Do NOT suggest approving it."
+          ? "GOVERNANCE_POLICY: This record is VAULT_LOCKED due to IBAN tamper/format violation. Exception approval is STRICTLY PROHIBITED. You MUST recommend CONFIRMED_BLOCK and direct out-of-band verification with the vendor (in Arabic: 'التحقق خارج النظام مع المورّد مباشرةً', never 'من قبل البائع'). Always format negative numbers with a leading minus sign and comma separators like -15,500 instead of writing the word 'سالب' after the number."
           : "GOVERNANCE_POLICY: This record is held by AUTO_GUARD (duplicate/threshold). Weigh Entity_Approved_History vs Entity_Blocked_History and " + curCode + " liquidity to advise when APPROVED_EXCEPTION is justified versus when CONFIRMED_BLOCK is safer.";
 
         systemPrompt = "You are an elite Sovereign AI CFO providing a pre-decision advisory brief (record remains HELD/BLOCKED in D1). Deliver strictly 3 concise bullets (1 short sentence per bullet, under 25 words each): Bullet 1: Diagnose this specific entity, amount, and block reason. Bullet 2: Quantify its exact impact on " + curCode + " net liquidity and entity history. Bullet 3: Give a decisive rule-compliant recommendation. NEVER mix languages or print raw code tokens. " + policyDirective + " " + langRule;
@@ -321,7 +321,10 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           let clean = String(aiRes.response)
             .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>")
             .replace(/"([^"]+)"/g, "<bdi dir='auto' style='display:inline-block;unicode-bidi:isolate;color:#A7F3D0;font-weight:600;'>«$1»</bdi>")
+            .replace(/(-\d[\d,.]*)/g, "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#FCA5A5;'>$1</bdi>")
             .replace(/(-?\d+(?:[.,]\d+)?%)/g, "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#F8FAFC;'>$1</bdi>")
+            .replace(/من قبل البائع/g, "مع المورّد مباشرةً")
+            .replace(/خارج النطاق/g, "خارج النظام")
             .replace(/^\s*\*\s+/gm, "• ")
             .replace(/[\*•\-\s]+$/, "")
             .trim();
