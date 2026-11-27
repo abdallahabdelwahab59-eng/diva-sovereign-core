@@ -108,6 +108,17 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .mkt-ex-btn{box-shadow:0 6px 14px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.08)}
     .mkt-fx-chip{box-shadow:0 4px 10px rgba(0,0,0,0.5);border-color:rgba(52,211,153,0.22)}
 
+  
+    .mkt-terminal{background:linear-gradient(160deg,rgba(12,28,22,0.96),rgba(4,9,7,0.99));border:1px solid rgba(52,211,153,0.45);border-radius:26px;padding:22px 18px;margin:0 -6px 22px;box-shadow:0 28px 70px rgba(0,0,0,0.95),0 0 40px rgba(16,185,129,0.16),inset 0 1px 1px rgba(255,255,255,0.2)}
+    .mkt-ex-pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .mkt-ex-pills::-webkit-scrollbar{display:none}
+    .mkt-ex-btn{flex:0 0 auto;background:rgba(16,32,26,0.95);border:1px solid rgba(52,211,153,0.25);color:#E2E8F0;border-radius:999px;padding:8px 15px;font-size:12.5px;font-weight:700;letter-spacing:0.2px;cursor:pointer;transition:all .2s ease}
+    .mkt-ex-btn.active,.mkt-ex-btn:hover{background:linear-gradient(135deg,#10B981,#059669);color:#02120B;border-color:#6EE7B7;box-shadow:0 0 18px rgba(16,185,129,0.5)}
+    .mkt-telemetry-grid{display:flex;flex-direction:column;gap:14px;background:radial-gradient(circle at 85% 15%,rgba(16,185,129,0.15),rgba(3,8,6,0.96) 70%);border:1px solid rgba(52,211,153,0.35);border-radius:20px;padding:18px;box-shadow:inset 0 0 24px rgba(16,185,129,0.08)}
+    .mkt-price-big{font-size:34px;font-weight:900;letter-spacing:-0.8px;color:#FFFFFF;text-shadow:0 0 24px rgba(52,211,153,0.5);margin:6px 0}
+    .mkt-fx-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(52,211,153,0.18)}
+    .mkt-fx-chip{background:rgba(10,22,17,0.9);border:1px solid rgba(52,211,153,0.22);padding:8px 10px;border-radius:12px;color:#A7F3D0;font-size:12px;font-weight:700;text-align:center}
+
   </style>
 </head>
 <body>
@@ -228,9 +239,9 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           <button type="button" class="mkt-ex-btn" data-q="BZ=F">${lang === "ar" ? "النفط خام برنت" : lang === "ja" ? "ブレント原油" : lang === "fr" ? "Pétrole Brent" : "Brent Oil"}</button>
           <button type="button" class="mkt-ex-btn" data-q="HG=F">${lang === "ar" ? "النحاس الصناعي" : lang === "ja" ? "銅 (COPPER)" : lang === "fr" ? "Cuivre" : "Copper (HG)"}</button>
           <button type="button" class="mkt-ex-btn" data-q="^IXIC">NASDAQ</button>
-          <button type="button" class="mkt-ex-btn" data-q="^TASI.SR">TASI (السعودية)</button>
+          <button type="button" class="mkt-ex-btn" data-q="^TASI.SR">${lang === "ar" ? "تاسي (السعودية)" : lang === "ja" ? "TASI (サウジ)" : lang === "fr" ? "TASI (Arabie)" : "TASI (Saudi)"}</button>
           <button type="button" class="mkt-ex-btn" data-q="^N225">NIKKEI 225</button>
-          <button type="button" class="mkt-ex-btn" data-q="^CASE30">EGX 30 (مصر)</button>
+          <button type="button" class="mkt-ex-btn" data-q="^CASE30">${lang === "ar" ? "إيجي إكس 30 (مصر)" : lang === "ja" ? "EGX 30 (エジプト)" : lang === "fr" ? "EGX 30 (Égypte)" : "EGX 30 (Egypt)"}</button>
         </div>
         <div class="mkt-search-row">
           <input id="mktSearchInp" class="mkt-search-inp" type="text" placeholder="${L.mktPh}" />
@@ -427,6 +438,76 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       var _ctx2 = {};
       try { _ctx2 = JSON.parse((document.getElementById("diva-ctx") || {}).textContent || "{}"); } catch(e) {}
       var _L2 = _ctx2.L || {}, _LANG2 = _ctx2.lang || "ar";
+      
+      function _renderMktChart(pts, isUp) {
+        if (!Array.isArray(pts) || pts.length < 2) return "";
+        var min = Math.min.apply(null, pts), max = Math.max.apply(null, pts), span = (max - min) || 1, w = 280, h = 64;
+        var coords = pts.map(function(v, i) { return ((i / (pts.length - 1)) * w).toFixed(1) + "," + (h - ((v - min) / span) * (h - 10) - 5).toFixed(1); });
+        var st = isUp ? "#10B981" : "#F87171", fl = isUp ? "rgba(16,185,129,0.28)" : "rgba(248,113,113,0.28)";
+        return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="100%" preserveAspectRatio="none"><polygon points="0,' + h + ' ' + coords.join(" ") + ' ' + w + ',' + h + '" fill="' + fl + '"></polygon><polyline fill="none" stroke="' + st + '" stroke-width="2.8" stroke-linecap="round" points="' + coords.join(" ") + '"></polyline></svg>';
+      }
+      var _activeQuote = null;
+      async function _fetchMktLive(qStr) {
+        var term = document.getElementById("sovereignMarketTerminal");
+        if (!term) return;
+        var bd = document.getElementById("mktLiveBadge");
+        if (bd) bd.textContent = "SYNCING...";
+        try {
+          var r = await fetch("/workspace/action", {
+            method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: qStr || "GC=F" })
+          });
+          var d = await r.json();
+          if (d && d.success && d.quote && d.quote.success) {
+            var q = d.quote; _activeQuote = q;
+            var up = Number(q.change || 0) >= 0;
+            var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
+            if (nE) nE.textContent = q.name + " (" + q.symbol + ")";
+            if (eE) eE.textContent = q.exchange;
+            if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + q.currency + '</span>';
+            if (dE) { dE.style.color = up ? "#34D399" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
+            if (rE) rE.textContent = "HIGH: " + Number(q.high).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "  •  LOW: " + Number(q.low).toLocaleString(undefined, { maximumFractionDigits: 2 });
+            if (sE) sE.innerHTML = _renderMktChart(q.sparkline, up);
+          }
+          if (d && d.fx) {
+            var fxEl = document.getElementById("mktFxStrip");
+            if (fxEl) fxEl.innerHTML = ["EGP", "JPY", "SAR", "EUR"].map(function(k) { return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(d.fx[k]).toFixed(2) + ' ' + k + '</span>'; }).join("");
+          }
+        } catch (err) {}
+        if (bd) bd.textContent = "LIVE TELEMETRY";
+      }
+      setTimeout(function() { _fetchMktLive("GC=F"); }, 150);
+      document.addEventListener("click", function(e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var pill = t.closest("#mktPresetPills .mkt-ex-btn");
+        if (pill) {
+          e.preventDefault();
+          document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x) { x.classList.remove("active"); });
+          pill.classList.add("active");
+          _fetchMktLive(pill.getAttribute("data-q") || "GC=F");
+          return;
+        }
+        if (t.closest("#btnFetchMkt")) {
+          e.preventDefault();
+          var val = (document.getElementById("mktSearchInp") || {}).value || "";
+          if (val.trim()) _fetchMktLive(val.trim());
+          return;
+        }
+        if (t.closest("#btnMktToCfo")) {
+          e.preventDefault();
+          var qI = _activeQuote ? (_activeQuote.name + " [" + _activeQuote.symbol + "] @ " + _activeQuote.price + " " + _activeQuote.currency + " (" + Number(_activeQuote.changePct).toFixed(2) + "%)") : "Gold (GC=F)";
+          var hp = ({
+            ar: "حلل خطة التحوط ضد التضخم وتقلب الأسعار بناءً على المؤشر الحي: " + qI + " واربطها بسيولة شركتي الفعلية.",
+            en: "Provide an inflation & price hedging plan based on live ticker: " + qI + " tied to our live D1 liquidity.",
+            ja: "リアルタイム市場指標（" + qI + "）と当社の純流動性に基づき、インフレ・価格変動ヘッジ戦略を助言してください。",
+            fr: "Proposez un plan de couverture contre l'inflation basé sur la cotation en direct : " + qI + " lié à notre liquidité D1."
+          })[_LANG2] || ("Hedging plan for " + qI);
+          if (typeof sendCfoBriefing === "function") sendCfoBriefing(hp, 0);
+        }
+      }, true);
+
       var _cfoStarted2 = false;
       async function sendCfoBriefing(customText, advisoryId) {
         var inp = document.getElementById("cfoQuestionInp");
