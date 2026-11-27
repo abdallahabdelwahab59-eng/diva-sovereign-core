@@ -79,6 +79,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 10px #34D399;margin-inline-end:6px}
     .ledger-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-radius:10px;background:#040605;border:1px solid rgba(255,255,255,0.08);margin-top:8px;font-size:13px}
     .pending-box{padding:12px 14px;border-radius:12px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.35);margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+  .btn-primary,.btn-secondary,.pill-btn,.nav-btn,.copy-msg-btn{transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s ease,border-color .22s ease,background .22s ease;position:relative;overflow:hidden;will-change:transform}
+    .btn-primary:hover:not(:disabled),.btn-secondary:hover:not(:disabled),.pill-btn:hover:not(:disabled),.nav-btn:hover:not(:disabled){transform:translateY(-2px) scale(1.015);box-shadow:0 8px 20px rgba(16,185,129,.28)}
+    .btn-primary:active:not(:disabled),.btn-secondary:active:not(:disabled),.pill-btn:active:not(:disabled),.nav-btn:active:not(:disabled){transform:translateY(1px) scale(.97)}
+    @keyframes btnPulseGlow{0%,100%{box-shadow:0 4px 15px rgba(16,185,129,.25)}50%{box-shadow:0 6px 24px rgba(52,211,153,.48)}}
+    .btn-primary:not(:disabled){animation:btnPulseGlow 3.2s infinite ease-in-out}
   </style>
 </head>
 <body>
@@ -435,9 +440,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           });
         });
             if (btn) btn.click();
-          });
-        });
-      }
+          }
       bindGovControls();
       function refreshDashboard(st) {
         if (!st) return;
