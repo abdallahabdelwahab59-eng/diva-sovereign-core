@@ -46,6 +46,7 @@ export async function getRoomsLiveStats(db: any) {
 
   for (const r of list) {
     const cur = String(r.currency || "USD").toUpperCase();
+    if (r.tx_type === "AUDIT" || cur === "SYS") continue;
     if (!balances[cur]) balances[cur] = { net: 0, inflows: 0, outflows: 0 };
     const amt = Number(r.amount_usd || 0);
     if (r.status === "BLOCKED") { blockedCount++; savedFraud += amt; }

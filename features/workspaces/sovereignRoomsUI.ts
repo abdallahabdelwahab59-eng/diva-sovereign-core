@@ -131,11 +131,15 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     </div>
 
     <div id="room_exec" class="room-panel active">
-      ${!isDirector ? '<div class="card" style="text-align:center;padding:28px 18px;border-color:rgba(251,191,36,0.35);">' + "<div style='width:58px;height:58px;margin:0 auto 14px;border-radius:16px;background:radial-gradient(circle at 30% 20%,rgba(52,211,153,0.22),rgba(15,23,20,0.95));border:1px solid rgba(52,211,153,0.45);box-shadow:0 10px 25px rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;color:#6EE7B7;'><svg width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'></path><rect x='9' y='10' width='6' height='5' rx='1.5'></rect><path d='M10 10V8a2 2 0 1 1 4 0v2'></path></svg></div>" + '<h4 style="justify-content:center;color:#FBBF24;margin-bottom:8px;">' + L.dirModalTitle + '</h4><div style="color:#CBD5E1;font-size:13.5px;max-width:460px;margin:0 auto 16px;line-height:1.7;">' + L.dirLockedMsg + '</div><button type="button" id="btnOpenDirCard" class="btn-primary" style="max-width:240px;margin:auto;">' + L.dirEnter + '</button></div>' : ''}
-      <div style="${!isDirector ? 'display:none;' : ''}">
+      ${!isDirector ? `<div class="card" style="text-align:center;padding:28px 18px;border-color:rgba(251,191,36,0.35);">
+        <div style="width:58px;height:58px;margin:0 auto 14px;border-radius:16px;background:radial-gradient(circle at 30% 20%,rgba(52,211,153,0.22),rgba(15,23,20,0.95));border:1px solid rgba(52,211,153,0.45);box-shadow:0 10px 25px rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;color:#6EE7B7;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><rect x="9" y="10" width="6" height="5" rx="1.5"></rect><path d="M10 10V8a2 2 0 1 1 4 0v2"></path></svg></div>
+        <h4 style="justify-content:center;color:#FBBF24;margin-bottom:8px;">${L.dirModalTitle}</h4>
+        <div style="color:#CBD5E1;font-size:13.5px;max-width:460px;margin:0 auto 16px;line-height:1.7;">${L.dirLockedMsg}</div>
+        <button type="button" id="btnOpenDirCard" class="btn-primary" style="max-width:240px;margin:auto;">${L.dirEnter}</button>
+      </div>` : `
       <div class="grid-3" style="margin-bottom:16px;" id="currencyCardsGrid">
         ${balEntries.length === 0
-          ? `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;white-space:nowrap;flex-shrink:0;">${L.netLiq}</div><div class="kpi-val">0.00</div></div>`
+          ? `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netLiq}</div><div class="kpi-val">0.00</div></div>`
           : balEntries.map(([c, v]: any) => `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netBal}</div><div class="kpi-val">${Number(v.net).toLocaleString()} ${c}</div></div>`).join("")}
         <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.blkFraud}</div><div id="kpiFraud" class="kpi-val" style="color:#FBBF24;">${st.blockedCount}</div></div>
         <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.sealedEnt}</div><div id="kpiSealed" class="kpi-val">${st.sealedCount}</div></div>
@@ -159,21 +163,17 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           </div>
           <button type="button" id="btnClearChat" class="btn-secondary" style="padding:6px 12px;font-size:11.5px;white-space:nowrap;">${isEn ? "New Chat" : "محادثة جديدة"}</button>
         </div>
-
         <div class="cfo-3d-screen" id="cfoScreen" dir="${dir}">
           <div id="cfoOut" style="display:block;">
             <div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">${L.readyTitle}</div>
             <div style="color:#94A3B8;font-size:13px;">${L.readySub}</div>
           </div>
-          <div id="cfoSealFooter" style="display:none;margin-top:14px;padding-top:10px;border-top:1px dashed rgba(52,211,153,0.25);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;"></div>
         </div>
-
         <div class="pill-grp" id="cfoQuickPills" style="margin-top:10px;">
           <button type="button" class="pill-btn cfo-q-pill" data-q="${L.qSumAsk}">${L.qSum}</button>
           <button type="button" class="pill-btn cfo-q-pill" data-q="${L.qRevAsk}">${L.qRev}</button>
           <button type="button" class="pill-btn cfo-q-pill" data-q="${L.qRiskAsk}">${L.qRisk}</button>
         </div>
-
         <div class="cfo-bottom-dock">
           <input id="cfoQuestionInp" class="cfo-dock-inp" type="text" placeholder="${L.cfoPh}" />
           <button type="button" id="btnAiCfo" class="btn-primary cfo-dock-btn" title="${isEn ? "Send" : "إرسال"}">➤</button>
@@ -183,14 +183,9 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       <div class="card">
         <h4><span>${L.ledTitle}</span><span class="badge badge-ok">D1 LIVE</span></h4>
         <div id="liveLedgerList">
-          ${st.recent.length === 0
-            ? `<div style="color:#94A3B8;font-size:13px;">${L.noTx}</div>`
-            : st.recent.map(fmtLedgerRow).join("")}
+          ${st.recent.length === 0 ? `<div style="color:#94A3B8;font-size:13px;">${L.noTx}</div>` : st.recent.map(fmtLedgerRow).join("")}
         </div>
-      </div>
-    </div>
-
-    </div>
+      </div>`}
     </div>
 
     <div id="room_sentinel" class="room-panel">
