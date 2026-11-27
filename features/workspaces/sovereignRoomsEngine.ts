@@ -291,8 +291,16 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const hasVaultKeywords = /vault_locked|iban|変更検知|iban形式|تغيير رقم|صيغة|tamper|modifié/i.test(userQuestion);
       const isFreeTextVaultQuery = !advisoryTarget && (mentionedVaultEntities.length > 0 || (hasVaultKeywords && vaultLockedRows.length > 0));
 
-            let systemPrompt = "You are an elite Sovereign AI CFO. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
+            const hasGrowthKeywords = /maximize|revenue|resource|grow|profit|تعظيم|موارد|إيرادات|أرباح|سيولة|نمو|収益|売上|拡大|利益|revenus|ressources|croissance|rentabilité/i.test(userQuestion);
+      const isGrowthQuery = !advisoryTarget && !isFreeTextVaultQuery && hasGrowthKeywords;
+
+      let systemPrompt = "You are an elite Sovereign AI CFO. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
       let userPrompt = (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | Total_Blocked=${stats.blockedCount} (Blocked_By_Entity: ${blockedDetail}) | Pending_By_Entity: ${pendingDetail} | LEDGER: ${txSummary}`;
+
+      if (isGrowthQuery) {
+        systemPrompt = "You are an elite Sovereign AI CFO advising the CEO on maximizing revenue and company resources. Deliver a persuasive, complete 3-bullet executive action plan (1 complete, high-impact sentence per bullet, never cut off): Bullet 1: Address exact net liquidity and profit margin percentage, pinpointing where to stop cash outflow bleed. Bullet 2: Address the exact Top Client revenue concentration share and propose a concrete client diversification move. Bullet 3: Advise reviewing eligible AUTO-GUARD duplicate holds to unlock legitimate cash inflows while keeping VAULT_LOCKED records strictly blocked. Never use robotic phrases like 'تأكيد الحظر النهائي على 6 معاملات'. " + langRule;
+        userPrompt = `CEO_GROWTH_QUERY: "${userQuestion}" | METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | Total_Blocked=${stats.blockedCount} (Vault_Locked=${vaultLockedRows.length})`;
+      }
 
       if (isFreeTextVaultQuery) {
         const targets = mentionedVaultEntities.length > 0 ? mentionedVaultEntities : vaultLockedRows;
@@ -323,7 +331,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
         const aiRes: any = await env.AI.run(model, {
           temperature: 0.05,
-          max_tokens: 420,
+          max_tokens: 550,
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt }
