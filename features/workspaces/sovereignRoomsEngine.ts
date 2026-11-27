@@ -397,6 +397,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const isFreeTextVaultQuery = !advisoryTarget && (mentionedVaultEntities.length > 0 || (hasVaultKeywords && vaultLockedRows.length > 0));
 
 
+      const hasGrowthKeywords = /maximize|revenue|resource|grow|profit|تعظيم|موارد|إيرادات|أرباح|نمو|収益|売上|拡大|revenus|ressources|croissance/i.test(userQuestion);
       const hasHedgingExplicit = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
       const isLedgerSummaryBtn = !userQuestion || /ملخص|مخاطر|summary|risk|概要|リスク|résumé|risque/i.test(userQuestion);
       const isMarketHedgingQuery = !advisoryTarget && !isFreeTextVaultQuery && (hasHedgingExplicit || (!hasGrowthKeywords && !isLedgerSummaryBtn));
