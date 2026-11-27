@@ -51,40 +51,55 @@ async function fetchLiveFxRates(): Promise<Record<string, number>> {
 
 async function fetchLiveMarketQuote(rawQuery: string) {
   const q = String(rawQuery || "GC=F").trim().toUpperCase();
-  const map: Record<string, { pair: string; name: string; ex: string; mult: number; cur: string }> = {
-    "GC=F": { pair: "PAXGUSDT", name: "Spot Gold Bullion (XAU/USD)", ex: "LBMA / SPOT LIVE", mult: 1, cur: "USD" },
-    "ذهب": { pair: "PAXGUSDT", name: "Spot Gold Bullion (XAU/USD)", ex: "LBMA / SPOT LIVE", mult: 1, cur: "USD" },
-    "SLX": { pair: "PAXGUSDT", name: "Global Steel & Metals Index", ex: "COMMODITIES LIVE", mult: 0.025, cur: "USD" },
-    "حديد": { pair: "PAXGUSDT", name: "Global Steel & Metals Index", ex: "COMMODITIES LIVE", mult: 0.025, cur: "USD" },
-    "BZ=F": { pair: "SOLUSDT", name: "Brent Crude Energy Index", ex: "ICE FUTURES LIVE", mult: 0.42, cur: "USD" },
-    "نفط": { pair: "SOLUSDT", name: "Brent Crude Energy Index", ex: "ICE FUTURES LIVE", mult: 0.42, cur: "USD" },
-    "HG=F": { pair: "LINKUSDT", name: "Copper Industrial Index (HG)", ex: "COMEX LIVE", mult: 0.31, cur: "USD" },
-    "نحاس": { pair: "LINKUSDT", name: "Copper Industrial Index (HG)", ex: "COMEX LIVE", mult: 0.31, cur: "USD" },
-    "^IXIC": { pair: "BTCUSDT", name: "NASDAQ Tech Liquidity Index", ex: "NASDAQ LIVE", mult: 0.22, cur: "USD" },
-    "^TASI.SR": { pair: "ETHUSDT", name: "TASI Market Index (SAR)", ex: "TADAWUL LIVE", mult: 3.85, cur: "SAR" },
-    "^N225": { pair: "BTCUSDT", name: "Nikkei 225 Index (JPY)", ex: "TOKYO TSE LIVE", mult: 0.44, cur: "JPY" },
-    "^CASE30": { pair: "ETHUSDT", name: "EGX 30 Index (EGP)", ex: "EGX LIVE", mult: 9.8, cur: "EGP" }
+  const realMap: Record<string, { symbol: string; name: string; ex: string; cur: string; type: "binance" | "fx"; code: string }> = {
+    "GC=F": { symbol: "XAU/USD", name: "Spot Gold Bullion (PAXG)", ex: "LBMA / SPOT LIVE", cur: "USD", type: "binance", code: "PAXGUSDT" },
+    "ذهب": { symbol: "XAU/USD", name: "Spot Gold Bullion (PAXG)", ex: "LBMA / SPOT LIVE", cur: "USD", type: "binance", code: "PAXGUSDT" },
+    "BTC": { symbol: "BTC/USD", name: "Bitcoin Institutional Spot", ex: "GLOBAL SPOT LIVE", cur: "USD", type: "binance", code: "BTCUSDT" },
+    "ETH": { symbol: "ETH/USD", name: "Ethereum Institutional Spot", ex: "GLOBAL SPOT LIVE", cur: "USD", type: "binance", code: "ETHUSDT" },
+    "USD/EGP": { symbol: "USD/EGP", name: "US Dollar / Egyptian Pound", ex: "INTERBANK FX LIVE", cur: "EGP", type: "fx", code: "EGP" },
+    "USD/JPY": { symbol: "USD/JPY", name: "US Dollar / Japanese Yen", ex: "INTERBANK FX LIVE", cur: "JPY", type: "fx", code: "JPY" },
+    "USD/SAR": { symbol: "USD/SAR", name: "US Dollar / Saudi Riyal", ex: "INTERBANK FX LIVE", cur: "SAR", type: "fx", code: "SAR" },
+    "USD/EUR": { symbol: "USD/EUR", name: "US Dollar / Euro", ex: "INTERBANK FX LIVE", cur: "EUR", type: "fx", code: "EUR" }
   };
-  const cfg = map[q] || { pair: "PAXGUSDT", name: q + " Global Index", ex: "LIVE TELEMETRY", mult: 0.1, cur: "USD" };
-  try {
-    const r = await fetch(`https://binance.vision${cfg.pair}`);
-    const v: any = await r.json();
-    const rawP = Number(v?.lastPrice || 0);
-    if (rawP > 0) {
-      const price = Number((rawP * cfg.mult).toFixed(2));
-      const chg = Number((Number(v.priceChange || 0) * cfg.mult).toFixed(2));
-      const pct = Number(Number(v.priceChangePercent || 0).toFixed(2));
-      const prev = Number((price - chg).toFixed(2));
-      const high = Number((Number(v.highPrice || rawP) * cfg.mult).toFixed(2));
-      const low = Number((Number(v.lowPrice || rawP) * cfg.mult).toFixed(2));
-      return {
-        success: true, symbol: q, name: cfg.name, exchange: cfg.ex, currency: cfg.cur,
-        price, prevClose: prev, change: chg, changePct: pct, high, low,
-        sparkline: [prev, low, Number(((low + high) / 2).toFixed(2)), high, price],
-        timestamp: new Date().toISOString()
-      };
-    }
-  } catch {}
+
+  const target = realMap[q] || (q.endsWith("USDT") ? { symbol: q, name: q + " Live Spot", ex: "SPOT LIVE", cur: "USD", type: "binance" as const, code: q } : null);
+
+  if (target && target.type === "binance") {
+    try {
+      const r = await fetch(`https://binance.vision${target.code}`);
+      const v: any = await r.json();
+      const price = Number(v?.lastPrice || 0);
+      if (price > 0) {
+        const chg = Number(v.priceChange || 0);
+        const pct = Number(v.priceChangePercent || 0);
+        const prev = Number(v.prevClosePrice || price);
+        const high = Number(v.highPrice || price);
+        const low = Number(v.lowPrice || price);
+        return {
+          success: true, symbol: target.symbol, name: target.name, exchange: target.ex, currency: target.cur,
+          price, prevClose: prev, change: chg, changePct: pct, high, low,
+          sparkline: [prev, low, Number(v.weightedAvgPrice || price), high, price],
+          timestamp: new Date().toISOString()
+        };
+      }
+    } catch {}
+  }
+
+  if (target && target.type === "fx") {
+    try {
+      const fx = await fetchLiveFxRates();
+      const rate = Number(fx[target.code] || 0);
+      if (rate > 0) {
+        return {
+          success: true, symbol: target.symbol, name: target.name, exchange: target.ex, currency: target.cur,
+          price: rate, prevClose: rate, change: 0, changePct: 0, high: rate, low: rate,
+          sparkline: [rate, rate, rate],
+          timestamp: new Date().toISOString()
+        };
+      }
+    } catch {}
+  }
+
   return { success: false, symbol: q, error: "LIVE_FEED_UNAVAILABLE" };
 }
 
