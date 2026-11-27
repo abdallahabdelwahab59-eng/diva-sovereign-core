@@ -11,7 +11,8 @@ const checks = [
   ["Deterministic Ratios (No NaN)", eng.includes("Number.isFinite(rawShare)")],
   ["Duplicate & CEO Approval Gate", eng.includes("PENDING_CEO") && eng.includes("isDuplicate")],
   ["Exact Blocked Entity Counts (All Languages)", eng.includes("Blocked_By_Entity") && eng.includes("blockedByEntity")],
-  ["Approved Vendor IBAN Vault Lock", eng.includes("sovereign_approved_vendors") && ui.includes("approvedVendorsList")]
+  ["Approved Vendor IBAN Vault Lock", eng.includes("sovereign_approved_vendors") && ui.includes("approvedVendorsList")],
+  ["Localized AML Verdicts & Clear Form Buttons", eng.includes("承認済：IBAN検証完了") && ui.includes("btnClearTxForm") && ui.includes("btnClearAmlForm")]
 ];
 
 let failed = false;
@@ -20,4 +21,4 @@ for (const [name, ok] of checks) {
   else { console.log("PASS:", name); }
 }
 if (failed) process.exit(1);
-console.log("ALL_9_REGRESSION_GATES_PASSED");
+console.log("ALL_10_REGRESSION_GATES_PASSED");

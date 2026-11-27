@@ -6,10 +6,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   const dir = lang === "ar" ? "rtl" : "ltr";
   const isEn = lang !== "ar";
   const L: any = ({
-    ar: { sub: "نظام الخزينة الذكية وحراسة الأموال", title: "لوحة قيادة الخزينة والرقابة المالية", reset: "تصفير (0)", recTitle: "١. تسجيل فاتورة أو أمر صرف (دقيق ومنظم)", opType: "نوع العملية", inv: "+ إيراد", pay: "- صرف", party: "اسم الشركة أو الجهة", amt: "المبلغ الصافي", cur: "العملة", tax: "نسبة الضريبة", saveBtn: "اعتماد وتسجيل العملية في الخزينة", tab1: "غرفة المدير والاعتمادات", tab2: "فحص حسابات الموردين (IBAN)", cfoTitle: "شاشة المستشار المالي السيادي (3D Console)", cfoPh: "اكتب سؤالك للمستشار المالي هنا...", ledTitle: "سجل العمليات الموثّق", netLiq: "صافي السيولة", netBal: "صافي رصيد", blkFraud: "عمليات مشبوهة أُوقفت", sealedEnt: "القيود المعتمدة", readyTitle: "● جاهز لاستشاراتك المالية والاستراتيجية", readySub: "اكتب سؤالك في شريط الكتابة بالأسفل لتحليل أرقام خزينتك الحية أو وضع خطة لتعظيم الإيرادات.", qSum: "ملخص شامل", qRev: "تعظيم الإيرادات", qRisk: "فحص المخاطر", qSumAsk: "أعطني ملخصاً مالياً تنفيذياً شاملاً.", qRevAsk: "كيف نعظّم الإيرادات ونزيد السيولة الآن؟", qRiskAsk: "هل توجد أي مخاطر تركز أو معاملات مكررة أو مشبوهة تحتاج إلى مراجعة؟", noTx: "لا توجد عمليات مسجلة بعد. ابدأ بتسجيل أول فاتورة في الأعلى.", vTitle: "فحص حسابات الموردين ومنع تغيير الـ IBAN", vName: "اسم المورد", vAmt: "المبلغ", vBtn: "فحص واعتماد حساب المورد", vaultTitle: "خزينة الموردين المعتمدين (IBAN مقفل تشفيرياً)", vaultEmpty: "لا يوجد موردون معتمدون بعد. افحص أول مورد بالأعلى ليُقفل حسابه تلقائياً." },
-    en: { sub: "SOVEREIGN TREASURY & FRAUD GUARD", title: "DIVA Executive Command", reset: "Reset (0)", recTitle: "1. Record Invoice or Payment (100% Exact)", opType: "Operation Type", inv: "+ Invoice", pay: "- Payment", party: "Company / Client Name", amt: "Amount", cur: "Currency", tax: "Tax / VAT Rate", saveBtn: "Record & Seal Transaction", tab1: "Executive Cockpit & Approvals", tab2: "IBAN & Sanctions Guard", cfoTitle: "Sovereign AI CFO 3D Console", cfoPh: "Write your question to AI CFO here...", ledTitle: "Live Cryptographic Ledger", netLiq: "Net Liquidity", netBal: "Net Balance", blkFraud: "Blocked Fraud / Duplicates", sealedEnt: "Sealed Entries", readyTitle: "● Ready for Executive Inquiry", readySub: "Ask any question in the bottom bar below to analyze your live D1 treasury or build growth strategies.", qSum: "Full Summary", qRev: "Maximize Revenue", qRisk: "Risk Audit", qSumAsk: "Give me a full executive financial summary.", qRevAsk: "How can we maximize revenue right now?", qRiskAsk: "Identify any fraud risks or duplicate attempts.", noTx: "No transactions recorded yet.", vTitle: "Vendor IBAN & Anti-Fraud Guard", vName: "Vendor Name", vAmt: "Amount", vBtn: "Verify Vendor & IBAN", vaultTitle: "Approved Vendor Vault (Cryptographically Locked IBANs)", vaultEmpty: "No approved vendors yet. Verify your first vendor above to lock their IBAN." },
-    ja: { sub: "ソブリン財務管理・不正防止システム", title: "DIVA 経営財務コマンドセンター", reset: "リセット (0)", recTitle: "1. 請求書・支払いの登録（高精度）", opType: "取引種別", inv: "+ 売上請求", pay: "- 支払い", party: "取引先・企業名", amt: "純額", cur: "通貨", tax: "税率 (VAT)", saveBtn: "取引を承認して台帳に封印", tab1: "経営室・承認ゲート", tab2: "取引先IBAN・制裁検証", cfoTitle: "ソブリンAI CFO 3Dコンソール", cfoPh: "AI CFOへの質問をここに入力...", ledTitle: "暗号化台帳リアルタイム履歴", netLiq: "純流動性残高", netBal: "純残高", blkFraud: "阻止された不正・重複取引", sealedEnt: "暗号化封印済み件数", readyTitle: "● 財務・戦略コンサルティング待機中", readySub: "下の入力欄に質問を入力すると、リアルタイム台帳の分析や収益最大化戦略を作成します。", qSum: "総合財務サマリー", qRev: "収益最大化プラン", qRisk: "不正・重複リスク監査", qSumAsk: "現在の純流動性と利益率を含む総合財務サマリーを教えてください。", qRevAsk: "現在の台帳データに基づき、収益を最大化するための具体的な施策を提案してください。", qRiskAsk: "重複取引や不正リスク、保留中の請求書があるか監査してください。", noTx: "取引はまだ記録されていません。上のフォームから最初の請求書を登録してください。", vTitle: "取引先IBAN検証・不正送金防止ガード", vName: "取引先・ベンダー名", vAmt: "送金額", vBtn: "取引先とIBANを検証・承認", vaultTitle: "承認済みベンダー保管庫（暗号化IBANロック）", vaultEmpty: "承認済みベンダーはまだありません。上で最初の取引先を検証してください。" },
-    fr: { sub: "TRÉSORERIE SOUVERAINE & ANTI-FRAUDE", title: "Commandement Exécutif DIVA", reset: "Réinitialiser (0)", recTitle: "1. Enregistrer Facture ou Paiement", opType: "Type d'opération", inv: "+ Revenu", pay: "- Dépense", party: "Nom de l'entreprise", amt: "Montant net", cur: "Devise", tax: "Taux de TVA", saveBtn: "Valider et Sceller l'opération", tab1: "Salle du Directeur & Approbations", tab2: "Garde IBAN & Sanctions", cfoTitle: "Console 3D du Directeur Financier IA", cfoPh: "Posez votre question au CFO IA ici...", ledTitle: "Journal Cryptographique en Direct", netLiq: "Liquidité Nette", netBal: "Solde Net", blkFraud: "Fraudes / Doublons Bloqués", sealedEnt: "Écritures Scellées", readyTitle: "● Prêt pour vos demandes financières", readySub: "Posez votre question dans la barre ci-dessous pour analyser votre trésorerie en direct.", qSum: "Résumé Complet", qRev: "Maximiser les Revenus", qRisk: "Audit des Risques", qSumAsk: "Donnez-moi un résumé financier exécutif complet.", qRevAsk: "Comment pouvons-nous maximiser les revenus dès maintenant ?", qRiskAsk: "Identifiez tous les risques de fraude ou tentatives en double.", noTx: "Aucune transaction enregistrée pour le moment.", vTitle: "Garde IBAN & Protection Anti-Fraude", vName: "Nom du Fournisseur", vAmt: "Montant", vBtn: "Vérifier le Fournisseur & IBAN", vaultTitle: "Coffre des Fournisseurs Approuvés (IBAN Verrouillé)", vaultEmpty: "Aucun fournisseur approuvé. Vérifiez un fournisseur ci-dessus pour verrouiller son IBAN." }
+    ar: { sub: "نظام الخزينة الذكية وحراسة الأموال", title: "لوحة قيادة الخزينة والرقابة المالية", reset: "تصفير (0)", recTitle: "١. تسجيل فاتورة أو أمر صرف (دقيق ومنظم)", opType: "نوع العملية", inv: "+ إيراد", pay: "- صرف", party: "اسم الشركة أو الجهة", amt: "المبلغ الصافي", cur: "العملة", tax: "نسبة الضريبة", saveBtn: "اعتماد وتسجيل العملية في الخزينة", tab1: "غرفة المدير والاعتمادات", tab2: "فحص حسابات الموردين (IBAN)", cfoTitle: "شاشة المستشار المالي السيادي (3D Console)", cfoPh: "اكتب سؤالك للمستشار المالي هنا...", ledTitle: "سجل العمليات الموثّق", netLiq: "صافي السيولة", netBal: "صافي رصيد", blkFraud: "عمليات مشبوهة أُوقفت", sealedEnt: "القيود المعتمدة", readyTitle: "● جاهز لاستشاراتك المالية والاستراتيجية", readySub: "اكتب سؤالك في شريط الكتابة بالأسفل لتحليل أرقام خزينتك الحية أو وضع خطة لتعظيم الإيرادات.", qSum: "ملخص شامل", qRev: "تعظيم الإيرادات", qRisk: "فحص المخاطر", qSumAsk: "أعطني ملخصاً مالياً تنفيذياً شاملاً.", qRevAsk: "كيف نعظّم الإيرادات ونزيد السيولة الآن؟", qRiskAsk: "هل توجد أي مخاطر تركز أو معاملات مكررة أو مشبوهة تحتاج إلى مراجعة؟", noTx: "لا توجد عمليات مسجلة بعد. ابدأ بتسجيل أول فاتورة في الأعلى.", vTitle: "فحص حسابات الموردين ومنع تغيير الـ IBAN", vName: "اسم المورد", vAmt: "المبلغ", vBtn: "فحص واعتماد حساب المورد", vaultTitle: "خزينة الموردين المعتمدين (IBAN مقفل تشفيرياً)", vaultEmpty: "لا يوجد موردون معتمدون بعد. افحص أول مورد بالأعلى ليُقفل حسابه تلقائياً.", clrBtn: "مسح الخانات", amlOk: "حساب المورد سليم ومعتمد", amlBlk: "تم الحظر وحماية المال", amlVerd: "الحكم" },
+    en: { sub: "SOVEREIGN TREASURY & FRAUD GUARD", title: "DIVA Executive Command", reset: "Reset (0)", recTitle: "1. Record Invoice or Payment (100% Exact)", opType: "Operation Type", inv: "+ Invoice", pay: "- Payment", party: "Company / Client Name", amt: "Amount", cur: "Currency", tax: "Tax / VAT Rate", saveBtn: "Record & Seal Transaction", tab1: "Executive Cockpit & Approvals", tab2: "IBAN & Sanctions Guard", cfoTitle: "Sovereign AI CFO 3D Console", cfoPh: "Write your question to AI CFO here...", ledTitle: "Live Cryptographic Ledger", netLiq: "Net Liquidity", netBal: "Net Balance", blkFraud: "Blocked Fraud / Duplicates", sealedEnt: "Sealed Entries", readyTitle: "● Ready for Executive Inquiry", readySub: "Ask any question in the bottom bar below to analyze your live D1 treasury or build growth strategies.", qSum: "Full Summary", qRev: "Maximize Revenue", qRisk: "Risk Audit", qSumAsk: "Give me a full executive financial summary.", qRevAsk: "How can we maximize revenue right now?", qRiskAsk: "Identify any fraud risks or duplicate attempts.", noTx: "No transactions recorded yet.", vTitle: "Vendor IBAN & Anti-Fraud Guard", vName: "Vendor Name", vAmt: "Amount", vBtn: "Verify Vendor & IBAN", vaultTitle: "Approved Vendor Vault (Cryptographically Locked IBANs)", vaultEmpty: "No approved vendors yet. Verify your first vendor above to lock their IBAN.", clrBtn: "Clear Fields", amlOk: "Vendor IBAN Verified", amlBlk: "Blocked — Money Protected", amlVerd: "Verdict" },
+    ja: { sub: "ソブリン財務管理・不正防止システム", title: "DIVA 経営財務コマンドセンター", reset: "リセット (0)", recTitle: "1. 請求書・支払いの登録（高精度）", opType: "取引種別", inv: "+ 売上請求", pay: "- 支払い", party: "取引先・企業名", amt: "純額", cur: "通貨", tax: "税率 (VAT)", saveBtn: "取引を承認して台帳に封印", tab1: "経営室・承認ゲート", tab2: "取引先IBAN・制裁検証", cfoTitle: "ソブリンAI CFO 3Dコンソール", cfoPh: "AI CFOへの質問をここに入力...", ledTitle: "暗号化台帳リアルタイム履歴", netLiq: "純流動性残高", netBal: "純残高", blkFraud: "阻止された不正・重複取引", sealedEnt: "暗号化封印済み件数", readyTitle: "● 財務・戦略コンサルティング待機中", readySub: "下の入力欄に質問を入力すると、リアルタイム台帳の分析や収益最大化戦略を作成します。", qSum: "総合財務サマリー", qRev: "収益最大化プラン", qRisk: "不正・重複リスク監査", qSumAsk: "現在の純流動性と利益率を含む総合財務サマリーを教えてください。", qRevAsk: "現在の台帳データに基づき、収益を最大化するための具体的な施策を提案してください。", qRiskAsk: "重複取引や不正リスク、保留中の請求書があるか監査してください。", noTx: "取引はまだ記録されていません。上のフォームから最初の請求書を登録してください。", vTitle: "取引先IBAN検証・不正送金防止ガード", vName: "取引先・ベンダー名", vAmt: "送金額", vBtn: "取引先とIBANを検証・承認", vaultTitle: "承認済みベンダー保管庫（暗号化IBANロック）", vaultEmpty: "承認済みベンダーはまだありません。上で最初の取引先を検証してください。", clrBtn: "入力クリア", amlOk: "取引先IBAN検証・承認完了", amlBlk: "送金ブロック・資金保護完了", amlVerd: "判定結果" },
+    fr: { sub: "TRÉSORERIE SOUVERAINE & ANTI-FRAUDE", title: "Commandement Exécutif DIVA", reset: "Réinitialiser (0)", recTitle: "1. Enregistrer Facture ou Paiement", opType: "Type d'opération", inv: "+ Revenu", pay: "- Dépense", party: "Nom de l'entreprise", amt: "Montant net", cur: "Devise", tax: "Taux de TVA", saveBtn: "Valider et Sceller l'opération", tab1: "Salle du Directeur & Approbations", tab2: "Garde IBAN & Sanctions", cfoTitle: "Console 3D du Directeur Financier IA", cfoPh: "Posez votre question au CFO IA ici...", ledTitle: "Journal Cryptographique en Direct", netLiq: "Liquidité Nette", netBal: "Solde Net", blkFraud: "Fraudes / Doublons Bloqués", sealedEnt: "Écritures Scellées", readyTitle: "● Prêt pour vos demandes financières", readySub: "Posez votre question dans la barre ci-dessous pour analyser votre trésorerie en direct.", qSum: "Résumé Complet", qRev: "Maximiser les Revenus", qRisk: "Audit des Risques", qSumAsk: "Donnez-moi un résumé financier exécutif complet.", qRevAsk: "Comment pouvons-nous maximiser les revenus dès maintenant ?", qRiskAsk: "Identifiez tous les risques de fraude ou tentatives en double.", noTx: "Aucune transaction enregistrée pour le moment.", vTitle: "Garde IBAN & Protection Anti-Fraude", vName: "Nom du Fournisseur", vAmt: "Montant", vBtn: "Vérifier le Fournisseur & IBAN", vaultTitle: "Coffre des Fournisseurs Approuvés (IBAN Verrouillé)", vaultEmpty: "Aucun fournisseur approuvé. Vérifiez un fournisseur ci-dessus pour verrouiller son IBAN.", clrBtn: "Effacer", amlOk: "IBAN Fournisseur Vérifié", amlBlk: "Bloqué — Fonds Protégés", amlVerd: "Verdict" }
   })[lang] || {};
   const st = await getRoomsLiveStats(env?.DB);
   const balEntries = Object.entries(st.balances || {});
@@ -101,7 +101,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           </div>
         </div>
       </div>
-      <button id="neuralExecBtn" type="button" class="btn-primary">${L.saveBtn}</button>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button id="neuralExecBtn" type="button" class="btn-primary" style="flex:1;margin-top:0;">${L.saveBtn}</button>
+        <button id="btnClearTxForm" type="button" class="btn-secondary" style="white-space:nowrap;">🧹 ${L.clrBtn}</button>
+      </div>
       <div id="neuralOut" class="res-box" style="display:none;"></div>
     </div>
     <div class="nav-bar" id="roomTabs">
@@ -175,7 +178,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           <div><label class="lbl">IBAN</label><input id="amlIban" type="text" placeholder="" dir="ltr" /></div>
           <div><label class="lbl">${L.vAmt}</label><input id="amlAmt" type="text" inputmode="decimal" placeholder="" /></div>
         </div>
-        <button type="button" id="btnRunAmlGuard" class="btn-primary">${L.vBtn}</button>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="button" id="btnRunAmlGuard" class="btn-primary" style="flex:1;margin-top:0;">${L.vBtn}</button>
+          <button type="button" id="btnClearAmlForm" class="btn-secondary" style="white-space:nowrap;">🧹 ${L.clrBtn}</button>
+        </div>
         <div id="amlOut" class="res-box" style="display:none;"></div>
       </div>
       <div class="card">
@@ -335,6 +341,17 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (printObj) { document.getElementById("btnPrintLastInv").addEventListener("click", function() { printTaxInvoice(printObj); }); }
       }
 
+      document.getElementById("btnClearTxForm").addEventListener("click", function() {
+        document.getElementById("txPartyInp").value = "";
+        document.getElementById("txAmtInp").value = "";
+        document.getElementById("neuralOut").style.display = "none";
+      });
+      document.getElementById("btnClearAmlForm").addEventListener("click", function() {
+        document.getElementById("amlVendor").value = "";
+        document.getElementById("amlIban").value = "";
+        document.getElementById("amlAmt").value = "";
+        document.getElementById("amlOut").style.display = "none";
+      });
       document.getElementById("btnResetDb").addEventListener("click", async function() {
         this.disabled = true;
         var res = await callApi({ action: "RESET_LEDGER" });
@@ -421,14 +438,14 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var amt = Number(toEnDigits(document.getElementById("amlAmt").value)) || 0;
         if (!vendor) return;
         var btn = this; btn.disabled = true;
-        var res = await callApi({ action: "AML_CHECK", vendor: vendor, iban: iban, amount: amt, currency: document.getElementById("globalCurrency").value });
+        var res = await callApi({ action: "AML_CHECK", vendor: vendor, iban: iban, amount: amt, currency: document.getElementById("globalCurrency").value, lang: "${lang}" });
         btn.disabled = false;
         if (res.success) {
           refreshDashboard(res.stats);
-          showRes("amlOut", res.blocked ? "${isEn ? "Blocked — Money Protected!" : "تم الحظر وحماية المال!"}" : "${isEn ? "Vendor IBAN Verified" : "حساب المورد سليم ومعتمد"}", [
-            { k: "${isEn ? "Vendor" : "المورد"}", v: res.vendor },
-            { k: "IBAN", v: res.iban || "-" },
-            { k: "${isEn ? "Verdict" : "الحكم"}", v: res.reason }
+          showRes("amlOut", res.blocked ? "${L.amlBlk}" : "${L.amlOk}", [
+            { k: "${L.vName}", v: '<bdi dir="auto">' + res.vendor + '</bdi>' },
+            { k: "IBAN", v: '<span dir="ltr">' + (res.iban || "-") + '</span>' },
+            { k: "${L.amlVerd}", v: '<bdi dir="auto">' + res.reason + '</bdi>' }
           ], res.seal, res.blocked);
         }
       });

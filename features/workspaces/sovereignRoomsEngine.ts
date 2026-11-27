@@ -121,6 +121,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const iban = String(body.iban || "").replace(/\s+/g, "").toUpperCase();
       const amount = Number(body.amount || 0);
       const currency = String(body.currency || "USD").toUpperCase();
+      const lang = String(body.lang || "ar");
       const validIban = /^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}$/.test(iban);
       const isSanctioned = /SANCTION|BLACKLIST|SHELL|FAKE|وهمي|محظور/i.test(vendor);
 
@@ -131,7 +132,13 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       }
 
       const blocked = !validIban || isSanctioned || ibanChanged;
-      const reason = isSanctioned ? "محظور: تطابق مع قوائم العقوبات الدولية" : ibanChanged ? "تحذير احتيال: تم تغيير رقم IBAN عن الحساب المعتمد سابقاً!" : !validIban ? "محظور: صيغة IBAN غير صحيحة" : "سليم: الآيبان مطابق وخالٍ من العقوبات";
+      const reason = isSanctioned
+        ? (lang === "ja" ? "ブロック：国際制裁リストに該当しました" : lang === "fr" ? "Bloqué : correspondance liste de sanctions" : lang === "en" ? "Blocked: Match on International Sanctions List" : "محظور: تطابق مع قوائم العقوبات الدولية")
+        : ibanChanged
+        ? (lang === "ja" ? "不正警告：登録済みIBANからの変更を検知しました" : lang === "fr" ? "Alerte Fraude : IBAN modifié par rapport au compte verrouillé" : lang === "en" ? "Fraud Alert: IBAN changed from locked vendor account" : "تحذير احتيال: تم تغيير رقم IBAN عن الحساب المعتمد سابقاً")
+        : !validIban
+        ? (lang === "ja" ? "ブロック：IBAN形式が無効です" : lang === "fr" ? "Bloqué : format IBAN invalide" : lang === "en" ? "Blocked: Invalid IBAN format" : "محظور: صيغة IBAN غير صحيحة")
+        : (lang === "ja" ? "承認済：IBAN検証完了・制裁リスト該当なし" : lang === "fr" ? "Approuvé : IBAN vérifié et verrouillé" : lang === "en" ? "Cleared: IBAN Verified & Cryptographically Locked" : "سليم: الآيبان مطابق وخالٍ من العقوبات");
       const now = new Date().toISOString();
       const seal = await sha256Hex(`AML|${vendor}|${iban}|${blocked}|${now}`);
       if (env?.DB && vendor) {
