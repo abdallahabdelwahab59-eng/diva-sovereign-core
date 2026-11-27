@@ -198,7 +198,6 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       </div>
     </div>
   </div>
-  <script id="diva-ctx" type="application/json">${JSON.stringify({ L, lang, isEn })}</script>
   <div id="directorAuthModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,6,4,0.92);align-items:center;justify-content:center;padding:16px;">
     <div class="card" style="width:100%;max-width:400px;margin:0;border-color:rgba(52,211,153,0.45);">
       <h4><span>${L.dirModalTitle}</span><button type="button" id="btnCloseDirModal" class="btn-secondary" style="padding:4px 10px;">✕</button></h4>
@@ -207,17 +206,48 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       <button type="button" id="btnSubmitDirPin" class="btn-primary">${L.dirUnlockBtn}</button>
     </div>
   </div>
+  <script id="diva-ctx" type="application/json">${JSON.stringify({ L, lang, isEn, dir })}</script>
   <script>
     (function() {
-      var CTX = JSON.parse(document.getElementById("diva-ctx").textContent || "{}");
-      var L = CTX.L || {};
+      var CTX = {};
+      try { CTX = JSON.parse(document.getElementById("diva-ctx").textContent || "{}"); } catch (e) {}
+      var L = CTX.L || {}, LANG = CTX.lang || "ar", IS_EN = Boolean(CTX.isEn), DIR = CTX.dir || "rtl";
+      function on(id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
+      function toEnDigits(s) { return String(s || "").replace(/[٠-٩]/g, function(d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); }).replace(/,/g, "").trim(); }
+      async function callApi(payload) { var r = await fetch("/workspace/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); return await r.json(); }
+
+      function openDirModal() { var m = document.getElementById("directorAuthModal"); if (m) { m.style.display = "flex"; var i = document.getElementById("dirPinInp"); if (i) i.focus(); } }
+      on("btnOpenDirModal", "click", openDirModal);
+      on("btnOpenDirCard", "click", openDirModal);
+      on("btnCloseDirModal", "click", function() { var m = document.getElementById("directorAuthModal"); if (m) m.style.display = "none"; });
+      on("btnSubmitDirPin", "click", async function() {
+        var inp = document.getElementById("dirPinInp"), pin = inp ? inp.value.trim() : "";
+        if (!pin) return;
+        this.disabled = true;
+        var res = await callApi({ action: "DIRECTOR_UNLOCK", pin: pin });
+        this.disabled = false;
+        if (res.success) location.reload();
+        else { var e = document.getElementById("dirPinErr"); if (e) e.style.display = "block"; }
+      });
+      on("dirPinInp", "keydown", function(e) { if (e.key === "Enter") { e.preventDefault(); var b = document.getElementById("btnSubmitDirPin"); if (b) b.click(); } });
+      on("btnLockDir", "click", async function() { this.disabled = true; await callApi({ action: "DIRECTOR_LOCK" }); location.reload(); });
+
+      document.querySelectorAll("#roomTabs .nav-btn").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          document.querySelectorAll("#roomTabs .nav-btn").forEach(function(b) { b.style.borderColor = "rgba(255,255,255,0.16)"; b.style.color = "#CBD5E1"; });
+          btn.style.borderColor = "rgba(52,211,153,0.55)"; btn.style.color = "#6EE7B7";
+          var t = btn.getAttribute("data-room");
+          document.querySelectorAll(".room-panel").forEach(function(p) { p.classList.toggle("active", p.id === t); });
+        });
+      });
+
       function bindPillGroup(grpId, inputId, isType) {
         var btns = document.querySelectorAll("#" + grpId + " .pill-btn");
         btns.forEach(function(b) {
           b.addEventListener("click", function() {
             btns.forEach(function(x) { x.classList.remove("active", "active-exp"); });
-            var v = b.getAttribute("data-val");
-            document.getElementById(inputId).value = v;
+            var v = b.getAttribute("data-val"), inp = document.getElementById(inputId);
+            if (inp) inp.value = v;
             b.classList.add(isType && v === "DISBURSE" ? "active-exp" : "active");
           });
         });
@@ -225,259 +255,139 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       bindPillGroup("typePills", "txTypeSel", true);
       bindPillGroup("curPills", "globalCurrency", false);
       bindPillGroup("taxPills", "globalTaxRate", false);
+
       var curToTax = { EGP: "14", SAR: "15", AED: "5", EUR: "20", GBP: "20", JPY: "10", USD: "0" };
       document.querySelectorAll("#curPills .pill-btn").forEach(function(cb) {
         cb.addEventListener("click", function() {
           var tVal = curToTax[cb.getAttribute("data-val")];
           if (tVal !== undefined) {
-            document.getElementById("globalTaxRate").value = tVal;
-            document.querySelectorAll("#taxPills .pill-btn").forEach(function(tb) {
-              tb.classList.toggle("active", tb.getAttribute("data-val") === tVal);
-            });
+            var tInp = document.getElementById("globalTaxRate"); if (tInp) tInp.value = tVal;
+            document.querySelectorAll("#taxPills .pill-btn").forEach(function(tb) { tb.classList.toggle("active", tb.getAttribute("data-val") === tVal); });
           }
         });
       });
-      var openDirModal = function() {
-        var m = document.getElementById("directorAuthModal");
-        if (m) { m.style.display = "flex"; var inp = document.getElementById("dirPinInp"); if (inp) inp.focus(); }
-      };
-      var b1 = document.getElementById("btnOpenDirModal"); if (b1) b1.addEventListener("click", openDirModal);
-      var b2 = document.getElementById("btnOpenDirCard"); if (b2) b2.addEventListener("click", openDirModal);
-      var bClose = document.getElementById("btnCloseDirModal"); if (bClose) bClose.addEventListener("click", function() { document.getElementById("directorAuthModal").style.display = "none"; });
-      var bSub = document.getElementById("btnSubmitDirPin");
-      if (bSub) bSub.addEventListener("click", async function() {
-        var pin = document.getElementById("dirPinInp").value.trim();
-        if (!pin) return;
-        bSub.disabled = true;
-        var res = await callApi({ action: "DIRECTOR_UNLOCK", pin: pin });
-        bSub.disabled = false;
-        if (res.success) { location.reload(); }
-        else { document.getElementById("dirPinErr").style.display = "block"; }
-      });
-      var pInp = document.getElementById("dirPinInp");
-      if (pInp) pInp.addEventListener("keydown", function(e) { if (e.key === "Enter") { e.preventDefault(); if (bSub) bSub.click(); } });
-      var bLock = document.getElementById("btnLockDir");
-      if (bLock) bLock.addEventListener("click", async function() {
-        bLock.disabled = true;
-        await callApi({ action: "DIRECTOR_LOCK" });
-        location.reload();
-      });
-      var tabs = document.querySelectorAll("#roomTabs .nav-btn");
-      tabs.forEach(function(btn) {
-        btn.addEventListener("click", function() {
-          tabs.forEach(function(b) { b.style.borderColor = "rgba(255,255,255,0.16)"; b.style.color = "#CBD5E1"; });
-          btn.style.borderColor = "rgba(52,211,153,0.55)"; btn.style.color = "#6EE7B7";
-          var t = btn.getAttribute("data-room");
-          document.querySelectorAll(".room-panel").forEach(function(p) { p.classList.toggle("active", p.id === t); });
-        });
-      });
-
-      function toEnDigits(s) {
-        return String(s || "").replace(/[٠-٩]/g, function(d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); }).replace(/,/g, "").trim();
-      }
-
-      function refreshDashboard(st) {
-        if (!st) return;
-        var grid = document.getElementById("currencyCardsGrid");
-        var entries = Object.entries(st.balances || {});
-        var cardsHtml = entries.length === 0
-          ? '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.netLiq || '') + '</div><div class="kpi-val">0.00</div></div>'
-          : entries.map(function(kv) {
-              var cCode = Array.isArray(kv) ? kv.at(0) : "USD";
-              var cData = (Array.isArray(kv) && kv.at(1)) ? kv.at(1) : {};
-              var netVal = Number(cData.net || 0);
-              return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.netBal || '') + '</div><div class="kpi-val">' + netVal.toLocaleString() + ' ' + cCode + '</div></div>';
-            }).join("");
-        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.blkFraud || '') + '</div><div class="kpi-val" style="color:#FBBF24;">' + st.blockedCount + '</div></div>';
-        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.sealedEnt || '') + '</div><div class="kpi-val">' + st.sealedCount + '</div></div>';
-        grid.innerHTML = cardsHtml;
-
-        var pCard = document.getElementById("pendingCeoCard");
-        var pList = document.getElementById("pendingCeoList");
-        if (Array.isArray(st.pendingList) && st.pendingList.length > 0) {
-          pCard.style.display = "block";
-          pList.innerHTML = st.pendingList.map(function(p) {
-            return '<div class="pending-box"><div><strong>' + p.counterparty + '</strong> — ' + Number(p.amount_usd).toLocaleString() + ' ' + p.currency + '</div><div style="display:flex;gap:8px;"><button type="button" class="btn-primary ceo-act-btn" data-id="' + p.id + '" data-ok="1" style="width:auto;margin:0;height:36px;padding:0 14px;">${isEn ? "Approve" : "اعتماد"}</button><button type="button" class="btn-secondary ceo-act-btn" data-id="' + p.id + '" data-ok="0" style="border-color:#ef4444;color:#FCA5A5;">${isEn ? "Reject" : "رفض"}</button></div></div>';
-          }).join("");
-          bindCeoBtns();
-        } else {
-          pCard.style.display = "none";
-        }
-
-        var vListEl = document.getElementById("approvedVendorsList");
-        if (vListEl && Array.isArray(st.vendors)) {
-          vListEl.innerHTML = st.vendors.length === 0 ? '<div style="color:#94A3B8;font-size:13px;">' + "' + (L.vaultEmpty || '') + '".replace("' + (L.vaultEmpty || '') + '", "' + (L.vaultEmpty || '') + '") + '</div>' : st.vendors.map(function(v) { return '<div class="ledger-row"><div><strong style="color:#6EE7B7;">' + v.vendor_name + '</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">' + v.locked_iban + '</div></div><span class="badge badge-ok">LOCKED</span></div>'; }).join("");
-        }
-
-      async function callApi(payload) {
-        var r = await fetch("/workspace/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-        return await r.json();
-      }
-
-      function bindCeoBtns() {
-        document.querySelectorAll(".ceo-act-btn").forEach(function(btn) {
-          btn.addEventListener("click", async function() {
-            btn.disabled = true;
-            var res = await callApi({ action: "CEO_DECISION", id: Number(btn.getAttribute("data-id")), approve: btn.getAttribute("data-ok") === "1" });
-            if (res.success) refreshDashboard(res.stats);
-          });
-        });
-      }
-      bindCeoBtns();
-
       function printTaxInvoice(invData) {
-        var oldM = document.getElementById("divaPrintModal");
-        if (oldM) oldM.remove();
-        var isRtl = document.documentElement.dir === "rtl";
-        var pLang = "${lang}";
+        var oldM = document.getElementById("divaPrintModal"); if (oldM) oldM.remove();
+        var isRtl = DIR === "rtl";
         var pLabels = ({
           ar: { to: "اسم العميل / الجهة", desc: "البيان", amt: "القيمة", net: "المبلغ الصافي", vat: "ضريبة القيمة المضافة", tot: "الإجمالي النهائي شامل الضريبة", btn: "🖨️ طباعة أو حفظ PDF" },
           en: { to: "Billed To", desc: "Description", amt: "Amount", net: "Net Amount", vat: "VAT", tot: "Grand Total (Incl. Tax)", btn: "🖨️ Print / Save PDF" },
           ja: { to: "請求先・取引先", desc: "項目", amt: "金額", net: "純額（税抜）", vat: "消費税 (VAT)", tot: "合計金額（税込）", btn: "🖨️ 印刷 / PDF保存" },
           fr: { to: "Facturé à", desc: "Description", amt: "Montant", net: "Montant Net", vat: "TVA", tot: "Total TTC", btn: "🖨️ Imprimer / Enregistrer PDF" }
-        })[pLang] || { to: "Billed To", desc: "Description", amt: "Amount", net: "Net Amount", vat: "VAT", tot: "Grand Total", btn: "🖨️ Print / Save PDF" };
+        })[LANG] || { to: "Billed To", desc: "Description", amt: "Amount", net: "Net Amount", vat: "VAT", tot: "Grand Total", btn: "🖨️ Print / Save PDF" };
         var m = document.createElement("div");
         m.id = "divaPrintModal";
         m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(2,6,4,0.92);overflow-y:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center;";
-        m.innerHTML = '<div id="divaPrintableSheet" style="background:#ffffff;color:#0f172a;width:100%;max-width:640px;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.9);font-family:system-ui,-apple-system,sans-serif;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #059669;padding-bottom:14px;margin-bottom:18px;">' +
-            '<div><h2 style="margin:0;color:#065f46;font-size:18px;">DIVA SOVEREIGN TREASURY</h2><div style="font-size:12px;color:#475569;">Cryptographically Sealed Tax Document</div></div>' +
-            '<div style="text-align:end;font-size:13px;"><strong>' + invData.invNo + '</strong><br/><span style="font-size:11px;color:#64748b;">' + invData.date + '</span></div>' +
-          '</div>' +
+        m.innerHTML = '<div style="background:#fff;color:#0f172a;width:100%;max-width:640px;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.9);font-family:system-ui,-apple-system,sans-serif;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #059669;padding-bottom:14px;margin-bottom:18px;"><div><h2 style="margin:0;color:#065f46;font-size:18px;">DIVA SOVEREIGN TREASURY</h2><div style="font-size:12px;color:#475569;">Cryptographically Sealed Tax Document</div></div><div style="text-align:end;font-size:13px;"><strong>' + invData.invNo + '</strong><br/><span style="font-size:11px;color:#64748b;">' + invData.date + '</span></div></div>' +
           '<p style="font-size:15px;margin:0 0 16px;"><strong>' + pLabels.to + ':</strong> ' + invData.party + '</p>' +
-          '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px;">' +
-            '<thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">' + pLabels.desc + '</th><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">' + pLabels.amt + '</th></tr></thead>' +
-            '<tbody>' +
-              '<tr><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.net + '</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.net + ' ' + invData.currency + '</td></tr>' +
-              '<tr><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.vat + ' (' + invData.taxRate + '%)</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.vat + ' ' + invData.currency + '</td></tr>' +
-              '<tr style="background:#ecfdf5;font-weight:bold;"><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.tot + '</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.total + ' ' + invData.currency + '</td></tr>' +
-            '</tbody>' +
-          '</table>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px;"><thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">' + pLabels.desc + '</th><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">' + pLabels.amt + '</th></tr></thead><tbody>' +
+          '<tr><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.net + '</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.net + ' ' + invData.currency + '</td></tr>' +
+          '<tr><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.vat + ' (' + invData.taxRate + '%)</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.vat + ' ' + invData.currency + '</td></tr>' +
+          '<tr style="background:#ecfdf5;font-weight:bold;"><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.tot + '</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.total + ' ' + invData.currency + '</td></tr></tbody></table>' +
           '<div style="padding:12px;background:#f8fafc;border:1px dashed #64748b;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;color:#334155;"><strong>SHA-256 SEAL:</strong><br/>' + invData.seal + '</div>' +
-          '<div class="no-print" style="margin-top:20px;display:flex;gap:10px;justify-content:center;">' +
-            '<button type="button" onclick="window.print()" style="flex:1;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">' + pLabels.btn + '</button>' +
-            '<button type="button" onclick="this.parentElement.parentElement.parentElement.remove()" style="padding:12px 18px;background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">✕</button>' +
-          '</div>' +
-        '</div>';
+          '<div class="no-print" style="margin-top:20px;display:flex;gap:10px;justify-content:center;"><button type="button" id="btnTriggerPrintNow" style="flex:1;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">' + pLabels.btn + '</button><button type="button" id="btnClosePrintModal" style="padding:12px 18px;background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;">✕</button></div></div>';
         document.body.appendChild(m);
+        on("btnTriggerPrintNow", "click", function() { window.print(); });
+        on("btnClosePrintModal", "click", function() { m.remove(); });
       }
-      function showRes(id, title, rows, seal, isWarn, printObj) {
-        var el = document.getElementById(id); el.style.display = "block";
+      function showRes(id, title, rows, seal, isWarn, printObj, printLabel) {
+        var el = document.getElementById(id); if (!el) return;
+        el.style.display = "block";
         var h = '<div class="res-head"><strong style="color:' + (isWarn ? '#FBBF24' : '#6EE7B7') + ';">' + title + '</strong><span class="badge ' + (isWarn ? 'badge-blk' : 'badge-ok') + '">' + (isWarn ? 'ALERT' : 'SEALED') + '</span></div>';
-        rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;"><span style="color:#94A3B8;">' + r.k + '</span><strong style="text-align:end;">' + r.v + '</strong></div>'; });
+        rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;"><span style="color:#94A3B8;white-space:nowrap;flex-shrink:0;">' + r.k + '</span><strong style="text-align:end;">' + r.v + '</strong></div>'; });
         if (seal) h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;">SHA-256: ' + seal + '</div>';
-        if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">' + (typeof rLabels !== "undefined" ? rLabels.prt : "🖨️ Print / Save PDF") + '</button>';
+        if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">' + (printLabel || '🖨️ Print / Save PDF') + '</button>';
         el.innerHTML = h;
-        if (printObj) { document.getElementById("btnPrintLastInv").addEventListener("click", function() { printTaxInvoice(printObj); }); }
-        if (printObj) { document.getElementById("btnPrintLastInv").addEventListener("click", function() { printTaxInvoice(printObj); }); }
+        if (printObj) on("btnPrintLastInv", "click", function() { printTaxInvoice(printObj); });
       }
-
-      document.getElementById("btnClearTxForm").addEventListener("click", function() {
-        document.getElementById("txPartyInp").value = "";
-        document.getElementById("txAmtInp").value = "";
-        document.getElementById("neuralOut").style.display = "none";
-      });
-      document.getElementById("btnClearAmlForm").addEventListener("click", function() {
-        document.getElementById("amlVendor").value = "";
-        document.getElementById("amlIban").value = "";
-        document.getElementById("amlAmt").value = "";
-        document.getElementById("amlOut").style.display = "none";
-      });
-      if (document.getElementById("btnResetDb")) document.getElementById("btnResetDb").addEventListener("click", async function() {
-        this.disabled = true;
-        var res = await callApi({ action: "RESET_LEDGER" });
-        this.disabled = false;
-        if (res.success) { refreshDashboard(res.stats); document.getElementById("neuralOut").style.display = "none"; }
-      });
-
-      document.getElementById("neuralExecBtn").addEventListener("click", async function() {
-        var party = document.getElementById("txPartyInp").value.trim() || "عميل مباشر";
-        var amt = Number(toEnDigits(document.getElementById("txAmtInp").value));
-        if (!amt || amt <= 0) { alert("${isEn ? "Please enter a valid amount" : "يرجى إدخال مبلغ صحيح أكبر من الصفر"}"); return; }
-        var btn = this; btn.disabled = true;
-        var res = await callApi({
-          action: "NEURAL_CMD",
-          txType: document.getElementById("txTypeSel").value,
-          explicitParty: party,
-          explicitAmount: amt,
-          currency: document.getElementById("globalCurrency").value,
-          taxRate: Number(document.getElementById("globalTaxRate").value),
-          lang: "${lang}"
+      function bindCeoBtns() {
+        document.querySelectorAll(".ceo-act-btn").forEach(function(btn) {
+          btn.addEventListener("click", async function() {
+            btn.disabled = true;
+            var res = await callApi({ action: "CEO_DECISION", id: Number(btn.getAttribute("data-id")), approve: btn.getAttribute("data-ok") === "1" });
+            if (res.success && res.stats) refreshDashboard(res.stats);
+          });
         });
-        btn.disabled = false;
+      }
+      bindCeoBtns();
+      function refreshDashboard(st) {
+        if (!st) return;
+        var grid = document.getElementById("currencyCardsGrid");
+        if (grid) {
+          var entries = Object.entries(st.balances || {});
+          var cardsHtml = entries.length === 0 ? '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.netLiq || '') + '</div><div class="kpi-val">0.00</div></div>' : entries.map(function(kv) { var cCode = Array.isArray(kv) ? kv.at(0) : "USD"; var cData = (Array.isArray(kv) && kv.at(1)) ? kv.at(1) : {}; return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.netBal || '') + '</div><div class="kpi-val">' + Number(cData.net || 0).toLocaleString() + ' ' + cCode + '</div></div>'; }).join("");
+          cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.blkFraud || '') + '</div><div class="kpi-val" style="color:#FBBF24;">' + st.blockedCount + '</div></div><div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.sealedEnt || '') + '</div><div class="kpi-val">' + st.sealedCount + '</div></div>';
+          grid.innerHTML = cardsHtml;
+        }
+        var pCard = document.getElementById("pendingCeoCard"), pList = document.getElementById("pendingCeoList");
+        if (pCard && pList) {
+          if (Array.isArray(st.pendingList) && st.pendingList.length > 0) {
+            pCard.style.display = "block";
+            pList.innerHTML = st.pendingList.map(function(p) { return '<div class="pending-box"><div><strong>' + p.counterparty + '</strong> — ' + Number(p.amount_usd).toLocaleString() + ' ' + p.currency + '</div><div style="display:flex;gap:8px;"><button type="button" class="btn-primary ceo-act-btn" data-id="' + p.id + '" data-ok="1" style="width:auto;margin:0;height:36px;padding:0 14px;">' + (IS_EN ? "Approve" : "اعتماد") + '</button><button type="button" class="btn-secondary ceo-act-btn" data-id="' + p.id + '" data-ok="0" style="border-color:#ef4444;color:#FCA5A5;">' + (IS_EN ? "Reject" : "رفض") + '</button></div></div>'; }).join("");
+            bindCeoBtns();
+          } else pCard.style.display = "none";
+        }
+        var vListEl = document.getElementById("approvedVendorsList");
+        if (vListEl && Array.isArray(st.vendors)) vListEl.innerHTML = st.vendors.length === 0 ? '<div style="color:#94A3B8;font-size:13px;">' + (L.vaultEmpty || '') + '</div>' : st.vendors.map(function(v) { return '<div class="ledger-row"><div><strong style="color:#6EE7B7;">' + v.vendor_name + '</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">' + v.locked_iban + '</div></div><span class="badge badge-ok">LOCKED</span></div>'; }).join("");
+        var feed = document.getElementById("liveLedgerList");
+        if (feed) feed.innerHTML = (Array.isArray(st.recent) && st.recent.length > 0) ? st.recent.map(function(r) { var blk = r.status === "BLOCKED", pend = r.status === "PENDING_CEO", clr = blk ? "#FCA5A5" : pend ? "#FBBF24" : "#6EE7B7"; return '<div class="ledger-row"><div><strong style="color:' + clr + ';">' + (r.tx_type === "INVOICE" ? (IS_EN ? "INVOICE" : "إيراد") : (IS_EN ? "PAYMENT" : "صرف")) + '</strong> • ' + r.counterparty + '</div><div><strong>' + Number(r.amount_usd).toLocaleString() + ' ' + (r.currency || "USD") + '</strong> <span class="badge ' + ((r.status === "SEALED" || r.status === "CLEARED") ? "badge-ok" : "badge-blk") + '">' + r.status + '</span></div></div>'; }).join("") : '<div style="color:#94A3B8;font-size:13px;">' + (L.noTx || '') + '</div>';
+      }
+      on("btnClearTxForm", "click", function() { var p = document.getElementById("txPartyInp"); if (p) p.value = ""; var a = document.getElementById("txAmtInp"); if (a) a.value = ""; var o = document.getElementById("neuralOut"); if (o) o.style.display = "none"; });
+      on("btnClearAmlForm", "click", function() { var v = document.getElementById("amlVendor"); if (v) v.value = ""; var i = document.getElementById("amlIban"); if (i) i.value = ""; var a = document.getElementById("amlAmt"); if (a) a.value = ""; var o = document.getElementById("amlOut"); if (o) o.style.display = "none"; });
+      on("btnResetDb", "click", async function() { this.disabled = true; var res = await callApi({ action: "RESET_LEDGER" }); this.disabled = false; if (res.success && res.stats) { refreshDashboard(res.stats); var o = document.getElementById("neuralOut"); if (o) o.style.display = "none"; } });
+      on("neuralExecBtn", "click", async function() {
+        var partyEl = document.getElementById("txPartyInp"), amtEl = document.getElementById("txAmtInp");
+        var party = (partyEl ? partyEl.value.trim() : "") || "عميل مباشر", amt = Number(toEnDigits(amtEl ? amtEl.value : ""));
+        if (!amt || amt <= 0) { alert(IS_EN ? "Please enter a valid amount" : "يرجى إدخال مبلغ صحيح أكبر من الصفر"); return; }
+        this.disabled = true;
+        var res = await callApi({ action: "NEURAL_CMD", txType: (document.getElementById("txTypeSel") || {}).value || "INVOICE", explicitParty: party, explicitAmount: amt, currency: (document.getElementById("globalCurrency") || {}).value || "USD", taxRate: Number((document.getElementById("globalTaxRate") || {}).value || 15), lang: LANG });
+        this.disabled = false;
         if (res.success) {
-          refreshDashboard(res.stats);
-          var isWarn = res.status !== "SEALED";
+          if (res.stats) refreshDashboard(res.stats);
           var rLabels = ({
             ar: { inc: "تفصيل فاتورة الإيراد المختومة", pay: "تفصيل أمر الصرف المختوم", dup: "تم الحظر: عملية مكررة", ceo: "معلّق بانتظار اعتماد المدير", ref: "رقم المرجع", ent: "الجهة", net: "المبلغ الصافي", vat: "قيمة الضريبة", tot: "الإجمالي النهائي", st: "حالة الرقابة", prt: "🖨️ طباعة أو حفظ الفاتورة الضريبية (PDF)" },
             en: { inc: "Income Invoice Sealed", pay: "Payment Voucher Sealed", dup: "Blocked: Duplicate Entry", ceo: "Held for CEO Approval", ref: "Reference No.", ent: "Entity", net: "Net Amount", vat: "Tax / VAT", tot: "Grand Total", st: "Control Status", prt: "🖨️ Print / Save Official Tax Invoice (PDF)" },
             ja: { inc: "売上請求書・暗号化封印完了", pay: "支払伝票・暗号化封印完了", dup: "自動ブロック：重複取引", ceo: "経営者承認待ち（保留）", ref: "参照番号", ent: "取引先", net: "純額（税抜）", vat: "消費税 (VAT)", tot: "合計金額（税込）", st: "管理ステータス", prt: "🖨️ 公式請求書を印刷 / PDF保存" },
             fr: { inc: "Facture de Revenu Scellée", pay: "Bon de Paiement Scellé", dup: "Bloqué : Doublon Détecté", ceo: "En attente d'approbation CEO", ref: "N° Référence", ent: "Entité", net: "Montant Net", vat: "TVA", tot: "Total TTC", st: "Statut de Contrôle", prt: "🖨️ Imprimer / Enregistrer la Facture (PDF)" }
-          })["${lang}"] || { inc: "Income Invoice Sealed", pay: "Payment Voucher Sealed", dup: "Blocked: Duplicate Entry", ceo: "Held for CEO Approval", ref: "Reference No.", ent: "Entity", net: "Net Amount", vat: "Tax / VAT", tot: "Grand Total", st: "Control Status", prt: "🖨️ Print / Save Official Tax Invoice (PDF)" };
-          var invNo = "INV-" + Date.now().toString().slice(-6);
+          })[LANG] || { inc: "Income Invoice Sealed", pay: "Payment Voucher Sealed", dup: "Blocked: Duplicate Entry", ceo: "Held for CEO Approval", ref: "Reference No.", ent: "Entity", net: "Net Amount", vat: "Tax / VAT", tot: "Grand Total", st: "Control Status", prt: "🖨️ Print / Save Official Tax Invoice (PDF)" };
+          var invNo = "INV-" + Date.now().toString().slice(-6), isWarn = res.status !== "SEALED";
           var pObj = res.status === "SEALED" ? { invNo: invNo, date: new Date().toLocaleString(), party: res.counterparty, net: Number(res.amount).toLocaleString(), vat: Number(res.vat).toLocaleString(), taxRate: res.taxRate, total: Number(res.total).toLocaleString(), currency: res.currency, seal: res.seal } : null;
-          showRes("neuralOut", res.status === "BLOCKED" ? rLabels.dup : res.status === "PENDING_CEO" ? rLabels.ceo : (res.txType === "DISBURSE" ? rLabels.pay : rLabels.inc), [
-            { k: rLabels.ref, v: invNo },
-            { k: rLabels.ent, v: res.counterparty },
-            { k: rLabels.net, v: Number(res.amount).toLocaleString() + " " + res.currency },
-            { k: rLabels.vat + " (" + res.taxRate + "%)", v: Number(res.vat).toLocaleString() + " " + res.currency },
-            { k: rLabels.tot, v: Number(res.total).toLocaleString() + " " + res.currency },
-            { k: rLabels.st, v: res.aiSummary }
-          ], res.seal, isWarn, pObj);
+          showRes("neuralOut", res.status === "BLOCKED" ? rLabels.dup : res.status === "PENDING_CEO" ? rLabels.ceo : (res.txType === "DISBURSE" ? rLabels.pay : rLabels.inc), [{ k: rLabels.ref, v: invNo }, { k: rLabels.ent, v: res.counterparty }, { k: rLabels.net, v: Number(res.amount).toLocaleString() + " " + res.currency }, { k: rLabels.vat + " (" + res.taxRate + "%)", v: Number(res.vat).toLocaleString() + " " + res.currency }, { k: rLabels.tot, v: Number(res.total).toLocaleString() + " " + res.currency }, { k: rLabels.st, v: res.aiSummary }], res.seal, isWarn, pObj, rLabels.prt);
         }
       });
-
-      document.querySelectorAll(".cfo-q-pill").forEach(function(p) {
-        p.addEventListener("click", function() {
-          document.getElementById("cfoQuestionInp").value = p.getAttribute("data-q");
-          document.getElementById("btnAiCfo").click();
-        });
-      });
-      if (document.getElementById("btnClearChat")) document.getElementById("btnClearChat").addEventListener("click", function() {
-        document.getElementById("cfoOut").innerHTML = '<div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">' + (L.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (L.readySub || '') + '</div>';
-      });
-      if (document.getElementById("cfoQuestionInp")) document.getElementById("cfoQuestionInp").addEventListener("keydown", function(e) {
-        if (e.key === "Enter") { e.preventDefault(); document.getElementById("btnAiCfo").click(); }
+      on("btnRunAmlGuard", "click", async function() {
+        var vendor = ((document.getElementById("amlVendor") || {}).value || "").trim(); if (!vendor) return;
+        var iban = ((document.getElementById("amlIban") || {}).value || "").trim(), amt = Number(toEnDigits(((document.getElementById("amlAmt") || {}).value || ""))) || 0;
+        this.disabled = true;
+        var res = await callApi({ action: "AML_CHECK", vendor: vendor, iban: iban, amount: amt, currency: (document.getElementById("globalCurrency") || {}).value || "USD", lang: LANG });
+        this.disabled = false;
+        if (res.success) {
+          if (res.stats) refreshDashboard(res.stats);
+          showRes("amlOut", res.blocked ? (L.amlBlk || "Blocked") : (L.amlOk || "Verified"), [{ k: L.vName || "Vendor", v: '<bdi dir="auto">' + res.vendor + '</bdi>' }, { k: "IBAN", v: '<span dir="ltr">' + (res.iban || "-") + '</span>' }, { k: L.amlVerd || "Verdict", v: '<bdi dir="auto">' + res.reason + '</bdi>' }], res.seal, res.blocked);
+        }
       });
       var firstChatTurn = true;
-      if (document.getElementById("btnAiCfo")) document.getElementById("btnAiCfo").addEventListener("click", async function() {
-        var btn = this; btn.disabled = true; btn.textContent = "⏳";
-        var inp = document.getElementById("cfoQuestionInp");
-        var q = inp.value.trim();
-        inp.value = "";
-        var out = document.getElementById("cfoOut");
-        var scr = document.getElementById("cfoScreen");
+      on("btnClearChat", "click", function() { var out = document.getElementById("cfoOut"); if (out) out.innerHTML = '<div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">' + (L.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (L.readySub || '') + '</div>'; firstChatTurn = true; });
+      document.querySelectorAll(".cfo-q-pill").forEach(function(p) { p.addEventListener("click", function() { var inp = document.getElementById("cfoQuestionInp"), b = document.getElementById("btnAiCfo"); if (inp) inp.value = p.getAttribute("data-q") || ""; if (b) b.click(); }); });
+      on("cfoQuestionInp", "keydown", function(e) { if (e.key === "Enter") { e.preventDefault(); var b = document.getElementById("btnAiCfo"); if (b) b.click(); } });
+      on("btnAiCfo", "click", async function() {
+        var inp = document.getElementById("cfoQuestionInp"), out = document.getElementById("cfoOut"), scr = document.getElementById("cfoScreen"); if (!out) return;
+        this.disabled = true; this.textContent = "⏳";
+        var q = inp ? inp.value.trim() : ""; if (inp) inp.value = "";
         if (firstChatTurn) { out.innerHTML = ""; firstChatTurn = false; }
-        var askLabel = q || "' + (L.qSum || '') + '";
-        out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + askLabel + '</div>');
-        var loadingId = "ai_load_" + Date.now();
-        out.insertAdjacentHTML("beforeend", '<div id="' + loadingId + '" class="chat-msg-ai" style="color:#6EE7B7;">...</div>');
-        scr.scrollTop = scr.scrollHeight;
-        var res = await callApi({ action: "CFO_BRIEFING", lang: "${lang}", question: q });
-        btn.disabled = false; btn.textContent = "➤";
-        var loadEl = document.getElementById(loadingId);
+        out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
+        var lid = "ai_load_" + Date.now();
+        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">...</div>');
+        if (scr) scr.scrollTop = scr.scrollHeight;
+        var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q });
+        this.disabled = false; this.textContent = "➤";
+        var loadEl = document.getElementById(lid);
         if (res.success && loadEl) {
           var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span><button type="button" class="copy-msg-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.innerText);this.textContent=&apos;✓&apos;;">${isEn ? "Copy" : "نسخ"}</button></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + res.seal.slice(0, 24) + '...</div>';
-          scr.scrollTop = scr.scrollHeight;
-        }
-      });
-
-      document.getElementById("btnRunAmlGuard").addEventListener("click", async function() {
-        var vendor = document.getElementById("amlVendor").value.trim();
-        var iban = document.getElementById("amlIban").value.trim();
-        var amt = Number(toEnDigits(document.getElementById("amlAmt").value)) || 0;
-        if (!vendor) return;
-        var btn = this; btn.disabled = true;
-        var res = await callApi({ action: "AML_CHECK", vendor: vendor, iban: iban, amount: amt, currency: document.getElementById("globalCurrency").value, lang: "${lang}" });
-        btn.disabled = false;
-        if (res.success) {
-          refreshDashboard(res.stats);
-          showRes("amlOut", res.blocked ? "' + (L.amlBlk || '') + '" : "' + (L.amlOk || '') + '", [
-            { k: "' + (L.vName || '') + '", v: '<bdi dir="auto">' + res.vendor + '</bdi>' },
-            { k: "IBAN", v: '<span dir="ltr">' + (res.iban || "-") + '</span>' },
-            { k: "' + (L.amlVerd || '') + '", v: '<bdi dir="auto">' + res.reason + '</bdi>' }
-          ], res.seal, res.blocked);
+          loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span><button type="button" class="copy-msg-btn">' + (IS_EN ? "Copy" : "نسخ") + '</button></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
+          var cpBtn = loadEl.querySelector(".copy-msg-btn"); if (cpBtn) cpBtn.addEventListener("click", function() { navigator.clipboard.writeText(loadEl.children.innerText); cpBtn.textContent = "✓"; });
+          if (scr) scr.scrollTop = scr.scrollHeight;
         }
       });
     })();
