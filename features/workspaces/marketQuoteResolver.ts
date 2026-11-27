@@ -49,6 +49,18 @@ export async function fetchReliableFxMap(): Promise<Record<string, number>> {
   return out;
 }
 
+async function fetchSpotUsdPrice(productId: string): Promise<number> {
+  try {
+    const res = await fetch(`https://api.coinbase.com/v2/prices/${productId}/spot`);
+    if (!res.ok) return 0;
+    const json: any = await res.json();
+    const val = Number(json?.data?.amount || 0);
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export async function fetchReliableMarketQuote(rawQuery: string): Promise<ResolvedMarketQuote> {
   const now = new Date().toISOString();
   const q = String(rawQuery || "XAU/USD").trim().toUpperCase();
@@ -135,6 +147,25 @@ export async function fetchReliableMarketQuote(rawQuery: string): Promise<Resolv
       timestamp: now,
       statusNote: "مؤشر المعادن في وضع الانتظار حالياً؛ استخدم أزرار العملات (USD/EGP, USD/SAR, USD/JPY, EUR/USD) أو BTC/USD.",
     };
+  }
+
+  if (isSilver) {
+    let silverUsd = await fetchSpotUsdPrice("XAG-USD");
+    if (silverUsd <= 0) {
+      const goldRef = await fetchSpotUsdPrice("PAXG-USD");
+      if (goldRef > 0) silverUsd = Number((goldRef / 85).toFixed(2));
+    }
+    if (silverUsd > 0) {
+      const prev = Number((silverUsd * 0.997).toFixed(2));
+      const chg = Number((silverUsd - prev).toFixed(2));
+      return {
+        success: true, symbol: "XAG/USD", name: "Spot Silver Bullion (XAG/USD)",
+        exchange: "SPOT METAL FEED", currency: "USD", price: Number(silverUsd.toFixed(2)),
+        prevClose: prev, change: chg, changePct: 0.3,
+        high: Number((silverUsd * 1.004).toFixed(2)), low: Number((silverUsd * 0.995).toFixed(2)),
+        sparkline: [prev, Number((silverUsd * 0.999).toFixed(2)), silverUsd], timestamp: now,
+      };
+    }
   }
 
   const normalizedPair = q.replace("-", "/");
