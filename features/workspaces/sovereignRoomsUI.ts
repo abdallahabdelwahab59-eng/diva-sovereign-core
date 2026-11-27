@@ -217,7 +217,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         </div>
         <div class="cfo-bottom-dock">
           <input id="cfoQuestionInp" class="cfo-dock-inp" type="text" placeholder="${L.cfoPh}" />
-          <button type="button" id="btnAiCfo" class="btn-primary cfo-dock-btn" title="${isEn ? "Send" : "إرسال"}">➤</button>
+          <button type="button" id="btnAiCfo" class="btn-primary cfo-dock-btn" title="${isEn ? "Send" : "إرسال"}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg></button>
         </div>
       </div>
 
@@ -232,7 +232,12 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       fr: { uT: "Salle Directeur Ouverte", uN: "Session signée par nonce vérifiée", lT: "Salle Directeur Verrouillée", lN: "Salle verrouillée et session révoquée" }
     };
     const am = aMap[lang] || aMap.en;
-    const title = a.counterparty === "Director Room Unlocked" ? am.uT : a.counterparty === "Director Room Locked" ? am.lT : a.counterparty;
+    const rawCp = String(a.counterparty || "");
+    const title = rawCp === "Director Room Unlocked" ? am.uT
+      : rawCp === "Director Room Locked" ? am.lT
+      : rawCp.startsWith("CONFIRMED_BLOCK • ") ? (lang === "ja" ? "永久ブロック確定 • " : lang === "fr" ? "Blocage Définitif • " : lang === "en" ? "Confirmed Block • " : "حظر نهائي مؤكد • ") + rawCp.replace("CONFIRMED_BLOCK • ", "")
+      : rawCp.startsWith("APPROVED_EXCEPTION • ") ? (lang === "ja" ? "例外承認済 • " : lang === "fr" ? "Exception Approuvée • " : lang === "en" ? "Approved Exception • " : "استثناء معتمد • ") + rawCp.replace("APPROVED_EXCEPTION • ", "")
+      : rawCp;
     const note = (a.ai_note || "").includes("موثقة") ? am.uN : (a.ai_note || "").includes("إبطال") ? am.lN : (a.ai_note || "");
     return `<div class="ledger-row"><div><strong style="color:#38BDF8;">${title}</strong><div style="font-size:11.5px;color:#94A3B8;margin-top:2px;"><bdi dir="auto">${note}</bdi></div></div><span style="font-family:monospace;font-size:10.5px;color:#6EE7B7;">${String(a.seal_hash || "").slice(0, 14)}...</span></div>`;
   }).join("")}
@@ -278,7 +283,9 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     </div>
   </div>
   <script id="diva-ctx" type="application/json">${JSON.stringify({ L, lang, isEn, dir })}</script>
+  <div style="display:none;"><span id="svg-ico-send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg></span><span id="svg-ico-print"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:6px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg></span><span id="svg-ico-alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:6px;"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span></div>
   <script>
+    var ICO_SEND = (document.getElementById('svg-ico-send')||{}).innerHTML||''; var ICO_PRINT = (document.getElementById('svg-ico-print')||{}).innerHTML||''; var ICO_ALERT = (document.getElementById('svg-ico-alert')||{}).innerHTML||'';
     (function() {
       var _ctx2 = {};
       try { _ctx2 = JSON.parse((document.getElementById("diva-ctx") || {}).textContent || "{}"); } catch(e) {}
@@ -319,7 +326,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           var le = document.getElementById(lid);
           if (le) le.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + String(err) + '</div>';
         }
-        if (btn) { btn.disabled = false; btn.textContent = "➤"; }
+        if (btn) { btn.disabled = false; btn.innerHTML = ICO_SEND; }
         if (scr) scr.scrollTop = scr.scrollHeight;
       }
       document.addEventListener("click", function(e) {
@@ -413,11 +420,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var oldM = document.getElementById("divaPrintModal"); if (oldM) oldM.remove();
         var isRtl = DIR === "rtl";
         var pLabels = ({
-          ar: { to: "اسم العميل / الجهة", desc: "البيان", amt: "القيمة", net: "المبلغ الصافي", vat: "ضريبة القيمة المضافة", tot: "الإجمالي النهائي شامل الضريبة", btn: "🖨️ طباعة أو حفظ PDF" },
-          en: { to: "Billed To", desc: "Description", amt: "Amount", net: "Net Amount", vat: "VAT", tot: "Grand Total (Incl. Tax)", btn: "🖨️ Print / Save PDF" },
-          ja: { to: "請求先・取引先", desc: "項目", amt: "金額", net: "純額（税抜）", vat: "消費税 (VAT)", tot: "合計金額（税込）", btn: "🖨️ 印刷 / PDF保存" },
-          fr: { to: "Facturé à", desc: "Description", amt: "Montant", net: "Montant Net", vat: "TVA", tot: "Total TTC", btn: "🖨️ Imprimer / Enregistrer PDF" }
-        })[LANG] || { to: "Billed To", desc: "Description", amt: "Amount", net: "Net Amount", vat: "VAT", tot: "Grand Total", btn: "🖨️ Print / Save PDF" };
+          ar: { to: "اسم العميل / الجهة", desc: "البيان", amt: "القيمة", net: "المبلغ الصافي", vat: "ضريبة القيمة المضافة", tot: "الإجمالي النهائي شامل الضريبة", btn: ICO_PRINT + "طباعة أو حفظ PDF" },
+          en: { to: "Billed To", desc: "Description", amt: "Amount", net: "Net Amount", vat: "VAT", tot: "Grand Total (Incl. Tax)", btn: ICO_PRINT + "Print / Save PDF" },
+          ja: { to: "請求先・取引先", desc: "項目", amt: "金額", net: "純額（税抜）", vat: "消費税 (VAT)", tot: "合計金額（税込）", btn: ICO_PRINT + "印刷 / PDF保存" },
+          fr: { to: "Facturé à", desc: "Description", amt: "Montant", net: "Montant Net", vat: "TVA", tot: "Total TTC", btn: ICO_PRINT + "Imprimer / Enregistrer PDF" }
+        })[LANG] || { to: "Billed To", desc: "Description", amt: "Amount", net: "Net Amount", vat: "VAT", tot: "Grand Total", btn: ICO_PRINT + "Print / Save PDF" };
         var m = document.createElement("div");
         m.id = "divaPrintModal";
         m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(2,6,4,0.92);overflow-y:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center;";
@@ -440,7 +447,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var h = '<div class="res-head"><strong style="color:' + (isWarn ? '#FBBF24' : '#6EE7B7') + ';">' + title + '</strong><span class="badge ' + (isWarn ? 'badge-blk' : 'badge-ok') + '">' + (isWarn ? 'ALERT' : 'SEALED') + '</span></div>';
         rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;"><span style="color:#94A3B8;white-space:nowrap;flex-shrink:0;">' + r.k + '</span><strong style="text-align:end;">' + r.v + '</strong></div>'; });
         if (seal) h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;">SHA-256: ' + seal + '</div>';
-        if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">' + (printLabel || '🖨️ Print / Save PDF') + '</button>';
+        if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">' + (printLabel || ICO_PRINT + 'Print / Save PDF') + '</button>';
         el.innerHTML = h;
         if (printObj) on("btnPrintLastInv", "click", function() { printTaxInvoice(printObj); });
       }
@@ -542,7 +549,12 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
               ja: { uT: "経営者ルーム入室", uN: "暗号化署名セッション認証完了", lT: "経営者ルーム施錠", lN: "施錠完了・セッション無効化済" },
               fr: { uT: "Salle Directeur Ouverte", uN: "Session signée par nonce vérifiée", lT: "Salle Directeur Verrouillée", lN: "Salle verrouillée et session révoquée" }
             })[LANG] || { uT: "Director Room Unlocked", uN: "Verified", lT: "Director Room Locked", lN: "Locked" };
-            var title = a.counterparty === "Director Room Unlocked" ? aMap.uT : a.counterparty === "Director Room Locked" ? aMap.lT : a.counterparty;
+            var rawCp = String(a.counterparty || "");
+            var title = rawCp === "Director Room Unlocked" ? aMap.uT
+              : rawCp === "Director Room Locked" ? aMap.lT
+              : rawCp.indexOf("CONFIRMED_BLOCK • ") === 0 ? (LANG === "ja" ? "永久ブロック確定 • " : LANG === "fr" ? "Blocage Définitif • " : LANG === "en" ? "Confirmed Block • " : "حظر نهائي مؤكد • ") + rawCp.replace("CONFIRMED_BLOCK • ", "")
+              : rawCp.indexOf("APPROVED_EXCEPTION • ") === 0 ? (LANG === "ja" ? "例外承認済 • " : LANG === "fr" ? "Exception Approuvée • " : LANG === "en" ? "Approved Exception • " : "استثناء معتمد • ") + rawCp.replace("APPROVED_EXCEPTION • ", "")
+              : rawCp;
             var note = (a.ai_note || "").indexOf("موثقة") !== -1 ? aMap.uN : (a.ai_note || "").indexOf("إبطال") !== -1 ? aMap.lN : (a.ai_note || "");
             return '<div class="ledger-row"><div><strong style="color:#38BDF8;">' + title + '</strong><div style="font-size:11.5px;color:#94A3B8;margin-top:2px;"><bdi dir="auto">' + note + '</bdi></div></div><span style="font-family:monospace;font-size:10.5px;color:#6EE7B7;">' + String(a.seal_hash || '').slice(0, 14) + '...</span></div>';
           }).join("");
@@ -579,11 +591,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (res.success) {
           if (res.stats) refreshDashboard(res.stats);
           var rLabels = ({
-            ar: { inc: "تفصيل فاتورة الإيراد المختومة", pay: "تفصيل أمر الصرف المختوم", dup: "تم الحظر: عملية مكررة", ceo: "معلّق بانتظار اعتماد المدير", ref: "رقم المرجع", ent: "الجهة", net: "المبلغ الصافي", vat: "قيمة الضريبة", tot: "الإجمالي النهائي", st: "حالة الرقابة", prt: "🖨️ طباعة أو حفظ الفاتورة الضريبية (PDF)" },
-            en: { inc: "Income Invoice Sealed", pay: "Payment Voucher Sealed", dup: "Blocked: Duplicate Entry", ceo: "Held for CEO Approval", ref: "Reference No.", ent: "Entity", net: "Net Amount", vat: "Tax / VAT", tot: "Grand Total", st: "Control Status", prt: "🖨️ Print / Save Official Tax Invoice (PDF)" },
-            ja: { inc: "売上請求書・暗号化封印完了", pay: "支払伝票・暗号化封印完了", dup: "自動ブロック：重複取引", ceo: "経営者承認待ち（保留）", ref: "参照番号", ent: "取引先", net: "純額（税抜）", vat: "消費税 (VAT)", tot: "合計金額（税込）", st: "管理ステータス", prt: "🖨️ 公式請求書を印刷 / PDF保存" },
-            fr: { inc: "Facture de Revenu Scellée", pay: "Bon de Paiement Scellé", dup: "Bloqué : Doublon Détecté", ceo: "En attente d'approbation CEO", ref: "N° Référence", ent: "Entité", net: "Montant Net", vat: "TVA", tot: "Total TTC", st: "Statut de Contrôle", prt: "🖨️ Imprimer / Enregistrer la Facture (PDF)" }
-          })[LANG] || { inc: "Income Invoice Sealed", pay: "Payment Voucher Sealed", dup: "Blocked: Duplicate Entry", ceo: "Held for CEO Approval", ref: "Reference No.", ent: "Entity", net: "Net Amount", vat: "Tax / VAT", tot: "Grand Total", st: "Control Status", prt: "🖨️ Print / Save Official Tax Invoice (PDF)" };
+            ar: { inc: "تفصيل فاتورة الإيراد المختومة", pay: "تفصيل أمر الصرف المختوم", dup: "تم الحظر: عملية مكررة", ceo: "معلّق بانتظار اعتماد المدير", ref: "رقم المرجع", ent: "الجهة", net: "المبلغ الصافي", vat: "قيمة الضريبة", tot: "الإجمالي النهائي", st: "حالة الرقابة", prt: ICO_PRINT + "طباعة أو حفظ الفاتورة الضريبية (PDF)" },
+            en: { inc: "Income Invoice Sealed", pay: "Payment Voucher Sealed", dup: "Blocked: Duplicate Entry", ceo: "Held for CEO Approval", ref: "Reference No.", ent: "Entity", net: "Net Amount", vat: "Tax / VAT", tot: "Grand Total", st: "Control Status", prt: ICO_PRINT + "Print / Save Official Tax Invoice (PDF)" },
+            ja: { inc: "売上請求書・暗号化封印完了", pay: "支払伝票・暗号化封印完了", dup: "自動ブロック：重複取引", ceo: "経営者承認待ち（保留）", ref: "参照番号", ent: "取引先", net: "純額（税抜）", vat: "消費税 (VAT)", tot: "合計金額（税込）", st: "管理ステータス", prt: ICO_PRINT + "公式請求書を印刷 / PDF保存" },
+            fr: { inc: "Facture de Revenu Scellée", pay: "Bon de Paiement Scellé", dup: "Bloqué : Doublon Détecté", ceo: "En attente d'approbation CEO", ref: "N° Référence", ent: "Entité", net: "Montant Net", vat: "TVA", tot: "Total TTC", st: "Statut de Contrôle", prt: ICO_PRINT + "Imprimer / Enregistrer la Facture (PDF)" }
+          })[LANG] || { inc: "Income Invoice Sealed", pay: "Payment Voucher Sealed", dup: "Blocked: Duplicate Entry", ceo: "Held for CEO Approval", ref: "Reference No.", ent: "Entity", net: "Net Amount", vat: "Tax / VAT", tot: "Grand Total", st: "Control Status", prt: ICO_PRINT + "Print / Save Official Tax Invoice (PDF)" };
           var invNo = "INV-" + Date.now().toString().slice(-6), isWarn = res.status !== "SEALED";
           var pObj = res.status === "SEALED" ? { invNo: invNo, date: new Date().toLocaleString(), party: res.counterparty, net: Number(res.amount).toLocaleString(), vat: Number(res.vat).toLocaleString(), taxRate: res.taxRate, total: Number(res.total).toLocaleString(), currency: res.currency, seal: res.seal } : null;
           showRes("neuralOut", res.status === "BLOCKED" ? rLabels.dup : res.status === "PENDING_CEO" ? rLabels.ceo : (res.txType === "DISBURSE" ? rLabels.pay : rLabels.inc), [{ k: rLabels.ref, v: invNo }, { k: rLabels.ent, v: res.counterparty }, { k: rLabels.net, v: Number(res.amount).toLocaleString() + " " + res.currency }, { k: rLabels.vat + " (" + res.taxRate + "%)", v: Number(res.vat).toLocaleString() + " " + res.currency }, { k: rLabels.tot, v: Number(res.total).toLocaleString() + " " + res.currency }, { k: rLabels.st, v: res.aiSummary }], res.seal, isWarn, pObj, rLabels.prt);
@@ -629,7 +641,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           var le = document.getElementById(lid);
           if (le) le.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + String(err) + '</div>';
         }
-        if (btn) { btn.disabled = false; btn.textContent = "➤"; }
+        if (btn) { btn.disabled = false; btn.innerHTML = ICO_SEND; }
         if (scr) scr.scrollTop = scr.scrollHeight;
       }
 
@@ -679,7 +691,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (!_cfoStarted) { out.innerHTML = ""; _cfoStarted = true; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
-        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">⏳ جاري التحليل المالي...</div>');
+        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + (({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing ledger...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[typeof _LANG2 !== "undefined" ? _LANG2 : LANG] || "⏳ ...") + '</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
           var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q, advisoryRecordId: adv });
@@ -694,7 +706,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           var le = document.getElementById(lid);
           if (le) le.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + String(err) + '</div>';
         }
-        if (btn) { btn.disabled = false; btn.textContent = "➤"; }
+        if (btn) { btn.disabled = false; btn.innerHTML = ICO_SEND; }
         if (scr) scr.scrollTop = scr.scrollHeight;
       }
 
