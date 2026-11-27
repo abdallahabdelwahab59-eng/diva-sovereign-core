@@ -280,6 +280,77 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   <script id="diva-ctx" type="application/json">${JSON.stringify({ L, lang, isEn, dir })}</script>
   <script>
     (function() {
+      var _ctx2 = {};
+      try { _ctx2 = JSON.parse((document.getElementById("diva-ctx") || {}).textContent || "{}"); } catch(e) {}
+      var _L2 = _ctx2.L || {}, _LANG2 = _ctx2.lang || "ar";
+      var _cfoStarted2 = false;
+      async function sendCfoBriefing(customText, advisoryId) {
+        var inp = document.getElementById("cfoQuestionInp");
+        var out = document.getElementById("cfoOut");
+        var scr = document.getElementById("cfoScreen");
+        var btn = document.getElementById("btnAiCfo");
+        if (!out) return;
+        var q = (customText !== undefined && customText !== null ? String(customText) : (inp ? inp.value : "")).trim();
+        var adv = Number(advisoryId || 0);
+        if (inp) inp.value = "";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳"; }
+        if (scr) scr.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (!_cfoStarted2) { out.innerHTML = ""; _cfoStarted2 = true; }
+        out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || _L2.qSum || "Summary") + '</div>');
+        var lid = "ai_load_" + Date.now();
+        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">⏳ ...</div>');
+        if (scr) scr.scrollTop = scr.scrollHeight;
+        try {
+          var r = await fetch("/workspace/action", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "CFO_BRIEFING", lang: _LANG2, question: q, advisoryRecordId: adv })
+          });
+          var res = await r.json();
+          var loadEl = document.getElementById(lid);
+          if (res && res.success && loadEl) {
+            var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
+          } else if (loadEl) {
+            loadEl.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + (res && res.error ? res.error : "Error") + '</div>';
+          }
+        } catch (err) {
+          var le = document.getElementById(lid);
+          if (le) le.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + String(err) + '</div>';
+        }
+        if (btn) { btn.disabled = false; btn.textContent = "➤"; }
+        if (scr) scr.scrollTop = scr.scrollHeight;
+      }
+      document.addEventListener("click", function(e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var askBtn = t.closest(".gov-ask-cfo");
+        if (askBtn) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          var recId = Number(askBtn.getAttribute("data-id") || 0);
+          var p = askBtn.getAttribute("data-party") || "", a = askBtn.getAttribute("data-amt") || "";
+          var qMap = {
+            ar: "[استشارة قبل القرار — القيد معلق] تحليل مخاطر العملية الموقوفة: " + p + " (" + a + ")",
+            en: "[Advisory Only — Entry Held] Risk brief for blocked entry: " + p + " (" + a + ")",
+            ja: "【意思決定前の事前相談・保留中】ブロック取引リスク評価: " + p + " (" + a + ")",
+            fr: "[Consultation Préalable — Écriture En Attente] Analyse de risque : " + p + " (" + a + ")"
+          };
+          sendCfoBriefing(qMap[_LANG2] || qMap.en, recId);
+          return;
+        }
+        if (t.closest("#btnAiCfo")) { e.preventDefault(); e.stopImmediatePropagation(); sendCfoBriefing(); return; }
+        var pill = t.closest(".cfo-q-pill");
+        if (pill) { e.preventDefault(); e.stopImmediatePropagation(); sendCfoBriefing(pill.getAttribute("data-q") || "", 0); return; }
+        if (t.closest("#btnClearChat")) {
+          e.preventDefault();
+          var out = document.getElementById("cfoOut");
+          if (out) out.innerHTML = '<div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">' + (_L2.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (_L2.readySub || '') + '</div>';
+          _cfoStarted2 = false;
+        }
+      }, true);
+
       var CTX = {};
       try { CTX = JSON.parse(document.getElementById("diva-ctx").textContent || "{}"); } catch (e) {}
       var L = CTX.L || {}, LANG = CTX.lang || "ar", IS_EN = Boolean(CTX.isEn), DIR = CTX.dir || "rtl";
