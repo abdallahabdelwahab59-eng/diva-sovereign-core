@@ -469,6 +469,9 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             if (dE) { dE.style.color = up ? "#34D399" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
             if (rE) rE.textContent = "HIGH: " + Number(q.high).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "  •  LOW: " + Number(q.low).toLocaleString(undefined, { maximumFractionDigits: 2 });
             if (sE) sE.innerHTML = _renderMktChart(q.sparkline, up);
+          } else {
+            var sErr = document.getElementById("mktSparkBox");
+            if (sErr) sErr.innerHTML = '<span style="font-size:11px;color:#FCA5A5;">Live feed unavailable for symbol</span>';
           }
           if (d && d.fx) {
             var fxEl = document.getElementById("mktFxStrip");
@@ -478,6 +481,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (bd) bd.textContent = "LIVE TELEMETRY";
       }
       setTimeout(function() { _fetchMktLive("GC=F"); }, 150);
+      setInterval(function() {
+        var pVal = document.getElementById("mktPriceVal");
+        if (pVal && pVal.textContent.indexOf("---") !== -1 && typeof _fetchMktLive === "function") _fetchMktLive("GC=F");
+      }, 2500);
       document.addEventListener("click", function(e) {
         var t = e.target;
         if (!t || !t.closest) return;
