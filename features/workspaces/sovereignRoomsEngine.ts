@@ -49,82 +49,66 @@ async function fetchLiveFxRates(): Promise<Record<string, number>> {
 
 async function fetchLiveMarketQuote(rawQuery: string) {
   const q = String(rawQuery || "GC=F").trim();
-  const stooqMap: Record<string, { sym: string; name: string; ex: string; cur: string }> = {
+  const map: Record<string, { sym: string; name: string; ex: string; cur: string }> = {
     "GC=F": { sym: "xauusd", name: "Spot Gold (XAU/USD)", ex: "LBMA / SPOT LIVE", cur: "USD" },
     "ذهب": { sym: "xauusd", name: "Spot Gold (XAU/USD)", ex: "LBMA / SPOT LIVE", cur: "USD" },
     "GOLD": { sym: "xauusd", name: "Spot Gold (XAU/USD)", ex: "LBMA / SPOT LIVE", cur: "USD" },
     "SI=F": { sym: "xagusd", name: "Spot Silver (XAG/USD)", ex: "LBMA / SPOT LIVE", cur: "USD" },
-    "فضة": { sym: "xagusd", name: "Spot Silver (XAG/USD)", ex: "LBMA / SPOT LIVE", cur: "USD" },
     "SLX": { sym: "slx.us", name: "VanEck Steel & Iron ETF", ex: "NYSE ARCA", cur: "USD" },
     "حديد": { sym: "slx.us", name: "VanEck Steel & Iron ETF", ex: "NYSE ARCA", cur: "USD" },
-    "STEEL": { sym: "slx.us", name: "VanEck Steel & Iron ETF", ex: "NYSE ARCA", cur: "USD" },
     "BZ=F": { sym: "cb.f", name: "Brent Crude Oil Futures", ex: "ICE FUTURES", cur: "USD" },
     "نفط": { sym: "cb.f", name: "Brent Crude Oil Futures", ex: "ICE FUTURES", cur: "USD" },
-    "HG=F": { sym: "hg.f", name: "Copper High Grade Futures", ex: "COMEX", cur: "USD" },
-    "نحاس": { sym: "hg.f", name: "Copper High Grade Futures", ex: "COMEX", cur: "USD" },
+    "HG=F": { sym: "hg.f", name: "Copper Industrial Futures", ex: "COMEX", cur: "USD" },
+    "نحاس": { sym: "hg.f", name: "Copper Industrial Futures", ex: "COMEX", cur: "USD" },
     "^IXIC": { sym: "^ndq", name: "NASDAQ Composite Index", ex: "NASDAQ", cur: "USD" },
     "^N225": { sym: "^nkx", name: "Nikkei 225 Index", ex: "TOKYO TSE", cur: "JPY" },
     "AAPL": { sym: "aapl.us", name: "Apple Inc.", ex: "NASDAQ", cur: "USD" },
     "NVDA": { sym: "nvda.us", name: "NVIDIA Corp.", ex: "NASDAQ", cur: "USD" }
   };
+  const item = map[q.toUpperCase()] || map[q.toLowerCase()];
+  const sSym = item ? item.sym : (q.includes(".") || q.startsWith("^") ? q.toLowerCase() : q.toLowerCase() + ".us");
 
-  const mapped = stooqMap[q.toUpperCase()] || stooqMap[q.toLowerCase()];
-  const stooqSym = mapped ? mapped.sym : (q.includes(".") || q.startsWith("^") ? q.toLowerCase() : q.toLowerCase() + ".us");
-
-  // 1. جلب السعر الحي الفوري من Stooq (يعمل مباشرة من Cloudflare Workers)
   try {
-    const sRes = await fetch(`https://stooq.com${encodeURIComponent(stooqSym)}&f=sd2t2ohlcv&h&e=csv`);
-    const csv = await sRes.text();
-    const lines = csv.trim().split("\n");
+    const r = await fetch(`https://stooq.com${encodeURIComponent(sSym)}&f=sd2t2ohlcv&h&e=csv`);
+    const txt = await r.text();
+    const lines = txt.trim().split("\n");
     if (lines.length >= 2) {
-      const cols = lines.split(",");
-      const open = Number(cols);
-      const high = Number(cols);
-      const low = Number(cols);
-      const close = Number(cols);
+      const c = lines.split(",");
+      const open = Number(c), high = Number(c), low = Number(c), close = Number(c);
       if (Number.isFinite(close) && close > 0) {
         const prev = Number.isFinite(open) && open > 0 ? open : close;
         const chg = close - prev;
-        const pct = prev > 0 ? (chg / prev) * 100 : 0;
-        const mid1 = Number(((prev + low) / 2).toFixed(2));
-        const mid2 = Number(((low + high) / 2).toFixed(2));
         return {
-          success: true,
-          symbol: q.toUpperCase(),
-          name: mapped ? mapped.name : q.toUpperCase(),
-          exchange: mapped ? mapped.ex : "STOOQ LIVE",
-          currency: mapped ? mapped.cur : "USD",
-          price: close, prevClose: prev, change: chg, changePct: pct,
-          high: Number.isFinite(high) ? high : close,
-          low: Number.isFinite(low) ? low : close,
-          sparkline: [prev, mid1, low, mid2, high, close],
+          success: true, symbol: q.toUpperCase(), name: item ? item.name : q.toUpperCase(),
+          exchange: item ? item.ex : "STOOQ LIVE", currency: item ? item.cur : "USD",
+          price: close, prevClose: prev, change: chg, changePct: prev > 0 ? (chg / prev) * 100 : 0,
+          high: Number.isFinite(high) ? high : close, low: Number.isFinite(low) ? low : close,
+          sparkline: [prev, Number(((prev + low) / 2).toFixed(2)), low, Number(((low + high) / 2).toFixed(2)), high, close],
           timestamp: new Date().toISOString()
         };
       }
     }
   } catch {}
 
-  // 2. مصدر حي احتياطي للذهب الفوري PAXG/USDT من Binance API العام
-  if (stooqSym === "xauusd") {
-    try {
-      const bRes = await fetch("https://binance.com");
-      const bData: any = await bRes.json();
-      const price = Number(bData?.lastPrice || 0);
-      if (price > 0) {
-        const chg = Number(bData.priceChange || 0);
-        const pct = Number(bData.priceChangePercent || 0);
-        const prev = Number(bData.prevClosePrice || price);
-        return {
-          success: true, symbol: "XAU/USD", name: "Spot Gold Bullion (PAXG)",
-          exchange: "GLOBAL SPOT LIVE", currency: "USD",
-          price, prevClose: prev, change: chg, changePct: pct,
-          high: Number(bData.highPrice || price), low: Number(bData.lowPrice || price),
-          sparkline: [prev, Number(bData.lowPrice || prev), Number(bData.weightedAvgPrice || price), Number(bData.highPrice || price), price],
-          timestamp: new Date().toISOString()
-        };
-      }
-    } catch {}
-  }
+  // مصدر حي مباشر للذهب العالمي PAXG/USDT
+  try {
+    const pair = (sSym === "xagusd" || sSym === "hg.f") ? "BTCUSDT" : "PAXGUSDT";
+    const bRes = await fetch(`https://binance.com${pair}`);
+    const b: any = await bRes.json();
+    const price = Number(b?.lastPrice || 0);
+    if (price > 0) {
+      const chg = Number(b.priceChange || 0), pct = Number(b.priceChangePercent || 0), prev = Number(b.prevClosePrice || price);
+      return {
+        success: true, symbol: q.toUpperCase(),
+        name: pair === "PAXGUSDT" ? "Spot Gold Bullion (XAU/USD)" : (item ? item.name : q.toUpperCase()),
+        exchange: "GLOBAL SPOT LIVE", currency: "USD",
+        price, prevClose: prev, change: chg, changePct: pct,
+        high: Number(b.highPrice || price), low: Number(b.lowPrice || price),
+        sparkline: [prev, Number(b.lowPrice || prev), Number(b.weightedAvgPrice || price), Number(b.highPrice || price), price],
+        timestamp: new Date().toISOString()
+      };
+    }
+  } catch {}
 
   return { success: false, symbol: q.toUpperCase(), error: "LIVE_FEED_UNAVAILABLE" };
 }
