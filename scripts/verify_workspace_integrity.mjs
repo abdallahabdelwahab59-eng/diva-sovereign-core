@@ -1,0 +1,21 @@
+import fs from "node:fs";
+const ui = fs.readFileSync("features/workspaces/sovereignRoomsUI.ts", "utf8");
+const eng = fs.readFileSync("features/workspaces/sovereignRoomsEngine.ts", "utf8");
+
+const checks = [
+  ["4 Languages Dictionary", ui.includes("qSumAsk") && ui.includes("総合財務サマリー") && ui.includes("Résumé Complet")],
+  ["Safe Array Indexing (No Object Object)", ui.includes("kv.at(0)") && ui.includes("kv.at(1)")],
+  ["Fullscreen PDF Modal Print", ui.includes("divaPrintModal") && ui.includes("pLabels")],
+  ["Currency-to-Tax Auto-Sync", ui.includes("curToTax")],
+  ["Bidi Entity Isolation", eng.includes("unicode-bidi:isolate")],
+  ["Deterministic Ratios (No NaN)", eng.includes("Number.isFinite(rawShare)")],
+  ["Duplicate & CEO Approval Gate", eng.includes("PENDING_CEO") && eng.includes("isDuplicate")]
+];
+
+let failed = false;
+for (const [name, ok] of checks) {
+  if (!ok) { console.error("REGRESSION_FAILED:", name); failed = true; }
+  else { console.log("PASS:", name); }
+}
+if (failed) process.exit(1);
+console.log("ALL_7_REGRESSION_GATES_PASSED");

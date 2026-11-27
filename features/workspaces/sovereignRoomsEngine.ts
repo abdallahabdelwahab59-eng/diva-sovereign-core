@@ -204,7 +204,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
         if (aiRes?.response) {
           let clean = String(aiRes.response)
-            .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>")
+            .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>").replace(/"([^"]+)"/g, "<bdi dir='auto' style='display:inline-block;unicode-bidi:isolate;color:#A7F3D0;font-weight:600;'>«$1»</bdi>")
             .replace(/^\s*\*\s+/gm, "• ")
             .replace(/[\*•\-\s]+$/, "")
             .trim();
