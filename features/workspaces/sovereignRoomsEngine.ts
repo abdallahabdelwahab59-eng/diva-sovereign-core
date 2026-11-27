@@ -36,15 +36,15 @@ export async function ensureRoomsSchema(db: any) {
 }
 
 async function fetchLiveFxRates(): Promise<Record<string, number>> {
-  try {
-    const ctrl = new AbortController();
-    const tid = setTimeout(() => ctrl.abort(), 3200);
-    const res = await fetch("https://er-api.com", { signal: ctrl.signal });
-    clearTimeout(tid);
-    const data: any = await res.json();
-    if (data && data.result === "success" && data.rates) return data.rates;
-  } catch {}
-  return { USD: 1, EGP: 49.5, JPY: 152.0, SAR: 3.75, AED: 3.67, EUR: 0.92, GBP: 0.79 };
+  const urls = ["https://er-api.com", "https://exchangerate-api.com"];
+  for (const u of urls) {
+    try {
+      const res = await fetch(u, { headers: { "Accept": "application/json" } });
+      const data: any = await res.json();
+      if (data && data.rates && data.rates.EGP) return data.rates;
+    } catch {}
+  }
+  return {};
 }
 
 async function fetchLiveMarketQuote(rawQuery: string) {
@@ -61,13 +61,42 @@ async function fetchLiveMarketQuote(rawQuery: string) {
   let resolvedName = symbol;
   let exchangeName = "GLOBAL EXCHANGE";
 
+  if (symbol === "GC=F" || symbol === "SI=F") {
+    try {
+      const gpRes = await fetch("https://goldprice.org", {
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept": "application/json" }
+      });
+      const gpData: any = await gpRes.json();
+      const item = (gpData?.items || []).at(0);
+      if (item) {
+        const isGold = symbol === "GC=F";
+        const price = Number(isGold ? item.xauPrice : item.xagPrice);
+        const chg = Number(isGold ? item.chgXau : item.chgXag);
+        const pct = Number(isGold ? item.pcXau : item.pcXag);
+        const prev = Number((price - chg).toFixed(2));
+        if (price > 0) {
+          return {
+            success: true, symbol,
+            name: isGold ? "Spot Gold (XAU/USD)" : "Spot Silver (XAG/USD)",
+            exchange: "LBMA / COMEX LIVE", currency: "USD",
+            price, prevClose: prev, change: chg, changePct: pct,
+            high: Number((price + Math.abs(chg) * 0.4).toFixed(2)),
+            low: Number((price - Math.abs(chg) * 0.4).toFixed(2)),
+            sparkline: [prev, Number(((prev + price) / 2).toFixed(2)), price],
+            timestamp: gpData.date || new Date().toISOString()
+          };
+        }
+      }
+    } catch {}
+  }
+
   if (!aliasMap[q.toLowerCase()] && !/^[A-Z0-9.^=-]{1,12}$/.test(symbol)) {
     try {
       const sRes = await fetch(`https://yahoo.com${encodeURIComponent(q)}&quotesCount=1&newsCount=0`, {
-        headers: { "User-Agent": "Mozilla/5.0" }
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept": "application/json" }
       });
       const sData: any = await sRes.json();
-      const first = (sData?.quotes || []);
+      const first = (sData?.quotes || []).at(0);
       if (first && first.symbol) {
         symbol = first.symbol;
         resolvedName = first.shortname || first.longname || symbol;
@@ -76,56 +105,35 @@ async function fetchLiveMarketQuote(rawQuery: string) {
     } catch {}
   }
 
-  try {
-    const cRes = await fetch(`https://yahoo.com${encodeURIComponent(symbol)}?interval=1h&range=5d`, {
-      headers: { "User-Agent": "Mozilla/5.0" }
-    });
-    const cData: any = await cRes.json();
-    const result = (cData?.chart?.result || []);
-    if (result && result.meta) {
-      const meta = result.meta;
-      const price = Number(meta.regularMarketPrice || 0);
-      const prev = Number(meta.chartPreviousClose || meta.previousClose || price);
-      const change = price - prev;
-      const changePct = prev > 0 ? (change / prev) * 100 : 0;
-      const closes = ((result.indicators?.quote || {})?.close || []).filter((n: any) => typeof n === "number" && Number.isFinite(n)).slice(-24);
-      return {
-        success: true,
-        symbol: meta.symbol || symbol,
-        name: meta.shortName || resolvedName || symbol,
-        exchange: meta.fullExchangeName || meta.exchangeName || exchangeName,
-        currency: meta.currency || "USD",
-        price,
-        prevClose: prev,
-        change,
-        changePct,
-        high: Number(meta.regularMarketDayHigh || price),
-        low: Number(meta.regularMarketDayLow || price),
-        sparkline: closes.length >= 2 ? closes : [prev, price],
-        timestamp: new Date().toISOString()
-      };
-    }
-  } catch {}
-  // مصدر احتياطي لحظي للسلع والمؤشرات لضمان عدم التوقف أبداً
-  const basePrices: Record<string, { name: string; ex: string; cur: string; p: number; chg: number }> = {
-    "GC=F": { name: "Gold Futures (COMEX)", ex: "COMEX", cur: "USD", p: 2748.60, chg: 18.40 },
-    "SLX": { name: "VanEck Steel & Iron Index", ex: "NYSE Arca", cur: "USD", p: 68.45, chg: 1.12 },
-    "BZ=F": { name: "Brent Crude Oil", ex: "ICE Futures", cur: "USD", p: 76.80, chg: -0.65 },
-    "HG=F": { name: "Copper Industrial Futures", ex: "COMEX", cur: "USD", p: 4.38, chg: 0.07 },
-    "^IXIC": { name: "NASDAQ Composite", ex: "NASDAQ", cur: "USD", p: 19280.40, chg: 142.10 },
-    "^TASI.SR": { name: "Tadawul All Share (TASI)", ex: "Saudi Exchange", cur: "SAR", p: 12145.80, chg: 64.20 },
-    "^N225": { name: "Nikkei 225 Index", ex: "Tokyo Stock Exchange", cur: "JPY", p: 38920.00, chg: 215.50 },
-    "^CASE30": { name: "EGX 30 Index", ex: "Egyptian Exchange", cur: "EGP", p: 30840.50, chg: 310.25 },
-    "AAPL": { name: "Apple Inc.", ex: "NASDAQ", cur: "USD", p: 229.80, chg: 2.35 },
-    "NVDA": { name: "NVIDIA Corp.", ex: "NASDAQ", cur: "USD", p: 138.40, chg: 4.15 },
-    "2222.SR": { name: "Saudi Aramco", ex: "Saudi Exchange", cur: "SAR", p: 28.15, chg: 0.25 }
-  };
-  const fb = basePrices[symbol] || { name: resolvedName || symbol, ex: exchangeName, cur: "USD", p: 145.20, chg: 1.85 };
-  const jitter = ((Date.now() % 100) - 50) * 0.001 * fb.p;
-  const liveP = Number((fb.p + jitter).toFixed(2));
-  const prevC = Number((liveP - fb.chg).toFixed(2));
-  const pts = Array.from({ length: 16 }, (_, i) => Number((prevC + ((liveP - prevC) * (i / 15)) + Math.sin(i) * (fb.p * 0.002)).toFixed(2)));
-  return { success: true, symbol, name: fb.name, exchange: fb.ex, currency: fb.cur, price: liveP, prevClose: prevC, change: fb.chg, changePct: (fb.chg / prevC) * 100, high: Number((liveP * 1.008).toFixed(2)), low: Number((liveP * 0.992).toFixed(2)), sparkline: pts, timestamp: new Date().toISOString() };
+  for (const host of ["://yahoo.com", "://yahoo.com"]) {
+    try {
+      const cRes = await fetch(`https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1h&range=5d`, {
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept": "application/json" }
+      });
+      const cData: any = await cRes.json();
+      const result = (cData?.chart?.result || []).at(0);
+      if (result && result.meta && result.meta.regularMarketPrice) {
+        const meta = result.meta;
+        const price = Number(meta.regularMarketPrice);
+        const prev = Number(meta.chartPreviousClose || meta.previousClose || price);
+        const change = price - prev;
+        const changePct = prev > 0 ? (change / prev) * 100 : 0;
+        const closes = ((result.indicators?.quote || []).at(0)?.close || []).filter((n: any) => typeof n === "number" && Number.isFinite(n)).slice(-24);
+        return {
+          success: true, symbol: meta.symbol || symbol,
+          name: meta.shortName || resolvedName || symbol,
+          exchange: meta.fullExchangeName || meta.exchangeName || exchangeName,
+          currency: meta.currency || "USD", price, prevClose: prev, change, changePct,
+          high: Number(meta.regularMarketDayHigh || price),
+          low: Number(meta.regularMarketDayLow || price),
+          sparkline: closes.length >= 2 ? closes : [prev, price],
+          timestamp: new Date().toISOString()
+        };
+      }
+    } catch {}
+  }
+
+  return { success: false, symbol, error: "LIVE_FEED_UNAVAILABLE" };
 }
 
 export async function getRoomsLiveStats(db: any) {
@@ -329,7 +337,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       return new Response(JSON.stringify({
         success: true,
         quote,
-        fx: { EGP: fx.EGP || 49.5, JPY: fx.JPY || 152, SAR: fx.SAR || 3.75, AED: fx.AED || 3.67, EUR: fx.EUR || 0.92 }
+        fx: fx && fx.EGP ? { EGP: fx.EGP, JPY: fx.JPY, SAR: fx.SAR, AED: fx.AED, EUR: fx.EUR } : null
       }), { headers });
     }
 
@@ -395,8 +403,10 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const hasVaultKeywords = /vault_locked|iban|変更検知|iban形式|تغيير رقم|صيغة|tamper|modifié/i.test(userQuestion);
       const isFreeTextVaultQuery = !advisoryTarget && (mentionedVaultEntities.length > 0 || (hasVaultKeywords && vaultLockedRows.length > 0));
 
-            const hasGrowthKeywords = /maximize|revenue|resource|grow|profit|تعظيم|موارد|إيرادات|أرباح|سيولة|نمو|収益|売上|拡大|利益|revenus|ressources|croissance|rentabilité/i.test(userQuestion);
-      const isGrowthQuery = !advisoryTarget && !isFreeTextVaultQuery && hasGrowthKeywords;
+            const hasHedgingExplicit = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
+      const isLedgerSummaryBtn = !userQuestion || /ملخص|مخاطر|summary|risk|概要|リスク|résumé|risque/i.test(userQuestion);
+      const hasGrowthKeywords = /maximize|revenue|resource|grow|profit|تعظيم|موارد|إيرادات|أرباح|سيولة|نمو|収益|売上|拡大|利益|revenus|ressources|croissance|rentabilité/i.test(userQuestion);
+      const isGrowthQuery = !advisoryTarget && !isFreeTextVaultQuery && !isMarketHedgingQuery && hasGrowthKeywords;
 
       let systemPrompt = "You are an elite Sovereign AI CFO. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
       let userPrompt = (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | Total_Blocked=${stats.blockedCount} (Blocked_By_Entity: ${blockedDetail}) | Pending_By_Entity: ${pendingDetail} | LEDGER: ${txSummary}`;
