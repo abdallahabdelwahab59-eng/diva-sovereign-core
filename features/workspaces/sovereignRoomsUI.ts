@@ -182,7 +182,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               ${!b.isVaultLocked ? `<button type="button" class="btn-primary gov-act-btn" data-id="${b.id}" data-dec="APPROVED_EXCEPTION" disabled style="flex:1 1 100%;margin:0;height:38px;white-space:nowrap;opacity:0.5;">${L.btnAppEx}</button>` : ""}
               <button type="button" class="btn-secondary gov-act-btn" data-id="${b.id}" data-dec="CONFIRMED_BLOCK" style="border-color:rgba(239,68,68,0.55);color:#FCA5A5;">${L.btnConfBlk}</button>
-              <button type="button" class="btn-secondary gov-ask-cfo" data-party="${b.counterparty}" data-amt="${b.amount_usd} ${b.currency}" data-note="${normGovNote(b.ai_note || "")}" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">${L.btnAskCfo}</button>
+              <button type="button" class="btn-secondary gov-ask-cfo" data-id="${b.id}" data-party="${b.counterparty}" data-amt="${b.amount_usd} ${b.currency}" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">${L.btnAskCfo}</button>
             </div>
           </div>`).join("")}
         </div>
@@ -418,15 +418,22 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         document.querySelectorAll(".gov-ask-cfo").forEach(function(cb) {
           cb.addEventListener("click", function() {
             var inp = document.getElementById("cfoQuestionInp"), btn = document.getElementById("btnAiCfo"), scr = document.getElementById("cfoScreen");
-            var p = cb.getAttribute("data-party") || "", a = cb.getAttribute("data-amt") || "", n = cb.getAttribute("data-note") || "";
+            var recId = Number(cb.getAttribute("data-id") || 0);
+            var p = cb.getAttribute("data-party") || "", a = cb.getAttribute("data-amt") || "";
             var qMap = {
-              ar: "[استشارة قبل القرار — القيد معلق] قيّم مخاطر هذه العملية الموقوفة: الجهة (" + p + ") بمبلغ (" + a + ")، سبب الإيقاف: (" + n + "). هل تنصح باعتمادها كاستثناء أم تأكيد حظرها؟",
-              en: "[Advisory Only — Entry Still Held] Assess the risk of this blocked transaction: Entity (" + p + "), Amount (" + a + "), Reason: (" + n + "). Should I approve as exception or confirm permanent block?",
-              ja: "【意思決定前の事前相談・保留中】ブロックされた取引（取引先: " + p + "、金額: " + a + "、理由: " + n + "）のリスクを評価し、例外承認すべきか永久ブロックすべきか助言してください。",
-              fr: "[Consultation Préalable — Écriture En Attente] Évaluez le risque de cette transaction bloquée : Entité (" + p + "), Montant (" + a + "), Motif : (" + n + "). Faut-il approuver l'exception ou confirmer le blocage ?"
+              ar: "[استشارة قبل القرار — القيد معلق] تحليل مخاطر العملية الموقوفة: " + p + " (" + a + ")",
+              en: "[Advisory Only — Entry Held] Risk brief for blocked entry: " + p + " (" + a + ")",
+              ja: "【意思決定前の事前相談・保留中】ブロック取引リスク評価: " + p + " (" + a + ")",
+              fr: "[Consultation Préalable — Écriture En Attente] Analyse de risque : " + p + " (" + a + ")"
             };
-            if (inp) inp.value = qMap[LANG] || qMap.en;
+            if (inp) {
+              inp.value = qMap[LANG] || qMap.en;
+              inp.setAttribute("data-advisory-id", String(recId));
+            }
             if (scr) scr.scrollIntoView({ behavior: "smooth", block: "center" });
+            if (btn) btn.click();
+          });
+        });
             if (btn) btn.click();
           });
         });
@@ -462,7 +469,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
                 '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
                   (!b.isVaultLocked ? '<button type="button" class="btn-primary gov-act-btn" data-id="' + b.id + '" data-dec="APPROVED_EXCEPTION" disabled style="flex:1 1 100%;margin:0;height:38px;white-space:nowrap;opacity:0.5;">' + (L.btnAppEx || '') + '</button>' : '') +
                   '<button type="button" class="btn-secondary gov-act-btn" data-id="' + b.id + '" data-dec="CONFIRMED_BLOCK" style="border-color:rgba(239,68,68,0.55);color:#FCA5A5;">' + (L.btnConfBlk || '') + '</button>' +
-                  '<button type="button" class="btn-secondary gov-ask-cfo" data-party="' + b.counterparty + '" data-amt="' + b.amount_usd + ' ' + b.currency + '" data-note="' + normJsNote(b.ai_note || '') + '" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">' + (L.btnAskCfo || '') + '</button>' +
+                  '<button type="button" class="btn-secondary gov-ask-cfo" data-id="' + b.id + '" data-party="' + b.counterparty + '" data-amt="' + b.amount_usd + ' ' + b.currency + '" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">' + (L.btnAskCfo || '') + '</button>' +
                 '</div></div>';
             }).join("");
             bindGovControls();
@@ -542,13 +549,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       on("btnAiCfo", "click", async function() {
         var inp = document.getElementById("cfoQuestionInp"), out = document.getElementById("cfoOut"), scr = document.getElementById("cfoScreen"); if (!out) return;
         this.disabled = true; this.textContent = "⏳";
-        var q = inp ? inp.value.trim() : ""; if (inp) inp.value = "";
+        var q = inp ? inp.value.trim() : ""; var advId = inp ? Number(inp.getAttribute("data-advisory-id") || 0) : 0; if (inp) { inp.value = ""; inp.removeAttribute("data-advisory-id"); }
         if (firstChatTurn) { out.innerHTML = ""; firstChatTurn = false; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
         out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">...</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
-        var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q });
+        var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q, advisoryRecordId: advId });
         this.disabled = false; this.textContent = "➤";
         var loadEl = document.getElementById(lid);
         if (res.success && loadEl) {

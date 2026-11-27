@@ -230,12 +230,11 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     }
 
     if (action === "CFO_BRIEFING") {
+      if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
       const sessionLang = String(body.lang || "ar");
       const userQuestion = String(body.question || "").trim();
-      const detectedLang = /[\u0600-\u06FF]/.test(userQuestion) ? "ar"
-        : /[\u3040-\u30FF\u4E00-\u9FAF]/.test(userQuestion) ? "ja"
-        : /^[A-Za-z0-9\s.,?!'"-]+$/.test(userQuestion) && userQuestion.length > 3 ? (sessionLang === "fr" ? "fr" : "en")
-        : sessionLang;
+      const advisoryRecordId = Number(body.advisoryRecordId || 0);
+      const detectedLang = sessionLang;
 
       const langRule = detectedLang === "ja"
         ? "Write strictly in 100% pure, natural Japanese (日本語). Do NOT insert Arabic or English words except exact company names in quotes."
@@ -247,62 +246,81 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
       const stats = await getRoomsLiveStats(env?.DB);
       const balLines = Object.entries(stats.balances || {}).map(([c, v]: any) => {
-        const margin = v.inflows > 0 ? ((v.net / v.inflows) * 100).toFixed(1) + "%" : "0%";
+        const margin = v.inflows > 0 ? ((v.net / v.inflows) * 100).toFixed(1) + "%" : "0.0%";
         return `${c} (Net: ${v.net.toLocaleString()}, Inflows: ${v.inflows.toLocaleString()}, Outflows: ${v.outflows.toLocaleString()}, Profit Margin: ${margin})`;
       }).join(" ; ");
+
       const clientTotals: Record<string, number> = {};
       let grandInflows = 0;
+      const blockedByEntity: Record<string, number> = {};
+      const pendingByEntity: Record<string, number> = {};
+
       for (const r of (stats.recent || [])) {
-        if (r.tx_type === "INVOICE" && r.status !== "BLOCKED") {
+        if (r.tx_type === "AUDIT" || String(r.currency || "").toUpperCase() === "SYS") continue;
+        if (r.tx_type === "INVOICE" && r.status !== "BLOCKED" && r.status !== "CONFIRMED_BLOCK") {
           const amt = Number(r.amount_usd || 0);
           clientTotals[r.counterparty] = (clientTotals[r.counterparty] || 0) + amt;
           grandInflows += amt;
         }
-      }
-      const sortedClients = Object.entries(clientTotals).sort((a, b) => Number(b[1]) - Number(a[1]));
-      const topEntry = sortedClients[0];
-      const topAmt = topEntry ? Number(topEntry[1]) : 0;
-      const rawShare = grandInflows > 0 && Number.isFinite(topAmt) ? (topAmt / grandInflows) * 100 : 0;
-      const shareStr = Number.isFinite(rawShare) ? rawShare.toFixed(1) + "%" : "0.0%";
-      const blockedByEntity: Record<string, number> = {};
-      const pendingByEntity: Record<string, number> = {};
-      for (const r of (stats.recent || [])) {
         if (r.status === "BLOCKED" || r.status === "CONFIRMED_BLOCK") blockedByEntity[r.counterparty] = (blockedByEntity[r.counterparty] || 0) + 1;
         if (r.status === "PENDING_CEO") pendingByEntity[r.counterparty] = (pendingByEntity[r.counterparty] || 0) + 1;
       }
+
+      const sortedClients = Object.entries(clientTotals).sort((a, b) => Number(b.at(1)) - Number(a.at(1)));
+      const topEntry = sortedClients.at(0);
+      const topAmt = topEntry ? Number(topEntry.at(1)) : 0;
+      const rawShare = grandInflows > 0 && Number.isFinite(topAmt) ? (topAmt / grandInflows) * 100 : 0;
+      const shareStr = Number.isFinite(rawShare) ? rawShare.toFixed(1) + "%" : "0.0%";
+      const topClientInfo = topEntry && grandInflows > 0 ? `Top Client: "${topEntry.at(0)}" (Revenue Share: ${shareStr})` : "Top Client: None";
       const blockedDetail = Object.entries(blockedByEntity).map(([k, v]) => `"${k}": ${v}`).join(", ") || "None";
       const pendingDetail = Object.entries(pendingByEntity).map(([k, v]) => `"${k}": ${v}`).join(", ") || "None";
-      const topClientInfo = topEntry && grandInflows > 0
-        ? `Top Client: "${topEntry[0]}" (Revenue Share: ${shareStr})`
-        : "Top Client: None";
       const txSummary = (stats.recent || []).filter((r: any) => r.tx_type !== "AUDIT" && String(r.currency || "").toUpperCase() !== "SYS").slice(0, 12).map((r: any) =>
         `[${r.tx_type} | Entity: "${r.counterparty}" | Amount: ${r.amount_usd} ${r.currency || "USD"} | Status: ${r.status}]`
       ).join(" , ");
 
-      let briefing = stats.recent.length === 0
-        ? "السجل المالي فارغ حالياً. أدخل أول فاتورة أو أمر صرف وسأقوم بتحليل الأرقام وتقديم خطة عمل فورية."
-        : `• صافي السيولة: ${balLines}. • القيود المعتمدة: ${stats.sealedCount}. • العمليات المحظورة: ${stats.blockedCount}.`;
+      let advisoryTarget: any = null;
+      if (advisoryRecordId > 0 && env?.DB) {
+        advisoryTarget = await env.DB.prepare("SELECT id, tx_type, counterparty, amount_usd, currency, iban, status, ai_note FROM sovereign_rooms_ledger WHERE id = ? LIMIT 1")
+          .bind(advisoryRecordId).first().catch(() => null);
+      }
 
-      if (env?.AI && (stats.recent.length > 0 || userQuestion.length > 0)) {
+      let systemPrompt = "You are an elite Sovereign AI CFO. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
+      let userPrompt = (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | Total_Blocked=${stats.blockedCount} (Blocked_By_Entity: ${blockedDetail}) | Pending_By_Entity: ${pendingDetail} | LEDGER: ${txSummary}`;
+
+      if (advisoryTarget) {
+        const isVaultLocked = Boolean(advisoryTarget.iban && String(advisoryTarget.iban).trim().length > 0);
+        const lockType = isVaultLocked ? "VAULT_LOCKED" : "AUTO_GUARD";
+        const curCode = String(advisoryTarget.currency || "USD").toUpperCase();
+        const curBal = (stats.balances || {})[curCode] || { net: 0, inflows: 0, outflows: 0 };
+        const entityRows = (stats.recent || []).filter((r: any) => r.counterparty === advisoryTarget.counterparty && r.tx_type !== "AUDIT");
+        const entityApprovedCount = entityRows.filter((r: any) => r.status === "SEALED" || r.status === "CLEARED" || r.status === "APPROVED_EXCEPTION").length;
+        const entityBlockedCount = entityRows.filter((r: any) => r.status === "BLOCKED" || r.status === "CONFIRMED_BLOCK").length;
+
+        const policyDirective = isVaultLocked
+          ? "GOVERNANCE_POLICY: This record is VAULT_LOCKED due to IBAN tamper/format violation. Exception approval is STRICTLY PROHIBITED. You MUST recommend CONFIRMED_BLOCK and out-of-band vendor verification. Do NOT suggest approving it."
+          : "GOVERNANCE_POLICY: This record is held by AUTO_GUARD (duplicate/threshold). Weigh Entity_Approved_History vs Entity_Blocked_History and " + curCode + " liquidity to advise when APPROVED_EXCEPTION is justified versus when CONFIRMED_BLOCK is safer.";
+
+        systemPrompt = "You are an elite Sovereign AI CFO providing a pre-decision advisory brief (record remains HELD/BLOCKED in D1). Deliver strictly 3 concise bullets (1 short sentence per bullet, under 25 words each): Bullet 1: Diagnose this specific entity, amount, and block reason. Bullet 2: Quantify its exact impact on " + curCode + " net liquidity and entity history. Bullet 3: Give a decisive rule-compliant recommendation. NEVER mix languages or print raw code tokens. " + policyDirective + " " + langRule;
+        userPrompt = `ADVISORY_EVENT: Record_ID=${advisoryTarget.id} | Lock_Type=${lockType} | Entity="${advisoryTarget.counterparty}" | Amount=${advisoryTarget.amount_usd} ${curCode} | Raw_Reason="${advisoryTarget.ai_note || ""}" | Entity_Approved_History=${entityApprovedCount} | Entity_Blocked_History=${entityBlockedCount} | Currency_Context (${curCode}): Net=${curBal.net}, Inflows=${curBal.inflows}, Outflows=${curBal.outflows}`;
+      }
+
+      let briefing = "● جاهز لتحليل البيانات.";
+      if (env?.AI) {
         const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
         const aiRes: any = await env.AI.run(model, {
           temperature: 0.05,
           max_tokens: 420,
           messages: [
-            {
-              role: "system",
-              content: "You are an elite Sovereign AI CFO. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. NEVER show equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence, and keep exact company names inside quotes. " + langRule
-            },
-            {
-              role: "user",
-              content: (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + (stats.recent.length === 0 ? "LEDGER_STATE: Empty (0 transactions). Provide a sharp 3-bullet strategic answer. | " : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | PendingCEO=${stats.pendingList.length} | Total_Blocked=${stats.blockedCount} (Blocked_By_Entity: ${blockedDetail}) | Pending_By_Entity: ${pendingDetail} | LEDGER: ${txSummary}`
-            }
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt }
           ]
         }).catch(() => null);
 
         if (aiRes?.response) {
           let clean = String(aiRes.response)
-            .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>").replace(/"([^"]+)"/g, "<bdi dir='auto' style='display:inline-block;unicode-bidi:isolate;color:#A7F3D0;font-weight:600;'>«$1»</bdi>")
+            .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>")
+            .replace(/"([^"]+)"/g, "<bdi dir='auto' style='display:inline-block;unicode-bidi:isolate;color:#A7F3D0;font-weight:600;'>«$1»</bdi>")
+            .replace(/(-?\d+(?:[.,]\d+)?%)/g, "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#F8FAFC;'>$1</bdi>")
             .replace(/^\s*\*\s+/gm, "• ")
             .replace(/[\*•\-\s]+$/, "")
             .trim();
@@ -310,8 +328,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         }
       }
 
-      const seal = await sha256Hex(`CFO|${stats.sealedCount}|${Date.now()}`);
-      return new Response(JSON.stringify({ success: true, briefing, stats, seal }), { headers });
+      const seal = await sha256Hex(`CFO|${advisoryRecordId}|${stats.sealedCount}|${Date.now()}`);
+      return new Response(JSON.stringify({ success: true, briefing, advisoryMode: Boolean(advisoryTarget), stats, seal }), { headers });
     }
 
     return new Response(JSON.stringify({ success: false, error: "UNKNOWN_ACTION" }), { status: 400, headers });
