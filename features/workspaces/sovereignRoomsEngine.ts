@@ -1,3 +1,4 @@
+import { fetchReliableMarketQuote, fetchReliableFxMap } from "./marketQuoteResolver";
 async function sha256Hex(str: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
@@ -368,7 +369,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     if (action === "MARKET_TELEMETRY") {
       if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
       const query = String(body.query || "GC=F").trim();
-      const [quote, fx] = await Promise.all([fetchLiveMarketQuote(query), fetchLiveFxRates()]);
+      const [quote, fx] = await Promise.all([fetchReliableMarketQuote(query), fetchReliableFxMap()]);
       return new Response(JSON.stringify({
         success: true,
         quote,
