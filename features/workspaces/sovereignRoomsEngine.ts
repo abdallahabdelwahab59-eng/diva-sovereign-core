@@ -3,6 +3,17 @@ async function sha256Hex(str: string): Promise<string> {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
+export async function verifyDirectorSession(request: Request, env: any): Promise<boolean> {
+  const cookie = request.headers.get("Cookie") || "";
+  const m = cookie.match(/diva_dir_sess=([A-F0-9]{16,32})\.([A-F0-9]{64})/i);
+  if (!m) return false;
+  const nonce = m.at(1).toUpperCase();
+  const sig = m.at(2).toUpperCase();
+  const secret = String(env?.DIRECTOR_PASSCODE || env?.DIRECTOR_SECRET || "DIVA-2026");
+  const expected = await sha256Hex("DIVA_DIR_V2|" + nonce + "|" + secret);
+  return sig === expected;
+}
+
 export async function ensureRoomsSchema(db: any) {
   if (!db) return;
   await db.prepare(`CREATE TABLE IF NOT EXISTS sovereign_rooms_ledger (
@@ -55,6 +66,33 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     const body: any = await request.json().catch(() => ({}));
     const action = String(body.action || "");
     await ensureRoomsSchema(env?.DB);
+
+    if (action === "DIRECTOR_UNLOCK") {
+      const pin = String(body.pin || "").trim();
+      const secret = String(env?.DIRECTOR_PASSCODE || env?.DIRECTOR_SECRET || "DIVA-2026");
+      if (!pin || pin !== secret) return new Response(JSON.stringify({ success: false, error: "INVALID_DIRECTOR_PIN" }), { status: 403, headers });
+      const rnd = new Uint8Array(12);
+      crypto.getRandomValues(rnd);
+      const nonce = Array.from(rnd).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+      const sig = await sha256Hex("DIVA_DIR_V2|" + nonce + "|" + secret);
+      const now = new Date().toISOString();
+      const seal = await sha256Hex("DIR_UNLOCK|" + nonce + "|" + now);
+      if (env?.DB) {
+        await env.DB.prepare("INSERT INTO sovereign_rooms_ledger (tx_type, counterparty, amount_usd, vat_usd, currency, tax_rate, status, ai_note, seal_hash, created_at) VALUES ('AUDIT', 'Director Room Unlocked', 0, 0, 'SYS', 0, 'SEALED', 'جلسة مدير موثقة بتوقيع nonce', ?, ?)")
+          .bind(seal, now).run().catch(() => {});
+      }
+      return new Response(JSON.stringify({ success: true, seal }), { headers: { ...headers, "Set-Cookie": `diva_dir_sess=${nonce}.${sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=1800` } });
+    }
+
+    if (action === "DIRECTOR_LOCK") {
+      const now = new Date().toISOString();
+      const seal = await sha256Hex("DIR_LOCK|" + now);
+      if (env?.DB) {
+        await env.DB.prepare("INSERT INTO sovereign_rooms_ledger (tx_type, counterparty, amount_usd, vat_usd, currency, tax_rate, status, ai_note, seal_hash, created_at) VALUES ('AUDIT', 'Director Room Locked', 0, 0, 'SYS', 0, 'SEALED', 'تم قفل غرفة المدير وإبطال الجلسة', ?, ?)")
+          .bind(seal, now).run().catch(() => {});
+      }
+      return new Response(JSON.stringify({ success: true, seal }), { headers: { ...headers, "Set-Cookie": "diva_dir_sess=REVOKED; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0" } });
+    }
 
     if (action === "RESET_LEDGER") {
       if (env?.DB) await env.DB.prepare("DELETE FROM sovereign_rooms_ledger").run();
