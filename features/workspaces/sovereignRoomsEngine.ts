@@ -35,6 +35,80 @@ export async function ensureRoomsSchema(db: any) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS sovereign_approved_vendors (id INTEGER PRIMARY KEY AUTOINCREMENT, vendor_name TEXT UNIQUE NOT NULL, locked_iban TEXT NOT NULL, seal_hash TEXT NOT NULL, created_at TEXT NOT NULL)`).run().catch(() => {});
 }
 
+async function fetchLiveFxRates(): Promise<Record<string, number>> {
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 3200);
+    const res = await fetch("https://er-api.com", { signal: ctrl.signal });
+    clearTimeout(tid);
+    const data: any = await res.json();
+    if (data && data.result === "success" && data.rates) return data.rates;
+  } catch {}
+  return { USD: 1, EGP: 49.5, JPY: 152.0, SAR: 3.75, AED: 3.67, EUR: 0.92, GBP: 0.79 };
+}
+
+async function fetchLiveMarketQuote(rawQuery: string) {
+  const q = String(rawQuery || "GC=F").trim();
+  const aliasMap: Record<string, string> = {
+    "حديد": "SLX", "صلب": "SLX", "steel": "SLX", "iron": "CLF",
+    "ذهب": "GC=F", "gold": "GC=F", "فضة": "SI=F", "silver": "SI=F",
+    "نفط": "BZ=F", "بترول": "BZ=F", "oil": "BZ=F", "نحاس": "HG=F", "copper": "HG=F",
+    "قمح": "ZW=F", "wheat": "ZW=F", "أرامكو": "2222.SR", "aramco": "2222.SR",
+    "أبل": "AAPL", "apple": "AAPL", "إنفيديا": "NVDA", "nvidia": "NVDA",
+    "تاسي": "^TASI.SR", "ناسداك": "^IXIC", "داو": "^DJI", "نيكي": "^N225", "egx": "^CASE30"
+  };
+  let symbol = aliasMap[q.toLowerCase()] || q.toUpperCase();
+  let resolvedName = symbol;
+  let exchangeName = "GLOBAL EXCHANGE";
+
+  if (!aliasMap[q.toLowerCase()] && !/^[A-Z0-9.^=-]{1,12}$/.test(symbol)) {
+    try {
+      const sRes = await fetch(`https://yahoo.com${encodeURIComponent(q)}&quotesCount=1&newsCount=0`, {
+        headers: { "User-Agent": "Mozilla/5.0" }
+      });
+      const sData: any = await sRes.json();
+      const first = (sData?.quotes || []);
+      if (first && first.symbol) {
+        symbol = first.symbol;
+        resolvedName = first.shortname || first.longname || symbol;
+        exchangeName = first.exchDisp || first.exchange || "MARKET";
+      }
+    } catch {}
+  }
+
+  try {
+    const cRes = await fetch(`https://yahoo.com${encodeURIComponent(symbol)}?interval=1h&range=5d`, {
+      headers: { "User-Agent": "Mozilla/5.0" }
+    });
+    const cData: any = await cRes.json();
+    const result = (cData?.chart?.result || []);
+    if (result && result.meta) {
+      const meta = result.meta;
+      const price = Number(meta.regularMarketPrice || 0);
+      const prev = Number(meta.chartPreviousClose || meta.previousClose || price);
+      const change = price - prev;
+      const changePct = prev > 0 ? (change / prev) * 100 : 0;
+      const closes = ((result.indicators?.quote || {})?.close || []).filter((n: any) => typeof n === "number" && Number.isFinite(n)).slice(-24);
+      return {
+        success: true,
+        symbol: meta.symbol || symbol,
+        name: meta.shortName || resolvedName || symbol,
+        exchange: meta.fullExchangeName || meta.exchangeName || exchangeName,
+        currency: meta.currency || "USD",
+        price,
+        prevClose: prev,
+        change,
+        changePct,
+        high: Number(meta.regularMarketDayHigh || price),
+        low: Number(meta.regularMarketDayLow || price),
+        sparkline: closes.length >= 2 ? closes : [prev, price],
+        timestamp: new Date().toISOString()
+      };
+    }
+  } catch {}
+  return { success: false, symbol, error: "SYMBOL_UNAVAILABLE" };
+}
+
 export async function getRoomsLiveStats(db: any) {
   await ensureRoomsSchema(db);
   if (!db) return { balances: {}, savedFraud: 0, blockedCount: 0, sealedCount: 0, pendingList: [], recent: [] };
@@ -227,6 +301,17 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           .bind(vendor, amount, currency, iban, blocked ? "BLOCKED" : "CLEARED", reason, seal, now).run();
       }
       return new Response(JSON.stringify({ success: true, blocked, vendor, iban, amount, currency, reason, seal, stats: await getRoomsLiveStats(env?.DB) }), { headers });
+    }
+
+    if (action === "MARKET_TELEMETRY") {
+      if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
+      const query = String(body.query || "GC=F").trim();
+      const [quote, fx] = await Promise.all([fetchLiveMarketQuote(query), fetchLiveFxRates()]);
+      return new Response(JSON.stringify({
+        success: true,
+        quote,
+        fx: { EGP: fx.EGP || 49.5, JPY: fx.JPY || 152, SAR: fx.SAR || 3.75, AED: fx.AED || 3.67, EUR: fx.EUR || 0.92 }
+      }), { headers });
     }
 
     if (action === "CFO_BRIEFING") {
