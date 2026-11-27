@@ -198,6 +198,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       </div>
     </div>
   </div>
+  <script id="diva-ctx" type="application/json">${JSON.stringify({ L, lang, isEn })}</script>
   <div id="directorAuthModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,6,4,0.92);align-items:center;justify-content:center;padding:16px;">
     <div class="card" style="width:100%;max-width:400px;margin:0;border-color:rgba(52,211,153,0.45);">
       <h4><span>${L.dirModalTitle}</span><button type="button" id="btnCloseDirModal" class="btn-secondary" style="padding:4px 10px;">✕</button></h4>
@@ -208,6 +209,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   </div>
   <script>
     (function() {
+      var CTX = JSON.parse(document.getElementById("diva-ctx").textContent || "{}");
+      var L = CTX.L || {};
       function bindPillGroup(grpId, inputId, isType) {
         var btns = document.querySelectorAll("#" + grpId + " .pill-btn");
         btns.forEach(function(b) {
@@ -278,15 +281,15 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var grid = document.getElementById("currencyCardsGrid");
         var entries = Object.entries(st.balances || {});
         var cardsHtml = entries.length === 0
-          ? '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netLiq}</div><div class="kpi-val">0.00</div></div>'
+          ? '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.netLiq || '') + '</div><div class="kpi-val">0.00</div></div>'
           : entries.map(function(kv) {
               var cCode = Array.isArray(kv) ? kv.at(0) : "USD";
               var cData = (Array.isArray(kv) && kv.at(1)) ? kv.at(1) : {};
               var netVal = Number(cData.net || 0);
-              return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netBal}</div><div class="kpi-val">' + netVal.toLocaleString() + ' ' + cCode + '</div></div>';
+              return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.netBal || '') + '</div><div class="kpi-val">' + netVal.toLocaleString() + ' ' + cCode + '</div></div>';
             }).join("");
-        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.blkFraud}</div><div class="kpi-val" style="color:#FBBF24;">' + st.blockedCount + '</div></div>';
-        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.sealedEnt}</div><div class="kpi-val">' + st.sealedCount + '</div></div>';
+        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.blkFraud || '') + '</div><div class="kpi-val" style="color:#FBBF24;">' + st.blockedCount + '</div></div>';
+        cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.sealedEnt || '') + '</div><div class="kpi-val">' + st.sealedCount + '</div></div>';
         grid.innerHTML = cardsHtml;
 
         var pCard = document.getElementById("pendingCeoCard");
@@ -303,7 +306,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
 
         var vListEl = document.getElementById("approvedVendorsList");
         if (vListEl && Array.isArray(st.vendors)) {
-          vListEl.innerHTML = st.vendors.length === 0 ? '<div style="color:#94A3B8;font-size:13px;">' + "${L.vaultEmpty}".replace("${L.vaultEmpty}", "${L.vaultEmpty}") + '</div>' : st.vendors.map(function(v) { return '<div class="ledger-row"><div><strong style="color:#6EE7B7;">' + v.vendor_name + '</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">' + v.locked_iban + '</div></div><span class="badge badge-ok">LOCKED</span></div>'; }).join("");
+          vListEl.innerHTML = st.vendors.length === 0 ? '<div style="color:#94A3B8;font-size:13px;">' + "' + (L.vaultEmpty || '') + '".replace("' + (L.vaultEmpty || '') + '", "' + (L.vaultEmpty || '') + '") + '</div>' : st.vendors.map(function(v) { return '<div class="ledger-row"><div><strong style="color:#6EE7B7;">' + v.vendor_name + '</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">' + v.locked_iban + '</div></div><span class="badge badge-ok">LOCKED</span></div>'; }).join("");
         }
 
       async function callApi(payload) {
@@ -431,7 +434,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         });
       });
       if (document.getElementById("btnClearChat")) document.getElementById("btnClearChat").addEventListener("click", function() {
-        document.getElementById("cfoOut").innerHTML = '<div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">${L.readyTitle}</div><div style="color:#94A3B8;font-size:13px;">${L.readySub}</div>';
+        document.getElementById("cfoOut").innerHTML = '<div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">' + (L.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (L.readySub || '') + '</div>';
       });
       if (document.getElementById("cfoQuestionInp")) document.getElementById("cfoQuestionInp").addEventListener("keydown", function(e) {
         if (e.key === "Enter") { e.preventDefault(); document.getElementById("btnAiCfo").click(); }
@@ -445,7 +448,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var out = document.getElementById("cfoOut");
         var scr = document.getElementById("cfoScreen");
         if (firstChatTurn) { out.innerHTML = ""; firstChatTurn = false; }
-        var askLabel = q || "${L.qSum}";
+        var askLabel = q || "' + (L.qSum || '') + '";
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + askLabel + '</div>');
         var loadingId = "ai_load_" + Date.now();
         out.insertAdjacentHTML("beforeend", '<div id="' + loadingId + '" class="chat-msg-ai" style="color:#6EE7B7;">...</div>');
@@ -470,10 +473,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         btn.disabled = false;
         if (res.success) {
           refreshDashboard(res.stats);
-          showRes("amlOut", res.blocked ? "${L.amlBlk}" : "${L.amlOk}", [
-            { k: "${L.vName}", v: '<bdi dir="auto">' + res.vendor + '</bdi>' },
+          showRes("amlOut", res.blocked ? "' + (L.amlBlk || '') + '" : "' + (L.amlOk || '') + '", [
+            { k: "' + (L.vName || '') + '", v: '<bdi dir="auto">' + res.vendor + '</bdi>' },
             { k: "IBAN", v: '<span dir="ltr">' + (res.iban || "-") + '</span>' },
-            { k: "${L.amlVerd}", v: '<bdi dir="auto">' + res.reason + '</bdi>' }
+            { k: "' + (L.amlVerd || '') + '", v: '<bdi dir="auto">' + res.reason + '</bdi>' }
           ], res.seal, res.blocked);
         }
       });

@@ -14,7 +14,7 @@ const checks = [
   ["Approved Vendor IBAN Vault Lock", eng.includes("sovereign_approved_vendors") && ui.includes("approvedVendorsList")],
   ["Localized AML Verdicts & Clear Form Buttons", eng.includes("承認済：IBAN検証完了") && ui.includes("btnClearTxForm") && ui.includes("btnClearAmlForm")],
   ["Server-Side Director Isolation & Nonce Session", eng.includes("DIVA_DIR_V2|") && eng.includes("DIRECTOR_LOCK") && ui.includes("verifyDirectorSession")],
-  ["Clean Script Without Unescaped SVG Quotes", !ui.includes("width='14'") || !ui.split("<script>").at(1).includes("width='14'")]
+  ["JSON Data Bridge Isolation (Zero JS Quote Collision)", ui.includes('id="diva-ctx"') && !ui.split("<script>\n    (function()").at(1).includes("${L.")]
 ];
 
 let failed = false;
