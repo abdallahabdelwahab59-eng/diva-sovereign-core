@@ -242,8 +242,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         : detectedLang === "fr"
         ? "Write strictly in 100% pure, executive French (Français). Do NOT insert Arabic or English words except exact company names in quotes."
         : detectedLang === "en"
-        ? "Write strictly in 100% pure, executive English. Do NOT insert Arabic words except exact company names in quotes."
-        : "اكتب باللغة العربية الفصحى الرصينة والواضحة بنسبة 100%. يُمنع إدخال أي كلمات إنجليزية أو رموز برمجية داخل النص.";
+        ? "Write strictly in 100% pure, executive English. Do NOT insert any Arabic script at all; if a client name is stored in Arabic, transliterate it cleanly into English (e.g., 'Toon Team Co.')."
+        : "اكتب باللغة العربية الفصحى الرصينة والواضحة بنسبة 100%. يُمنع إدخال أي كلمات إنجليزية أو رموز برمجية داخل النص (استخدم 'تأكيد الحظر النهائي' بدلاً من CONFIRMED_BLOCK).";
 
       const stats = await getRoomsLiveStats(env?.DB);
       const balLines = Object.entries(stats.balances || {}).map(([c, v]: any) => {
@@ -346,7 +346,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           let clean = rawResp
             .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>")
             .replace(/"([^"]+)"/g, "<bdi dir='auto' style='display:inline-block;unicode-bidi:isolate;color:#A7F3D0;font-weight:600;'>«$1»</bdi>")
-            .replace(/(-\d[\d,.]*)/g, "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#FCA5A5;'>$1</bdi>")
+            .replace(/(-\d[\d,.]*)/g, "<bdi dir='ltr' style='display:inline-block;direction:ltr;unicode-bidi:bidi-override;font-weight:700;color:#FCA5A5;'>\u200E$1</bdi>")
+            .replace(/CONFIRMED_BLOCK/g, detectedLang === "ar" ? "تأكيد الحظر النهائي" : detectedLang === "ja" ? "永久ブロック確定" : detectedLang === "fr" ? "Blocage Définitif" : "CONFIRMED_BLOCK")
             .replace(/(-?\d+(?:[.,]\d+)?%)/g, "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#F8FAFC;'>$1</bdi>")
             .replace(/من قبل البائع/g, "مع المورّد مباشرةً")
             .replace(/خارج النطاق/g, "خارج النظام")
