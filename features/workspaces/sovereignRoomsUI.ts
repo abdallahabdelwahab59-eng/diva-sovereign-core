@@ -153,14 +153,14 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       </div>
 
       <div class="card" id="govReviewCard" style="${(st.blockedList || []).length === 0 ? "display:none;" : ""}">
-        <h4><span style="color:#FBBF24;">${L.govTitle}</span><span class="badge badge-blk">${(st.blockedList || []).length}</span></h4>
+        <h4><span style="color:#FBBF24;">${L.govTitle}</span><span id="govBadgeCount" class="badge badge-blk">${(st.blockedList || []).length}</span></h4>
         <div id="govReviewList">
           ${(st.blockedList || []).map((b: any) => `<div class="pending-box" style="flex-direction:column;align-items:stretch;gap:10px;background:${b.isVaultLocked ? "rgba(239,68,68,0.12)" : "rgba(251,191,36,0.07)"};border-color:${b.isVaultLocked ? "rgba(239,68,68,0.45)" : "rgba(251,191,36,0.35)"};">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div><strong>${b.counterparty}</strong> — ${Number(b.amount_usd).toLocaleString()} ${b.currency}</div>
               <span class="badge badge-blk">${b.isVaultLocked ? "VAULT_LOCKED" : "AUTO-GUARD"}</span>
             </div>
-            <div style="font-size:12px;color:#CBD5E1;">${b.ai_note || ""}</div>
+            <div style="font-size:12px;color:#CBD5E1;">${normGovNote(b.ai_note || "")}</div>
             ${b.isVaultLocked ? `<div style="font-size:11.5px;color:#FCA5A5;font-weight:700;">${L.vaultWarn}</div>` : `<div class="pill-grp gov-rsn-grp" data-id="${b.id}">
               <button type="button" class="pill-btn gov-rsn-btn" data-rsn="${L.rsn1}">${L.rsn1}</button>
               <button type="button" class="pill-btn gov-rsn-btn" data-rsn="${L.rsn2}">${L.rsn2}</button>
@@ -168,7 +168,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               ${!b.isVaultLocked ? `<button type="button" class="btn-primary gov-act-btn" data-id="${b.id}" data-dec="APPROVED_EXCEPTION" disabled style="flex:1 1 100%;margin:0;height:38px;white-space:nowrap;opacity:0.5;">${L.btnAppEx}</button>` : ""}
               <button type="button" class="btn-secondary gov-act-btn" data-id="${b.id}" data-dec="CONFIRMED_BLOCK" style="border-color:rgba(239,68,68,0.55);color:#FCA5A5;">${L.btnConfBlk}</button>
-              <button type="button" class="btn-secondary gov-ask-cfo" data-party="${b.counterparty}" data-amt="${b.amount_usd} ${b.currency}" data-note="${b.ai_note || ""}" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">${L.btnAskCfo}</button>
+              <button type="button" class="btn-secondary gov-ask-cfo" data-party="${b.counterparty}" data-amt="${b.amount_usd} ${b.currency}" data-note="${normGovNote(b.ai_note || "")}" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">${L.btnAskCfo}</button>
             </div>
           </div>`).join("")}
         </div>
@@ -363,6 +363,19 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         });
       }
       bindCeoBtns();
+      function normJsNote(raw) {
+        var s = String(raw || "");
+        var m = ({
+          ar: { ibanChg: "تحذير احتيال: تم تغيير رقم IBAN عن الحساب المعتمد سابقاً", ibanBad: "محظور: صيغة IBAN غير صحيحة", dup: "حظر تلقائي: عملية مكررة لنفس الجهة وبنفس المبلغ" },
+          en: { ibanChg: "Fraud Alert: IBAN changed from locked vendor account", ibanBad: "Blocked: Invalid IBAN format", dup: "Auto-blocked: duplicate transaction for same entity & amount" },
+          ja: { ibanChg: "不正警告：登録済みIBANからの変更を検知しました", ibanBad: "ブロック：IBAN形式が無効です", dup: "自動ブロック：同一取引先・同額の重複取引です" },
+          fr: { ibanChg: "Alerte Fraude : IBAN modifié par rapport au compte verrouillé", ibanBad: "Bloqué : format IBAN invalide", dup: "Blocage auto : opération en double détectée" }
+        })[LANG] || {};
+        if (s.indexOf("تغيير رقم IBAN") !== -1 || s.indexOf("IBAN changed") !== -1 || s.indexOf("変更を検知") !== -1) return m.ibanChg || s;
+        if (s.indexOf("صيغة IBAN") !== -1 || s.indexOf("Invalid IBAN") !== -1 || s.indexOf("IBAN形式が無効") !== -1) return m.ibanBad || s;
+        if (s.indexOf("عملية مكررة") !== -1 || s.indexOf("duplicate") !== -1 || s.indexOf("重複取引") !== -1) return m.dup || s;
+        return s;
+      }
       function bindGovControls() {
         document.querySelectorAll(".gov-rsn-btn").forEach(function(rb) {
           rb.addEventListener("click", function() {
@@ -426,15 +439,16 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (gCard && gList) {
           if (Array.isArray(st.blockedList) && st.blockedList.length > 0) {
             gCard.style.display = "block";
+            var gb = document.getElementById("govBadgeCount"); if (gb) gb.textContent = String(st.blockedList.length);
             gList.innerHTML = st.blockedList.map(function(b) {
               return '<div class="pending-box" style="flex-direction:column;align-items:stretch;gap:10px;background:' + (b.isVaultLocked ? 'rgba(239,68,68,0.12)' : 'rgba(251,191,36,0.07)') + ';border-color:' + (b.isVaultLocked ? 'rgba(239,68,68,0.45)' : 'rgba(251,191,36,0.35)') + ';">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>' + b.counterparty + '</strong> — ' + Number(b.amount_usd).toLocaleString() + ' ' + b.currency + '</div><span class="badge badge-blk">' + (b.isVaultLocked ? 'VAULT_LOCKED' : 'AUTO-GUARD') + '</span></div>' +
-                '<div style="font-size:12px;color:#CBD5E1;">' + (b.ai_note || '') + '</div>' +
+                '<div style="font-size:12px;color:#CBD5E1;">' + normJsNote(b.ai_note || '') + '</div>' +
                 (b.isVaultLocked ? '<div style="font-size:11.5px;color:#FCA5A5;font-weight:700;">' + (L.vaultWarn || '') + '</div>' : '<div class="pill-grp gov-rsn-grp" data-id="' + b.id + '"><button type="button" class="pill-btn gov-rsn-btn" data-rsn="' + (L.rsn1 || '') + '">' + (L.rsn1 || '') + '</button><button type="button" class="pill-btn gov-rsn-btn" data-rsn="' + (L.rsn2 || '') + '">' + (L.rsn2 || '') + '</button></div>') +
                 '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
                   (!b.isVaultLocked ? '<button type="button" class="btn-primary gov-act-btn" data-id="' + b.id + '" data-dec="APPROVED_EXCEPTION" disabled style="flex:1 1 100%;margin:0;height:38px;white-space:nowrap;opacity:0.5;">' + (L.btnAppEx || '') + '</button>' : '') +
                   '<button type="button" class="btn-secondary gov-act-btn" data-id="' + b.id + '" data-dec="CONFIRMED_BLOCK" style="border-color:rgba(239,68,68,0.55);color:#FCA5A5;">' + (L.btnConfBlk || '') + '</button>' +
-                  '<button type="button" class="btn-secondary gov-ask-cfo" data-party="' + b.counterparty + '" data-amt="' + b.amount_usd + ' ' + b.currency + '" data-note="' + (b.ai_note || '') + '" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">' + (L.btnAskCfo || '') + '</button>' +
+                  '<button type="button" class="btn-secondary gov-ask-cfo" data-party="' + b.counterparty + '" data-amt="' + b.amount_usd + ' ' + b.currency + '" data-note="' + normJsNote(b.ai_note || '') + '" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">' + (L.btnAskCfo || '') + '</button>' +
                 '</div></div>';
             }).join("");
             bindGovControls();
