@@ -14,6 +14,20 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   const isDirector = await verifyDirectorSession(request, env);
   const fullStats = await getRoomsLiveStats(env?.DB);
   const st = isDirector ? fullStats : { balances: {}, savedFraud: 0, blockedCount: 0, sealedCount: 0, pendingList: [], blockedList: [], auditList: [], recent: [], vendors: fullStats.vendors || [] };
+  const normGovNote = (raw: string) => {
+    const s = String(raw || "");
+    const m: any = {
+      ar: { ibanChg: "تحذير احتيال: تم تغيير رقم IBAN عن الحساب المعتمد سابقاً", ibanBad: "محظور: صيغة IBAN غير صحيحة", dup: "حظر تلقائي: عملية مكررة لنفس الجهة وبنفس المبلغ" },
+      en: { ibanChg: "Fraud Alert: IBAN changed from locked vendor account", ibanBad: "Blocked: Invalid IBAN format", dup: "Auto-blocked: duplicate transaction for same entity & amount" },
+      ja: { ibanChg: "不正警告：登録済みIBANからの変更を検知しました", ibanBad: "ブロック：IBAN形式が無効です", dup: "自動ブロック：同一取引先・同額の重複取引です" },
+      fr: { ibanChg: "Alerte Fraude : IBAN modifié par rapport au compte verrouillé", ibanBad: "Bloqué : format IBAN invalide", dup: "Blocage auto : opération en double détectée" }
+    };
+    const t = m[lang] || m.en;
+    if (s.includes("تغيير رقم IBAN") || s.includes("IBAN changed") || s.includes("変更を検知") || s.includes("IBAN modifié")) return t.ibanChg;
+    if (s.includes("صيغة IBAN") || s.includes("Invalid IBAN") || s.includes("IBAN形式が無効") || s.includes("format IBAN invalide")) return t.ibanBad;
+    if (s.includes("عملية مكررة") || s.includes("duplicate") || s.includes("重複取引") || s.includes("en double")) return t.dup;
+    return s;
+  };
   const balEntries = Object.entries(st.balances || {});
   const fmtLedgerRow = (r: any) => {
     const isAudit = r.tx_type === "AUDIT" || r.currency === "SYS";
