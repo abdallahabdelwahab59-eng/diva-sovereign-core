@@ -246,11 +246,11 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
         const aiRes: any = await env.AI.run(model, {
           temperature: 0.05,
-          max_tokens: 750,
+          max_tokens: 420,
           messages: [
             {
               role: "system",
-              content: "You are an elite Sovereign AI CFO. Deliver a concise, complete 3-bullet executive analysis: (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. NEVER show equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence, and keep exact company names inside quotes. " + langRule
+              content: "You are an elite Sovereign AI CFO. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. NEVER show equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence, and keep exact company names inside quotes. " + langRule
             },
             {
               role: "user",
