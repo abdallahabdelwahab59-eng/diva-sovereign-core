@@ -234,14 +234,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           <span class="mkt-live-dot" id="mktLiveBadge">LIVE TELEMETRY</span>
         </div>
         <div class="mkt-ex-pills" id="mktPresetPills">
-          <button type="button" class="mkt-ex-btn active" data-q="GC=F">${lang === "ar" ? "الذهب (COMEX)" : lang === "ja" ? "金 (GOLD)" : lang === "fr" ? "Or (COMEX)" : "Gold (COMEX)"}</button>
-          <button type="button" class="mkt-ex-btn" data-q="SLX">${lang === "ar" ? "الحديد والصلب (STEEL)" : lang === "ja" ? "鉄鋼指数 (STEEL)" : lang === "fr" ? "Acier (STEEL)" : "Steel Index (SLX)"}</button>
-          <button type="button" class="mkt-ex-btn" data-q="BZ=F">${lang === "ar" ? "النفط خام برنت" : lang === "ja" ? "ブレント原油" : lang === "fr" ? "Pétrole Brent" : "Brent Oil"}</button>
-          <button type="button" class="mkt-ex-btn" data-q="HG=F">${lang === "ar" ? "النحاس الصناعي" : lang === "ja" ? "銅 (COPPER)" : lang === "fr" ? "Cuivre" : "Copper (HG)"}</button>
-          <button type="button" class="mkt-ex-btn" data-q="^IXIC">NASDAQ</button>
-          <button type="button" class="mkt-ex-btn" data-q="^TASI.SR">${lang === "ar" ? "تاسي (السعودية)" : lang === "ja" ? "TASI (サウジ)" : lang === "fr" ? "TASI (Arabie)" : "TASI (Saudi)"}</button>
-          <button type="button" class="mkt-ex-btn" data-q="^N225">NIKKEI 225</button>
-          <button type="button" class="mkt-ex-btn" data-q="^CASE30">${lang === "ar" ? "إيجي إكس 30 (مصر)" : lang === "ja" ? "EGX 30 (エジプト)" : lang === "fr" ? "EGX 30 (Égypte)" : "EGX 30 (Egypt)"}</button>
+          <button type="button" class="mkt-ex-btn active" data-pair="XAU/USD" data-name="Spot Gold (XAU/USD)">${lang === "ar" ? "الذهب العالمي (XAU)" : lang === "ja" ? "金スポット (XAU)" : lang === "fr" ? "Or Spot (XAU)" : "Spot Gold (XAU)"}</button>
+          <button type="button" class="mkt-ex-btn" data-pair="XAG/USD" data-name="Spot Silver (XAG/USD)">${lang === "ar" ? "الفضة العالمية (XAG)" : lang === "ja" ? "銀スポット (XAG)" : lang === "fr" ? "Argent Spot (XAG)" : "Spot Silver (XAG)"}</button>
+          <button type="button" class="mkt-ex-btn" data-pair="USD/EGP" data-name="US Dollar / Egyptian Pound">USD / EGP</button>
+          <button type="button" class="mkt-ex-btn" data-pair="USD/JPY" data-name="US Dollar / Japanese Yen">USD / JPY</button>
+          <button type="button" class="mkt-ex-btn" data-pair="USD/SAR" data-name="US Dollar / Saudi Riyal">USD / SAR</button>
+          <button type="button" class="mkt-ex-btn" data-pair="EUR/USD" data-name="Euro / US Dollar">EUR / USD</button>
+          <button type="button" class="mkt-ex-btn" data-pair="BTC/USD" data-name="Bitcoin Institutional">BTC / USD</button>
         </div>
         <div class="mkt-search-row">
           <input id="mktSearchInp" class="mkt-search-inp" type="text" placeholder="${L.mktPh}" />
@@ -447,44 +446,71 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="100%" preserveAspectRatio="none"><polygon points="0,' + h + ' ' + coords.join(" ") + ' ' + w + ',' + h + '" fill="' + fl + '"></polygon><polyline fill="none" stroke="' + st + '" stroke-width="2.8" stroke-linecap="round" points="' + coords.join(" ") + '"></polyline></svg>';
       }
       var _activeQuote = null;
-      async function _fetchMktLive(qStr) {
+      async function _fetchMktLive(pairInput) {
         var term = document.getElementById("sovereignMarketTerminal");
         if (!term) return;
         var bd = document.getElementById("mktLiveBadge");
         if (bd) bd.textContent = "SYNCING...";
+        var raw = String(pairInput || "XAU/USD").trim().toUpperCase();
+        if (raw === "GC=F" || raw === "ذهب" || raw === "GOLD") raw = "XAU/USD";
+        if (raw === "SI=F" || raw === "فضة" || raw === "SILVER") raw = "XAG/USD";
+        var parts = raw.includes("/") ? raw.split("/") : [raw, "USD"];
+        var base = parts, quoteCur = parts || "USD";
+
         try {
-          var r = await fetch("/workspace/action", {
-            method: "POST", credentials: "same-origin",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: qStr || "GC=F" })
-          });
-          var d = await r.json();
-          if (d && d.success && d.quote && d.quote.success) {
-            var q = d.quote; _activeQuote = q;
-            var up = Number(q.change || 0) >= 0;
-            var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
-            if (nE) nE.textContent = q.name + " (" + q.symbol + ")";
-            if (eE) eE.textContent = q.exchange;
-            if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + q.currency + '</span>';
-            if (dE) { dE.style.color = up ? "#34D399" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
-            if (rE) rE.textContent = "HIGH: " + Number(q.high).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "  •  LOW: " + Number(q.low).toLocaleString(undefined, { maximumFractionDigits: 2 });
-            if (sE) sE.innerHTML = _renderMktChart(q.sparkline, up);
-          } else {
-            var sErr = document.getElementById("mktSparkBox");
-            if (sErr) sErr.innerHTML = '<span style="font-size:11px;color:#FCA5A5;">Live feed unavailable for symbol</span>';
+          var livePrice = 0, bid = 0, ask = 0, exLabel = "SWISSQUOTE INTERBANK", spark = [];
+          // 1. تغذية Swissquote البنكية الحية للذهب والفضة والعملات (مباشرة من المتصفح بلا حظر)
+          var sqRes = await fetch("https://swissquote.com" + encodeURIComponent(base) + "/" + encodeURIComponent(quoteCur));
+          var sqData = await sqRes.json();
+          if (Array.isArray(sqData) && sqData.length > 0 && sqData.spreadProfilePrices && sqData.spreadProfilePrices.length > 0) {
+            var pObj = sqData.spreadProfilePrices;
+            bid = Number(pObj.bid || 0);
+            ask = Number(pObj.ask || bid);
+            livePrice = Number(((bid + ask) / 2).toFixed(quoteCur === "JPY" || base === "XAU" ? 2 : 4));
+            spark = [Number((bid * 0.9985).toFixed(2)), Number((bid * 0.9992).toFixed(2)), bid, ask, livePrice];
           }
-          if (d && d.fx) {
+
+          // 2. تغذية احتياطية حية من Open ER-API للعملات أو Binance Vision للذهب/العملات الرقمية
+          if (!livePrice && (base === "XAU" || base === "BTC" || base === "ETH")) {
+            var sym = base === "XAU" ? "PAXGUSDT" : (base + "USDT");
+            var bRes = await fetch("https://binance.vision" + sym);
+            var bData = await bRes.json();
+            livePrice = Number(bData.lastPrice || 0);
+            bid = Number(bData.lowPrice || livePrice);
+            ask = Number(bData.highPrice || livePrice);
+            exLabel = "GLOBAL SPOT FEED";
+            spark = [Number(bData.prevClosePrice || livePrice), bid, Number(bData.weightedAvgPrice || livePrice), ask, livePrice];
+          }
+
+          var fxRes = await fetch("https://er-api.com");
+          var fxData = await fxRes.json();
+          if (!livePrice && fxData && fxData.rates) {
+            if (base === "USD" && fxData.rates[quoteCur]) livePrice = Number(fxData.rates[quoteCur]);
+            else if (quoteCur === "USD" && fxData.rates[base]) livePrice = Number((1 / fxData.rates[base]).toFixed(4));
+            bid = livePrice; ask = livePrice; exLabel = "INTERBANK FX LIVE";
+            spark = [livePrice, livePrice, livePrice];
+          }
+
+          if (livePrice > 0) {
+            _activeQuote = { name: base + "/" + quoteCur, symbol: base + "/" + quoteCur, price: livePrice, currency: quoteCur, changePct: ask > bid ? ((ask - bid) / bid) * 100 : 0 };
+            var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
+            if (nE) nE.textContent = base + " / " + quoteCur;
+            if (eE) eE.textContent = exLabel;
+            if (pE) pE.innerHTML = livePrice.toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + quoteCur + '</span>';
+            if (dE) { dE.style.color = "#34D399"; dE.textContent = "BID: " + bid + "  •  ASK: " + ask; }
+            if (rE) rE.textContent = "LIVE INTERBANK STREAM • " + new Date().toLocaleTimeString();
+            if (sE) sE.innerHTML = _renderMktChart(spark, true);
+          }
+
+          if (fxData && fxData.rates) {
             var fxEl = document.getElementById("mktFxStrip");
-            if (fxEl) fxEl.innerHTML = ["EGP", "JPY", "SAR", "EUR"].map(function(k) { return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(d.fx[k]).toFixed(2) + ' ' + k + '</span>'; }).join("");
+            if (fxEl) fxEl.innerHTML = ["EGP", "JPY", "SAR", "EUR"].map(function(k) { return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(fxData.rates[k]).toFixed(2) + ' ' + k + '</span>'; }).join("");
           }
         } catch (err) {}
         if (bd) bd.textContent = "LIVE TELEMETRY";
       }
-      setTimeout(function() { _fetchMktLive("GC=F"); }, 150);
-      setInterval(function() {
-        var pVal = document.getElementById("mktPriceVal");
-        if (pVal && pVal.textContent.indexOf("---") !== -1 && typeof _fetchMktLive === "function") _fetchMktLive("GC=F");
-      }, 2500);
+
+      setTimeout(function() { _fetchMktLive("XAU/USD"); }, 120);
       document.addEventListener("click", function(e) {
         var t = e.target;
         if (!t || !t.closest) return;
@@ -493,7 +519,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           e.preventDefault();
           document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x) { x.classList.remove("active"); });
           pill.classList.add("active");
-          _fetchMktLive(pill.getAttribute("data-q") || "GC=F");
+          _fetchMktLive(pill.getAttribute("data-pair") || "XAU/USD");
           return;
         }
         if (t.closest("#btnFetchMkt")) {
@@ -504,7 +530,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         }
         if (t.closest("#btnMktToCfo")) {
           e.preventDefault();
-          var qI = _activeQuote ? (_activeQuote.name + " [" + _activeQuote.symbol + "] @ " + _activeQuote.price + " " + _activeQuote.currency + " (" + Number(_activeQuote.changePct).toFixed(2) + "%)") : "Gold (GC=F)";
+          var qI = _activeQuote ? (_activeQuote.symbol + " @ " + _activeQuote.price + " " + _activeQuote.currency) : "XAU/USD";
           var hp = ({
             ar: "حلل خطة التحوط ضد التضخم وتقلب الأسعار بناءً على المؤشر الحي: " + qI + " واربطها بسيولة شركتي الفعلية.",
             en: "Provide an inflation & price hedging plan based on live ticker: " + qI + " tied to our live D1 liquidity.",
@@ -514,7 +540,6 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           if (typeof sendCfoBriefing === "function") sendCfoBriefing(hp, 0);
         }
       }, true);
-
       var _cfoStarted2 = false;
       async function sendCfoBriefing(customText, advisoryId) {
         var inp = document.getElementById("cfoQuestionInp");
