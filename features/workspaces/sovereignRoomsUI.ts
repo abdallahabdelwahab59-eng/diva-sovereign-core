@@ -102,7 +102,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" style="${isDirector ? 'display:none;' : ''}"">
       <h4><span>${L.recTitle}</span><span class="badge badge-ok">AUTO-GUARD</span></h4>
       <div class="grid-3">
         <div>
