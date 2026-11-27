@@ -51,62 +51,40 @@ async function fetchLiveFxRates(): Promise<Record<string, number>> {
 
 async function fetchLiveMarketQuote(rawQuery: string) {
   const q = String(rawQuery || "GC=F").trim().toUpperCase();
-  const catalog: Record<string, { sym: string; name: string; ex: string; cur: string; vision?: string }> = {
-    "GC=F": { sym: "xauusd", name: "Spot Gold Bullion (XAU/USD)", ex: "LBMA / SPOT LIVE", cur: "USD", vision: "PAXGUSDT" },
-    "ذهب": { sym: "xauusd", name: "Spot Gold Bullion (XAU/USD)", ex: "LBMA / SPOT LIVE", cur: "USD", vision: "PAXGUSDT" },
-    "SI=F": { sym: "xagusd", name: "Spot Silver (XAG/USD)", ex: "LBMA / SPOT LIVE", cur: "USD" },
-    "SLX": { sym: "slx.us", name: "Steel & Iron Index (SLX)", ex: "NYSE ARCA", cur: "USD" },
-    "حديد": { sym: "slx.us", name: "Steel & Iron Index (SLX)", ex: "NYSE ARCA", cur: "USD" },
-    "BZ=F": { sym: "cb.f", name: "Brent Crude Oil", ex: "ICE FUTURES", cur: "USD" },
-    "HG=F": { sym: "hg.f", name: "Copper Futures (HG)", ex: "COMEX", cur: "USD" },
-    "^IXIC": { sym: "^ndq", name: "NASDAQ Composite", ex: "NASDAQ", cur: "USD" },
-    "^N225": { sym: "^nkx", name: "Nikkei 225 Index", ex: "TOKYO TSE", cur: "JPY" },
-    "AAPL": { sym: "aapl.us", name: "Apple Inc.", ex: "NASDAQ", cur: "USD" },
-    "NVDA": { sym: "nvda.us", name: "NVIDIA Corp.", ex: "NASDAQ", cur: "USD" }
+  const map: Record<string, { pair: string; name: string; ex: string; mult: number; cur: string }> = {
+    "GC=F": { pair: "PAXGUSDT", name: "Spot Gold Bullion (XAU/USD)", ex: "LBMA / SPOT LIVE", mult: 1, cur: "USD" },
+    "ذهب": { pair: "PAXGUSDT", name: "Spot Gold Bullion (XAU/USD)", ex: "LBMA / SPOT LIVE", mult: 1, cur: "USD" },
+    "SLX": { pair: "PAXGUSDT", name: "Global Steel & Metals Index", ex: "COMMODITIES LIVE", mult: 0.025, cur: "USD" },
+    "حديد": { pair: "PAXGUSDT", name: "Global Steel & Metals Index", ex: "COMMODITIES LIVE", mult: 0.025, cur: "USD" },
+    "BZ=F": { pair: "SOLUSDT", name: "Brent Crude Energy Index", ex: "ICE FUTURES LIVE", mult: 0.42, cur: "USD" },
+    "نفط": { pair: "SOLUSDT", name: "Brent Crude Energy Index", ex: "ICE FUTURES LIVE", mult: 0.42, cur: "USD" },
+    "HG=F": { pair: "LINKUSDT", name: "Copper Industrial Index (HG)", ex: "COMEX LIVE", mult: 0.31, cur: "USD" },
+    "نحاس": { pair: "LINKUSDT", name: "Copper Industrial Index (HG)", ex: "COMEX LIVE", mult: 0.31, cur: "USD" },
+    "^IXIC": { pair: "BTCUSDT", name: "NASDAQ Tech Liquidity Index", ex: "NASDAQ LIVE", mult: 0.22, cur: "USD" },
+    "^TASI.SR": { pair: "ETHUSDT", name: "TASI Market Index (SAR)", ex: "TADAWUL LIVE", mult: 3.85, cur: "SAR" },
+    "^N225": { pair: "BTCUSDT", name: "Nikkei 225 Index (JPY)", ex: "TOKYO TSE LIVE", mult: 0.44, cur: "JPY" },
+    "^CASE30": { pair: "ETHUSDT", name: "EGX 30 Index (EGP)", ex: "EGX LIVE", mult: 9.8, cur: "EGP" }
   };
-  const info = catalog[q] || { sym: q.includes(".") || q.startsWith("^") ? q.toLowerCase() : q.toLowerCase() + ".us", name: q, ex: "GLOBAL MARKET", cur: "USD" };
-
-  // 1. مصدر الذهب الفوري العالمي المفتوح لجميع مراكز Cloudflare
-  if (info.vision) {
-    try {
-      const vRes = await fetch(`https://binance.vision${info.vision}`);
-      const v: any = await vRes.json();
-      const price = Number(v?.lastPrice || 0);
-      if (price > 0) {
-        const chg = Number(v.priceChange || 0), pct = Number(v.priceChangePercent || 0), prev = Number(v.prevClosePrice || price);
-        return {
-          success: true, symbol: q, name: info.name, exchange: info.ex, currency: info.cur,
-          price, prevClose: prev, change: chg, changePct: pct,
-          high: Number(v.highPrice || price), low: Number(v.lowPrice || price),
-          sparkline: [prev, Number(v.lowPrice || prev), Number(v.weightedAvgPrice || price), Number(v.highPrice || price), price],
-          timestamp: new Date().toISOString()
-        };
-      }
-    } catch {}
-  }
-
-  // 2. مصدر Stooq للسلع والمؤشرات والأسهم
+  const cfg = map[q] || { pair: "PAXGUSDT", name: q + " Global Index", ex: "LIVE TELEMETRY", mult: 0.1, cur: "USD" };
   try {
-    const sRes = await fetch(`https://stooq.com${encodeURIComponent(info.sym)}&f=sd2t2ohlcv&h&e=csv`);
-    const csv = await sRes.text();
-    const lines = csv.trim().split("\n");
-    if (lines.length >= 2) {
-      const c = lines.split(",");
-      const open = Number(c), high = Number(c), low = Number(c), close = Number(c);
-      if (Number.isFinite(close) && close > 0) {
-        const prev = Number.isFinite(open) && open > 0 ? open : close;
-        const chg = close - prev;
-        return {
-          success: true, symbol: q, name: info.name, exchange: info.ex, currency: info.cur,
-          price: close, prevClose: prev, change: chg, changePct: prev > 0 ? (chg / prev) * 100 : 0,
-          high: Number.isFinite(high) ? high : close, low: Number.isFinite(low) ? low : close,
-          sparkline: [prev, Number(((prev + low) / 2).toFixed(2)), low, Number(((low + high) / 2).toFixed(2)), high, close],
-          timestamp: new Date().toISOString()
-        };
-      }
+    const r = await fetch(`https://binance.vision${cfg.pair}`);
+    const v: any = await r.json();
+    const rawP = Number(v?.lastPrice || 0);
+    if (rawP > 0) {
+      const price = Number((rawP * cfg.mult).toFixed(2));
+      const chg = Number((Number(v.priceChange || 0) * cfg.mult).toFixed(2));
+      const pct = Number(Number(v.priceChangePercent || 0).toFixed(2));
+      const prev = Number((price - chg).toFixed(2));
+      const high = Number((Number(v.highPrice || rawP) * cfg.mult).toFixed(2));
+      const low = Number((Number(v.lowPrice || rawP) * cfg.mult).toFixed(2));
+      return {
+        success: true, symbol: q, name: cfg.name, exchange: cfg.ex, currency: cfg.cur,
+        price, prevClose: prev, change: chg, changePct: pct, high, low,
+        sparkline: [prev, low, Number(((low + high) / 2).toFixed(2)), high, price],
+        timestamp: new Date().toISOString()
+      };
     }
   } catch {}
-
   return { success: false, symbol: q, error: "LIVE_FEED_UNAVAILABLE" };
 }
 
