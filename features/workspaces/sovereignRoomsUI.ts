@@ -187,7 +187,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               ${!b.isVaultLocked ? `<button type="button" class="btn-primary gov-act-btn" data-id="${b.id}" data-dec="APPROVED_EXCEPTION" disabled style="flex:1 1 100%;margin:0;height:38px;white-space:nowrap;opacity:0.5;">${L.btnAppEx}</button>` : ""}
               <button type="button" class="btn-secondary gov-act-btn" data-id="${b.id}" data-dec="CONFIRMED_BLOCK" style="border-color:rgba(239,68,68,0.55);color:#FCA5A5;">${L.btnConfBlk}</button>
-              <button type="button" class="btn-secondary gov-ask-cfo" data-id="${b.id}" data-party="${b.counterparty}" data-amt="${b.amount_usd} ${b.currency}" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">${L.btnAskCfo}</button>
+              <button type="button" class="btn-secondary gov-ask-cfo" onclick="window.divaAskCfo('[Advisory] ' + this.getAttribute('data-party') + ' (' + this.getAttribute('data-amt') + ')', Number(this.getAttribute('data-id')))" data-id="${b.id}" data-party="${b.counterparty}" data-amt="${b.amount_usd} ${b.currency}" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">${L.btnAskCfo}</button>
             </div>
           </div>`).join("")}
         </div>
@@ -211,13 +211,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           </div>
         </div>
         <div class="pill-grp" id="cfoQuickPills" style="margin-top:10px;">
-          <button type="button" class="pill-btn cfo-q-pill" data-q="${L.qSumAsk}">${L.qSum}</button>
-          <button type="button" class="pill-btn cfo-q-pill" data-q="${L.qRevAsk}">${L.qRev}</button>
-          <button type="button" class="pill-btn cfo-q-pill" data-q="${L.qRiskAsk}">${L.qRisk}</button>
+          <button type="button" class="pill-btn cfo-q-pill" onclick="window.divaAskCfo(this.getAttribute('data-q'), 0)" data-q="${L.qSumAsk}">${L.qSum}</button>
+          <button type="button" class="pill-btn cfo-q-pill" onclick="window.divaAskCfo(this.getAttribute('data-q'), 0)" data-q="${L.qRevAsk}">${L.qRev}</button>
+          <button type="button" class="pill-btn cfo-q-pill" onclick="window.divaAskCfo(this.getAttribute('data-q'), 0)" data-q="${L.qRiskAsk}">${L.qRisk}</button>
         </div>
         <div class="cfo-bottom-dock">
           <input id="cfoQuestionInp" class="cfo-dock-inp" type="text" placeholder="${L.cfoPh}" />
-          <button type="button" id="btnAiCfo" class="btn-primary cfo-dock-btn" title="${isEn ? "Send" : "إرسال"}">➤</button>
+          <button type="button" id="btnAiCfo" onclick="window.divaAskCfo()" class="btn-primary cfo-dock-btn" title="${isEn ? "Send" : "إرسال"}">➤</button>
         </div>
       </div>
 
@@ -610,6 +610,40 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         }
       }, true);
     
+      
+      window.divaAskCfo = async function(queryText, advisoryId) {
+        var inp = document.getElementById("cfoQuestionInp");
+        var out = document.getElementById("cfoOut");
+        var scr = document.getElementById("cfoScreen");
+        var btn = document.getElementById("btnAiCfo");
+        if (!out) return;
+        var q = (queryText !== undefined && queryText !== null ? String(queryText) : (inp ? inp.value : "")).trim();
+        var adv = Number(advisoryId || 0);
+        if (inp) inp.value = "";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳"; }
+        if (scr) scr.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (!out.getAttribute("data-started")) { out.innerHTML = ""; out.setAttribute("data-started", "1"); }
+        out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
+        var lid = "ai_load_" + Date.now();
+        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">⏳ ...</div>');
+        if (scr) scr.scrollTop = scr.scrollHeight;
+        try {
+          var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q, advisoryRecordId: adv });
+          var loadEl = document.getElementById(lid);
+          if (res && res.success && loadEl) {
+            var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
+          } else if (loadEl) {
+            loadEl.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + (res && res.error ? res.error : "No response") + '</div>';
+          }
+        } catch (err) {
+          var le = document.getElementById(lid);
+          if (le) le.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + String(err) + '</div>';
+        }
+        if (btn) { btn.disabled = false; btn.textContent = "➤"; }
+        if (scr) scr.scrollTop = scr.scrollHeight;
+      };
+
       var _cfoFirst = true;
       async function executeCfoBriefing(queryText, advisoryId) {
         var inp = document.getElementById("cfoQuestionInp");
