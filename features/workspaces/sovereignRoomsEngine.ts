@@ -167,6 +167,20 @@ export async function getRoomsLiveStats(db: any) {
   return { balances, savedFraud, blockedCount, sealedCount, pendingList, blockedList, auditList: auditList.slice(0, 12), recent: list, vendors: vRows?.results || [] };
 }
 
+function formatSovereignText(raw: string, lang: string): string {
+  return String(raw || "")
+    .replace(lang !== "ja" ? /[\u3040-\u30FF\u4E00-\u9FFF]/g : /$^/g, "")
+    .replace(/\bMovement\b/gi, lang === "ar" ? "حركات مالية" : "movements")
+    .replace(/CONFIRMED_BLOCK/g, lang === "ar" ? "تأكيد الحظر النهائي" : lang === "ja" ? "永久ブロック確定" : lang === "fr" ? "Blocage Définitif" : "CONFIRMED_BLOCK")
+    .replace(/تتحمل\s+([\d.,]+%)/g, "تمثّل $1")
+    .replace(/من قبل البائع/g, "مع المورّد مباشرةً")
+    .replace(/خارج النطاق/g, "خارج النظام")
+    .replace(/(-\d[\d,.]*%?)/g, (_, m) => "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#FCA5A5;'>&minus;" + m.slice(1) + "</bdi>")
+    .replace(/(?<![\d>;-])(\d[\d,.]*%)/g, "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#F8FAFC;'>$1</bdi>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br>");
+}
+
 export async function handleRoomsApi(request: Request, env: any): Promise<Response> {
   const headers = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" };
   try {
@@ -402,11 +416,11 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const isLedgerSummaryBtn = !userQuestion || /ملخص|مخاطر|summary|risk|概要|リスク|résumé|risque/i.test(userQuestion);
       const isMarketHedgingQuery = !advisoryTarget && !isFreeTextVaultQuery && (hasHedgingExplicit || (!hasGrowthKeywords && !isLedgerSummaryBtn));
       const isGrowthQuery = !advisoryTarget && !isFreeTextVaultQuery && !isMarketHedgingQuery && hasGrowthKeywords;
-      let systemPrompt = "You are an elite Sovereign AI CFO. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
+      let systemPrompt = "You are an elite Sovereign AI CFO. Deliver 3 complete, informative bullets (never cut off sentences like '6.'). Bullet 1: State exact net liquidity per currency and overall margin. Bullet 2: State top client revenue share using 'تمثل' (represents) in Arabic. Bullet 3: Summarize total blocked entries and distinguish AUTO-GUARD reviews from permanent VAULT_LOCKED blocks. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
       let userPrompt = (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | Total_Blocked=${stats.blockedCount} (Blocked_By_Entity: ${blockedDetail}) | Pending_By_Entity: ${pendingDetail} | LEDGER: ${txSummary}`;
 
             if (isGrowthQuery) {
-        systemPrompt = "You are an elite Sovereign AI CFO advising the CEO on maximizing revenue and company resources. Deliver a persuasive, complete 3-bullet executive action plan (1 complete, high-impact sentence per bullet, never cut off): Bullet 1: Address exact net liquidity and profit margin percentage, pinpointing where to stop cash outflow bleed. Bullet 2: Address the exact Top Client revenue concentration share and propose a concrete client diversification move. Bullet 3: Advise reviewing ONLY eligible AUTO-GUARD duplicate holds as permitted exceptions after verification, while explicitly affirming that VAULT_LOCKED records remain permanently blocked without exception (never say 'remove from blocklist'). Never use robotic phrases like 'تأكيد الحظر النهائي على 6 معاملات'. " + langRule;
+        systemPrompt = "You are an elite Sovereign AI CFO advising the CEO on maximizing revenue and company resources. Deliver a persuasive, complete 3-bullet executive action plan (1 complete, high-impact sentence per bullet, never cut off): Bullet 1: Address exact net liquidity and profit margin percentage, pinpointing where to stop cash outflow bleed. Bullet 2: Address the exact Top Client revenue concentration share and propose a concrete client diversification move. Bullet 3: In ONE concise non-repetitive sentence, state that AUTO-GUARD holds may be reviewed after verification while VAULT_LOCKED records stay permanently blocked. Never use robotic phrases like 'تأكيد الحظر النهائي على 6 معاملات'. " + langRule;
         userPrompt = `CEO_GROWTH_QUERY: "${userQuestion}" | METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | Total_Blocked=${stats.blockedCount} (Vault_Locked=${vaultLockedRows.length})`;
       }
 
@@ -452,30 +466,25 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           const forbiddenUnblock = /ブロックを解除|解除してください|unblock|approve exception|فك الحظر|فك حظر|اعتماد الاستثناء|débloquer/i.test(rawResp);
           if (strictActive && forbiddenUnblock) {
             const safeFallback: Record<string, string> = {
-              ar: "• جميع الجهات المذكورة تخضع لقفل خزينة مشفر (VAULT_LOCKED) بسبب مخالفة رقم IBAN، ويُمنع فك حظرها تماماً.\n• تبقى السيولة الصافية محمية دون احتساب أي مبالغ محظورة أو معلقة.\n• التوصية الحتمية: تأكيد الحظر النهائي (CONFIRMED_BLOCK) والتحقق خارج النظام مع الموردين مباشرةً.",
-              en: "• All mentioned entities are under cryptographic VAULT_LOCKED protection due to IBAN violations; unblocking is strictly prohibited.\n• Net liquidity remains insulated from all blocked and unverified transactions.\n• Mandatory Action: Confirm permanent block (CONFIRMED_BLOCK) and verify directly out-of-band with each vendor.",
-              ja: "• 対象となる全取引先はIBAN違反によるVAULT_LOCKED保護下にあり、ブロック解除および例外承認は厳禁です。\n• 純流動性はブロック済みの不正リスク取引から完全に隔離されています。\n• 必須勧告：全対象について永久ブロック確定（CONFIRMED_BLOCK）を実行し、取引先と直接システム外で本人確認を行ってください。",
-              fr: "• Toutes les entités mentionnées sont sous protection VAULT_LOCKED pour violation IBAN ; tout déblocage est strictement interdit.\n• La liquidité nette reste protégée et exclut l'ensemble des montants bloqués.\n• Action obligatoire : Confirmer le blocage définitif (CONFIRMED_BLOCK) et vérifier directement hors système avec chaque fournisseur."
+              ar: "• جميع الجهات المذكورة تخضع لقفل خزينة مشفر (VAULT_LOCKED) بسبب مخالفة رقم IBAN، ويُمنع فك حظرها تماماً.\n• تبقى السيولة الصافية محمية دون احتساب أي مبالغ محظورة أو معلقة.\n• التوصية الحتمية: تأكيد الحظر النهائي والتحقق خارج النظام مع الموردين مباشرةً.",
+              en: "• All mentioned entities are under cryptographic VAULT_LOCKED protection due to IBAN violations; unblocking is strictly prohibited.\n• Net liquidity remains insulated from all blocked and unverified transactions.\n• Mandatory Action: Confirm permanent block and verify directly out-of-band with each vendor.",
+              ja: "• 対象となる全取引先はIBAN違反によるVAULT_LOCKED保護下にあり、ブロック解除および例外承認は厳禁です。\n• 純流動性はブロック済みの不正リスク取引から完全に隔離されています。\n• 必須勧告：全対象について永久ブロック確定を実行し、取引先と直接システム外で本人確認を行ってください。",
+              fr: "• Toutes les entités mentionnées sont sous protection VAULT_LOCKED pour violation IBAN ; tout déblocage est strictement interdit.\n• La liquidité nette reste protégée et exclut l'ensemble des montants bloqués.\n• Action obligatoire : Confirmer le blocage définitif et vérifier directement hors système avec chaque fournisseur."
             };
             rawResp = safeFallback[detectedLang] || safeFallback.en;
           }
-          let clean = rawResp
-            .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#6EE7B7;'>$1</strong>")
-            .replace(/"([^"]+)"/g, "<bdi dir='auto' style='display:inline-block;unicode-bidi:isolate;color:#A7F3D0;font-weight:600;'>«$1»</bdi>")
-            .replace(/(-\d[\d,.]*)/g, "<bdi dir='ltr' style='display:inline-block;direction:ltr;unicode-bidi:bidi-override;font-weight:700;color:#FCA5A5;'>\u200E$1</bdi>")
-            .replace(/CONFIRMED_BLOCK/g, detectedLang === "ar" ? "تأكيد الحظر النهائي" : detectedLang === "ja" ? "永久ブロック確定" : detectedLang === "fr" ? "Blocage Définitif" : "CONFIRMED_BLOCK")
-            .replace(/(-?\d+(?:[.,]\d+)?%)/g, "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#F8FAFC;'>$1</bdi>")
-            .replace(/من قبل البائع/g, "مع المورّد مباشرةً")
-            .replace(/خارج النطاق/g, "خارج النظام")
-            .replace(/実体/g, "取引先")
-            .replace(/バンド外のベンダー検証/g, "システム外での直接本人確認")
-            .replace(/バンド外で/g, "システム外で")
-            .replace(/CONFIRMED_BLOCKを確定し/g, "永久ブロックを確定し")
-            .replace(/^\s*\*\s+/gm, "• ")
-            .replace(/[\*•\-\s]+$/, "")
-            .trim();
-          briefing = clean.replace(/\n/g, "<br/>");
+          briefing = formatSovereignText(rawResp, detectedLang);
         }
+      }
+
+      if (!briefing) {
+        const fallbackBriefs: Record<string, string> = {
+          ar: `• صافي السيولة والهامش العام المسجل في الدفتر الحي: ${balLines || "0"}.\n• تركز الإيرادات: ${topClientInfo}.\n• الرقابة الأمنية: ${stats.blockedCount} قيود محظورة (منها ${vaultLockedRows.length} مقفلة بالخزينة VAULT_LOCKED و${Math.max(0, stats.blockedCount - vaultLockedRows.length)} قيد المراجعة).`,
+          en: `• Live ledger net liquidity & margin: ${balLines || "0"}.\n• Revenue concentration: ${topClientInfo}.\n• Security governance: ${stats.blockedCount} blocked records (${vaultLockedRows.length} VAULT_LOCKED, ${Math.max(0, stats.blockedCount - vaultLockedRows.length)} under AUTO-GUARD review).`,
+          ja: `• リアルタイム台帳の純流動性と利益率: ${balLines || "0"}。\n• 収益集中度: ${topClientInfo}。\n• ガバナンス統制: ブロック件数 ${stats.blockedCount}件（VAULT_LOCKED ${vaultLockedRows.length}件、自動保留 ${Math.max(0, stats.blockedCount - vaultLockedRows.length)}件）。`,
+          fr: `• Liquidité nette et marge en direct : ${balLines || "0"}.\n• Concentration des revenus : ${topClientInfo}.\n• Gouvernance : ${stats.blockedCount} écritures bloquées (${vaultLockedRows.length} VAULT_LOCKED, ${Math.max(0, stats.blockedCount - vaultLockedRows.length)} en révision).`,
+        };
+        briefing = formatSovereignText(fallbackBriefs[detectedLang] || fallbackBriefs.en, detectedLang);
       }
 
       const seal = await sha256Hex(`CFO|${advisoryRecordId}|${stats.sealedCount}|${Date.now()}`);
