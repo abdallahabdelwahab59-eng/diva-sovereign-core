@@ -396,9 +396,11 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const hasVaultKeywords = /vault_locked|iban|変更検知|iban形式|تغيير رقم|صيغة|tamper|modifié/i.test(userQuestion);
       const isFreeTextVaultQuery = !advisoryTarget && (mentionedVaultEntities.length > 0 || (hasVaultKeywords && vaultLockedRows.length > 0));
 
-            const hasHedgingExplicit = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
-      const isLedgerSummaryBtn = !userQuestion || /ملخص|مخاطر|summary|risk|概要|リスク|résumé|risque/i.test(userQuestion);
 
+      const hasHedgingExplicit = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
+      const isLedgerSummaryBtn = !userQuestion || /ملخص|مخاطر|summary|risk|概要|リスク|résumé|risque/i.test(userQuestion);
+      const isMarketHedgingQuery = !advisoryTarget && !isFreeTextVaultQuery && (hasHedgingExplicit || (!hasGrowthKeywords && !isLedgerSummaryBtn));
+      const isGrowthQuery = !advisoryTarget && !isFreeTextVaultQuery && !isMarketHedgingQuery && hasGrowthKeywords;
       let systemPrompt = "You are an elite Sovereign AI CFO. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
       let userPrompt = (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | Total_Blocked=${stats.blockedCount} (Blocked_By_Entity: ${blockedDetail}) | Pending_By_Entity: ${pendingDetail} | LEDGER: ${txSummary}`;
 
