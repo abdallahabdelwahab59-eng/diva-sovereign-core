@@ -7,7 +7,7 @@ export async function verifyDirectorSession(request: Request, env: any): Promise
   const cookie = request.headers.get("Cookie") || "";
   const m = cookie.match(/diva_dir_sess=([A-F0-9]{16,32})\.([A-F0-9]{64})/i);
   if (!m) return false;
-  const nonce = m.at(1).toUpperCase();
+  const nonce = m[1].toUpperCase();
   const sig = m.at(2).toUpperCase();
   const secret = String(env?.DIRECTOR_PASSCODE || env?.DIRECTOR_SECRET || "DIVA-2026");
   const expected = await sha256Hex("DIVA_DIR_V2|" + nonce + "|" + secret);
@@ -230,6 +230,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     }
 
     if (action === "CFO_BRIEFING") {
+      try {
       if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
       const sessionLang = String(body.lang || "ar");
       const userQuestion = String(body.question || "").trim();
@@ -266,12 +267,12 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         if (r.status === "PENDING_CEO") pendingByEntity[r.counterparty] = (pendingByEntity[r.counterparty] || 0) + 1;
       }
 
-      const sortedClients = Object.entries(clientTotals).sort((a, b) => Number(b.at(1)) - Number(a.at(1)));
-      const topEntry = sortedClients.at(0);
-      const topAmt = topEntry ? Number(topEntry.at(1)) : 0;
+      const sortedClients = Object.entries(clientTotals).sort((a, b) => Number(b[1]) - Number(a[1]));
+      const topEntry = sortedClients[0];
+      const topAmt = topEntry ? Number(topEntry[1]) : 0;
       const rawShare = grandInflows > 0 && Number.isFinite(topAmt) ? (topAmt / grandInflows) * 100 : 0;
       const shareStr = Number.isFinite(rawShare) ? rawShare.toFixed(1) + "%" : "0.0%";
-      const topClientInfo = topEntry && grandInflows > 0 ? `Top Client: "${topEntry.at(0)}" (Revenue Share: ${shareStr})` : "Top Client: None";
+      const topClientInfo = topEntry && grandInflows > 0 ? `Top Client: "${topEntry[0]}" (Revenue Share: ${shareStr})` : "Top Client: None";
       const blockedDetail = Object.entries(blockedByEntity).map(([k, v]) => `"${k}": ${v}`).join(", ") || "None";
       const pendingDetail = Object.entries(pendingByEntity).map(([k, v]) => `"${k}": ${v}`).join(", ") || "None";
       const txSummary = (stats.recent || []).filter((r: any) => r.tx_type !== "AUDIT" && String(r.currency || "").toUpperCase() !== "SYS").slice(0, 12).map((r: any) =>
@@ -330,6 +331,9 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
       const seal = await sha256Hex(`CFO|${advisoryRecordId}|${stats.sealedCount}|${Date.now()}`);
       return new Response(JSON.stringify({ success: true, briefing, advisoryMode: Boolean(advisoryTarget), stats, seal }), { headers });
+      } catch (cfoErr: any) {
+        return new Response(JSON.stringify({ success: false, error: "CFO_ERR: " + String(cfoErr?.message || cfoErr) }), { status: 500, headers });
+      }
     }
 
     return new Response(JSON.stringify({ success: false, error: "UNKNOWN_ACTION" }), { status: 400, headers });
