@@ -238,7 +238,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const detectedLang = sessionLang;
 
       const langRule = detectedLang === "ja"
-        ? "Write strictly in 100% pure, natural Japanese (日本語). Do NOT insert Arabic or English words except exact company names in quotes."
+        ? "Write strictly in 100% pure, natural business Japanese (日本語). Use natural financial terms like '取引先' (never literal '実体'), '永久ブロック確定' instead of raw 'CONFIRMED_BLOCK', and 'システム外での直接本人確認' (never literal 'バンド外のベンダー検証'). Do NOT insert Arabic or English words except exact company names in quotes."
         : detectedLang === "fr"
         ? "Write strictly in 100% pure, executive French (Français). Do NOT insert Arabic or English words except exact company names in quotes."
         : detectedLang === "en"
@@ -350,6 +350,10 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
             .replace(/(-?\d+(?:[.,]\d+)?%)/g, "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#F8FAFC;'>$1</bdi>")
             .replace(/من قبل البائع/g, "مع المورّد مباشرةً")
             .replace(/خارج النطاق/g, "خارج النظام")
+            .replace(/実体/g, "取引先")
+            .replace(/バンド外のベンダー検証/g, "システム外での直接本人確認")
+            .replace(/バンド外で/g, "システム外で")
+            .replace(/CONFIRMED_BLOCKを確定し/g, "永久ブロックを確定し")
             .replace(/^\s*\*\s+/gm, "• ")
             .replace(/[\*•\-\s]+$/, "")
             .trim();
