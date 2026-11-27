@@ -21,6 +21,7 @@ export async function ensureRoomsSchema(db: any) {
   )`).run().catch(() => {});
   await db.prepare("ALTER TABLE sovereign_rooms_ledger ADD COLUMN currency TEXT DEFAULT 'USD'").run().catch(() => {});
   await db.prepare("ALTER TABLE sovereign_rooms_ledger ADD COLUMN tax_rate REAL DEFAULT 15").run().catch(() => {});
+  await db.prepare(`CREATE TABLE IF NOT EXISTS sovereign_approved_vendors (id INTEGER PRIMARY KEY AUTOINCREMENT, vendor_name TEXT UNIQUE NOT NULL, locked_iban TEXT NOT NULL, seal_hash TEXT NOT NULL, created_at TEXT NOT NULL)`).run().catch(() => {});
 }
 
 export async function getRoomsLiveStats(db: any) {
@@ -44,7 +45,8 @@ export async function getRoomsLiveStats(db: any) {
       else if (r.tx_type === "DISBURSE") { balances[cur].outflows += amt; balances[cur].net -= amt; }
     }
   }
-  return { balances, savedFraud, blockedCount, sealedCount, pendingList, recent: list };
+  const vRows: any = await db.prepare("SELECT vendor_name, locked_iban, seal_hash, created_at FROM sovereign_approved_vendors ORDER BY id DESC LIMIT 20").all().catch(() => ({ results: [] }));
+  return { balances, savedFraud, blockedCount, sealedCount, pendingList, recent: list, vendors: vRows?.results || [] };
 }
 
 export async function handleRoomsApi(request: Request, env: any): Promise<Response> {
@@ -124,8 +126,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
       let ibanChanged = false;
       if (env?.DB && vendor) {
-        const prev: any = await env.DB.prepare("SELECT iban FROM sovereign_rooms_ledger WHERE counterparty = ? AND iban IS NOT NULL AND iban != '' AND status = 'CLEARED' ORDER BY id ASC LIMIT 1").bind(vendor).first().catch(() => null);
-        if (prev && prev.iban && prev.iban !== iban) ibanChanged = true;
+        const locked: any = await env.DB.prepare("SELECT locked_iban FROM sovereign_approved_vendors WHERE LOWER(vendor_name) = LOWER(?) LIMIT 1").bind(vendor).first().catch(() => null);
+        if (locked && locked.locked_iban && locked.locked_iban !== iban) ibanChanged = true;
       }
 
       const blocked = !validIban || isSanctioned || ibanChanged;
@@ -133,6 +135,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const now = new Date().toISOString();
       const seal = await sha256Hex(`AML|${vendor}|${iban}|${blocked}|${now}`);
       if (env?.DB && vendor) {
+        if (!blocked) await env.DB.prepare("INSERT OR IGNORE INTO sovereign_approved_vendors (vendor_name, locked_iban, seal_hash, created_at) VALUES (?, ?, ?, ?)").bind(vendor, iban, seal, now).run().catch(() => {});
         await env.DB.prepare("INSERT INTO sovereign_rooms_ledger (tx_type, counterparty, amount_usd, vat_usd, currency, tax_rate, iban, status, ai_note, seal_hash, created_at) VALUES ('DISBURSE', ?, ?, 0, ?, 0, ?, ?, ?, ?, ?)")
           .bind(vendor, amount, currency, iban, blocked ? "BLOCKED" : "CLEARED", reason, seal, now).run();
       }

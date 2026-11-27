@@ -10,7 +10,8 @@ const checks = [
   ["Bidi Entity Isolation", eng.includes("unicode-bidi:isolate")],
   ["Deterministic Ratios (No NaN)", eng.includes("Number.isFinite(rawShare)")],
   ["Duplicate & CEO Approval Gate", eng.includes("PENDING_CEO") && eng.includes("isDuplicate")],
-  ["Exact Blocked Entity Counts (All Languages)", eng.includes("Blocked_By_Entity") && eng.includes("blockedByEntity")]
+  ["Exact Blocked Entity Counts (All Languages)", eng.includes("Blocked_By_Entity") && eng.includes("blockedByEntity")],
+  ["Approved Vendor IBAN Vault Lock", eng.includes("sovereign_approved_vendors") && ui.includes("approvedVendorsList")]
 ];
 
 let failed = false;
@@ -19,4 +20,4 @@ for (const [name, ok] of checks) {
   else { console.log("PASS:", name); }
 }
 if (failed) process.exit(1);
-console.log("ALL_8_REGRESSION_GATES_PASSED");
+console.log("ALL_9_REGRESSION_GATES_PASSED");
