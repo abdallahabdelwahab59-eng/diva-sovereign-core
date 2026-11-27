@@ -15,6 +15,22 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   const fullStats = await getRoomsLiveStats(env?.DB);
   const st = isDirector ? fullStats : { balances: {}, savedFraud: 0, blockedCount: 0, sealedCount: 0, pendingList: [], recent: [], vendors: fullStats.vendors || [] };
   const balEntries = Object.entries(st.balances || {});
+  const fmtLedgerRow = (r: any) => {
+    const isAudit = r.tx_type === "AUDIT" || r.currency === "SYS";
+    const tMap: any = {
+      ar: { INV: "إيراد", PAY: "صرف", AUD: "تدقيق أمني", SEALED: "مختوم", CLEARED: "معتمد", BLOCKED: "محظور", PENDING_CEO: "بانتظار المدير", UNLOCK: "فتح غرفة المدير", LOCK: "قفل غرفة المدير" },
+      en: { INV: "INVOICE", PAY: "PAYMENT", AUD: "AUDIT", SEALED: "SEALED", CLEARED: "CLEARED", BLOCKED: "BLOCKED", PENDING_CEO: "PENDING CEO", UNLOCK: "Director Room Unlocked", LOCK: "Director Room Locked" },
+      ja: { INV: "売上請求", PAY: "支払い", AUD: "監査ログ", SEALED: "封印済", CLEARED: "承認済", BLOCKED: "ブロック", PENDING_CEO: "承認待ち", UNLOCK: "経営者ルーム入室記録", LOCK: "経営者ルーム施錠記録" },
+      fr: { INV: "REVENU", PAY: "PAIEMENT", AUD: "AUDIT", SEALED: "SCELLÉ", CLEARED: "VALIDÉ", BLOCKED: "BLOQUÉ", PENDING_CEO: "EN ATTENTE", UNLOCK: "Salle Directeur Ouverte", LOCK: "Salle Directeur Verrouillée" }
+    };
+    const m = tMap[lang] || tMap.en;
+    const typeLbl = isAudit ? m.AUD : (r.tx_type === "INVOICE" ? m.INV : m.PAY);
+    const partyLbl = r.counterparty === "Director Room Unlocked" ? m.UNLOCK : r.counterparty === "Director Room Locked" ? m.LOCK : r.counterparty;
+    const stLbl = m[r.status] || r.status;
+    const clr = isAudit ? "#38BDF8" : r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#FBBF24" : "#6EE7B7";
+    const amtHtml = isAudit ? "" : `<strong>${Number(r.amount_usd).toLocaleString()} ${r.currency || "USD"}</strong> `;
+    return `<div class="ledger-row"><div><strong style="color:${clr};">${typeLbl}</strong> • ${partyLbl}</div><div>${amtHtml}<span class="badge ${(r.status === "SEALED" || r.status === "CLEARED") ? "badge-ok" : "badge-blk"}">${stLbl}</span></div></div>`;
+  };
   const activeCur = (st.recent && st.recent[0] && st.recent[0].currency) ? String(st.recent[0].currency).toUpperCase() : "USD";
   const curTaxMap: Record<string, string> = { EGP: "14", SAR: "15", AED: "5", EUR: "20", GBP: "20", JPY: "10", USD: "0" };
   const activeTax = curTaxMap[activeCur] || "15";
@@ -169,7 +185,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         <div id="liveLedgerList">
           ${st.recent.length === 0
             ? `<div style="color:#94A3B8;font-size:13px;">${L.noTx}</div>`
-            : st.recent.map((r: any) => `<div class="ledger-row"><div><strong style="color:${r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#FBBF24" : "#6EE7B7"};">${r.tx_type === "INVOICE" ? (isEn ? "INVOICE" : "إيراد") : (isEn ? "PAYMENT" : "صرف")}</strong> • ${r.counterparty}</div><div><strong>${Number(r.amount_usd).toLocaleString()} ${r.currency || "USD"}</strong> <span class="badge ${r.status === "SEALED" || r.status === "CLEARED" ? "badge-ok" : "badge-blk"}">${r.status}</span></div></div>`).join("")}
+            : st.recent.map(fmtLedgerRow).join("")}
         </div>
       </div>
     </div>
@@ -231,7 +247,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         else { var e = document.getElementById("dirPinErr"); if (e) e.style.display = "block"; }
       });
       on("dirPinInp", "keydown", function(e) { if (e.key === "Enter") { e.preventDefault(); var b = document.getElementById("btnSubmitDirPin"); if (b) b.click(); } });
-      on("btnLockDir", "click", async function() { this.disabled = true; await callApi({ action: "DIRECTOR_LOCK" }); location.reload(); });
+      on("btnLockDir", "click", async function() { this.disabled = true; var rx = document.getElementById("room_exec"); if (rx) rx.innerHTML = ""; await callApi({ action: "DIRECTOR_LOCK" }); location.reload(); });
 
       document.querySelectorAll("#roomTabs .nav-btn").forEach(function(btn) {
         btn.addEventListener("click", function() {
@@ -332,7 +348,21 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var vListEl = document.getElementById("approvedVendorsList");
         if (vListEl && Array.isArray(st.vendors)) vListEl.innerHTML = st.vendors.length === 0 ? '<div style="color:#94A3B8;font-size:13px;">' + (L.vaultEmpty || '') + '</div>' : st.vendors.map(function(v) { return '<div class="ledger-row"><div><strong style="color:#6EE7B7;">' + v.vendor_name + '</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">' + v.locked_iban + '</div></div><span class="badge badge-ok">LOCKED</span></div>'; }).join("");
         var feed = document.getElementById("liveLedgerList");
-        if (feed) feed.innerHTML = (Array.isArray(st.recent) && st.recent.length > 0) ? st.recent.map(function(r) { var blk = r.status === "BLOCKED", pend = r.status === "PENDING_CEO", clr = blk ? "#FCA5A5" : pend ? "#FBBF24" : "#6EE7B7"; return '<div class="ledger-row"><div><strong style="color:' + clr + ';">' + (r.tx_type === "INVOICE" ? (IS_EN ? "INVOICE" : "إيراد") : (IS_EN ? "PAYMENT" : "صرف")) + '</strong> • ' + r.counterparty + '</div><div><strong>' + Number(r.amount_usd).toLocaleString() + ' ' + (r.currency || "USD") + '</strong> <span class="badge ' + ((r.status === "SEALED" || r.status === "CLEARED") ? "badge-ok" : "badge-blk") + '">' + r.status + '</span></div></div>'; }).join("") : '<div style="color:#94A3B8;font-size:13px;">' + (L.noTx || '') + '</div>';
+        if (feed) feed.innerHTML = (Array.isArray(st.recent) && st.recent.length > 0) ? st.recent.map(function(r) {
+          var isAud = r.tx_type === "AUDIT" || r.currency === "SYS";
+          var tMap = ({
+            ar: { INV: "إيراد", PAY: "صرف", AUD: "تدقيق أمني", SEALED: "مختوم", CLEARED: "معتمد", BLOCKED: "محظور", PENDING_CEO: "بانتظار المدير", UNLOCK: "فتح غرفة المدير", LOCK: "قفل غرفة المدير" },
+            en: { INV: "INVOICE", PAY: "PAYMENT", AUD: "AUDIT", SEALED: "SEALED", CLEARED: "CLEARED", BLOCKED: "BLOCKED", PENDING_CEO: "PENDING CEO", UNLOCK: "Director Room Unlocked", LOCK: "Director Room Locked" },
+            ja: { INV: "売上請求", PAY: "支払い", AUD: "監査ログ", SEALED: "封印済", CLEARED: "承認済", BLOCKED: "ブロック", PENDING_CEO: "承認待ち", UNLOCK: "経営者ルーム入室記録", LOCK: "経営者ルーム施錠記録" },
+            fr: { INV: "REVENU", PAY: "PAIEMENT", AUD: "AUDIT", SEALED: "SCELLÉ", CLEARED: "VALIDÉ", BLOCKED: "BLOQUÉ", PENDING_CEO: "EN ATTENTE", UNLOCK: "Salle Directeur Ouverte", LOCK: "Salle Directeur Verrouillée" }
+          })[LANG] || { INV: "INVOICE", PAY: "PAYMENT", AUD: "AUDIT", SEALED: "SEALED", CLEARED: "CLEARED", BLOCKED: "BLOCKED" };
+          var typeLbl = isAud ? tMap.AUD : (r.tx_type === "INVOICE" ? tMap.INV : tMap.PAY);
+          var partyLbl = r.counterparty === "Director Room Unlocked" ? tMap.UNLOCK : r.counterparty === "Director Room Locked" ? tMap.LOCK : r.counterparty;
+          var stLbl = tMap[r.status] || r.status;
+          var clr = isAud ? "#38BDF8" : r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#FBBF24" : "#6EE7B7";
+          var amtStr = isAud ? "" : ('<strong>' + Number(r.amount_usd).toLocaleString() + ' ' + (r.currency || "USD") + '</strong> ');
+          return '<div class="ledger-row"><div><strong style="color:' + clr + ';">' + typeLbl + '</strong> • ' + partyLbl + '</div><div>' + amtStr + '<span class="badge ' + ((r.status === "SEALED" || r.status === "CLEARED") ? "badge-ok" : "badge-blk") + '">' + stLbl + '</span></div></div>';
+        }).join("") : '<div style="color:#94A3B8;font-size:13px;">' + (L.noTx || '') + '</div>';
       }
       on("btnClearTxForm", "click", function() { var p = document.getElementById("txPartyInp"); if (p) p.value = ""; var a = document.getElementById("txAmtInp"); if (a) a.value = ""; var o = document.getElementById("neuralOut"); if (o) o.style.display = "none"; });
       on("btnClearAmlForm", "click", function() { var v = document.getElementById("amlVendor"); if (v) v.value = ""; var i = document.getElementById("amlIban"); if (i) i.value = ""; var a = document.getElementById("amlAmt"); if (a) a.value = ""; var o = document.getElementById("amlOut"); if (o) o.style.display = "none"; });
