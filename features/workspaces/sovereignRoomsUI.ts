@@ -547,26 +547,62 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       });
       var firstChatTurn = true;
       on("btnClearChat", "click", function() { var out = document.getElementById("cfoOut"); if (out) out.innerHTML = '<div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">' + (L.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (L.readySub || '') + '</div>'; firstChatTurn = true; });
-      document.querySelectorAll(".cfo-q-pill").forEach(function(p) { p.addEventListener("click", function() { var inp = document.getElementById("cfoQuestionInp"), b = document.getElementById("btnAiCfo"); if (inp) inp.value = p.getAttribute("data-q") || ""; if (b) b.click(); }); });
-      on("cfoQuestionInp", "keydown", function(e) { if (e.key === "Enter") { e.preventDefault(); var b = document.getElementById("btnAiCfo"); if (b) b.click(); } });
+      document.querySelectorAll(".cfo-q-pill").forEach(function(p) {
+        p.addEventListener("click", function() {
+          var inp = document.getElementById("cfoQuestionInp");
+          var b = document.getElementById("btnAiCfo");
+          if (inp) {
+            inp.removeAttribute("data-advisory-id");
+            inp.value = p.getAttribute("data-q") || "";
+          }
+          if (b) b.click();
+        });
+      });
+      on("cfoQuestionInp", "keydown", function(e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          var b = document.getElementById("btnAiCfo");
+          if (b) b.click();
+        }
+      });
       on("btnAiCfo", "click", async function() {
-        var inp = document.getElementById("cfoQuestionInp"), out = document.getElementById("cfoOut"), scr = document.getElementById("cfoScreen"); if (!out) return;
-        this.disabled = true; this.textContent = "⏳";
-        var q = inp ? inp.value.trim() : ""; var advId = inp ? Number(inp.getAttribute("data-advisory-id") || 0) : 0; if (inp) { inp.value = ""; inp.removeAttribute("data-advisory-id"); }
+        var inp = document.getElementById("cfoQuestionInp");
+        var out = document.getElementById("cfoOut");
+        var scr = document.getElementById("cfoScreen");
+        if (!out) return;
+        this.disabled = true;
+        this.textContent = "⏳";
+        var q = inp ? inp.value.trim() : "";
+        var advId = inp ? Number(inp.getAttribute("data-advisory-id") || 0) : 0;
+        if (inp) { inp.value = ""; inp.removeAttribute("data-advisory-id"); }
         if (firstChatTurn) { out.innerHTML = ""; firstChatTurn = false; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
         out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">...</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
-        var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q, advisoryRecordId: advId });
-        this.disabled = false; this.textContent = "➤";
-        var loadEl = document.getElementById(lid);
-        if (res.success && loadEl) {
-          var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span><button type="button" class="copy-msg-btn">' + (IS_EN ? "Copy" : "نسخ") + '</button></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
-          var cpBtn = loadEl.querySelector(".copy-msg-btn"); if (cpBtn) cpBtn.addEventListener("click", function() { navigator.clipboard.writeText(loadEl.children.innerText); cpBtn.textContent = "✓"; });
-          if (scr) scr.scrollTop = scr.scrollHeight;
+        try {
+          var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q, advisoryRecordId: advId });
+          this.disabled = false;
+          this.textContent = "➤";
+          var loadEl = document.getElementById(lid);
+          if (res && res.success && loadEl) {
+            var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span><button type="button" class="copy-msg-btn">' + (IS_EN ? "Copy" : "نسخ") + '</button></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
+            var cpBtn = loadEl.querySelector(".copy-msg-btn");
+            if (cpBtn) cpBtn.addEventListener("click", function() {
+              navigator.clipboard.writeText(loadEl.children.innerText);
+              cpBtn.textContent = "✓";
+            });
+          } else if (loadEl) {
+            loadEl.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + (res && res.error === "DIRECTOR_AUTH_REQUIRED" ? (L.dirLockedMsg || "Session expired") : (res && res.error ? res.error : "Connection error")) + '</div>';
+          }
+        } catch (err) {
+          this.disabled = false;
+          this.textContent = "➤";
+          var loadEl2 = document.getElementById(lid);
+          if (loadEl2) loadEl2.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + String(err) + '</div>';
         }
+        if (scr) scr.scrollTop = scr.scrollHeight;
       });
     })();
   </script>
