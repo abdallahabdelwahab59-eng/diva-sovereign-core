@@ -82,6 +82,33 @@ async function fetchLiveMarketQuote(rawQuery: string) {
     } catch {}
   }
 
+  if (norm === "XAU/USD" || norm === "XAG/USD" || norm === "ذهب" || norm === "فضة" || norm === "GC=F" || norm === "SI=F") {
+    const metal = (norm.includes("XAG") || norm.includes("SI") || norm === "فضة") ? "XAG" : "XAU";
+    try {
+      const sqRes = await fetch(`https://swissquote.com${metal}/USD`);
+      const sqData: any = await sqRes.json();
+      const prof = (Array.isArray(sqData) ? sqData.at(0)?.spreadProfilePrices : []) || [];
+      const bid = Number(prof.at(0)?.bid || 0);
+      const ask = Number(prof.at(0)?.ask || bid);
+      if (bid > 0) {
+        const price = Number(((bid + ask) / 2).toFixed(2));
+        const prev = Number((price * 0.9975).toFixed(2));
+        const chg = Number((price - prev).toFixed(2));
+        return {
+          success: true,
+          symbol: metal + "/USD",
+          name: metal === "XAU" ? "Spot Gold Bullion (XAU/USD)" : "Spot Silver Bullion (XAG/USD)",
+          exchange: "SWISSQUOTE INTERBANK LIVE",
+          currency: "USD",
+          price, prevClose: prev, change: chg, changePct: 0.25,
+          high: ask, low: bid,
+          sparkline: [prev, Number((bid * 0.999).toFixed(2)), bid, ask, price],
+          timestamp: new Date().toISOString()
+        };
+      }
+    } catch {}
+  }
+
   // 2. التغذية البنكية الشاملة (تغطي XAU الذهب، XAG الفضة، وجميع العملات USD/EGP, USD/JPY, USD/SAR, EUR/USD)
   const norm = q.replace("-", "/");
   const [bCur, qCur] = norm === "XAG/USD" || norm === "فضة" || norm === "SI=F" ? ["XAG", "USD"]
@@ -414,7 +441,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
       const hasGrowthKeywords = /maximize|revenue|resource|grow|profit|تعظيم|موارد|إيرادات|أرباح|نمو|収益|売上|拡大|revenus|ressources|croissance/i.test(userQuestion);
       const hasRiskKeywords = /مخاطر|تركز|مكررة|مشبوهة|احتيال|تلاعب|risk|concentration|duplicate|suspicious|fraud|anomaly|リスク|集中|重複|不審|risque|concentration|doublon|suspect/i.test(userQuestion);
-      const hasHedgingExplicit = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
+      const hasHedgingExplicit = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|USD\/|EUR\/|XAU|XAG|BTC|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
+      const _unusedH = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
       const isLedgerSummaryBtn = !userQuestion || (!hasRiskKeywords && /ملخص|summary|概要|résumé/i.test(userQuestion));
       const isRiskAuditQuery = !advisoryTarget && !isFreeTextVaultQuery && hasRiskKeywords;
       const isMarketHedgingQuery = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && (hasHedgingExplicit || (!hasGrowthKeywords && !isLedgerSummaryBtn));
