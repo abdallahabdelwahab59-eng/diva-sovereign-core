@@ -355,44 +355,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   <script id="diva-ctx" type="application/json">${JSON.stringify({ L, lang, isEn, dir })}
     (function() {
       var _lastMktQuote = null;
-      function renderSparklineSvg(pts, isUp) {
-        if (!Array.isArray(pts) || pts.length < 2) return "";
-        var min = Math.min.apply(null, pts), max = Math.max.apply(null, pts), span = (max - min) || 1, w = 220, h = 54;
-        var coords = pts.map(function(v, i) {
-          return ((i / (pts.length - 1)) * w).toFixed(1) + "," + (h - ((v - min) / span) * (h - 8) - 4).toFixed(1);
-        });
-        var st = isUp ? "#10B981" : "#F87171", fl = isUp ? "rgba(16,185,129,0.25)" : "rgba(248,113,113,0.25)";
-        return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="100%" preserveAspectRatio="none"><polygon points="0,' + h + ' ' + coords.join(" ") + ' ' + w + ',' + h + '" fill="' + fl + '"></polygon><polyline fill="none" stroke="' + st + '" stroke-width="2.5" points="' + coords.join(" ") + '"></polyline></svg>';
-      }
-      async function loadMarketTelemetry(qStr) {
-        if (!document.getElementById("sovereignMarketTerminal")) return;
-        var bd = document.getElementById("mktLiveBadge");
-        if (bd) bd.textContent = "SYNCING...";
-        try {
-          var r = await fetch("/workspace/action", {
-            method: "POST", credentials: "same-origin",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: qStr || "GC=F" })
-          });
-          var res = await r.json();
-          if (res && res.success && res.quote && res.quote.success) {
-            var q = res.quote; _lastMktQuote = q;
-            var up = Number(q.change || 0) >= 0;
-            var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
-            if (nE) nE.textContent = q.name + " (" + q.symbol + ")";
-            if (eE) eE.textContent = q.exchange;
-            if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' <span style="font-size:13px;color:#94A3B8;">' + q.currency + '</span>';
-            if (dE) { dE.style.color = up ? "#34D399" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
-            if (rE) rE.textContent = "H: " + Number(q.high).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "  •  L: " + Number(q.low).toLocaleString(undefined, { maximumFractionDigits: 2 });
-            if (sE) sE.innerHTML = renderSparklineSvg(q.sparkline, up);
-          }
-          if (res && res.fx) {
-            var fxEl = document.getElementById("mktFxStrip");
-            if (fxEl) fxEl.innerHTML = '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(res.fx.EGP).toFixed(2) + ' EGP</span><span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(res.fx.JPY).toFixed(2) + ' JPY</span><span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(res.fx.SAR).toFixed(2) + ' SAR</span><span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(res.fx.EUR).toFixed(2) + ' EUR</span>';
-          }
-        } catch (e) {}
-        if (bd) bd.textContent = "LIVE TELEMETRY";
-      }
+      
+      
       if (document.getElementById("sovereignMarketTerminal")) {
         loadMarketTelemetry("GC=F");
         document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(b) {
@@ -1026,3 +990,4 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
 </html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
+
