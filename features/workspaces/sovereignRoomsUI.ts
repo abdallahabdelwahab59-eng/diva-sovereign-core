@@ -453,13 +453,15 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (bd) bd.textContent = "SYNCING...";
         try {
           var r = await fetch("/workspace/action", {
-            method: "POST", credentials: "same-origin",
+            method: "POST",
+            credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD" })
           });
           var d = await r.json();
           if (d && d.success && d.quote && d.quote.success) {
-            var q = d.quote; _activeQuote = q;
+            var q = d.quote;
+            _activeQuote = q;
             var up = Number(q.change || 0) >= 0;
             var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
             if (nE) nE.textContent = q.name + " (" + q.symbol + ")";
@@ -468,6 +470,9 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             if (dE) { dE.style.color = up ? "#34D399" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
             if (rE) rE.textContent = "HIGH: " + Number(q.high).toLocaleString(undefined, { maximumFractionDigits: 4 }) + "  •  LOW: " + Number(q.low).toLocaleString(undefined, { maximumFractionDigits: 4 });
             if (sE) sE.innerHTML = _renderMktChart(q.sparkline, up);
+          } else {
+            var spErr = document.getElementById("mktSparkBox");
+            if (spErr) spErr.innerHTML = '<span style="font-size:11px;color:#FCA5A5;">Symbol unavailable — try XAU/USD, BTC/USD, USD/EGP</span>';
           }
           if (d && d.fx) {
             var fxEl = document.getElementById("mktFxStrip");
