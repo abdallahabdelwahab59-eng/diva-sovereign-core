@@ -285,7 +285,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       var L = CTX.L || {}, LANG = CTX.lang || "ar", IS_EN = Boolean(CTX.isEn), DIR = CTX.dir || "rtl";
       function on(id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
       function toEnDigits(s) { return String(s || "").replace(/[٠-٩]/g, function(d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); }).replace(/,/g, "").trim(); }
-      async function callApi(payload) { var r = await fetch("/workspace/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); return await r.json(); }
+      async function callApi(payload) { var r = await fetch("/workspace/action", { method: "POST", credentials: "same-origin",
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); return await r.json(); }
 
       function openDirModal() { var m = document.getElementById("directorAuthModal"); if (m) { m.style.display = "flex"; var i = document.getElementById("dirPinInp"); if (i) i.focus(); } }
       on("btnOpenDirModal", "click", openDirModal);
