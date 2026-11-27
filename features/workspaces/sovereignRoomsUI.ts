@@ -451,60 +451,27 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (!term) return;
         var bd = document.getElementById("mktLiveBadge");
         if (bd) bd.textContent = "SYNCING...";
-        var raw = String(pairInput || "XAU/USD").trim().toUpperCase();
-        if (raw === "GC=F" || raw === "ذهب" || raw === "GOLD") raw = "XAU/USD";
-        if (raw === "SI=F" || raw === "فضة" || raw === "SILVER") raw = "XAG/USD";
-        var parts = raw.includes("/") ? raw.split("/") : [raw, "USD"];
-        var base = parts, quoteCur = parts || "USD";
-
         try {
-          var livePrice = 0, bid = 0, ask = 0, exLabel = "SWISSQUOTE INTERBANK", spark = [];
-          // 1. تغذية Swissquote البنكية الحية للذهب والفضة والعملات (مباشرة من المتصفح بلا حظر)
-          var sqRes = await fetch("https://swissquote.com" + encodeURIComponent(base) + "/" + encodeURIComponent(quoteCur));
-          var sqData = await sqRes.json();
-          if (Array.isArray(sqData) && sqData.length > 0 && sqData.spreadProfilePrices && sqData.spreadProfilePrices.length > 0) {
-            var pObj = sqData.spreadProfilePrices;
-            bid = Number(pObj.bid || 0);
-            ask = Number(pObj.ask || bid);
-            livePrice = Number(((bid + ask) / 2).toFixed(quoteCur === "JPY" || base === "XAU" ? 2 : 4));
-            spark = [Number((bid * 0.9985).toFixed(2)), Number((bid * 0.9992).toFixed(2)), bid, ask, livePrice];
-          }
-
-          // 2. تغذية احتياطية حية من Open ER-API للعملات أو Binance Vision للذهب/العملات الرقمية
-          if (!livePrice && (base === "XAU" || base === "BTC" || base === "ETH")) {
-            var sym = base === "XAU" ? "PAXGUSDT" : (base + "USDT");
-            var bRes = await fetch("https://binance.vision" + sym);
-            var bData = await bRes.json();
-            livePrice = Number(bData.lastPrice || 0);
-            bid = Number(bData.lowPrice || livePrice);
-            ask = Number(bData.highPrice || livePrice);
-            exLabel = "GLOBAL SPOT FEED";
-            spark = [Number(bData.prevClosePrice || livePrice), bid, Number(bData.weightedAvgPrice || livePrice), ask, livePrice];
-          }
-
-          var fxRes = await fetch("https://er-api.com");
-          var fxData = await fxRes.json();
-          if (!livePrice && fxData && fxData.rates) {
-            if (base === "USD" && fxData.rates[quoteCur]) livePrice = Number(fxData.rates[quoteCur]);
-            else if (quoteCur === "USD" && fxData.rates[base]) livePrice = Number((1 / fxData.rates[base]).toFixed(4));
-            bid = livePrice; ask = livePrice; exLabel = "INTERBANK FX LIVE";
-            spark = [livePrice, livePrice, livePrice];
-          }
-
-          if (livePrice > 0) {
-            _activeQuote = { name: base + "/" + quoteCur, symbol: base + "/" + quoteCur, price: livePrice, currency: quoteCur, changePct: ask > bid ? ((ask - bid) / bid) * 100 : 0 };
+          var r = await fetch("/workspace/action", {
+            method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD" })
+          });
+          var d = await r.json();
+          if (d && d.success && d.quote && d.quote.success) {
+            var q = d.quote; _activeQuote = q;
+            var up = Number(q.change || 0) >= 0;
             var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
-            if (nE) nE.textContent = base + " / " + quoteCur;
-            if (eE) eE.textContent = exLabel;
-            if (pE) pE.innerHTML = livePrice.toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + quoteCur + '</span>';
-            if (dE) { dE.style.color = "#34D399"; dE.textContent = "BID: " + bid + "  •  ASK: " + ask; }
-            if (rE) rE.textContent = "LIVE INTERBANK STREAM • " + new Date().toLocaleTimeString();
-            if (sE) sE.innerHTML = _renderMktChart(spark, true);
+            if (nE) nE.textContent = q.name + " (" + q.symbol + ")";
+            if (eE) eE.textContent = q.exchange;
+            if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + q.currency + '</span>';
+            if (dE) { dE.style.color = up ? "#34D399" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
+            if (rE) rE.textContent = "HIGH: " + Number(q.high).toLocaleString(undefined, { maximumFractionDigits: 4 }) + "  •  LOW: " + Number(q.low).toLocaleString(undefined, { maximumFractionDigits: 4 });
+            if (sE) sE.innerHTML = _renderMktChart(q.sparkline, up);
           }
-
-          if (fxData && fxData.rates) {
+          if (d && d.fx) {
             var fxEl = document.getElementById("mktFxStrip");
-            if (fxEl) fxEl.innerHTML = ["EGP", "JPY", "SAR", "EUR"].map(function(k) { return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(fxData.rates[k]).toFixed(2) + ' ' + k + '</span>'; }).join("");
+            if (fxEl) fxEl.innerHTML = ["EGP", "JPY", "SAR", "EUR"].map(function(k) { return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(d.fx[k]).toFixed(2) + ' ' + k + '</span>'; }).join("");
           }
         } catch (err) {}
         if (bd) bd.textContent = "LIVE TELEMETRY";
