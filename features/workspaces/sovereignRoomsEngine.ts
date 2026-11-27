@@ -43,22 +43,34 @@ export async function getRoomsLiveStats(db: any) {
   const balances: Record<string, { net: number; inflows: number; outflows: number }> = {};
   let savedFraud = 0, blockedCount = 0, sealedCount = 0;
   const pendingList: any[] = [];
+  const blockedList: any[] = [];
+  const auditList: any[] = [];
 
   for (const r of list) {
     const cur = String(r.currency || "USD").toUpperCase();
-    if (r.tx_type === "AUDIT" || cur === "SYS") continue;
+    if (r.tx_type === "AUDIT" || cur === "SYS") {
+      auditList.push(r);
+      continue;
+    }
     if (!balances[cur]) balances[cur] = { net: 0, inflows: 0, outflows: 0 };
     const amt = Number(r.amount_usd || 0);
-    if (r.status === "BLOCKED") { blockedCount++; savedFraud += amt; }
-    else if (r.status === "PENDING_CEO") { pendingList.push(r); }
-    else {
+    if (r.status === "BLOCKED") {
+      blockedCount++;
+      savedFraud += amt;
+      blockedList.push({ ...r, isVaultLocked: Boolean(r.iban && String(r.iban).trim().length > 0) });
+    } else if (r.status === "CONFIRMED_BLOCK") {
+      blockedCount++;
+      savedFraud += amt;
+    } else if (r.status === "PENDING_CEO") {
+      pendingList.push(r);
+    } else {
       sealedCount++;
       if (r.tx_type === "INVOICE") { balances[cur].inflows += amt; balances[cur].net += amt; }
       else if (r.tx_type === "DISBURSE") { balances[cur].outflows += amt; balances[cur].net -= amt; }
     }
   }
   const vRows: any = await db.prepare("SELECT vendor_name, locked_iban, seal_hash, created_at FROM sovereign_approved_vendors ORDER BY id DESC LIMIT 20").all().catch(() => ({ results: [] }));
-  return { balances, savedFraud, blockedCount, sealedCount, pendingList, recent: list, vendors: vRows?.results || [] };
+  return { balances, savedFraud, blockedCount, sealedCount, pendingList, blockedList, auditList: auditList.slice(0, 12), recent: list, vendors: vRows?.results || [] };
 }
 
 export async function handleRoomsApi(request: Request, env: any): Promise<Response> {
@@ -97,6 +109,35 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
     if (action === "RESET_LEDGER") {
       if (env?.DB) await env.DB.prepare("DELETE FROM sovereign_rooms_ledger").run();
+      return new Response(JSON.stringify({ success: true, stats: await getRoomsLiveStats(env?.DB) }), { headers });
+    }
+
+    if (action === "DIRECTOR_GOVERNANCE") {
+      if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
+      const id = Number(body.id || 0);
+      const decision = String(body.decision || "CONFIRMED_BLOCK");
+      const reason = String(body.reason || "").trim();
+      const lang = String(body.lang || "ar");
+      if (env?.DB && id > 0) {
+        const row: any = await env.DB.prepare("SELECT id, counterparty, amount_usd, currency, iban, status FROM sovereign_rooms_ledger WHERE id = ? LIMIT 1").bind(id).first().catch(() => null);
+        if (!row || row.status !== "BLOCKED") return new Response(JSON.stringify({ success: false, error: "ALREADY_FINALIZED" }), { status: 400, headers });
+        const isVault = Boolean(row.iban && String(row.iban).trim().length > 0);
+        if (decision === "APPROVED_EXCEPTION") {
+          if (isVault) return new Response(JSON.stringify({ success: false, error: "VAULT_LOCKED_NO_OVERRIDE" }), { status: 403, headers });
+          if (!reason) return new Response(JSON.stringify({ success: false, error: "REASON_REQUIRED" }), { status: 400, headers });
+        }
+        const cookie = request.headers.get("Cookie") || "";
+        const sessNonce = (cookie.match(/diva_dir_sess=([A-F0-9]+)/i) || []) || "DIR_SESS";
+        const now = new Date().toISOString();
+        const govSeal = await sha256Hex(`GOV|${id}|${decision}|${reason || "FINAL_BLOCK"}|${sessNonce}|${now}`);
+        const nextStatus = decision === "APPROVED_EXCEPTION" ? "APPROVED_EXCEPTION" : "CONFIRMED_BLOCK";
+        const noteText = decision === "APPROVED_EXCEPTION"
+          ? (lang === "ja" ? `例外承認済（${reason}）` : lang === "fr" ? `Exception Approuvée (${reason})` : lang === "en" ? `Approved Exception (${reason})` : `معتمد باستثناء (${reason})`)
+          : (lang === "ja" ? "経営者により永久ブロック確定" : lang === "fr" ? "Blocage Définitif Confirmé" : lang === "en" ? "Confirmed Permanent Block" : "محظور نهائياً بقرار المدير");
+        await env.DB.prepare("UPDATE sovereign_rooms_ledger SET status = ?, ai_note = ?, seal_hash = ? WHERE id = ?").bind(nextStatus, noteText, govSeal, id).run();
+        await env.DB.prepare("INSERT INTO sovereign_rooms_ledger (tx_type, counterparty, amount_usd, vat_usd, currency, tax_rate, status, ai_note, seal_hash, created_at) VALUES ('AUDIT', ?, 0, 0, 'SYS', 0, 'SEALED', ?, ?, ?)")
+          .bind(`${nextStatus} • ${row.counterparty}`, noteText, govSeal, now).run().catch(() => {});
+      }
       return new Response(JSON.stringify({ success: true, stats: await getRoomsLiveStats(env?.DB) }), { headers });
     }
 
@@ -226,7 +267,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const blockedByEntity: Record<string, number> = {};
       const pendingByEntity: Record<string, number> = {};
       for (const r of (stats.recent || [])) {
-        if (r.status === "BLOCKED") blockedByEntity[r.counterparty] = (blockedByEntity[r.counterparty] || 0) + 1;
+        if (r.status === "BLOCKED" || r.status === "CONFIRMED_BLOCK") blockedByEntity[r.counterparty] = (blockedByEntity[r.counterparty] || 0) + 1;
         if (r.status === "PENDING_CEO") pendingByEntity[r.counterparty] = (pendingByEntity[r.counterparty] || 0) + 1;
       }
       const blockedDetail = Object.entries(blockedByEntity).map(([k, v]) => `"${k}": ${v}`).join(", ") || "None";

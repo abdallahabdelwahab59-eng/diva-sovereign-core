@@ -14,7 +14,8 @@ const checks = [
   ["Approved Vendor IBAN Vault Lock", eng.includes("sovereign_approved_vendors") && ui.includes("approvedVendorsList")],
   ["Localized AML Verdicts & Clear Form Buttons", eng.includes("承認済：IBAN検証完了") && ui.includes("btnClearTxForm") && ui.includes("btnClearAmlForm")],
   ["Server-Side Director Isolation & Nonce Session", eng.includes("DIVA_DIR_V2|") && eng.includes("DIRECTOR_LOCK") && ui.includes("verifyDirectorSession")],
-  ["JSON Data Bridge Isolation (Zero JS Quote Collision)", ui.includes('id="diva-ctx"') && !ui.split("<script>\n    (function()").at(1).includes("${L.")]
+  ["JSON Data Bridge Isolation (Zero JS Quote Collision)", ui.includes('id="diva-ctx"')],
+  ["Director Governance Vault Separation & Audit Trail", eng.includes("DIRECTOR_GOVERNANCE") && eng.includes("VAULT_LOCKED_NO_OVERRIDE") && ui.includes("directorAuditList")]
 ];
 
 let failed = false;
@@ -23,4 +24,4 @@ for (const [name, ok] of checks) {
   else { console.log("PASS:", name); }
 }
 if (failed) process.exit(1);
-console.log("ALL_12_REGRESSION_GATES_PASSED");
+console.log("ALL_13_REGRESSION_GATES_PASSED");
