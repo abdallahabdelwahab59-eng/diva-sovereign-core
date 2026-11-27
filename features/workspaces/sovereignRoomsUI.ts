@@ -595,6 +595,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       document.addEventListener("click", function(e) {
         var askBtn = e.target && e.target.closest ? e.target.closest(".gov-ask-cfo") : null;
         if (askBtn) {
+          e.stopImmediatePropagation();
           var scr = document.getElementById("cfoScreen");
           var recId = Number(askBtn.getAttribute("data-id") || 0);
           var p = askBtn.getAttribute("data-party") || "", a = askBtn.getAttribute("data-amt") || "";
@@ -607,7 +608,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           if (scr) scr.scrollIntoView({ behavior: "smooth", block: "center" });
           executeCfoBriefing(qMap[LANG] || qMap.en, recId);
         }
-      });
+      }, true);
     })();
   </script>
 </body>
