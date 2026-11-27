@@ -303,19 +303,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
 
         var vListEl = document.getElementById("approvedVendorsList");
         if (vListEl && Array.isArray(st.vendors)) {
-          vListEl.innerHTML = st.vendors.length === 0 ? '<div style="color:#94A3B8;font-size:13px;">${L.vaultEmpty}</div>' : st.vendors.map(function(v) { return '<div class="ledger-row"><div><strong style="color:#6EE7B7;"><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-inline-end:6px;'><rect x='3' y='11' width='18' height='11' rx='3'></rect><path d='M7 11V7a5 5 0 0 1 10 0v4'></path><circle cx='12' cy='16' r='1.5' fill='currentColor'></circle></svg>' + v.vendor_name + '</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">' + v.locked_iban + '</div></div><span class="badge badge-ok">LOCKED</span></div>'; }).join("");
+          vListEl.innerHTML = st.vendors.length === 0 ? '<div style="color:#94A3B8;font-size:13px;">' + "${L.vaultEmpty}".replace("${L.vaultEmpty}", "${L.vaultEmpty}") + '</div>' : st.vendors.map(function(v) { return '<div class="ledger-row"><div><strong style="color:#6EE7B7;">' + v.vendor_name + '</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">' + v.locked_iban + '</div></div><span class="badge badge-ok">LOCKED</span></div>'; }).join("");
         }
-        var feed = document.getElementById("liveLedgerList");
-        if (Array.isArray(st.recent) && st.recent.length > 0) {
-          feed.innerHTML = st.recent.map(function(r) {
-            var blk = r.status === "BLOCKED", pend = r.status === "PENDING_CEO";
-            var clr = blk ? "#FCA5A5" : pend ? "#FBBF24" : "#6EE7B7";
-            return '<div class="ledger-row"><div><strong style="color:' + clr + ';">' + (r.tx_type === "INVOICE" ? "${isEn ? "INVOICE" : "إيراد"}" : "${isEn ? "PAYMENT" : "صرف"}") + '</strong> • ' + r.counterparty + '</div><div><strong>' + Number(r.amount_usd).toLocaleString() + ' ' + (r.currency || "USD") + '</strong> <span class="badge ' + ((r.status === "SEALED" || r.status === "CLEARED") ? "badge-ok" : "badge-blk") + '">' + r.status + '</span></div></div>';
-          }).join("");
-        } else {
-          feed.innerHTML = '<div style="color:#94A3B8;font-size:13px;">${isEn ? "No transactions recorded yet." : "لا توجد عمليات مسجلة بعد."}</div>';
-        }
-      }
 
       async function callApi(payload) {
         var r = await fetch("/workspace/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
