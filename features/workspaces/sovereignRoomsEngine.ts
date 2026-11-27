@@ -170,15 +170,19 @@ export async function getRoomsLiveStats(db: any) {
 function formatSovereignText(raw: string, lang: string): string {
   return String(raw || "")
     .replace(lang !== "ja" ? /[\u3040-\u30FF\u4E00-\u9FFF]/g : /$^/g, "")
+    .replace(/^\s*\*\s+/gm, "• ")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*/g, "")
     .replace(/\bMovement\b/gi, lang === "ar" ? "حركات مالية" : "movements")
     .replace(/CONFIRMED_BLOCK/g, lang === "ar" ? "تأكيد الحظر النهائي" : lang === "ja" ? "永久ブロック確定" : lang === "fr" ? "Blocage Définitif" : "CONFIRMED_BLOCK")
+    .replace(/السائلة الصافية/g, "السيولة الصافية")
+    .replace(/مدخلات محظورة/g, "معاملات محظورة")
     .replace(/تتحمل\s+([\d.,]+%)/g, "تمثّل $1")
     .replace(/من قبل البائع/g, "مع المورّد مباشرةً")
     .replace(/خارج النطاق/g, "خارج النظام")
-    .replace(/(-\d[\d,.]*%?)/g, (_, m) => "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#FCA5A5;'>&minus;" + m.slice(1) + "</bdi>")
-    .replace(/(?<![\d>;-])(\d[\d,.]*%)/g, "<bdi dir='ltr' style='unicode-bidi:isolate;font-weight:700;color:#F8FAFC;'>$1</bdi>")
-    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\n/g, "<br>");
+    .replace(/(-\d[\d,.]*%?)/g, (_, m) => "<span dir='ltr' style='display:inline-block;unicode-bidi:isolate;white-space:nowrap;font-weight:700;color:#FCA5A5;'>&minus;" + m.slice(1) + "</span>")
+    .replace(/(?<![\d>;-])(\d[\d,.]*%)/g, "<span dir='ltr' style='display:inline-block;unicode-bidi:isolate;white-space:nowrap;font-weight:700;color:#F8FAFC;'>$1</span>")
+    .replace(/\n+/g, "<br>");
 }
 
 export async function handleRoomsApi(request: Request, env: any): Promise<Response> {
@@ -412,11 +416,13 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
 
       const hasGrowthKeywords = /maximize|revenue|resource|grow|profit|تعظيم|موارد|إيرادات|أرباح|نمو|収益|売上|拡大|revenus|ressources|croissance/i.test(userQuestion);
+      const hasRiskKeywords = /مخاطر|تركز|مكررة|مشبوهة|احتيال|تلاعب|risk|concentration|duplicate|suspicious|fraud|anomaly|リスク|集中|重複|不審|risque|concentration|doublon|suspect/i.test(userQuestion);
       const hasHedgingExplicit = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
-      const isLedgerSummaryBtn = !userQuestion || /ملخص|مخاطر|summary|risk|概要|リスク|résumé|risque/i.test(userQuestion);
-      const isMarketHedgingQuery = !advisoryTarget && !isFreeTextVaultQuery && (hasHedgingExplicit || (!hasGrowthKeywords && !isLedgerSummaryBtn));
-      const isGrowthQuery = !advisoryTarget && !isFreeTextVaultQuery && !isMarketHedgingQuery && hasGrowthKeywords;
-      let systemPrompt = "You are an elite Sovereign AI CFO. Deliver 3 complete, informative bullets (never cut off sentences like '6.'). Bullet 1: State exact net liquidity per currency and overall margin. Bullet 2: State top client revenue share using 'تمثل' (represents) in Arabic. Bullet 3: Summarize total blocked entries and distinguish AUTO-GUARD reviews from permanent VAULT_LOCKED blocks. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
+      const isLedgerSummaryBtn = !userQuestion || (!hasRiskKeywords && /ملخص|summary|概要|résumé/i.test(userQuestion));
+      const isRiskAuditQuery = !advisoryTarget && !isFreeTextVaultQuery && hasRiskKeywords;
+      const isMarketHedgingQuery = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && (hasHedgingExplicit || (!hasGrowthKeywords && !isLedgerSummaryBtn));
+      const isGrowthQuery = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && !isMarketHedgingQuery && hasGrowthKeywords;
+      let systemPrompt = "You are an elite Sovereign AI CFO. Deliver strictly 3 complete, informative bullets starting with '• ' (never use '*' asterisks and never cut off sentences like '6.'). In Arabic use 'السيولة الصافية'. Bullet 1: State exact net liquidity per currency and overall margin. Bullet 2: State top client revenue share using 'تمثل' (represents) in Arabic. Bullet 3: Summarize total blocked entries and distinguish AUTO-GUARD reviews from permanent VAULT_LOCKED blocks. Deliver a razor-sharp 3-bullet executive brief (strictly 1 short sentence per bullet, under 25 words each, no filler): (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. " + langRule;
       let userPrompt = (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | Total_Blocked=${stats.blockedCount} (Blocked_By_Entity: ${blockedDetail}) | Pending_By_Entity: ${pendingDetail} | LEDGER: ${txSummary}`;
 
             if (isGrowthQuery) {
