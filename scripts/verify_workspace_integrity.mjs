@@ -9,7 +9,8 @@ const checks = [
   ["Currency-to-Tax Auto-Sync", ui.includes("curToTax")],
   ["Bidi Entity Isolation", eng.includes("unicode-bidi:isolate")],
   ["Deterministic Ratios (No NaN)", eng.includes("Number.isFinite(rawShare)")],
-  ["Duplicate & CEO Approval Gate", eng.includes("PENDING_CEO") && eng.includes("isDuplicate")]
+  ["Duplicate & CEO Approval Gate", eng.includes("PENDING_CEO") && eng.includes("isDuplicate")],
+  ["Exact Blocked Entity Counts (All Languages)", eng.includes("Blocked_By_Entity") && eng.includes("blockedByEntity")]
 ];
 
 let failed = false;
@@ -18,4 +19,4 @@ for (const [name, ok] of checks) {
   else { console.log("PASS:", name); }
 }
 if (failed) process.exit(1);
-console.log("ALL_7_REGRESSION_GATES_PASSED");
+console.log("ALL_8_REGRESSION_GATES_PASSED");

@@ -174,6 +174,14 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const topAmt = topEntry ? Number(topEntry[1]) : 0;
       const rawShare = grandInflows > 0 && Number.isFinite(topAmt) ? (topAmt / grandInflows) * 100 : 0;
       const shareStr = Number.isFinite(rawShare) ? rawShare.toFixed(1) + "%" : "0.0%";
+      const blockedByEntity: Record<string, number> = {};
+      const pendingByEntity: Record<string, number> = {};
+      for (const r of (stats.recent || [])) {
+        if (r.status === "BLOCKED") blockedByEntity[r.counterparty] = (blockedByEntity[r.counterparty] || 0) + 1;
+        if (r.status === "PENDING_CEO") pendingByEntity[r.counterparty] = (pendingByEntity[r.counterparty] || 0) + 1;
+      }
+      const blockedDetail = Object.entries(blockedByEntity).map(([k, v]) => `"${k}": ${v}`).join(", ") || "None";
+      const pendingDetail = Object.entries(pendingByEntity).map(([k, v]) => `"${k}": ${v}`).join(", ") || "None";
       const topClientInfo = topEntry && grandInflows > 0
         ? `Top Client: "${topEntry[0]}" (Revenue Share: ${shareStr})`
         : "Top Client: None";
@@ -193,11 +201,11 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           messages: [
             {
               role: "system",
-              content: "You are an elite Sovereign AI CFO. Deliver a concise, complete 3-bullet executive analysis: (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: Use ONLY the exact Profit Margin and Revenue Share percentages provided—NEVER calculate percentages yourself and NEVER print variable labels or placeholders. NEVER show equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence, and keep exact company names inside quotes. " + langRule
+              content: "You are an elite Sovereign AI CFO. Deliver a concise, complete 3-bullet executive analysis: (1) Net liquidity and profit margin percentage, (2) Client concentration or spending risk alert, (3) One concrete action to maximize revenue. Rules: Use ONLY the exact Profit Margin, Revenue Share, and exact Total_Blocked / Blocked_By_Entity counts provided—NEVER estimate or alter any transaction count across any language, and NEVER print variable labels or placeholders. NEVER show equations, NEVER repeat the summary twice, NEVER leave an incomplete sentence, and keep exact company names inside quotes. " + langRule
             },
             {
               role: "user",
-              content: (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + (stats.recent.length === 0 ? "LEDGER_STATE: Empty (0 transactions). Provide a sharp 3-bullet strategic answer. | " : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | PendingCEO=${stats.pendingList.length} | Blocked=${stats.blockedCount} | LEDGER: ${txSummary}`
+              content: (userQuestion ? `CEO_QUERY: "${userQuestion}" | ` : "") + (stats.recent.length === 0 ? "LEDGER_STATE: Empty (0 transactions). Provide a sharp 3-bullet strategic answer. | " : "") + `PRE_CALCULATED_METRICS: ${balLines || "0"} | ${topClientInfo} | Verified=${stats.sealedCount} | PendingCEO=${stats.pendingList.length} | Total_Blocked=${stats.blockedCount} (Blocked_By_Entity: ${blockedDetail}) | Pending_By_Entity: ${pendingDetail} | LEDGER: ${txSummary}`
             }
           ]
         }).catch(() => null);
