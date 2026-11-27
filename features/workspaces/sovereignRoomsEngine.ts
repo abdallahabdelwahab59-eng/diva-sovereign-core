@@ -233,7 +233,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const topClientInfo = topEntry && grandInflows > 0
         ? `Top Client: "${topEntry[0]}" (Revenue Share: ${shareStr})`
         : "Top Client: None";
-      const txSummary = (stats.recent || []).slice(0, 12).map((r: any) =>
+      const txSummary = (stats.recent || []).filter((r: any) => r.tx_type !== "AUDIT" && String(r.currency || "").toUpperCase() !== "SYS").slice(0, 12).map((r: any) =>
         `[${r.tx_type} | Entity: "${r.counterparty}" | Amount: ${r.amount_usd} ${r.currency || "USD"} | Status: ${r.status}]`
       ).join(" , ");
 
