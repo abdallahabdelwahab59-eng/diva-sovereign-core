@@ -443,6 +443,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             if (btn) btn.click();
           }
       bindGovControls();
+      document.querySelectorAll(".gov-ask-cfo").forEach(function(cb) { cb.onclick = function() { var scr = document.getElementById("cfoScreen"); var recId = Number(cb.getAttribute("data-id") || 0); var p = cb.getAttribute("data-party") || "", a = cb.getAttribute("data-amt") || ""; var qMap = { ar: "[استشارة قبل القرار — القيد معلق] تحليل مخاطر العملية الموقوفة: " + p + " (" + a + ")", en: "[Advisory Only — Entry Held] Risk brief for blocked entry: " + p + " (" + a + ")", ja: "【意思決定前の事前相談・保留中】ブロック取引リスク評価: " + p + " (" + a + ")", fr: "[Consultation Préalable — Écriture En Attente] Analyse de risque : " + p + " (" + a + ")" }; if (scr) scr.scrollIntoView({ behavior: "smooth", block: "center" }); runDivaCfoQuery(qMap[LANG] || qMap.en, recId); }; });
       function refreshDashboard(st) {
         if (!st) return;
         var grid = document.getElementById("currencyCardsGrid");
@@ -547,6 +548,59 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         }
       });
       var firstChatTurn = true;
+
+      async function runDivaCfoQuery(explicitText, advisoryId) {
+        var inp = document.getElementById("cfoQuestionInp");
+        var out = document.getElementById("cfoOut");
+        var scr = document.getElementById("cfoScreen");
+        var btn = document.getElementById("btnAiCfo");
+        if (!out) return;
+        var q = (explicitText !== undefined ? explicitText : (inp ? inp.value : "")).trim();
+        var adv = Number(advisoryId || (inp ? inp.getAttribute("data-advisory-id") : 0) || 0);
+        if (inp) { inp.value = ""; inp.removeAttribute("data-advisory-id"); }
+        if (btn) { btn.disabled = true; btn.textContent = "⏳"; }
+        if (firstChatTurn) { out.innerHTML = ""; firstChatTurn = false; }
+        out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
+        var lid = "ai_load_" + Date.now();
+        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">⏳ ...</div>');
+        if (scr) scr.scrollTop = scr.scrollHeight;
+        try {
+          var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q, advisoryRecordId: adv });
+          var loadEl = document.getElementById(lid);
+          if (res && res.success && loadEl) {
+            var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span><button type="button" class="copy-msg-btn">' + (IS_EN ? "Copy" : "نسخ") + '</button></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
+          } else if (loadEl) {
+            loadEl.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + (res && res.error ? res.error : "No response") + '</div>';
+          }
+        } catch (err) {
+          var le = document.getElementById(lid);
+          if (le) le.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + String(err) + '</div>';
+        }
+        if (btn) { btn.disabled = false; btn.textContent = "➤"; }
+        if (scr) scr.scrollTop = scr.scrollHeight;
+      }
+      var bSend = document.getElementById("btnAiCfo");
+      if (bSend) bSend.onclick = function() { runDivaCfoQuery(); };
+      document.querySelectorAll(".cfo-q-pill").forEach(function(p) {
+        p.onclick = function() { runDivaCfoQuery(p.getAttribute("data-q") || "", 0); };
+      });
+      document.querySelectorAll(".gov-ask-cfo").forEach(function(cb) {
+        cb.onclick = function() {
+          var scr = document.getElementById("cfoScreen");
+          var recId = Number(cb.getAttribute("data-id") || 0);
+          var p = cb.getAttribute("data-party") || "", a = cb.getAttribute("data-amt") || "";
+          var qMap = {
+            ar: "[استشارة قبل القرار — القيد معلق] تحليل مخاطر العملية الموقوفة: " + p + " (" + a + ")",
+            en: "[Advisory Only — Entry Held] Risk brief for blocked entry: " + p + " (" + a + ")",
+            ja: "【意思決定前の事前相談・保留中】ブロック取引リスク評価: " + p + " (" + a + ")",
+            fr: "[Consultation Préalable — Écriture En Attente] Analyse de risque : " + p + " (" + a + ")"
+          };
+          if (scr) scr.scrollIntoView({ behavior: "smooth", block: "center" });
+          runDivaCfoQuery(qMap[LANG] || qMap.en, recId);
+        };
+      });
+
 
       var sendBtn = document.getElementById("btnAiCfo");
       if (sendBtn && !sendBtn.getAttribute("data-bound")) {
