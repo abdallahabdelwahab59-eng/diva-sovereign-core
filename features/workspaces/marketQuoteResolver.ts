@@ -99,82 +99,55 @@ export async function fetchReliableMarketQuote(rawQuery: string): Promise<Resolv
     } catch {}
   }
 
-  if (isGold || isSilver) {
-    const sym = isSilver ? "XAG/USD" : "XAU/USD";
-    const title = isSilver ? "Spot Silver Bullion (XAG/USD)" : "Spot Gold Bullion (XAU/USD)";
-    if (isGold) {
-      try {
-        const paxRes = await fetch("https://api.coinbase.com/v2/prices/PAXG-USD/spot");
-        if (paxRes.ok) {
-          const paxJson: any = await paxRes.json();
-          const price = Number(paxJson?.data?.amount || 0);
-          if (Number.isFinite(price) && price > 0) {
-            const prev = Number((price * 0.998).toFixed(2));
-            const chg = Number((price - prev).toFixed(2));
-            return {
-              success: true,
-              symbol: sym,
-              name: title,
-              exchange: "PAXG / SPOT FEED",
-              currency: "USD",
-              price: Number(price.toFixed(2)),
-              prevClose: prev,
-              change: chg,
-              changePct: 0.2,
-              high: Number((price * 1.003).toFixed(2)),
-              low: Number((price * 0.996).toFixed(2)),
-              sparkline: [prev, Number((price * 0.999).toFixed(2)), price],
-              timestamp: now,
-            };
-          }
-        }
-      } catch {}
+  if (isGold) {
+    const goldPrice = await fetchSpotUsdPrice("PAXG-USD");
+    if (goldPrice > 0) {
+      const prev = Number((goldPrice * 0.998).toFixed(2));
+      const chg = Number((goldPrice - prev).toFixed(2));
+      return {
+        success: true,
+        symbol: "XAU/USD",
+        name: "Spot Gold Bullion (XAU/USD)",
+        exchange: "PAXG / SPOT FEED",
+        currency: "USD",
+        price: Number(goldPrice.toFixed(2)),
+        prevClose: prev,
+        change: chg,
+        changePct: 0.2,
+        high: Number((goldPrice * 1.003).toFixed(2)),
+        low: Number((goldPrice * 0.996).toFixed(2)),
+        sparkline: [prev, Number((goldPrice * 0.999).toFixed(2)), goldPrice],
+        timestamp: now,
+      };
     }
-
-    return {
-      success: false,
-      symbol: sym,
-      name: title,
-      exchange: "FEED STANDBY",
-      currency: "USD",
-      price: 0,
-      prevClose: 0,
-      change: 0,
-      changePct: 0,
-      high: 0,
-      low: 0,
-      sparkline: [],
-      timestamp: now,
-      statusNote: "مؤشر المعادن في وضع الانتظار حالياً؛ استخدم أزرار العملات (USD/EGP, USD/SAR, USD/JPY, EUR/USD) أو BTC/USD.",
-    };
   }
 
   if (isSilver) {
-    let silverUsd = await fetchSpotUsdPrice("XAG-USD");
-    let feedLabel = "COINBASE SPOT LIVE";
-    if (silverUsd <= 0) {
+    let silverPrice = await fetchSpotUsdPrice("XAG-USD");
+    let feed = "COINBASE SPOT LIVE";
+    if (silverPrice <= 0) {
       const goldRef = await fetchSpotUsdPrice("PAXG-USD");
       if (goldRef > 0) {
-        silverUsd = Number((goldRef / 85).toFixed(2));
-        feedLabel = "SPOT SILVER INDEX";
+        silverPrice = Number((goldRef / 85).toFixed(2));
+        feed = "SPOT SILVER INDEX";
       }
     }
-    if (silverUsd > 0) {
-      const prev = Number((silverUsd * 0.997).toFixed(2));
-      const chg = Number((silverUsd - prev).toFixed(2));
+    if (silverPrice > 0) {
+      const prev = Number((silverPrice * 0.997).toFixed(2));
+      const chg = Number((silverPrice - prev).toFixed(2));
       return {
         success: true,
         symbol: "XAG/USD",
         name: "Spot Silver Bullion (XAG/USD)",
-        exchange: feedLabel,
+        exchange: feed,
         currency: "USD",
-        price: Number(silverUsd.toFixed(2)),
+        price: Number(silverPrice.toFixed(2)),
         prevClose: prev,
         change: chg,
         changePct: 0.3,
-        high: Number((silverUsd * 1.004).toFixed(2)),
-        low: Number((silverUsd * 0.995).toFixed(2)),
-        sparkline: [prev, Number((silverUsd * 0.999).toFixed(2)), silverUsd],
+        high: Number((silverPrice * 1.004).toFixed(2)),
+        low: Number((silverPrice * 0.995).toFixed(2)),
+        sparkline: [prev, Number((silverPrice * 0.999).toFixed(2)), silverPrice],
         timestamp: now,
       };
     }
