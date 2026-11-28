@@ -193,8 +193,8 @@ export async function getRoomsLiveStats(db: any) {
 }
 
 function formatSovereignText(raw: string, lang: string): string {
-  return String(raw || "").replace(/""/g, '"العميل الرئيسي المسجل"')
-    .replace(lang !== "ja" ? /[\u3040-\u30FF\u4E00-\u9FFF]/g : /$^/g, "").replace(/""/g, '"العميل الرئيسي المسجل"')
+  return String(raw || "").replace(/""/g, '"العميل الرئيسي"')
+    .replace(lang !== "ja" ? /[\u3040-\u30FF\u4E00-\u9FFF]/g : /$^/g, "").replace(/""/g, '"العميل الرئيسي"')
     .replace(/^\s*\*\s+/gm, "• ")
     .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*/g, "")
@@ -477,7 +477,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const hasHedgingExplicit = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|COPPER|XAU|XAG|BTC|USD\/|EUR\/|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
       const _oldH = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|USD\/|EUR\/|XAU|XAG|BTC|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
       const _unusedH = /المؤشر الحي|تحوط|تضخم|أسعار|سوق|live ticker|hedg|inflation|market|commodity|リアルタイム市場|ヘッジ|インフレ|cotation|couverture|marché/i.test(userQuestion);
-      const isLedgerSummaryBtn = !userQuestion || (!hasRiskKeywords && /ملخص|summary|概要|résumé/i.test(userQuestion));
+      const isDirectTickerHedge = /المؤشر الحي|تحوط|COPPER|XAU|XAG|BTC|USD\/|EUR\/|live ticker|hedg/i.test(userQuestion);
+      const isLedgerSummaryBtn = !isDirectTickerHedge && !userQuestion || (!hasRiskKeywords && /ملخص|summary|概要|résumé/i.test(userQuestion));
       const isRiskAuditQuery = !advisoryTarget && !isFreeTextVaultQuery && hasRiskKeywords;
       const isMarketHedgingQuery = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && (hasHedgingExplicit || (!hasGrowthKeywords && !isLedgerSummaryBtn));
       const isGrowthQuery = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && !isMarketHedgingQuery && hasGrowthKeywords;

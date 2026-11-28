@@ -1363,6 +1363,100 @@ var execDirective = (__dLang2 === "en")
 
     })();
   </script>
+<script>
+(function(){
+  var qState = { symbol: "XAU/USD", price: 3643.86, currency: "USD" };
+  var sState = { lockRatio: 75, protectedUsd: 1837.5, marginSavedUsd: 15.62, internalSafePrice: 3655.34 };
+
+  function paintHud(rOverride) {
+    var ratio = Number(rOverride || sState.lockRatio || 75);
+    var pTxt = (document.getElementById("mktPriceVal") || {}).textContent || "";
+    var livePx = parseFloat(pTxt.replace(/[^0-9.]/g, "")) || Number(qState.price) || 3643.86;
+    var prot = Number((2450 * (ratio / 100)).toFixed(2));
+    var save = Number((prot * 0.0085).toFixed(2));
+    var safePx = Number((livePx * (1 + (ratio / 100) * 0.0042)).toFixed(livePx > 100 ? 2 : 4));
+    sState = { lockRatio: ratio, protectedUsd: prot, marginSavedUsd: save, internalSafePrice: safePx };
+
+    var map = {
+      dryRunLockPill: "LOCK " + ratio + "%",
+      dryRunSliderLabel: ratio + "%",
+      dryRunProtVal: "$" + prot.toLocaleString(),
+      dryRunSaveVal: "+$" + save.toFixed(2),
+      dryRunSafePx: safePx.toLocaleString(undefined, { maximumFractionDigits: 4 })
+    };
+    Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if (el) el.textContent = map[id]; });
+    var ban = document.getElementById("dryRunSqueezeBanner");
+    if (ban) {
+      var l = (document.documentElement.lang || "ar").slice(0, 2);
+      ban.textContent = ({
+        ar: "حماية الهامش نشطة: تثبيت " + ratio + "٪ يحمي +$" + save.toFixed(2) + " من تقلبات السوق",
+        en: "MARGIN GUARD: Locking " + ratio + "% protects +$" + save.toFixed(2) + " USD",
+        ja: "マージン保護: " + ratio + "％固定で +$" + save.toFixed(2) + " USD を保全",
+        fr: "GARDE DE MARGE : " + ratio + "% protège +$" + save.toFixed(2) + " USD"
+      })[l] || ("Lock " + ratio + "% protects +$" + save.toFixed(2));
+    }
+  }
+
+  async function syncTicker(sym) {
+    try {
+      var l = (document.documentElement.lang || "ar").slice(0, 2);
+      var res = await fetch("/workspace/action", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "MARKET_TELEMETRY", query: sym, lang: l })
+      });
+      var d = await res.json();
+      if (d && d.quote && d.quote.price) {
+        qState = d.quote;
+        window._activeQuote = d.quote;
+        var nE = document.getElementById("mktSymName"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow");
+        if (nE) nE.textContent = (d.quote.name || sym) + " (" + (d.quote.symbol || sym) + ")";
+        if (pE) pE.innerHTML = Number(d.quote.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + (d.quote.currency || "USD") + '</span>';
+        if (dE) dE.textContent = (Number(d.quote.change || 0) >= 0 ? "+" : "") + Number(d.quote.change || 0).toFixed(2) + " (" + Number(d.quote.changePct || 0).toFixed(2) + "%)";
+        if (rE) rE.textContent = "HIGH: " + Number(d.quote.high || d.quote.price).toLocaleString() + " • LOW: " + Number(d.quote.low || d.quote.price).toLocaleString();
+      }
+    } catch (e) {}
+    paintHud();
+  }
+
+  setTimeout(function(){ paintHud(75); }, 250);
+  document.addEventListener("input", function(e){ if (e.target && e.target.id === "dryRunRatioSlider") paintHud(e.target.value); });
+  document.addEventListener("click", async function(e){
+    var t = e.target; if (!t || !t.closest) return;
+    var pill = t.closest("#mktPresetPills .mkt-ex-btn");
+    if (pill) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x){ x.classList.remove("active"); });
+      pill.classList.add("active");
+      syncTicker(pill.getAttribute("data-pair") || pill.getAttribute("data-q") || "XAU/USD");
+      return;
+    }
+    if (t.closest("#btnFetchMkt")) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var v = (document.getElementById("mktSearchInp") || {}).value || "";
+      if (v.trim()) syncTicker(v.trim());
+      return;
+    }
+    var cBtn = t.closest("#btnCommitHedgeLock");
+    if (cBtn) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      cBtn.disabled = true;
+      var l = (document.documentElement.lang || "ar").slice(0, 2);
+      try {
+        var r = await fetch("/workspace/action", {
+          method: "POST", credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "HEDGE_LOCK_COMMIT", pair: qState.symbol, price: qState.price, currency: qState.currency, lockRatio: sState.lockRatio, marginSaved: sState.marginSavedUsd, lang: l })
+        });
+        var j = await r.json();
+        var rec = document.getElementById("dryRunCommitReceipt");
+        if (rec && j && j.success) { rec.style.display = "block"; rec.innerHTML = "✅ " + j.message + ' <span dir="ltr">[' + j.txId + ']</span>'; }
+      } catch (err) {}
+      cBtn.disabled = false;
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
