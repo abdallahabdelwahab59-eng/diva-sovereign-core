@@ -478,7 +478,7 @@ var execDirective = (__divaLang === "en")
       ? (chgP > 0.15 ? ("上昇波の前に供給固定・ヘッジを推奨 • レンジ " + posInRange + "%") : chgP < -0.15 ? ("段階的な分割確保・仕込みを推奨 • レンジ " + posInRange + "%") : ("流動性を監視し社内価格枠を調整 • レンジ " + posInRange + "%"))
       : (__divaLang === "fr")
         ? (chgP > 0.15 ? ("Verrouiller l'approvisionnement avant hausse • Plage " + posInRange + "%") : chgP < -0.15 ? ("Accumuler et sécuriser par tranches • Plage " + posInRange + "%") : ("Surveiller la liquidité et calibrer les prix • Plage " + posInRange + "%"))
-        : (chgP > 0.15 ? ("تثبيت عقود التوريد والتحوط الفوري قبل اتساع الموجة الصاعدة • نطاق السعر " + posInRange + "%") : chgP < -0.15 ? ("فرصة تجميع وتثبيت دفعات تدريجية • موضع السعر " + posInRange + "%") : ("مراقبة السيولة وضبط حدود التسعير الداخلي • موضع السعر " + posInRange + "%"));
+        : (chgP > 0.15 ? ("" + ({ ar: "تثبيت عقود التوريد والتحوط الفوري قبل اتساع الموجة الصاعدة", en: "Lock supply contracts and execute immediate hedge before upward wave", ja: "上昇トレンド拡大前に供給契約と即時ヘッジを固定化してください", fr: "Verrouillez les contrats d'approvisionnement avant la hausse" }[_LANG2] || "Lock supply contracts & immediate hedge") + "" + posInRange + "%") : chgP < -0.15 ? ("فرصة تجميع وتثبيت دفعات تدريجية • موضع السعر " + posInRange + "%") : ("مراقبة السيولة وضبط حدود التسعير الداخلي • موضع السعر " + posInRange + "%"));
 var __divaLang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
 var __divaPxNum = Number((q && q.price) || pr || 0);
 var __divaCurCode = String((q && q.currency) || "USD").toUpperCase();
@@ -1060,7 +1060,7 @@ var execDirective = (__dLang2 === "en")
     ? (chgP > 0.15 ? ("上昇波の前に供給固定・ヘッジを推奨 • レンジ " + posInRange + "%") : chgP < -0.15 ? ("段階的な分割確保・仕込みを推奨 • レンジ " + posInRange + "%") : ("流動性を監視し社内価格枠を調整 • レンジ " + posInRange + "%"))
     : (__dLang2 === "fr")
       ? (chgP > 0.15 ? ("Verrouiller l'approvisionnement avant hausse • Plage " + posInRange + "%") : chgP < -0.15 ? ("Accumuler et sécuriser par tranches • Plage " + posInRange + "%") : ("Surveiller la liquidité et calibrer les prix • Plage " + posInRange + "%"))
-      : (chgP > 0.15 ? ("تثبيت عقود التوريد والتحوط الفوري قبل اتساع الموجة الصاعدة • نطاق السعر " + posInRange + "%") : chgP < -0.15 ? ("فرصة تجميع وتثبيت دفعات تدريجية • موضع السعر " + posInRange + "%") : ("مراقبة السيولة وضبط حدود التسعير الداخلي • موضع السعر " + posInRange + "%"));
+      : (chgP > 0.15 ? ("" + ({ ar: "تثبيت عقود التوريد والتحوط الفوري قبل اتساع الموجة الصاعدة", en: "Lock supply contracts and execute immediate hedge before upward wave", ja: "上昇トレンド拡大前に供給契約と即時ヘッジを固定化してください", fr: "Verrouillez les contrats d'approvisionnement avant la hausse" }[_LANG2] || "Lock supply contracts & immediate hedge") + "" + posInRange + "%") : chgP < -0.15 ? ("فرصة تجميع وتثبيت دفعات تدريجية • موضع السعر " + posInRange + "%") : ("مراقبة السيولة وضبط حدود التسعير الداخلي • موضع السعر " + posInRange + "%"));
                     var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     sigBox.innerHTML =
                       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
