@@ -121,6 +121,27 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .mkt-fx-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(52,211,153,0.18)}
     .mkt-fx-chip{background:rgba(10,22,17,0.9);border:1px solid rgba(52,211,153,0.22);padding:8px 10px;border-radius:12px;color:#A7F3D0;font-size:12px;font-weight:700;text-align:center}
 
+  
+    .mkt-terminal, .cfo-3d-cockpit {
+      transform-style: preserve-3d;
+      box-shadow: 0 24px 60px -15px rgba(0,0,0,0.75), 0 0 0 1px rgba(52,211,153,0.18), inset 0 1px 1px rgba(255,255,255,0.12) !important;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(16,185,129,0.11) 0%, rgba(4,16,12,0.96) 65%) !important;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+    #mktDryRunHud {
+      transform: translateZ(14px);
+      background: linear-gradient(155deg, rgba(8,32,24,0.95) 0%, rgba(3,14,11,0.98) 100%) !important;
+      border: 1px solid rgba(251,191,36,0.32) !important;
+      box-shadow: 0 16px 38px rgba(0,0,0,0.6), inset 0 1px 0 rgba(251,191,36,0.22), 0 0 24px rgba(16,185,129,0.08) !important;
+    }
+    .dry-metric-3d {
+      background: linear-gradient(180deg, rgba(16,42,34,0.65) 0%, rgba(4,15,12,0.9) 100%) !important;
+      border: 1px solid rgba(52,211,153,0.22) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 16px rgba(0,0,0,0.4);
+      border-radius: 12px !important;
+      padding: 11px 8px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -260,27 +281,26 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             <button type="button" id="btnMktToCfo" class="btn-secondary" style="width:100%;border-color:rgba(52,211,153,0.55);color:#6EE7B7;font-size:12px;">${L.mktHedgeBtn}</button>
         <div id="mktDryRunHud" style="display:block;margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(145deg,rgba(6,24,18,0.92),rgba(10,32,26,0.85));border:1px solid rgba(52,211,153,0.28);box-shadow:0 8px 28px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.06);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-            <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#34D399;text-transform:uppercase;">⚡ ${lang === "ar" ? "محاكاة الأثر المالي الفورية (DRY-RUN)" : lang === "ja" ? "リアルタイム財務影響シミュレーション" : lang === "fr" ? "SIMULATION D'IMPACT EN DIRECT" : "LIVE TREASURY DRY-RUN PREVIEW"}</span>
+            <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#34D399;text-transform:uppercase;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:5px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${lang === "ar" ? "محاكاة الأثر المالي الفورية (DRY-RUN)" : lang === "ja" ? "リアルタイム財務影響シミュレーション" : lang === "fr" ? "SIMULATION D'IMPACT EN DIRECT" : "LIVE TREASURY DRY-RUN PREVIEW"}</span>
             <span id="dryRunLockPill" dir="ltr" style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);color:#A7F3D0;">LOCK 75%</span>
           </div>
           <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#FDE68A;"></div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;">
-            <div style="padding:9px 8px;border-radius:10px;background:rgba(2,12,9,0.65);border:1px solid rgba(255,255,255,0.06);text-align:center;">
+            <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "رأس المال المحمي" : lang === "ja" ? "保全対象資本" : lang === "fr" ? "Capital Protégé" : "Protected Cap."}</div>
               <div id="dryRunProtVal" dir="ltr" style="font-size:13px;font-weight:800;color:#F8FAFC;">--</div>
             </div>
-            <div style="padding:9px 8px;border-radius:10px;background:rgba(2,12,9,0.65);border:1px solid rgba(52,211,153,0.18);text-align:center;">
+            <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "توفير الهامش" : lang === "ja" ? "マージン保全額" : lang === "fr" ? "Marge Sauvée" : "Margin Saved"}</div>
               <div id="dryRunSaveVal" dir="ltr" style="font-size:13px;font-weight:800;color:#34D399;">--</div>
             </div>
-            <div style="padding:9px 8px;border-radius:10px;background:rgba(2,12,9,0.65);border:1px solid rgba(251,191,36,0.2);text-align:center;">
+            <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "حد التسعير الآمن" : lang === "ja" ? "安全内部価格" : lang === "fr" ? "Prix Interne Sûr" : "Safe Internal Px"}</div>
               <div id="dryRunSafePx" dir="ltr" style="font-size:13px;font-weight:800;color:#FBBF24;">--</div>
             </div>
           </div>
           <button type="button" id="btnCommitHedgeLock" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid rgba(251,191,36,0.5);background:linear-gradient(135deg,rgba(245,158,11,0.22),rgba(16,185,129,0.22));color:#FEF3C7;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:0.3px;transition:all 0.2s;">
-            🔒 ${lang === "ar" ? "اعتماد تثبيت التحوط وتوثيقه في سجل التدقيق (D1)" : lang === "ja" ? "ヘッジ固定を確定し監査台帳(D1)に記録" : lang === "fr" ? "Valider le verrouillage et enregistrer (D1)" : "Commit Hedge Lock to Sovereign Audit (D1)"}
-          </button>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:6px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${lang === "ar" ? "اعتماد تثبيت التحوط وتوثيقه في سجل التدقيق (D1)" : lang === "ja" ? "ヘッジ固定を確定し監査台帳(D1)に記録" : lang === "fr" ? "Valider le verrouillage et enregistrer (D1)" : "Commit Hedge Lock to Sovereign Audit (D1)"}</button>
           <div id="dryRunCommitReceipt" style="display:none;margin-top:8px;font-size:11px;color:#34D399;text-align:center;font-weight:700;"></div>
         </div>
           </div>
@@ -450,6 +470,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD", lang: _divaLang })
           });
           var d = await r.json();
+          if (d && d.treasurySim && typeof _updateDryRunHud === "function") { _updateDryRunHud(d); }
           if (d && d.success && d.quote && d.quote.success) {
             var q = d.quote;
             _activeQuote = q;
