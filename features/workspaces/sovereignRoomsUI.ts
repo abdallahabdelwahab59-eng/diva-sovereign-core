@@ -572,7 +572,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "CFO_BRIEFING", lang: _LANG2, lang: _LANG2, question: q, advisoryRecordId: adv })
+            body: JSON.stringify({ action: "CFO_BRIEFING", lang: _LANG2, lang: _LANG2, lang: _LANG2, question: q, advisoryRecordId: adv })
           });
           var res = await r.json();
           var loadEl = document.getElementById(lid);
@@ -951,7 +951,8 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (!_cfoStarted) { out.innerHTML = ""; _cfoStarted = true; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
-        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + (({ ar: "' + (({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing ledger...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_LANG2] || "⏳ ...") + '", en: "⏳ Analyzing ledger...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[typeof _LANG2 !== "undefined" ? _LANG2 : LANG] || "⏳ ...") + '</div>');
+        var _waitTxt = ({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing ledger...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_LANG2] || "⏳ ...";
+            out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + _waitTxt + '</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
           var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q, advisoryRecordId: adv });

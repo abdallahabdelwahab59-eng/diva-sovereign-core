@@ -2,7 +2,12 @@ import fs from "node:fs";
 const ui = fs.readFileSync("features/workspaces/sovereignRoomsUI.ts", "utf8");
 const eng = fs.readFileSync("features/workspaces/sovereignRoomsEngine.ts", "utf8");
 
+const _sc = ui.match(/<script>[\s\S]*?<\/script>/);
+let _astOk = false;
+try { const _s0 = _sc ? _sc.at(0) : ""; if (_s0) { new Function(_s0.replace(/<\/?script>/g, "").replace(/\$\{[^}]+\}/g, "OK")); _astOk = true; } } catch {}
+
 const checks = [
+  ["Client JS AST Syntax Integrity (Zero Broken Buttons)", _astOk],
   ["4 Languages Dictionary", ui.includes("qSumAsk") && ui.includes("総合財務サマリー") && ui.includes("Résumé Complet")],
   ["Safe Array Indexing (No Object Object)", ui.includes("kv.at(0)") && ui.includes("kv.at(1)")],
   ["Fullscreen PDF Modal Print", ui.includes("divaPrintModal") && ui.includes("pLabels")],
