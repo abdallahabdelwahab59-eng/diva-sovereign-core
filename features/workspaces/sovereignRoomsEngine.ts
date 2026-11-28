@@ -372,27 +372,23 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const currency = String(body.currency || "USD").trim();
       const lockRatio = Number(body.lockRatio || 75);
       const marginSaved = Number(body.marginSaved || 0);
+      const safePx = Number(body.safeInternalPrice || price);
+      const baseCap = Number(body.baseExposure || 2450);
       const uiLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "ar";
-
-      if (!Number.isFinite(price) || price <= 0) {
-        return { success: false, error: "INVALID_PRICE" };
-      }
-
+      if (!Number.isFinite(price) || price <= 0) return { success: false, error: "INVALID_PRICE" };
       const txId = "HDG-" + Date.now().toString(36).toUpperCase();
       const msgMap: Record<string, string> = {
-        ar: `تثبيت تحوط سيادي (${lockRatio}٪) على ${pair} بسعر ${price} ${currency} • حماية هامش متوقعة: +${marginSaved.toFixed(2)} USD`,
-        en: `Sovereign hedge lock (${lockRatio}%) committed on ${pair} @ ${price} ${currency} • Est. margin saved: +${marginSaved.toFixed(2)} USD`,
-        ja: `${pair} の${lockRatio}%ソブリン・ヘッジ固定を確定（価格: ${price} ${currency} • 想定マージン保全: +${marginSaved.toFixed(2)} USD）`,
-        fr: `Verrouillage souverain (${lockRatio}%) validé sur ${pair} @ ${price} ${currency} • Marge protégée : +${marginSaved.toFixed(2)} USD`
+        ar: `تثبيت تحوط (${lockRatio}٪) على ${pair} | السعر: ${price} ${currency} | السعر الآمن: ${safePx} | الهامش المحفوظ: +${marginSaved.toFixed(2)} USD`,
+        en: `Hedge Lock (${lockRatio}%) on ${pair} | Spot: ${price} ${currency} | Safe Px: ${safePx} | Margin Saved: +${marginSaved.toFixed(2)} USD`,
+        ja: `ヘッジ固定 (${lockRatio}％) ${pair} | 現在値: ${price} ${currency} | 安全価格: ${safePx} | 保全マージン: +${marginSaved.toFixed(2)} USD`,
+        fr: `Verrouillage (${lockRatio}%) sur ${pair} | Spot : ${price} ${currency} | Prix Sûr : ${safePx} | Marge Sauvée : +${marginSaved.toFixed(2)} USD`
       };
-
-      const seal = await sha256Hex(`HEDGE_COMMIT|${txId}|${pair}|${price}|${lockRatio}`);
+      const seal = await sha256Hex(`HEDGE_COMMIT|${txId}|${pair}|${price}|${lockRatio}|${safePx}|${marginSaved}`);
       await db.prepare(
         `INSERT INTO sovereign_audit_log (id, room, actor, action, target_id, reason, seal_hash, created_at)
          VALUES (?, 'DIRECTOR', 'TREASURY_AUTO_LOCK', 'HEDGE_LOCK_COMMITTED', ?, ?, ?, datetime('now'))`
       ).bind(txId, pair, msgMap[uiLang] || msgMap.en, seal).run().catch(() => {});
-
-      return { success: true, txId, seal, message: msgMap[uiLang] || msgMap.en };
+      return { success: true, txId, seal, pair, reason: msgMap[uiLang] || msgMap.en, message: msgMap[uiLang] || msgMap.en };
     }
 
     if (action === "MARKET_TELEMETRY") {

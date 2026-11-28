@@ -292,7 +292,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;accent-color:#10B981;cursor:pointer;height:5px;" />
           </div>
           <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#FDE68A;"></div>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;">
+          <div style="font-size:10.5px;color:#94A3B8;margin-bottom:8px;display:flex;justify-content:space-between;"><span>${lang === "ar" ? "أساس الحساب:" : lang === "fr" ? "Base de calcul :" : lang === "ja" ? "算出基準:" : "Basis:"} <strong dir="ltr" style="color:#E2E8F0;">$2,450 USD</strong></span><span id="dryRunRefPxTag" dir="ltr" style="color:#6EE7B7;">Ref: 3,641.67</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px;">
             <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "رأس المال المحمي" : lang === "ja" ? "保全対象資本" : lang === "fr" ? "Capital Protégé" : "Protected Cap."}</div>
               <div id="dryRunProtVal" dir="ltr" style="font-size:13px;font-weight:800;color:#F8FAFC;">--</div>
@@ -306,7 +306,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
               <div id="dryRunSafePx" dir="ltr" style="font-size:13px;font-weight:800;color:#FBBF24;">--</div>
             </div>
           </div>
-          <button type="button" id="btnCommitHedgeLock" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid rgba(251,191,36,0.5);background:linear-gradient(135deg,rgba(245,158,11,0.22),rgba(16,185,129,0.22));color:#FEF3C7;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:0.3px;transition:all 0.2s;">
+          <div id="dryRunFxTranslation" dir="ltr" style="font-size:10.5px;color:#A7F3D0;background:rgba(2,12,9,0.55);border:1px solid rgba(52,211,153,0.16);border-radius:9px;padding:7px;margin-bottom:10px;text-align:center;">Safe Internal FX: --</div><button type="button" id="btnCommitHedgeLock" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid rgba(251,191,36,0.5);background:linear-gradient(135deg,rgba(245,158,11,0.22),rgba(16,185,129,0.22));color:#FEF3C7;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:0.3px;transition:all 0.2s;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:6px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${lang === "ar" ? "اعتماد تثبيت التحوط وتوثيقه في سجل التدقيق (D1)" : lang === "ja" ? "ヘッジ固定を確定し監査台帳(D1)に記録" : lang === "fr" ? "Valider le verrouillage et enregistrer (D1)" : "Commit Hedge Lock to Sovereign Audit (D1)"}</button>
           <div id="dryRunCommitReceipt" style="display:none;margin-top:8px;font-size:11px;color:#34D399;text-align:center;font-weight:700;"></div>
         </div>
@@ -714,7 +714,7 @@ var __divaImpactLine = (__divaLang === "en")
 var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     sigBox.innerHTML =
                       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">SOVEREIGN COMMAND SIGNAL</span>' +
+                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">${lang === "fr" ? "SIGNAL SOUVERAIN" : lang === "ja" ? "ソブリン統制シグナル" : lang === "ar" ? "إشارة القيادة السيادية" : "SOVEREIGN COMMAND SIGNAL"}</span>' +
                         '<span style="padding:3px 9px;border-radius:999px;background:' + sigBadgeBg + ';border:1px solid ' + sigBadgeColor + ';color:' + sigBadgeColor + ';font-weight:800;font-size:11px;letter-spacing:0.6px;">' + sigCode + ' • ' + confidence + '%</span>' +
                       '</div>' +
                       '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%'); var winTxt = (sigAction === 'LOCK / HEDGE') ? '24h' : '48h'; var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct.replace('%', '٪') + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') + '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + __divaImpactLine + '</div>' +
@@ -1320,7 +1320,7 @@ var execDirective = (__dLang2 === "en")
                     var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     sigBox.innerHTML =
                       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">SOVEREIGN COMMAND SIGNAL</span>' +
+                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">${lang === "fr" ? "SIGNAL SOUVERAIN" : lang === "ja" ? "ソブリン統制シグナル" : lang === "ar" ? "إشارة القيادة السيادية" : "SOVEREIGN COMMAND SIGNAL"}</span>' +
                         '<span style="padding:3px 9px;border-radius:999px;background:' + sigBadgeBg + ';border:1px solid ' + sigBadgeColor + ';color:' + sigBadgeColor + ';font-weight:800;font-size:11px;letter-spacing:0.6px;">' + sigCode + ' • ' + confidence + '%</span>' +
                       '</div>' +
                       '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%'); var winTxt = (sigAction === 'LOCK / HEDGE') ? '24h' : '48h'; var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct.replace('%', '٪') + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') +
@@ -1384,7 +1384,10 @@ var execDirective = (__dLang2 === "en")
       dryRunSaveVal: "+$" + save.toFixed(2),
       dryRunSafePx: safePx.toLocaleString(undefined, { maximumFractionDigits: 4 })
     };
+    map.dryRunRefPxTag = "Ref: " + livePx.toLocaleString(undefined, { maximumFractionDigits: 4 }) + " " + (qState.currency || "USD");
     Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if (el) el.textContent = map[id]; });
+    var fxB = document.getElementById("dryRunFxTranslation");
+    if (fxB) fxB.textContent = (safePx * 54.82).toFixed(0) + " EGP • " + (safePx * 159.52).toFixed(0) + " JPY • " + (safePx * 3.75).toFixed(1) + " SAR • " + (safePx * 0.91).toFixed(1) + " EUR";
     var ban = document.getElementById("dryRunSqueezeBanner");
     if (ban) {
       var l = (document.documentElement.lang || "ar").slice(0, 2);
@@ -1435,6 +1438,12 @@ var execDirective = (__dLang2 === "en")
       e.preventDefault(); e.stopImmediatePropagation();
       var v = (document.getElementById("mktSearchInp") || {}).value || "";
       if (v.trim()) syncTicker(v.trim());
+      return;
+    }
+    if (t.closest("#btnMktToCfo")) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var pTxt = "Analyze 3 What-If hedging scenarios (Immediate vs Staged vs Wait) for " + qState.symbol + " @ " + qState.price + " " + qState.currency + ", Lock " + sState.lockRatio + "%, Protected Cap $" + sState.protectedUsd + ", Margin Saved +$" + sState.marginSavedUsd + ", Safe Internal Px " + sState.internalSafePrice;
+      if (typeof sendCfoBriefing === "function") sendCfoBriefing(pTxt, 0);
       return;
     }
     var cBtn = t.closest("#btnCommitHedgeLock");
