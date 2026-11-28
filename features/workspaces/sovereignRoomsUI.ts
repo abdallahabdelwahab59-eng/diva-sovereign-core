@@ -472,7 +472,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
                       : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
                       : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
                       : "INTERBANK FX & CROSS-BORDER TREASURY ROUTE (195 MARKETS)";
-var execDirective = (__divaLang === "en")
+var _divaLang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
+      var execDirective = (__divaLang === "en")
     ? (chgP > 0.15 ? ("Lock supply & hedge now before upward wave • Range " + posInRange + "%") : chgP < -0.15 ? ("Accumulate & lock tranches gradually • Range " + posInRange + "%") : ("Monitor liquidity & tune internal pricing • Range " + posInRange + "%"))
     : (__divaLang === "ja")
       ? (chgP > 0.15 ? ("上昇波の前に供給固定・ヘッジを推奨 • レンジ " + posInRange + "%") : chgP < -0.15 ? ("段階的な分割確保・仕込みを推奨 • レンジ " + posInRange + "%") : ("流動性を監視し社内価格枠を調整 • レンジ " + posInRange + "%"))
