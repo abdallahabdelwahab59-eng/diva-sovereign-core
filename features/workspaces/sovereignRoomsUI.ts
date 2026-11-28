@@ -732,7 +732,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
           if (d && d.treasurySim && typeof _updateDryRunHud === "function") { _updateDryRunHud(d); }
           if (d && d.fx) {
             var fxEl = document.getElementById("mktFxStrip");
-            if (fxEl) fxEl.innerHTML = ["EGP", "JPY", "SAR", "EUR"].map(function(k) { return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(d.fx[k]).toFixed(2) + ' ' + k + '</span>'; }).join("");
+            if (fxEl) fxEl.innerHTML = ["USD", "EGP", "JPY", "SAR", "EUR"].map(function(k) { return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(d.fx[k]).toFixed(2) + ' ' + k + '</span>'; }).join("");
           }
         } catch (err) {}
         if (bd) bd.textContent = "LIVE TELEMETRY";
@@ -1379,7 +1379,7 @@ var execDirective = (__dLang2 === "en")
     sState = { lockRatio: ratio, protectedUsd: prot, marginSavedUsd: save, internalSafePrice: safePx };
 
     var map = {
-      dryRunLockPill: "LOCK " + ratio + "%",
+      dryRunLockPill: ({ ar: "قفل " + ratio + "٪", fr: "VERROUILLAGE " + ratio + "%", ja: "固定 " + ratio + "％", en: "LOCK " + ratio + "%" })[l] || ("LOCK " + ratio + "%"),
       dryRunSliderLabel: ratio + "%",
       dryRunProtVal: "$" + prot.toLocaleString(),
       dryRunSaveVal: "+$" + save.toFixed(2),
@@ -1387,6 +1387,8 @@ var execDirective = (__dLang2 === "en")
     };
     map.dryRunRefPxTag = "Ref: " + livePx.toLocaleString(undefined, { maximumFractionDigits: 4 }) + " " + (qState.currency || "USD");
     Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if (el) el.textContent = map[id]; });
+    var fxB = document.getElementById("dryRunFxTranslation");
+    if (fxB) fxB.textContent = safePx.toFixed(2) + " USD • " + (safePx * 54.82).toFixed(0) + " EGP • " + (safePx * 159.52).toFixed(0) + " JPY • " + (safePx * 3.75).toFixed(1) + " SAR • " + (safePx * 0.91).toFixed(1) + " EUR";
     var fxB = document.getElementById("dryRunFxTranslation");
     if (fxB) fxB.textContent = safePx.toFixed(2) + " USD • " + (safePx * (fxState.EGP || 54.82)).toFixed(0) + " EGP • " + (safePx * (fxState.JPY || 159.52)).toFixed(0) + " JPY • " + (safePx * (fxState.SAR || 3.75)).toFixed(1) + " SAR • " + (safePx * (fxState.EUR || 0.91)).toFixed(1) + " EUR";
     var ban = document.getElementById("dryRunSqueezeBanner");
