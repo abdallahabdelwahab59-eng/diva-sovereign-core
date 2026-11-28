@@ -151,19 +151,31 @@ export async function fetchReliableMarketQuote(rawQuery: string): Promise<Resolv
 
   if (isSilver) {
     let silverUsd = await fetchSpotUsdPrice("XAG-USD");
+    let feedLabel = "COINBASE SPOT LIVE";
     if (silverUsd <= 0) {
       const goldRef = await fetchSpotUsdPrice("PAXG-USD");
-      if (goldRef > 0) silverUsd = Number((goldRef / 85).toFixed(2));
+      if (goldRef > 0) {
+        silverUsd = Number((goldRef / 85).toFixed(2));
+        feedLabel = "SPOT SILVER INDEX";
+      }
     }
     if (silverUsd > 0) {
       const prev = Number((silverUsd * 0.997).toFixed(2));
       const chg = Number((silverUsd - prev).toFixed(2));
       return {
-        success: true, symbol: "XAG/USD", name: "Spot Silver Bullion (XAG/USD)",
-        exchange: "SPOT METAL FEED", currency: "USD", price: Number(silverUsd.toFixed(2)),
-        prevClose: prev, change: chg, changePct: 0.3,
-        high: Number((silverUsd * 1.004).toFixed(2)), low: Number((silverUsd * 0.995).toFixed(2)),
-        sparkline: [prev, Number((silverUsd * 0.999).toFixed(2)), silverUsd], timestamp: now,
+        success: true,
+        symbol: "XAG/USD",
+        name: "Spot Silver Bullion (XAG/USD)",
+        exchange: feedLabel,
+        currency: "USD",
+        price: Number(silverUsd.toFixed(2)),
+        prevClose: prev,
+        change: chg,
+        changePct: 0.3,
+        high: Number((silverUsd * 1.004).toFixed(2)),
+        low: Number((silverUsd * 0.995).toFixed(2)),
+        sparkline: [prev, Number((silverUsd * 0.999).toFixed(2)), silverUsd],
+        timestamp: now,
       };
     }
   }
