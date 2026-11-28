@@ -402,7 +402,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     (function() {
       var _ctx2 = {};
       try { _ctx2 = JSON.parse((document.getElementById("diva-ctx") || {}).textContent || "{}"); } catch(e) {}
-      var _L2 = _ctx2.L || {}, _LANG2 = _ctx2.lang || "ar";
+      var _L2 = _ctx2.L || {}, _divaLang = _ctx2.lang || "ar";
       
       function _renderMktChart(pts, isUp) {
         if (!Array.isArray(pts) || pts.length < 2) return "";
@@ -422,7 +422,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD", lang: _LANG2 })
+            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD", lang: _divaLang })
           });
           var d = await r.json();
           if (d && d.success && d.quote && d.quote.success) {
@@ -478,7 +478,7 @@ var execDirective = (__divaLang === "en")
       ? (chgP > 0.15 ? ("上昇波の前に供給固定・ヘッジを推奨 • レンジ " + posInRange + "%") : chgP < -0.15 ? ("段階的な分割確保・仕込みを推奨 • レンジ " + posInRange + "%") : ("流動性を監視し社内価格枠を調整 • レンジ " + posInRange + "%"))
       : (__divaLang === "fr")
         ? (chgP > 0.15 ? ("Verrouiller l'approvisionnement avant hausse • Plage " + posInRange + "%") : chgP < -0.15 ? ("Accumuler et sécuriser par tranches • Plage " + posInRange + "%") : ("Surveiller la liquidité et calibrer les prix • Plage " + posInRange + "%"))
-        : (chgP > 0.15 ? (({ ar: "تثبيت عقود التوريد والتحوط الفوري قبل اتساع الموجة الصاعدة • نطاق السعر ", en: "Lock supply contracts and execute immediate hedge before upward wave • Range ", ja: "上昇トレンド拡大前に供給契約と即時ヘッジを固定化してください • 価格レンジ ", fr: "Verrouillez les contrats d'approvisionnement avant la hausse • Plage " })[_LANG2] || "Lock supply contracts & immediate hedge • Range ") + "<span dir='ltr'>" + posInRange + "%</span>" : chgP < -0.15 ? (({ ar: "تأجيل الشراء الكمي والاعتماد على الشراء المرحلي • نطاق السعر ", en: "Defer bulk purchasing and execute staged procurement • Range ", ja: "一括購入を延期し段階的調達を実行してください • 価格レンジ ", fr: "Différez les achats en gros et privilégiez l'approvisionnement échelonné • Plage " })[_LANG2] || "Defer bulk purchasing • Range ") + "<span dir='ltr'>" + posInRange + "%</span>" : (({ ar: "مراقبة السوق والالتزام بالشراء التشغيلي المعتاد • نطاق السعر ", en: "Monitor market and maintain standard operational procurement • Range ", ja: "市場を監視し通常の業務調達を維持してください • 価格レンジ ", fr: "Surveillez le marché et maintenez l'approvisionnement habituel • Plage " })[_LANG2] || "Monitor market • Range ") + "<span dir='ltr'>" + posInRange + "%</span>");
+        : (chgP > 0.15 ? (({ ar: "تثبيت عقود التوريد والتحوط الفوري قبل اتساع الموجة الصاعدة • نطاق السعر ", en: "Lock supply contracts and execute immediate hedge before upward wave • Range ", ja: "上昇トレンド拡大前に供給契約と即時ヘッジを固定化してください • 価格レンジ ", fr: "Verrouillez les contrats d'approvisionnement avant la hausse • Plage " })[_divaLang] || "Lock supply contracts & immediate hedge • Range ") + "<span dir='ltr'>" + posInRange + "%</span>" : chgP < -0.15 ? (({ ar: "تأجيل الشراء الكمي والاعتماد على الشراء المرحلي • نطاق السعر ", en: "Defer bulk purchasing and execute staged procurement • Range ", ja: "一括購入を延期し段階的調達を実行してください • 価格レンジ ", fr: "Différez les achats en gros et privilégiez l'approvisionnement échelonné • Plage " })[_divaLang] || "Defer bulk purchasing • Range ") + "<span dir='ltr'>" + posInRange + "%</span>" : (({ ar: "مراقبة السوق والالتزام بالشراء التشغيلي المعتاد • نطاق السعر ", en: "Monitor market and maintain standard operational procurement • Range ", ja: "市場を監視し通常の業務調達を維持してください • 価格レンジ ", fr: "Surveillez le marché et maintenez l'approvisionnement habituel • Plage " })[_divaLang] || "Monitor market • Range ") + "<span dir='ltr'>" + posInRange + "%</span>");
 var __divaLang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
 var __divaPxNum = Number((q && q.price) || pr || 0);
 var __divaCurCode = String((q && q.currency) || "USD").toUpperCase();
@@ -546,7 +546,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
             en: "Provide an inflation & price hedging plan based on live ticker: " + qI + " tied to our live D1 liquidity.",
             ja: "リアルタイム市場指標（" + qI + "）と当社の純流動性に基づき、インフレ・価格変動ヘッジ戦略を助言してください。",
             fr: "Proposez un plan de couverture contre l'inflation basé sur la cotation en direct : " + qI + " lié à notre liquidité D1."
-          })[_LANG2] || ("Hedging plan for " + qI);
+          })[_divaLang] || ("Hedging plan for " + qI);
           if (typeof sendCfoBriefing === "function") sendCfoBriefing(hp, 0);
         }
       }, true);
@@ -572,7 +572,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "CFO_BRIEFING", lang: _LANG2, lang: _LANG2, lang: _LANG2, question: q, advisoryRecordId: adv })
+            body: JSON.stringify({ action: "CFO_BRIEFING", lang: _divaLang, lang: _divaLang, lang: _divaLang, question: q, advisoryRecordId: adv })
           });
           var res = await r.json();
           var loadEl = document.getElementById(lid);
@@ -604,7 +604,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
             ja: "【意思決定前の事前相談・保留中】ブロック取引リスク評価: " + p + " (" + a + ")",
             fr: "[Consultation Préalable — Écriture En Attente] Analyse de risque : " + p + " (" + a + ")"
           };
-          sendCfoBriefing(qMap[_LANG2] || qMap.en, recId);
+          sendCfoBriefing(qMap[_divaLang] || qMap.en, recId);
           return;
         }
         if (t.closest("#btnAiCfo")) { e.preventDefault(); e.stopImmediatePropagation(); sendCfoBriefing(); return; }
@@ -951,7 +951,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (!_cfoStarted) { out.innerHTML = ""; _cfoStarted = true; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
-        var _waitTxt = ({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing ledger...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_LANG2] || "⏳ ...";
+        var _waitTxt = ({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing ledger...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_divaLang] || "⏳ ...";
             out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + _waitTxt + '</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
@@ -1060,7 +1060,7 @@ var execDirective = (__dLang2 === "en")
     ? (chgP > 0.15 ? ("上昇波の前に供給固定・ヘッジを推奨 • レンジ " + posInRange + "%") : chgP < -0.15 ? ("段階的な分割確保・仕込みを推奨 • レンジ " + posInRange + "%") : ("流動性を監視し社内価格枠を調整 • レンジ " + posInRange + "%"))
     : (__dLang2 === "fr")
       ? (chgP > 0.15 ? ("Verrouiller l'approvisionnement avant hausse • Plage " + posInRange + "%") : chgP < -0.15 ? ("Accumuler et sécuriser par tranches • Plage " + posInRange + "%") : ("Surveiller la liquidité et calibrer les prix • Plage " + posInRange + "%"))
-      : (chgP > 0.15 ? ("" + ({ ar: "تثبيت عقود التوريد والتحوط الفوري قبل اتساع الموجة الصاعدة", en: "Lock supply contracts and execute immediate hedge before upward wave", ja: "上昇トレンド拡大前に供給契約と即時ヘッジを固定化してください", fr: "Verrouillez les contrats d'approvisionnement avant la hausse" }[_LANG2] || "Lock supply contracts & immediate hedge") + "" + posInRange + "%") : chgP < -0.15 ? ("فرصة تجميع وتثبيت دفعات تدريجية • موضع السعر " + posInRange + "%") : ("مراقبة السيولة وضبط حدود التسعير الداخلي • موضع السعر " + posInRange + "%"));
+      : (chgP > 0.15 ? ("" + ({ ar: "تثبيت عقود التوريد والتحوط الفوري قبل اتساع الموجة الصاعدة", en: "Lock supply contracts and execute immediate hedge before upward wave", ja: "上昇トレンド拡大前に供給契約と即時ヘッジを固定化してください", fr: "Verrouillez les contrats d'approvisionnement avant la hausse" }[_divaLang] || "Lock supply contracts & immediate hedge") + "" + posInRange + "%") : chgP < -0.15 ? ("فرصة تجميع وتثبيت دفعات تدريجية • موضع السعر " + posInRange + "%") : ("مراقبة السيولة وضبط حدود التسعير الداخلي • موضع السعر " + posInRange + "%"));
                     var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     sigBox.innerHTML =
                       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
@@ -1100,7 +1100,7 @@ var execDirective = (__dLang2 === "en")
         var bH = document.getElementById("btnMktToCfo");
         if (bH) bH.addEventListener("click", function() {
           var qI = _lastMktQuote ? (_lastMktQuote.name + " [" + _lastMktQuote.symbol + "] @ " + _lastMktQuote.price + " " + _lastMktQuote.currency + " (" + Number(_lastMktQuote.changePct).toFixed(2) + "%)") : "Gold/Commodities";
-          var hp = ({ ar: "حلل خطة التحوط ضد التضخم وتقلب الأسعار بناءً على المؤشر الحي: " + qI + " واربطها بسيولة شركتي الفعلية.", en: "Provide an inflation & price hedging plan based on live ticker: " + qI + " tied to our live D1 liquidity.", ja: "リアルタイム市場指標（" + qI + "）と当社の純流動性に基づき、インフレ・価格変動ヘッジ戦略を助言してください。", fr: "Proposez un plan de couverture contre l'inflation basé sur la cotation en direct : " + qI + " lié à notre liquidité D1." })[_LANG2] || ("Hedging plan for " + qI);
+          var hp = ({ ar: "حلل خطة التحوط ضد التضخم وتقلب الأسعار بناءً على المؤشر الحي: " + qI + " واربطها بسيولة شركتي الفعلية.", en: "Provide an inflation & price hedging plan based on live ticker: " + qI + " tied to our live D1 liquidity.", ja: "リアルタイム市場指標（" + qI + "）と当社の純流動性に基づき、インフレ・価格変動ヘッジ戦略を助言してください。", fr: "Proposez un plan de couverture contre l'inflation basé sur la cotation en direct : " + qI + " lié à notre liquidité D1." })[_divaLang] || ("Hedging plan for " + qI);
           sendCfoBriefing(hp, 0);
         });
       }
