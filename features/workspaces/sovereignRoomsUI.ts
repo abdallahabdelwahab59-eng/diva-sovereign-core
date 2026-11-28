@@ -250,7 +250,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         </div>
         <div class="mkt-telemetry-grid">
           <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong id="mktSymName" style="color:#6EE7B7;font-size:14px;">GOLD (GC=F)</strong><span id="mktExTag" class="badge badge-ok" style="font-size:10px;">COMEX</span></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong id="mktSymName" style="color:#6EE7B7;font-size:14px;">Spot Gold (XAU/USD)</strong><span id="mktExTag" class="badge badge-ok" style="font-size:10px;">COMEX</span></div>
             <div class="mkt-price-big" id="mktPriceVal" dir="ltr">---.-- <span style="font-size:13px;color:#94A3B8;">USD</span></div>
             <div id="mktDeltaRow" dir="ltr" style="font-size:12.5px;font-weight:700;color:#34D399;">+0.00 (+0.00%)</div>
             <div id="mktRangeRow" style="font-size:11px;color:#94A3B8;margin-top:4px;">H: --- • L: ---</div>
@@ -365,7 +365,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           b.addEventListener("click", function() {
             document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x) { x.classList.remove("active"); });
             b.classList.add("active");
-            loadMarketTelemetry(b.getAttribute("data-q") || "GC=F");
+            loadMarketTelemetry((b.getAttribute("data-q") || b.getAttribute("data-pair") || b.getAttribute("data-symbol") || "XAU/USD"));
           });
         });
         var bM = document.getElementById("btnFetchMkt"), iM = document.getElementById("mktSearchInp");
@@ -386,7 +386,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (exBtn) {
           document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x) { x.classList.remove("active"); });
           exBtn.classList.add("active");
-          if (typeof loadMarketTelemetry === "function") loadMarketTelemetry(exBtn.getAttribute("data-q") || "GC=F");
+          if (typeof loadMarketTelemetry === "function") loadMarketTelemetry((exBtn.getAttribute("data-q") || exBtn.getAttribute("data-pair") || exBtn.getAttribute("data-symbol") || "XAU/USD"));
           return;
         }
         if (e.target && e.target.closest && e.target.closest("#btnFetchMkt")) {
@@ -511,7 +511,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                   }
           } else {
             var spErr = document.getElementById("mktSparkBox");
-            if (spErr) spErr.innerHTML = '<span style="font-size:11px;color:#FCA5A5;">Symbol unavailable — try XAU/USD, BTC/USD, USD/EGP</span>';
+            if (spErr) if (typeof loadMarketTelemetry === "function" && (!window.__divaRetryXau || Date.now() - window.__divaRetryXau > 3000)) { window.__divaRetryXau = Date.now(); loadMarketTelemetry("XAU/USD"); }
           }
           if (d && d.fx) {
             var fxEl = document.getElementById("mktFxStrip");
@@ -1090,7 +1090,7 @@ var execDirective = (__dLang2 === "en")
           b.addEventListener("click", function() {
             document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x) { x.classList.remove("active"); });
             b.classList.add("active");
-            loadMarketTelemetry(b.getAttribute("data-q") || "GC=F");
+            loadMarketTelemetry((b.getAttribute("data-q") || b.getAttribute("data-pair") || b.getAttribute("data-symbol") || "XAU/USD"));
           });
         });
         var bM = document.getElementById("btnFetchMkt"), iM = document.getElementById("mktSearchInp");
