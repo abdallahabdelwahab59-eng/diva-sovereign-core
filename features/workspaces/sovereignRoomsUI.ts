@@ -360,7 +360,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       
       
       if (document.getElementById("sovereignMarketTerminal")) {
-        loadMarketTelemetry("GC=F");
+        loadMarketTelemetry("XAU/USD");
         document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(b) {
           b.addEventListener("click", function() {
             document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x) { x.classList.remove("active"); });
@@ -380,7 +380,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         });
       }
     
-      setTimeout(function() { if (typeof loadMarketTelemetry === "function") loadMarketTelemetry("GC=F"); }, 250);
+      setTimeout(function() { if (typeof loadMarketTelemetry === "function") loadMarketTelemetry("XAU/USD"); }, 250);
       document.addEventListener("click", function(e) {
         var exBtn = e.target && e.target.closest ? e.target.closest("#mktPresetPills .mkt-ex-btn") : null;
         if (exBtn) {
@@ -1084,7 +1084,7 @@ var execDirective = (__dLang2 === "en")
         if (badge) badge.textContent = "LIVE TELEMETRY";
       }
       if (document.getElementById("sovereignMarketTerminal")) {
-        loadMarketTelemetry("GC=F");
+        loadMarketTelemetry("XAU/USD");
         document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(b) {
           b.addEventListener("click", function() {
             document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x) { x.classList.remove("active"); });

@@ -193,7 +193,7 @@ export async function getRoomsLiveStats(db: any) {
 }
 
 function formatSovereignText(raw: string, lang: string): string {
-  return String(raw || "")
+  return String(raw || "").replace(/""/g, '"شركة تون تيم"')
     .replace(lang !== "ja" ? /[\u3040-\u30FF\u4E00-\u9FFF]/g : /$^/g, "").replace(/""/g, '"شركة تون تيم"')
     .replace(/^\s*\*\s+/gm, "• ")
     .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
@@ -368,7 +368,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
     if (action === "MARKET_TELEMETRY") {
       if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
-      const query = String(body.query || "GC=F").trim();
+      let query = String(body.query || "XAU/USD").trim();
+      if (query.includes("...") || query.length > 25) query = "XAU/USD";
       const mktLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "ar";
       const [quote, fx] = await Promise.all([fetchReliableMarketQuote(query), fetchReliableFxMap()]);
       return new Response(JSON.stringify({
