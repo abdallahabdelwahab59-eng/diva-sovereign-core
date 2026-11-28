@@ -98,7 +98,7 @@ async function fetchLiveMarketQuote(rawQuery: string) {
         return {
           success: true,
           symbol: metal + "/USD",
-          name: metal === "XAU" ? "Spot Gold Bullion (XAU/USD)" : "Spot Silver Bullion (XAG/USD)",
+          name: metal === "XAU" ? "Spot Gold Bullion" : "Spot Silver Bullion",
           exchange: "SWISSQUOTE INTERBANK LIVE",
           currency: "USD",
           price, prevClose: prev, change: chg, changePct: 0.25,
@@ -124,8 +124,8 @@ async function fetchLiveMarketQuote(rawQuery: string) {
 
     if (rate > 0) {
       const labelMap: Record<string, string> = {
-        "XAU/USD": "Spot Gold Bullion (XAU/USD)",
-        "XAG/USD": "Spot Silver Bullion (XAG/USD)",
+        "XAU/USD": "Spot Gold Bullion",
+        "XAG/USD": "Spot Silver Bullion",
         "USD/EGP": "US Dollar / Egyptian Pound",
         "USD/JPY": "US Dollar / Japanese Yen",
         "USD/SAR": "US Dollar / Saudi Riyal",

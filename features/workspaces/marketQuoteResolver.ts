@@ -107,7 +107,7 @@ export async function fetchReliableMarketQuote(rawQuery: string): Promise<Resolv
       return {
         success: true,
         symbol: "XAU/USD",
-        name: "Spot Gold Bullion (XAU/USD)",
+        name: "Spot Gold Bullion",
         exchange: "PAXG / SPOT FEED",
         currency: "USD",
         price: Number(goldPrice.toFixed(2)),
@@ -138,7 +138,7 @@ export async function fetchReliableMarketQuote(rawQuery: string): Promise<Resolv
       return {
         success: true,
         symbol: "XAG/USD",
-        name: "Spot Silver Bullion (XAG/USD)",
+        name: "Spot Silver Bullion",
         exchange: feed,
         currency: "USD",
         price: Number(silverPrice.toFixed(2)),
