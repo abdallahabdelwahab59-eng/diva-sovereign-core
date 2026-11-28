@@ -446,6 +446,168 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           if (v.trim() && typeof loadMarketTelemetry === "function") loadMarketTelemetry(v.trim());
         }
       });
+    
+      (function initSovereignMarketAndDryRun() {
+        var _curQuote = { symbol: "XAU/USD", price: 3643.86, currency: "USD" };
+        var _curSim = { lockRatio: 75, protectedUsd: 1837.5, marginSavedUsd: 15.62, internalSafePrice: 3655.34 };
+
+        function renderDryRun(customRatio) {
+          var ratio = Number(customRatio || _curSim.lockRatio || 75);
+          var px = Number(_curQuote.price || 3643.86);
+          var baseCap = 2450;
+          var protUsd = Number((baseCap * (ratio / 100)).toFixed(2));
+          var saveUsd = Number((protUsd * 0.0085).toFixed(2));
+          var safePx = Number((px * (1 + (ratio / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4));
+          _curSim = { lockRatio: ratio, protectedUsd: protUsd, marginSavedUsd: saveUsd, internalSafePrice: safePx };
+
+          var pill = document.getElementById("dryRunLockPill");
+          var sLbl = document.getElementById("dryRunSliderLabel");
+          var pVal = document.getElementById("dryRunProtVal");
+          var sVal = document.getElementById("dryRunSaveVal");
+          var pxVal = document.getElementById("dryRunSafePx");
+          var ban = document.getElementById("dryRunSqueezeBanner");
+          var slider = document.getElementById("dryRunRatioSlider");
+
+          if (slider && !customRatio) slider.value = String(ratio);
+          if (pill) pill.textContent = "LOCK " + ratio + "%";
+          if (sLbl) sLbl.textContent = ratio + "%";
+          if (pVal) pVal.textContent = "$" + protUsd.toLocaleString();
+          if (sVal) sVal.textContent = "+$" + saveUsd.toFixed(2);
+          if (pxVal) pxVal.textContent = safePx.toLocaleString(undefined, { maximumFractionDigits: 4 });
+          if (ban && !ban.dataset.lockedMsg) {
+            var lCode = (document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).slice(0, 2) : "ar";
+            ban.textContent = ({
+              ar: "حماية الهامش نشطة: تثبيت " + ratio + "٪ يحمي +" + saveUsd.toFixed(2) + " USD من تقلبات السوق",
+              en: "MARGIN GUARD ACTIVE: Locking " + ratio + "% protects +$" + saveUsd.toFixed(2) + " USD",
+              ja: "マージン保護稼働中: " + ratio + "％固定で +$" + saveUsd.toFixed(2) + " USD を保全",
+              fr: "GARDE DE MARGE ACTIVE : " + ratio + "% verrouillé protège +$" + saveUsd.toFixed(2) + " USD"
+            })[lCode] || ("Lock " + ratio + "% protects +$" + saveUsd.toFixed(2));
+          }
+        }
+
+        function drawSparkSvg(pts) {
+          if (!Array.isArray(pts) || pts.length < 2) pts = [3629, 3635, 3640, 3643.86];
+          var min = Math.min.apply(null, pts), max = Math.max.apply(null, pts);
+          var span = (max - min) || 1;
+          var coords = pts.map(function(v, i) {
+            var x = Math.round((i / (pts.length - 1)) * 300);
+            var y = Math.round(48 - ((v - min) / span) * 40);
+            return x + "," + y;
+          }).join(" ");
+          return '<svg viewBox="0 0 300 54" width="100%" height="54" preserveAspectRatio="none"><polyline fill="none" stroke="#10B981" stroke-width="2.5" points="' + coords + '"/></svg>';
+        }
+
+        async function fetchPairClean(pairQuery) {
+          var q = String(pairQuery || "XAU/USD").trim();
+          var bd = document.getElementById("mktLiveBadge");
+          if (bd) bd.textContent = "SYNCING...";
+          try {
+            var lCode = (document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).slice(0, 2) : "ar";
+            var r = await fetch("/workspace/action", {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "MARKET_TELEMETRY", query: q, lang: lCode })
+            });
+            var d = await r.json();
+            if (d && d.quote && d.quote.price) {
+              var qt = d.quote;
+              _curQuote = qt;
+              window._activeQuote = qt;
+              var nE = document.getElementById("mktSymName");
+              var eE = document.getElementById("mktExTag");
+              var pE = document.getElementById("mktPriceVal");
+              var dE = document.getElementById("mktDeltaRow");
+              var rE = document.getElementById("mktRangeRow");
+              var sE = document.getElementById("mktSparkBox");
+              if (nE) nE.textContent = (qt.name || q) + " (" + (qt.symbol || q) + ")";
+              if (eE) eE.textContent = qt.exchange || "LIVE FEED";
+              if (pE) pE.innerHTML = Number(qt.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + (qt.currency || "USD") + '</span>';
+              if (dE) dE.textContent = (Number(qt.change || 0) >= 0 ? "+" : "") + Number(qt.change || 0).toFixed(2) + " (" + Number(qt.changePct || 0).toFixed(2) + "%)";
+              if (rE) rE.textContent = "HIGH: " + Number(qt.high || qt.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + " • LOW: " + Number(qt.low || qt.price).toLocaleString(undefined, { maximumFractionDigits: 4 });
+              if (sE) sE.innerHTML = drawSparkSvg(qt.sparkline);
+            }
+            if (d && d.treasurySim) {
+              _curSim = d.treasurySim;
+              var ban = document.getElementById("dryRunSqueezeBanner");
+              if (ban && d.treasurySim.alert) { ban.textContent = d.treasurySim.alert; ban.dataset.lockedMsg = "1"; }
+            }
+            if (d && d.fx) {
+              var fxEl = document.getElementById("mktFxStrip");
+              if (fxEl) fxEl.innerHTML = ["EGP", "JPY", "SAR", "EUR"].map(function(k) {
+                return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(d.fx[k] || 0).toFixed(2) + ' ' + k + '</span>';
+              }).join("");
+            }
+          } catch (e) {}
+          renderDryRun();
+          if (bd) bd.textContent = "LIVE TELEMETRY";
+        }
+
+        // تشغيل فوري عند فتح الصفحة
+        setTimeout(function() { renderDryRun(75); fetchPairClean("XAU/USD"); }, 150);
+
+        // استجابة فورية للسلايدر
+        document.addEventListener("input", function(ev) {
+          if (ev.target && ev.target.id === "dryRunRatioSlider") {
+            var ban = document.getElementById("dryRunSqueezeBanner");
+            if (ban) delete ban.dataset.lockedMsg;
+            renderDryRun(Number(ev.target.value));
+          }
+        });
+
+        // استجابة فورية للأزرار وزر الحفظ في D1
+        document.addEventListener("click", async function(ev) {
+          var t = ev.target;
+          if (!t || !t.closest) return;
+          var pill = t.closest("#mktPresetPills .mkt-ex-btn");
+          if (pill) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(b) { b.classList.remove("active"); });
+            pill.classList.add("active");
+            fetchPairClean(pill.getAttribute("data-pair") || pill.getAttribute("data-q") || "XAU/USD");
+            return;
+          }
+          if (t.closest("#btnFetchMkt")) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            var inp = document.getElementById("mktSearchInp");
+            if (inp && inp.value.trim()) fetchPairClean(inp.value.trim());
+            return;
+          }
+          var commitBtn = t.closest("#btnCommitHedgeLock");
+          if (commitBtn) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            var rec = document.getElementById("dryRunCommitReceipt");
+            var lCode = (document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).slice(0, 2) : "ar";
+            commitBtn.disabled = true;
+            try {
+              var r = await fetch("/workspace/action", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  action: "HEDGE_LOCK_COMMIT",
+                  pair: _curQuote.symbol || "XAU/USD",
+                  price: _curQuote.price || 3643.86,
+                  currency: _curQuote.currency || "USD",
+                  lockRatio: _curSim.lockRatio || 75,
+                  marginSaved: _curSim.marginSavedUsd || 15.62,
+                  lang: lCode
+                })
+              });
+              var res = await r.json();
+              if (rec && res && res.success) {
+                rec.style.display = "block";
+                rec.innerHTML = "✅ " + (res.message || "COMMITTED") + ' <span dir="ltr">[' + res.txId + ']</span>';
+                if (typeof refreshAuditTrail === "function") refreshAuditTrail();
+              }
+            } catch (e) {}
+            commitBtn.disabled = false;
+          }
+        }, true);
+      })();
     })();
   </script>
   <div style="display:none;"><span id="svg-ico-send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg></span><span id="svg-ico-print"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:6px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg></span><span id="svg-ico-alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:6px;"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span></div>
@@ -1066,88 +1228,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
       }
       
       
-      window._recalcDryRunFromScreen = function(customRatio) {
-        var hud = document.getElementById("mktDryRunHud");
-        if (!hud) return;
-        hud.style.display = "block";
-        var pEl = document.getElementById("mktPriceVal");
-        var rawTxt = pEl ? pEl.textContent.replace(/[^0-9.]/g, "") : "0";
-        var livePx = parseFloat(rawTxt) || (window._activeQuote && Number(window._activeQuote.price)) || 3642.5;
-        var slider = document.getElementById("dryRunRatioSlider");
-        var ratio = customRatio || (slider ? Number(slider.value) : (window._lastTreasurySim && window._lastTreasurySim.lockRatio) || 75);
-        if (slider && !customRatio) slider.value = String(ratio);
-
-        var baseCap = (window._lastTreasurySim && Number(window._lastTreasurySim.protectedUsd) > 0 && window._lastTreasurySim.lockRatio)
-          ? (Number(window._lastTreasurySim.protectedUsd) / (Number(window._lastTreasurySim.lockRatio) / 100))
-          : 2450;
-        var protUsd = Number((baseCap * (ratio / 100)).toFixed(2));
-        var saveUsd = Number((protUsd * 0.0085).toFixed(2));
-        var safePx = Number((livePx * (1 + (ratio / 100) * 0.0042)).toFixed(livePx > 100 ? 2 : 4));
-
-        var pill = document.getElementById("dryRunLockPill");
-        var sLbl = document.getElementById("dryRunSliderLabel");
-        var pVal = document.getElementById("dryRunProtVal");
-        var sVal = document.getElementById("dryRunSaveVal");
-        var pxVal = document.getElementById("dryRunSafePx");
-        var ban = document.getElementById("dryRunSqueezeBanner");
-
-        if (pill) pill.textContent = "LOCK " + ratio + "%";
-        if (sLbl) sLbl.textContent = ratio + "%";
-        if (pVal) pVal.textContent = "$" + protUsd.toLocaleString();
-        if (sVal) sVal.textContent = "+$" + saveUsd.toFixed(2);
-        if (pxVal) pxVal.textContent = safePx.toLocaleString(undefined, { maximumFractionDigits: 4 });
-
-        window._lastTreasurySim = { lockRatio: ratio, protectedUsd: protUsd, marginSavedUsd: saveUsd, internalSafePrice: safePx };
-
-        if (ban && !ban.textContent.trim()) {
-          var lCode = (document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).slice(0, 2) : "ar";
-          var msg = ({
-            ar: "تنبيه انضغاط هامش نشط: تغطية السيولة المكشوفة بنسبة " + ratio + "٪ تحمي +" + saveUsd.toFixed(2) + " USD فوراً",
-            en: "ACTIVE MARGIN GUARD: Locking " + ratio + "% exposure protects +$" + saveUsd.toFixed(2) + " immediately",
-            ja: "マージン保護稼働中: " + ratio + "％の固定により +$" + saveUsd.toFixed(2) + " の利益を即時保全します",
-            fr: "GARDE DE MARGE ACTIVE : Verrouiller " + ratio + "% protège +$" + saveUsd.toFixed(2) + " immédiatement"
-          })[lCode] || ("Locking " + ratio + "% protects +$" + saveUsd.toFixed(2));
-          ban.textContent = msg;
-        }
-      };
-
-      function _updateDryRunHud(d) {
-        if (d && d.treasurySim) {
-          window._lastTreasurySim = d.treasurySim;
-          var ban = document.getElementById("dryRunSqueezeBanner");
-          if (ban && d.treasurySim.alert) ban.textContent = d.treasurySim.alert;
-        }
-        window._recalcDryRunFromScreen();
-      }
-
-      document.addEventListener("input", function(ev) {
-        if (ev.target && ev.target.id === "dryRunRatioSlider") {
-          window._recalcDryRunFromScreen(Number(ev.target.value));
-        }
-      });
-
-      // تحديث تلقائي فوري عند تغير السعر الرئيسي في الشاشة + استجابة ميلان 3D تفاعلية
-      setInterval(function() {
-        var pVal = document.getElementById("dryRunProtVal");
-        if (pVal && pVal.textContent.trim() === "--" && typeof window._recalcDryRunFromScreen === "function") {
-          window._recalcDryRunFromScreen();
-        }
-      }, 600);
-
-      document.addEventListener("pointermove", function(ev) {
-        var card = ev.target && ev.target.closest ? ev.target.closest("#mktDryRunHud") : null;
-        if (!card) return;
-        var rect = card.getBoundingClientRect();
-        var x = ((ev.clientX - rect.left) / rect.width - 0.5) * 6;
-        var y = ((ev.clientY - rect.top) / rect.height - 0.5) * -6;
-        card.style.transform = "perspective(900px) rotateX(" + y.toFixed(2) + "deg) rotateY(" + x.toFixed(2) + "deg) translateZ(12px)";
-      });
-      document.addEventListener("pointerleave", function(ev) {
-        if (ev.target && ev.target.id === "mktDryRunHud") {
-          ev.target.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(12px)";
-        }
-      }, true);
-
+      
       document.addEventListener("click", async function(ev) {
         var btn = ev.target && ev.target.closest ? ev.target.closest("#btnCommitHedgeLock") : null;
         if (!btn) return;
