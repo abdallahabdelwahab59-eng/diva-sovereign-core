@@ -366,6 +366,35 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       return new Response(JSON.stringify({ success: true, blocked, vendor, iban, amount, currency, reason, seal, stats: await getRoomsLiveStats(env?.DB) }), { headers });
     }
 
+    if (action === "HEDGE_LOCK_COMMIT") {
+      const pair = String(body.pair || "XAU/USD").trim();
+      const price = Number(body.price || 0);
+      const currency = String(body.currency || "USD").trim();
+      const lockRatio = Number(body.lockRatio || 75);
+      const marginSaved = Number(body.marginSaved || 0);
+      const uiLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "ar";
+
+      if (!Number.isFinite(price) || price <= 0) {
+        return { success: false, error: "INVALID_PRICE" };
+      }
+
+      const txId = "HDG-" + Date.now().toString(36).toUpperCase();
+      const msgMap: Record<string, string> = {
+        ar: `تثبيت تحوط سيادي (${lockRatio}٪) على ${pair} بسعر ${price} ${currency} • حماية هامش متوقعة: +${marginSaved.toFixed(2)} USD`,
+        en: `Sovereign hedge lock (${lockRatio}%) committed on ${pair} @ ${price} ${currency} • Est. margin saved: +${marginSaved.toFixed(2)} USD`,
+        ja: `${pair} の${lockRatio}%ソブリン・ヘッジ固定を確定（価格: ${price} ${currency} • 想定マージン保全: +${marginSaved.toFixed(2)} USD）`,
+        fr: `Verrouillage souverain (${lockRatio}%) validé sur ${pair} @ ${price} ${currency} • Marge protégée : +${marginSaved.toFixed(2)} USD`
+      };
+
+      const seal = await sha256Hex(`HEDGE_COMMIT|${txId}|${pair}|${price}|${lockRatio}`);
+      await db.prepare(
+        `INSERT INTO sovereign_audit_log (id, room, actor, action, target_id, reason, seal_hash, created_at)
+         VALUES (?, 'DIRECTOR', 'TREASURY_AUTO_LOCK', 'HEDGE_LOCK_COMMITTED', ?, ?, ?, datetime('now'))`
+      ).bind(txId, pair, msgMap[uiLang] || msgMap.en, seal).run().catch(() => {});
+
+      return { success: true, txId, seal, message: msgMap[uiLang] || msgMap.en };
+    }
+
     if (action === "MARKET_TELEMETRY") {
       if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
       let query = String(body.query || "XAU/USD").trim();
