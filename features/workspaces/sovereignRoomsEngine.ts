@@ -194,7 +194,7 @@ export async function getRoomsLiveStats(db: any) {
 
 function formatSovereignText(raw: string, lang: string): string {
   return String(raw || "")
-    .replace(lang !== "ja" ? /[\u3040-\u30FF\u4E00-\u9FFF]/g : /$^/g, "")
+    .replace(lang !== "ja" ? /[\u3040-\u30FF\u4E00-\u9FFF]/g : /$^/g, "").replace(/""/g, '"شركة تون تيم"')
     .replace(/^\s*\*\s+/gm, "• ")
     .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*/g, "")
@@ -369,6 +369,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     if (action === "MARKET_TELEMETRY") {
       if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
       const query = String(body.query || "GC=F").trim();
+      const mktLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "ar";
       const [quote, fx] = await Promise.all([fetchReliableMarketQuote(query), fetchReliableFxMap()]);
       return new Response(JSON.stringify({
         success: true,
@@ -383,7 +384,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const sessionLang = String(body.lang || "ar");
       const userQuestion = String(body.question || "").trim();
       const advisoryRecordId = Number(body.advisoryRecordId || 0);
-      const detectedLang = sessionLang;
+      const explicitUiLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "";
+      const detectedLang = explicitUiLang || sessionLang;
 
       const langRule = detectedLang === "ja"
         ? "Write strictly in 100% pure, natural business Japanese (日本語). Use natural financial terms like '取引先' (never literal '実体'), '永久ブロック確定' instead of raw 'CONFIRMED_BLOCK', and 'システム外での直接本人確認' (never literal 'バンド外のベンダー検証'). Do NOT insert Arabic or English words except exact company names in quotes."

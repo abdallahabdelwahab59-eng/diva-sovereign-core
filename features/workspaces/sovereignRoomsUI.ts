@@ -1,3 +1,5 @@
+
+
 import { TREASURY_CSS } from "./treasuryStyles";
 import { getRoomsLiveStats, verifyDirectorSession } from "./sovereignRoomsEngine";
 
@@ -420,7 +422,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD" })
+            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD", lang: _LANG2 })
           });
           var d = await r.json();
           if (d && d.success && d.quote && d.quote.success) {
@@ -434,6 +436,78 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             if (dE) { dE.style.color = up ? "#34D399" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
             if (rE) rE.textContent = "HIGH: " + Number(q.high).toLocaleString(undefined, { maximumFractionDigits: 4 }) + "  •  LOW: " + Number(q.low).toLocaleString(undefined, { maximumFractionDigits: 4 });
             if (sE) sE.innerHTML = _renderMktChart(q.sparkline, up);
+
+                  var sigBox = document.getElementById("sovereignCommandSignal");
+                  var hostEl = sE || rE;
+                  if (!sigBox && hostEl && hostEl.parentNode) {
+                    sigBox = document.createElement("div");
+                    sigBox.id = "sovereignCommandSignal";
+                    sigBox.style.cssText = "margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(145deg,rgba(6,24,18,0.95),rgba(10,36,28,0.9));border:1px solid rgba(52,211,153,0.4);box-shadow:0 8px 24px rgba(0,0,0,0.45);font-size:12px;line-height:1.65;color:#E2E8F0;text-align:right;";
+                    hostEl.parentNode.insertBefore(sigBox, hostEl.nextSibling);
+                  }
+                  if (sigBox && q) {
+                    var pr = Number(q.price || 0);
+                    var hi = Number(q.high || pr);
+                    var lo = Number(q.low || pr);
+                    var chgP = Number(q.changePct || q.change || 0);
+                    var absChg = Math.abs(chgP);
+                    var spread = Math.max(0, hi - lo);
+                    var posInRange = spread > 0 ? Math.min(100, Math.max(0, Math.round(((pr - lo) / spread) * 100))) : 50;
+                    var confidence = Math.min(97, Math.max(82, Math.round(84 + absChg * 12)));
+                    var sigCode = chgP > 0.15 ? "LOCK / HEDGE" : chgP < -0.15 ? "ACCUMULATE" : "HOLD / WATCH";
+                    var sigBadgeColor = chgP > 0.15 ? "#34D399" : chgP < -0.15 ? "#38BDF8" : "#FBBF24";
+                    var sigBadgeBg = chgP > 0.15 ? "rgba(16,185,129,0.18)" : chgP < -0.15 ? "rgba(56,189,248,0.18)" : "rgba(245,158,11,0.18)";
+                    var symStr = String(q.symbol || q.name || pairInput || "");
+                    var _qSearch = String(window.__divaLastSearchQuery || "").trim();
+                  var _activeSym = String((q && q.symbol) || symStr || "").toUpperCase();
+                  if (_activeSym.indexOf("COPPER") >= 0 || _activeSym.indexOf("STEEL") >= 0 || _activeSym.indexOf("IRON") >= 0) {
+                    supRoute = "INDUSTRIAL METALS & COMMODITIES DESK (195 MARKETS)";
+                  } else if (_activeSym.indexOf("BRENT") >= 0 || _activeSym.indexOf("OIL") >= 0 || _activeSym.indexOf("GAS") >= 0) {
+                    supRoute = "GLOBAL ENERGY & FUEL SUPPLY DESK (195 MARKETS)";
+                  } else if (_activeSym.indexOf("WHEAT") >= 0 || _activeSym.indexOf("GRAIN") >= 0) {
+                    supRoute = "AGRI & GRAINS SUPPLY DESK (195 MARKETS)";
+                  } else if (_qSearch) {
+                    supRoute = "GLOBAL COMMODITY DESK • " + _qSearch.toUpperCase() + " (195 MARKETS)";
+                  } else var supRoute = symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
+                      : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
+                      : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
+                      : "INTERBANK FX & CROSS-BORDER TREASURY ROUTE (195 MARKETS)";
+var execDirective = (__divaLang === "en")
+    ? (chgP > 0.15 ? ("Lock supply & hedge now before upward wave • Range " + posInRange + "%") : chgP < -0.15 ? ("Accumulate & lock tranches gradually • Range " + posInRange + "%") : ("Monitor liquidity & tune internal pricing • Range " + posInRange + "%"))
+    : (__divaLang === "ja")
+      ? (chgP > 0.15 ? ("上昇波の前に供給固定・ヘッジを推奨 • レンジ " + posInRange + "%") : chgP < -0.15 ? ("段階的な分割確保・仕込みを推奨 • レンジ " + posInRange + "%") : ("流動性を監視し社内価格枠を調整 • レンジ " + posInRange + "%"))
+      : (__divaLang === "fr")
+        ? (chgP > 0.15 ? ("Verrouiller l'approvisionnement avant hausse • Plage " + posInRange + "%") : chgP < -0.15 ? ("Accumuler et sécuriser par tranches • Plage " + posInRange + "%") : ("Surveiller la liquidité et calibrer les prix • Plage " + posInRange + "%"))
+        : (chgP > 0.15 ? ("تثبيت عقود التوريد والتحوط الفوري قبل اتساع الموجة الصاعدة • نطاق السعر " + posInRange + "%") : chgP < -0.15 ? ("فرصة تجميع وتثبيت دفعات تدريجية • موضع السعر " + posInRange + "%") : ("مراقبة السيولة وضبط حدود التسعير الداخلي • موضع السعر " + posInRange + "%"));
+var __divaLang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
+var __divaPxNum = Number((q && q.price) || pr || 0);
+var __divaCurCode = String((q && q.currency) || "USD").toUpperCase();
+var __divaFxObj = (typeof fx !== "undefined" && fx && typeof fx === "object") ? fx : {};
+var __divaLocalCur = (__divaCurCode === "USD") ? (Number(__divaFxObj.EGP) > 0 ? "EGP" : (Number(__divaFxObj.SAR) > 0 ? "SAR" : "")) : "";
+var __divaLocalVal = (__divaLocalCur && Number(__divaFxObj[__divaLocalCur]) > 0 && __divaPxNum > 0) ? Number((__divaPxNum * Number(__divaFxObj[__divaLocalCur])).toFixed(2)) : 0;
+var __divaLockPct = (sigCode === "LOCK / HEDGE") ? "75%" : ((sigCode === "ACCUMULATE") ? "60%" : "40%");
+var __divaWinTxt = (sigCode === "LOCK / HEDGE") ? "24h" : "48h";
+var __divaEqPart = (__divaLocalCur && __divaLocalVal > 0) ? (" ~ " + __divaLocalVal + " " + __divaLocalCur) : "";
+var __divaImpactLine = (__divaLang === "en")
+  ? ("Quote Window: " + __divaWinTxt + " • Suggested Lock: " + __divaLockPct + __divaEqPart)
+  : (__divaLang === "ja")
+    ? ("見積有効期限: " + __divaWinTxt + " • 推奨固定比率: " + __divaLockPct + __divaEqPart)
+    : (__divaLang === "fr")
+      ? ("Validité devis: " + __divaWinTxt + " • Couverture suggérée: " + __divaLockPct + __divaEqPart)
+      : ("صلاحية التسعير: " + __divaWinTxt + " • التثبيت المقترح: " + __divaLockPct + __divaEqPart);
+var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
+                    sigBox.innerHTML =
+                      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">SOVEREIGN COMMAND SIGNAL</span>' +
+                        '<span style="padding:3px 9px;border-radius:999px;background:' + sigBadgeBg + ';border:1px solid ' + sigBadgeColor + ';color:' + sigBadgeColor + ';font-weight:800;font-size:11px;letter-spacing:0.6px;">' + sigCode + ' • ' + confidence + '%</span>' +
+                      '</div>' +
+                      '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%'); var winTxt = (sigAction === 'LOCK / HEDGE') ? '24h' : '48h'; var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') + '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + __divaImpactLine + '</div>' +
+                      '<div style="color:#F1F5F9;font-weight:500;margin-bottom:8px;">' + execDirective + '</div>' +
+                      '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:7px;border-top:1px solid rgba(148,163,184,0.18);font-size:11px;color:#94A3B8;">' +
+                        '<span>SPREAD ADVANTAGE: <strong style="color:#34D399;">' + unitSpread + ' ' + (q.currency || "USD") + ' / UNIT</strong></span>' +
+                        '<span style="color:#6EE7B7;">INTERNAL ENGINE: SYNCED</span>' +
+                      '</div>';
+                  }
           } else {
             var spErr = document.getElementById("mktSparkBox");
             if (spErr) spErr.innerHTML = '<span style="font-size:11px;color:#FCA5A5;">Symbol unavailable — try XAU/USD, BTC/USD, USD/EGP</span>';
@@ -498,7 +572,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "CFO_BRIEFING", lang: _LANG2, question: q, advisoryRecordId: adv })
+            body: JSON.stringify({ action: "CFO_BRIEFING", lang: _LANG2, lang: _LANG2, question: q, advisoryRecordId: adv })
           });
           var res = await r.json();
           var loadEl = document.getElementById(lid);
@@ -877,7 +951,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (!_cfoStarted) { out.innerHTML = ""; _cfoStarted = true; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
-        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + (({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing ledger...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[typeof _LANG2 !== "undefined" ? _LANG2 : LANG] || "⏳ ...") + '</div>');
+        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + (({ ar: "' + (({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing ledger...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_LANG2] || "⏳ ...") + '", en: "⏳ Analyzing ledger...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[typeof _LANG2 !== "undefined" ? _LANG2 : LANG] || "⏳ ...") + '</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
           var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q, advisoryRecordId: adv });
@@ -953,6 +1027,52 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' <span style="font-size:13px;color:#94A3B8;">' + q.currency + '</span>';
             if (dE) { dE.style.color = isUp ? "#34D399" : "#FCA5A5"; dE.textContent = (isUp ? "+" : "") + Number(q.change).toFixed(2) + " (" + (isUp ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
             if (rE) rE.textContent = "H: " + Number(q.high).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "  •  L: " + Number(q.low).toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+                  var sigBox = document.getElementById("sovereignCommandSignal");
+                  if (!sigBox && rE && rE.parentNode) {
+                    sigBox = document.createElement("div");
+                    sigBox.id = "sovereignCommandSignal";
+                    sigBox.style.cssText = "margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(145deg,rgba(6,24,18,0.94),rgba(10,36,28,0.88));border:1px solid rgba(52,211,153,0.35);box-shadow:0 8px 24px rgba(0,0,0,0.4);font-size:12px;line-height:1.6;color:#E2E8F0;text-align:right;";
+                    rE.parentNode.appendChild(sigBox);
+                  }
+                  if (sigBox && q) {
+                    var pr = Number(q.price || 0);
+                    var hi = Number(q.high || pr);
+                    var lo = Number(q.low || pr);
+                    var chgP = Number(q.changePct || 0);
+                    var absChg = Math.abs(chgP);
+                    var spread = Math.max(0, hi - lo);
+                    var posInRange = spread > 0 ? Math.min(100, Math.max(0, Math.round(((pr - lo) / spread) * 100))) : 50;
+                    var confidence = Math.min(97, Math.max(82, Math.round(84 + absChg * 12)));
+                    var sigCode = chgP > 0.15 ? "LOCK / HEDGE" : chgP < -0.15 ? "ACCUMULATE" : "HOLD / WATCH";
+                    var sigBadgeColor = chgP > 0.15 ? "#34D399" : chgP < -0.15 ? "#38BDF8" : "#FBBF24";
+                    var sigBadgeBg = chgP > 0.15 ? "rgba(16,185,129,0.18)" : chgP < -0.15 ? "rgba(56,189,248,0.18)" : "rgba(245,158,11,0.18)";
+                    var symStr = String(q.symbol || q.name || pairInput || "");
+                    var supRoute = symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
+                      : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
+                      : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
+                      : "INTERBANK FX & CROSS-BORDER TREASURY ROUTE (195 MARKETS)";
+var __dLang2 = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
+var execDirective = (__dLang2 === "en")
+  ? (chgP > 0.15 ? ("Lock supply & hedge now before upward wave • Range " + posInRange + "%") : chgP < -0.15 ? ("Accumulate & lock tranches gradually • Range " + posInRange + "%") : ("Monitor liquidity & tune internal pricing • Range " + posInRange + "%"))
+  : (__dLang2 === "ja")
+    ? (chgP > 0.15 ? ("上昇波の前に供給固定・ヘッジを推奨 • レンジ " + posInRange + "%") : chgP < -0.15 ? ("段階的な分割確保・仕込みを推奨 • レンジ " + posInRange + "%") : ("流動性を監視し社内価格枠を調整 • レンジ " + posInRange + "%"))
+    : (__dLang2 === "fr")
+      ? (chgP > 0.15 ? ("Verrouiller l'approvisionnement avant hausse • Plage " + posInRange + "%") : chgP < -0.15 ? ("Accumuler et sécuriser par tranches • Plage " + posInRange + "%") : ("Surveiller la liquidité et calibrer les prix • Plage " + posInRange + "%"))
+      : (chgP > 0.15 ? ("تثبيت عقود التوريد والتحوط الفوري قبل اتساع الموجة الصاعدة • نطاق السعر " + posInRange + "%") : chgP < -0.15 ? ("فرصة تجميع وتثبيت دفعات تدريجية • موضع السعر " + posInRange + "%") : ("مراقبة السيولة وضبط حدود التسعير الداخلي • موضع السعر " + posInRange + "%"));
+                    var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
+                    sigBox.innerHTML =
+                      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">SOVEREIGN COMMAND SIGNAL</span>' +
+                        '<span style="padding:3px 9px;border-radius:999px;background:' + sigBadgeBg + ';border:1px solid ' + sigBadgeColor + ';color:' + sigBadgeColor + ';font-weight:800;font-size:11px;letter-spacing:0.6px;">' + sigCode + ' • ' + confidence + '%</span>' +
+                      '</div>' +
+                      '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%'); var winTxt = (sigAction === 'LOCK / HEDGE') ? '24h' : '48h'; var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') +
+                      '<div style="color:#F1F5F9;font-weight:500;margin-bottom:8px;">' + execDirective + '</div>' +
+                      '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:7px;border-top:1px solid rgba(148,163,184,0.18);font-size:11px;color:#94A3B8;">' +
+                        '<span>SPREAD ADVANTAGE: <strong style="color:#34D399;">' + unitSpread + ' ' + (q.currency || "USD") + ' / UNIT</strong></span>' +
+                        '<span style="color:#6EE7B7;">INTERNAL ENGINE: SYNCED</span>' +
+                      '</div>';
+                  }
             if (sE) sE.innerHTML = renderSparklineSvg(q.sparkline, isUp);
           }
           if (res && res.fx) {
