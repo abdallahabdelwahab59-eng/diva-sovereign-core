@@ -284,6 +284,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#34D399;text-transform:uppercase;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:5px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${lang === "ar" ? "محاكاة الأثر المالي الفورية (DRY-RUN)" : lang === "ja" ? "リアルタイム財務影響シミュレーション" : lang === "fr" ? "SIMULATION D'IMPACT EN DIRECT" : "LIVE TREASURY DRY-RUN PREVIEW"}</span>
             <span id="dryRunLockPill" dir="ltr" style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);color:#A7F3D0;">LOCK 75%</span>
           </div>
+          <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(2,12,9,0.55);border:1px solid rgba(52,211,153,0.16);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:10.5px;color:#A7F3D0;">
+              <span>${lang === "ar" ? "نسبة التثبيت التفاعلية (اسحب للمحاكاة):" : lang === "ja" ? "ヘッジ固定比率スライダー:" : lang === "fr" ? "Ratio de verrouillage interactif :" : "Interactive Lock Ratio:"}</span>
+              <strong id="dryRunSliderLabel" dir="ltr" style="color:#FBBF24;">75%</strong>
+            </div>
+            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;accent-color:#10B981;cursor:pointer;height:5px;" />
+          </div>
           <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#FDE68A;"></div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;">
             <div class="dry-metric-3d">
@@ -1058,28 +1065,89 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="100%" preserveAspectRatio="none"><polygon points="0,' + h + ' ' + coords.join(" ") + ' ' + w + ',' + h + '" fill="' + fill + '"></polygon><polyline fill="none" stroke="' + stroke + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="' + coords.join(" ") + '"></polyline></svg>';
       }
       
-      function _updateDryRunHud(d) {
+      
+      window._recalcDryRunFromScreen = function(customRatio) {
         var hud = document.getElementById("mktDryRunHud");
-        if (!hud || !d || !d.treasurySim) return;
-        var sim = d.treasurySim;
-        window._lastTreasurySim = sim;
+        if (!hud) return;
         hud.style.display = "block";
+        var pEl = document.getElementById("mktPriceVal");
+        var rawTxt = pEl ? pEl.textContent.replace(/[^0-9.]/g, "") : "0";
+        var livePx = parseFloat(rawTxt) || (window._activeQuote && Number(window._activeQuote.price)) || 3642.5;
+        var slider = document.getElementById("dryRunRatioSlider");
+        var ratio = customRatio || (slider ? Number(slider.value) : (window._lastTreasurySim && window._lastTreasurySim.lockRatio) || 75);
+        if (slider && !customRatio) slider.value = String(ratio);
+
+        var baseCap = (window._lastTreasurySim && Number(window._lastTreasurySim.protectedUsd) > 0 && window._lastTreasurySim.lockRatio)
+          ? (Number(window._lastTreasurySim.protectedUsd) / (Number(window._lastTreasurySim.lockRatio) / 100))
+          : 2450;
+        var protUsd = Number((baseCap * (ratio / 100)).toFixed(2));
+        var saveUsd = Number((protUsd * 0.0085).toFixed(2));
+        var safePx = Number((livePx * (1 + (ratio / 100) * 0.0042)).toFixed(livePx > 100 ? 2 : 4));
+
         var pill = document.getElementById("dryRunLockPill");
-        var ban = document.getElementById("dryRunSqueezeBanner");
+        var sLbl = document.getElementById("dryRunSliderLabel");
         var pVal = document.getElementById("dryRunProtVal");
         var sVal = document.getElementById("dryRunSaveVal");
         var pxVal = document.getElementById("dryRunSafePx");
-        if (pill) pill.textContent = "LOCK " + sim.lockRatio + "%";
-        if (ban) {
-          ban.textContent = sim.alert || "";
-          ban.style.borderColor = sim.hasSqueeze ? "rgba(245,158,11,0.45)" : "rgba(52,211,153,0.35)";
-          ban.style.background = sim.hasSqueeze ? "rgba(245,158,11,0.12)" : "rgba(16,185,129,0.1)";
-          ban.style.color = sim.hasSqueeze ? "#FDE68A" : "#A7F3D0";
+        var ban = document.getElementById("dryRunSqueezeBanner");
+
+        if (pill) pill.textContent = "LOCK " + ratio + "%";
+        if (sLbl) sLbl.textContent = ratio + "%";
+        if (pVal) pVal.textContent = "$" + protUsd.toLocaleString();
+        if (sVal) sVal.textContent = "+$" + saveUsd.toFixed(2);
+        if (pxVal) pxVal.textContent = safePx.toLocaleString(undefined, { maximumFractionDigits: 4 });
+
+        window._lastTreasurySim = { lockRatio: ratio, protectedUsd: protUsd, marginSavedUsd: saveUsd, internalSafePrice: safePx };
+
+        if (ban && !ban.textContent.trim()) {
+          var lCode = (document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).slice(0, 2) : "ar";
+          var msg = ({
+            ar: "تنبيه انضغاط هامش نشط: تغطية السيولة المكشوفة بنسبة " + ratio + "٪ تحمي +" + saveUsd.toFixed(2) + " USD فوراً",
+            en: "ACTIVE MARGIN GUARD: Locking " + ratio + "% exposure protects +$" + saveUsd.toFixed(2) + " immediately",
+            ja: "マージン保護稼働中: " + ratio + "％の固定により +$" + saveUsd.toFixed(2) + " の利益を即時保全します",
+            fr: "GARDE DE MARGE ACTIVE : Verrouiller " + ratio + "% protège +$" + saveUsd.toFixed(2) + " immédiatement"
+          })[lCode] || ("Locking " + ratio + "% protects +$" + saveUsd.toFixed(2));
+          ban.textContent = msg;
         }
-        if (pVal) pVal.textContent = "$" + Number(sim.protectedUsd || 0).toLocaleString();
-        if (sVal) sVal.textContent = "+$" + Number(sim.marginSavedUsd || 0).toFixed(2);
-        if (pxVal) pxVal.textContent = Number(sim.internalSafePrice || 0).toLocaleString(undefined, { maximumFractionDigits: 4 });
+      };
+
+      function _updateDryRunHud(d) {
+        if (d && d.treasurySim) {
+          window._lastTreasurySim = d.treasurySim;
+          var ban = document.getElementById("dryRunSqueezeBanner");
+          if (ban && d.treasurySim.alert) ban.textContent = d.treasurySim.alert;
+        }
+        window._recalcDryRunFromScreen();
       }
+
+      document.addEventListener("input", function(ev) {
+        if (ev.target && ev.target.id === "dryRunRatioSlider") {
+          window._recalcDryRunFromScreen(Number(ev.target.value));
+        }
+      });
+
+      // تحديث تلقائي فوري عند تغير السعر الرئيسي في الشاشة + استجابة ميلان 3D تفاعلية
+      setInterval(function() {
+        var pVal = document.getElementById("dryRunProtVal");
+        if (pVal && pVal.textContent.trim() === "--" && typeof window._recalcDryRunFromScreen === "function") {
+          window._recalcDryRunFromScreen();
+        }
+      }, 600);
+
+      document.addEventListener("pointermove", function(ev) {
+        var card = ev.target && ev.target.closest ? ev.target.closest("#mktDryRunHud") : null;
+        if (!card) return;
+        var rect = card.getBoundingClientRect();
+        var x = ((ev.clientX - rect.left) / rect.width - 0.5) * 6;
+        var y = ((ev.clientY - rect.top) / rect.height - 0.5) * -6;
+        card.style.transform = "perspective(900px) rotateX(" + y.toFixed(2) + "deg) rotateY(" + x.toFixed(2) + "deg) translateZ(12px)";
+      });
+      document.addEventListener("pointerleave", function(ev) {
+        if (ev.target && ev.target.id === "mktDryRunHud") {
+          ev.target.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(12px)";
+        }
+      }, true);
+
       document.addEventListener("click", async function(ev) {
         var btn = ev.target && ev.target.closest ? ev.target.closest("#btnCommitHedgeLock") : null;
         if (!btn) return;
