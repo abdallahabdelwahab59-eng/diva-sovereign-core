@@ -289,7 +289,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
               <span>${lang === "ar" ? "نسبة التثبيت التفاعلية (اسحب للمحاكاة):" : lang === "ja" ? "ヘッジ固定比率スライダー:" : lang === "fr" ? "Ratio de verrouillage interactif :" : "Interactive Lock Ratio:"}</span>
               <strong id="dryRunSliderLabel" dir="ltr" style="color:#FBBF24;">75%</strong>
             </div>
-            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;accent-color:#10B981;cursor:pointer;height:5px;" />
+            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;accent-color:#10B981;cursor:pointer;height:5px;;touch-action:pan-x;position:relative;z-index:25;" />
           </div>
           <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#FDE68A;"></div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;">
@@ -559,13 +559,24 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         setTimeout(function() { renderDryRun(75); fetchPairClean("XAU/USD"); }, 150);
 
         // استجابة فورية للسلايدر
-        document.addEventListener("input", function(ev) {
-          if (ev.target && ev.target.id === "dryRunRatioSlider") {
-            var ban = document.getElementById("dryRunSqueezeBanner");
-            if (ban) delete ban.dataset.lockedMsg;
-            renderDryRun(Number(ev.target.value));
-          }
-        });
+        ["input", "change"].forEach(function(evtName) {
+      document.addEventListener(evtName, function(ev) {
+        if (ev.target && ev.target.id === "dryRunRatioSlider") {
+          ev.stopPropagation();
+          var val = Number(ev.target.value);
+          _curSim.lockRatio = val;
+          var ban = document.getElementById("dryRunSqueezeBanner");
+          if (ban) delete ban.dataset.lockedMsg;
+          renderDryRun(val);
+        }
+      }, true);
+    });
+    document.addEventListener("pointerdown", function(ev) {
+      if (ev.target && ev.target.id === "dryRunRatioSlider") ev.stopPropagation();
+    }, true);
+    document.addEventListener("touchstart", function(ev) {
+      if (ev.target && ev.target.id === "dryRunRatioSlider") ev.stopPropagation();
+    }, { capture: true, passive: true });
 
         // استجابة فورية للأزرار وزر الحفظ في D1
         document.addEventListener("click", async function(ev) {
@@ -1379,69 +1390,7 @@ var execDirective = (__dLang2 === "en")
   
   
   /* GLOBAL_DRYRUN_GUARANTEE */
-  (function() {
-    function forceHydrateHud() {
-      var p = document.getElementById("dryRunProtVal");
-      var s = document.getElementById("dryRunSaveVal");
-      var x = document.getElementById("dryRunSafePx");
-      var sl = document.getElementById("dryRunRatioSlider");
-      var lbl = document.getElementById("dryRunSliderLabel");
-      if (!p || !s || !x) return;
-
-      var ratio = sl ? (Number(sl.value) || 75) : 75;
-      if (lbl) lbl.textContent = ratio + "%";
-
-      var pxEl = document.getElementById("mktPriceVal");
-      var rawPx = pxEl ? (pxEl.textContent || "").replace(/[^0-9.]/g, "") : "";
-      var px = parseFloat(rawPx);
-      if (!px || isNaN(px) || px <= 0) px = 3643.86;
-
-      var baseCap = 1000000;
-      var prot = Math.round(baseCap * (ratio / 100));
-      var save = Number((prot * 0.0085).toFixed(2));
-      var safePx = Number((px * (1 + (ratio / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4));
-
-      p.textContent = "$" + prot.toLocaleString("en-US");
-      s.textContent = "+$" + save.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      x.textContent = safePx.toLocaleString("en-US", { maximumFractionDigits: 4 });
-    }
-    document.addEventListener("input", function(e) {
-      if (e.target && e.target.id === "dryRunRatioSlider") forceHydrateHud();
-    });
-    setInterval(forceHydrateHud, 350);
-    setTimeout(forceHydrateHud, 50);
-  })();
-
-
-  /* CLEAN_ENGINEERING_HUD_HOOK */
-  (function() {
-    function syncDryRunValues() {
-      var sl = document.getElementById("dryRunRatioSlider");
-      var v = sl ? (Number(sl.value) || 75) : 75;
-      var lb = document.getElementById("dryRunSliderLabel");
-      if (lb) lb.textContent = v + "%";
-      var p = document.getElementById("dryRunProtVal");
-      var s = document.getElementById("dryRunSaveVal");
-      var x = document.getElementById("dryRunSafePx");
-      if (!p || !s || !x) return;
-      var pxEl = document.getElementById("mktPriceVal");
-      var px = pxEl ? parseFloat((pxEl.textContent || "").replace(/[^0-9.]/g, "")) : 0;
-      if (!px || isNaN(px)) px = 3643.86;
-      var prot = Math.round(1000000 * (v / 100));
-      var save = (prot * 0.0085).toFixed(2);
-      var spx = (px * (1 + (v / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4);
-      p.textContent = "$" + prot.toLocaleString("en-US");
-      s.textContent = "+$" + Number(save).toLocaleString("en-US", { minimumFractionDigits: 2 });
-      x.textContent = Number(spx).toLocaleString("en-US", { maximumFractionDigits: 4 });
-    }
-    document.addEventListener("input", function(e) {
-      if (e.target && e.target.id === "dryRunRatioSlider") syncDryRunValues();
-    });
-    setInterval(syncDryRunValues, 800);
-    setTimeout(syncDryRunValues, 100);
-  })();
-
-</script>
+  </script>
 </body>
 </html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
