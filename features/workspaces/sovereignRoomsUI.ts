@@ -771,7 +771,41 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           _cb.style.display = "block";
         } else { _cb.style.display = "none"; }
       }
-      window.__divaLastQuantSnapshot = d; if (nE) { nE.style.color = "#F8FAFC"; var _arN = (q.symbol === "XAG/USD" && document.documentElement.lang === "ar") ? "الفضة الفورية (XAG/USD)" : (/[\u0600-\u06FF]/.test(String(q.name || "")) ? String(q.name) : (String(q.name) + " (" + String(q.symbol) + ")")); nE.textContent = _arN; }
+      window.__divaLastQuantSnapshot = d;
+
+    (function(){
+      var inp = document.getElementById("mktSearchInput");
+      if (inp && inp.parentNode && !document.getElementById("divaSectorSelect")) {
+        var sel = document.createElement("select");
+        sel.id = "divaSectorSelect";
+        sel.style.cssText = "height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(52,211,153,0.32);background:linear-gradient(180deg,rgba(6,78,59,0.55),rgba(4,47,46,0.85));color:#D1FAE5;font-size:11.5px;font-weight:700;letter-spacing:0.02em;cursor:pointer;outline:none;max-width:190px;box-shadow:0 2px 8px rgba(0,0,0,0.28);";
+        var lg = (document.documentElement.lang || "ar").slice(0, 2);
+        var opts = [
+          { v: "", ar: "▾ اختر القطاع العالمي", en: "▾ Global Sectors", fr: "▾ Secteurs Mondiaux", ja: "▾ グローバルセクター" },
+          { v: "XAU/USD", ar: "الذهب والمعادن (XAU/HG)", en: "Metals & Mining (XAU/HG)", fr: "Métaux & Mines (XAU/HG)", ja: "貴金属・非鉄金属 (XAU)" },
+          { v: "BZ=F", ar: "الطاقة والنفط (Brent)", en: "Energy & Crude Oil (Brent)", fr: "Énergie & Pétrole (Brent)", ja: "エネルギー・原油 (Brent)" },
+          { v: "XLV", ar: "القطاع الطبي والدواء (XLV)", en: "Healthcare & Pharma (XLV)", fr: "Santé & Pharma (XLV)", ja: "医療・製薬セクター (XLV)" },
+          { v: "XLK", ar: "التكنولوجيا والرقائق (XLK)", en: "Tech & Semiconductors (XLK)", fr: "Tech & Semi-conducteurs", ja: "テクノロジー・半導体 (XLK)" },
+          { v: "ZW=F", ar: "السلع الزراعية والحبوب (CBOT)", en: "Agri & Grains (CBOT)", fr: "Agro & Céréales (CBOT)", ja: "農産物・穀物 (CBOT)" },
+          { v: "CHEM-SECTOR-INDEX", ar: "الكيماويات الصناعية (12 خامة)", en: "Industrial Chemicals (12)", fr: "Chimie Industrielle (12)", ja: "工業用化学品 (12品目)" }
+        ];
+        opts.forEach(function(o) {
+          var op = document.createElement("option");
+          op.value = o.v;
+          op.textContent = o[lg] || o.en;
+          op.style.background = "#052e2b";
+          op.style.color = "#ECFDF5";
+          sel.appendChild(op);
+        });
+        sel.onchange = function() {
+          if (sel.value) {
+            inp.value = sel.value;
+            _fetchMktLive(sel.value);
+          }
+        };
+        inp.parentNode.insertBefore(sel, inp);
+      }
+    })(); if (nE) { nE.style.color = "#F8FAFC"; var _arN = (q.symbol === "XAG/USD" && document.documentElement.lang === "ar") ? "الفضة الفورية (XAG/USD)" : (/[\u0600-\u06FF]/.test(String(q.name || "")) ? String(q.name) : (String(q.name) + " (" + String(q.symbol) + ")")); nE.textContent = _arN; }
       if (d && d.quant && d.quant.hedgeRatio) {
         var sl = document.getElementById("dryRunRatioSlider");
         if (sl) { sl.value = String(d.quant.hedgeRatio);
