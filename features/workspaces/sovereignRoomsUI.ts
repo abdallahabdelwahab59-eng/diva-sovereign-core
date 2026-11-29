@@ -749,7 +749,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           var _hd = document.createElement("div");
           _hd.style.cssText = "display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#6EE7B7;margin-bottom:6px;border-bottom:1px solid rgba(52,211,153,0.2);padding-bottom:4px;";
           var _s1 = document.createElement("span");
-          _s1.textContent = (document.documentElement.lang === "ar") ? "دليل الكيماويات الصناعية (12 خامة — FRED)" : "Live Industrial Chemicals (12 Grades — FRED)";
+          var _l = (document.documentElement.lang || "ar").slice(0, 2); _s1.textContent = (_l === "ar") ? "دليل الكيماويات الصناعية (12 خامة — FRED)" : (_l === "fr") ? "Produits chimiques industriels (12 qualités — FRED)" : (_l === "ja") ? "工業用化学品一覧（12品目・FRED公式）" : "Live Industrial Chemicals (12 Grades — FRED)";
           var _s2 = document.createElement("span");
           _s2.textContent = "USD / TON";
           _hd.appendChild(_s1); _hd.appendChild(_s2); _cb.appendChild(_hd);
