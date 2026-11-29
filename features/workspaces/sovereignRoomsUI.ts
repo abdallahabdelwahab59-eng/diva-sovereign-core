@@ -289,7 +289,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
               <span>${lang === "ar" ? "نسبة التثبيت التفاعلية (اسحب للمحاكاة):" : lang === "ja" ? "ヘッジ固定比率スライダー:" : lang === "fr" ? "Ratio de verrouillage interactif :" : "Interactive Lock Ratio:"}</span>
               <strong id="dryRunSliderLabel" dir="ltr" style="color:#34D399;">75%</strong>
             </div>
-            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;height:32px;accent-color:#10B981;cursor:pointer;position:relative;z-index:30;margin:0;" />
+            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="1" value="75" style="width:100%;height:32px;accent-color:#10B981;cursor:pointer;position:relative;z-index:30;margin:0;" />
       <div id="dryRunQuickBtns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;">
         <button type="button" data-ratio="25" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.3);background:rgba(16,185,129,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">25%</button>
         <button type="button" data-ratio="50" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.3);background:rgba(16,185,129,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">50%</button>
@@ -734,7 +734,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             _activeQuote = q;
             var up = Number(q.change || 0) >= 0;
             var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
-            if (nE) nE.textContent = "\u2067" + q.name + "\u2069 • \u2066" + String(q.symbol || "").replace(/-/g, "\u2011") + "\u2069";
+            if (nE) nE.textContent = (/[\u0600-\u06FF]/.test(String(q.name || "")) ? String(q.name) : (String(q.name) + " (" + String(q.symbol) + ")"));
       if (d && d.quant && d.quant.hedgeRatio) {
         var sl = document.getElementById("dryRunRatioSlider");
         if (sl) {

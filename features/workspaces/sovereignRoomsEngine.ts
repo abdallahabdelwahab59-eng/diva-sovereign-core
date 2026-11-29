@@ -572,7 +572,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         "CHEM-AMMONIA": { ok: true, success: true, symbol: "CHEM-AMMONIA", exchange: "FRED OFFICIAL • WPU065201 PPI (PERIODIC BENCHMARK)", currency: "USD", price: 540, prevClose: 535.68, change: 4.32, changePct: 0.81, high: 545.4, low: 530.32, sparkline: [533, 535.68, 538.1, 540] },
         "PHOSPHATE-FOB": { ok: true, success: true, symbol: "PHOSPHATE-FOB", exchange: "FRED OFFICIAL • WPU0651 PPI (PERIODIC BENCHMARK)", currency: "USD", price: 152.5, prevClose: 150.0, change: 2.5, changePct: 1.67, high: 155.0, low: 149.0, sparkline: [149.5, 150, 151.2, 152.5] }
       };
-      const liveQuote = snapQuote || chemCfoMap[targetSymbol] || (await fetchReliableMarketQuote(targetSymbol));
+      const validSnap = (snapQuote && Number(snapQuote.price) > 0) ? snapQuote : null;
+      const liveQuote = validSnap || chemCfoMap[targetSymbol] || (await fetchReliableMarketQuote(targetSymbol));
       const snapQuant = body?.quantSnapshot?.quant && typeof body.quantSnapshot.quant === "object" ? body.quantSnapshot.quant : null;
       const computedQuant = analyzeMarketQuantSignal(liveQuote, detectedLang);
       const liveQuant = snapQuant ? { ...computedQuant, ...snapQuant } : computedQuant;
