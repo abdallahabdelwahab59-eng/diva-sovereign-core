@@ -289,7 +289,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
               <span>${lang === "ar" ? "نسبة التثبيت التفاعلية (اسحب للمحاكاة):" : lang === "ja" ? "ヘッジ固定比率スライダー:" : lang === "fr" ? "Ratio de verrouillage interactif :" : "Interactive Lock Ratio:"}</span>
               <strong id="dryRunSliderLabel" dir="ltr" style="color:#FBBF24;">75%</strong>
             </div>
-            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;accent-color:#10B981;cursor:pointer;height:5px;;touch-action:pan-x;position:relative;z-index:25;" />
+            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;height:32px;accent-color:#10B981;cursor:pointer;position:relative;z-index:30;margin:0;" />
           </div>
           <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#FDE68A;"></div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;">
@@ -459,7 +459,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       renderDryRun();
     }
   }, 400);
-  document.addEventListener("input", function(e) { if (e.target && e.target.id === "dryRunRatioSlider" && typeof renderDryRun === "function") renderDryRun(Number(e.target.value)); });
+  
   window.renderDryRun = renderDryRun;
   function renderDryRun(customRatio) {
           var ratio = Number(customRatio || _curSim.lockRatio || 75);
@@ -562,14 +562,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         ["input", "change"].forEach(function(evtName) {
       document.addEventListener(evtName, function(ev) {
         if (ev.target && ev.target.id === "dryRunRatioSlider") {
-          ev.stopPropagation();
           var val = Number(ev.target.value);
           _curSim.lockRatio = val;
           var ban = document.getElementById("dryRunSqueezeBanner");
           if (ban) delete ban.dataset.lockedMsg;
           renderDryRun(val);
         }
-      }, true);
+      });
     });
     document.addEventListener("pointerdown", function(ev) {
       if (ev.target && ev.target.id === "dryRunRatioSlider") ev.stopPropagation();
