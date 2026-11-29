@@ -1387,7 +1387,10 @@ var execDirective = (__dLang2 === "en")
       dryRunSafePx: safePx.toLocaleString(undefined, { maximumFractionDigits: 4 })
     };
     map.dryRunRefPxTag = "Ref: " + livePx.toLocaleString(undefined, { maximumFractionDigits: 4 }) + " " + (qState.currency || "USD");
+    map.dryRunLockPill = ({ ar: "قفل " + ratio + "٪", fr: "VERROUILLAGE " + ratio + "%", ja: "固定 " + ratio + "％", en: "LOCK " + ratio + "%" })[l] || ("LOCK " + ratio + "%");
     Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if (el) el.textContent = map[id]; });
+    var fxB = document.getElementById("dryRunFxTranslation");
+    if (fxB) fxB.textContent = safePx.toFixed(2) + " USD • " + (safePx * Number(fxState.EGP || 54.82)).toFixed(0) + " EGP • " + (safePx * Number(fxState.JPY || 159.52)).toFixed(0) + " JPY • " + (safePx * Number(fxState.SAR || 3.75)).toFixed(1) + " SAR • " + (safePx * Number(fxState.EUR || 0.91)).toFixed(1) + " EUR";
     var fxB = document.getElementById("dryRunFxTranslation");
 
     var fxB = document.getElementById("dryRunFxTranslation");
