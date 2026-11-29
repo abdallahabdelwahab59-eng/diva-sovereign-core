@@ -290,6 +290,12 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
               <strong id="dryRunSliderLabel" dir="ltr" style="color:#FBBF24;">75%</strong>
             </div>
             <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;height:32px;accent-color:#10B981;cursor:pointer;position:relative;z-index:30;margin:0;" />
+      <div id="dryRunQuickBtns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;">
+        <button type="button" data-ratio="25" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.3);background:rgba(16,185,129,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">25%</button>
+        <button type="button" data-ratio="50" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.3);background:rgba(16,185,129,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">50%</button>
+        <button type="button" data-ratio="75" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.5);background:rgba(16,185,129,0.28);color:#ECFDF5;font-weight:800;font-size:11px;cursor:pointer;">75%</button>
+        <button type="button" data-ratio="100" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.3);background:rgba(16,185,129,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">100%</button>
+      </div>
           </div>
           <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#FDE68A;"></div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;">
@@ -461,6 +467,22 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   }, 400);
   
   window.renderDryRun = renderDryRun;
+  /* DRYRUN_QUICK_BTN_HOOK */
+  document.addEventListener("click", function(ev) {
+    var qBtn = ev.target && ev.target.closest ? ev.target.closest("#dryRunQuickBtns button[data-ratio]") : null;
+    if (!qBtn) return;
+    ev.preventDefault();
+    var r = Number(qBtn.getAttribute("data-ratio") || 75);
+    _curSim.lockRatio = r;
+    var sl = document.getElementById("dryRunRatioSlider");
+    if (sl) sl.value = String(r);
+    document.querySelectorAll("#dryRunQuickBtns button").forEach(function(b) {
+      b.style.background = b === qBtn ? "rgba(16,185,129,0.28)" : "rgba(16,185,129,0.1)";
+    });
+    var ban = document.getElementById("dryRunSqueezeBanner");
+    if (ban) delete ban.dataset.lockedMsg;
+    renderDryRun(r);
+  }, true);
   function renderDryRun(customRatio) {
           var ratio = Number(customRatio || _curSim.lockRatio || 75);
           var px = Number((typeof _curQuote !== "undefined" && _curQuote && _curQuote.price) ? _curQuote.price : (parseFloat((document.getElementById("mktPriceVal")?.textContent || "").replace(/[^0-9.]/g, "")) || 3643.86));
