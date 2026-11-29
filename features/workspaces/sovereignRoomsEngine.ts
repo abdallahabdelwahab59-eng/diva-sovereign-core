@@ -541,7 +541,9 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const targetSymbol = assetMatch ? assetMatch.at(1).toUpperCase() : "XAU/USD";
       const snapQuote = body?.quantSnapshot?.quote && typeof body.quantSnapshot.quote === "object" ? body.quantSnapshot.quote : null;
       const liveQuote = snapQuote || (await fetchReliableMarketQuote(targetSymbol));
-      const liveQuant = analyzeMarketQuantSignal(liveQuote, detectedLang);
+      const snapQuant = body?.quantSnapshot?.quant && typeof body.quantSnapshot.quant === "object" ? body.quantSnapshot.quant : null;
+      const computedQuant = analyzeMarketQuantSignal(liveQuote, detectedLang);
+      const liveQuant = snapQuant ? { ...computedQuant, ...snapQuant } : computedQuant;
       const effectiveCapital = grandInflows > 0 ? grandInflows : 1000000;
       const capitalLabel = grandInflows > 0 ? `${grandInflows.toLocaleString("en-US")} (Actual Ledger)` : "$0 Actual ($1,000,000 Institutional Baseline)";
       const suggestedProtectedUsd = Math.round(effectiveCapital * (liveQuant.hedgeRatio / 100));
