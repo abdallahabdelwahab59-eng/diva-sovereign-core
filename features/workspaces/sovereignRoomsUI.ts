@@ -1367,11 +1367,17 @@ var execDirective = (__dLang2 === "en")
   // === Live Enterprise Hedging Simulator Engine ===
   (function initEnterpriseDryRunSimulator() {
     function updateSimulatorMetrics() {
-      var hud = document.getElementById("mktDryRunHud");
-      if (!hud) return;
-      var slider = hud.querySelector('input[type="range"]');
-      var ratio = slider ? (parseFloat(slider.value) || 75) : 75;
+      var slider = document.getElementById("dryRunRatioSlider");
+      var protEl = document.getElementById("dryRunProtVal");
+      var saveEl = document.getElementById("dryRunSaveVal");
+      var pxEl = document.getElementById("dryRunSafePx");
+      if (!protEl || !saveEl || !pxEl) return;
 
+      var ratio = slider ? (parseFloat(slider.value) || 75) : 75;
+      var lbl = document.getElementById("dryRunSliderLabel");
+      if (lbl) lbl.textContent = ratio + "%";
+
+      // قراءة السيولة الصافية الفعلية من البطاقة العلوية أو 1,000,000 USD كقاعدة محاكاة شركات
       var kpiEls = document.querySelectorAll('.kpi-val, [id*="NetLiq"], [id*="Liquidity"]');
       var baseCapital = 1000000;
       kpiEls.forEach(function(el) {
@@ -1379,6 +1385,7 @@ var execDirective = (__dLang2 === "en")
         if (v && v > 0) baseCapital = v;
       });
 
+      // قراءة السعر الحي المعروض في البطاقة (id="mktPriceVal")
       var priceEl = document.getElementById("mktPriceVal");
       var spotPrice = priceEl ? parseFloat((priceEl.textContent || "").replace(/[^0-9.]/g, "")) : 0;
       if (!spotPrice || isNaN(spotPrice)) spotPrice = 2745.50;
@@ -1387,28 +1394,16 @@ var execDirective = (__dLang2 === "en")
       var savedMargin = Math.round(protectedCap * 0.0245);
       var safeInternalPrice = (spotPrice * (1 - (0.0035 * (ratio / 100)))).toFixed(spotPrice >= 100 ? 2 : 4);
 
-      var numericTargets = [];
-      hud.querySelectorAll('div, span, strong').forEach(function(el) {
-        if (el.children.length === 0 && (el.textContent.trim() === "--" || el.dataset.simSlot)) {
-          numericTargets.push(el);
-        }
-      });
-
-      if (numericTargets.length >= 3) {
-        numericTargets[0].dataset.simSlot = "1";
-        numericTargets[0].textContent = "$" + protectedCap.toLocaleString("en-US");
-        numericTargets[1].dataset.simSlot = "2";
-        numericTargets[1].textContent = "+$" + savedMargin.toLocaleString("en-US");
-        numericTargets[2].dataset.simSlot = "3";
-        numericTargets[2].textContent = safeInternalPrice;
-      }
+      protEl.textContent = "$" + protectedCap.toLocaleString("en-US");
+      saveEl.textContent = "+$" + savedMargin.toLocaleString("en-US");
+      pxEl.textContent = safeInternalPrice;
     }
 
     document.addEventListener("input", function(e) {
-      if (e.target && e.target.closest("#mktDryRunHud")) updateSimulatorMetrics();
+      if (e.target && e.target.id === "dryRunRatioSlider") updateSimulatorMetrics();
     });
-    setInterval(updateSimulatorMetrics, 1000);
-    setTimeout(updateSimulatorMetrics, 250);
+    setInterval(updateSimulatorMetrics, 900);
+    setTimeout(updateSimulatorMetrics, 200);
   })();
 
 </script>
