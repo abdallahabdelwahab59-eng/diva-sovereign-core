@@ -485,6 +485,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
             if (lines.length >= 2) { const cols = lines.at(1)!.split(","); openPx = Number(cols.at(3)); hiPx = Number(cols.at(4)); loPx = Number(cols.at(5)); livePx = Number(cols.at(6)); }
           }
         } catch {}
+        if (!(livePx > 0 && Number.isFinite(livePx))) { try { const hd = await fetch("https://stooq.com" + encodeURIComponent(info.sq) + "&i=d"); if (hd.ok) { const rows = (await hd.text()).trim().split("\n"); if (rows.length >= 3) { const c1 = rows.at(-1)!.split(","), c0 = rows.at(-2)!.split(","); openPx = Number(c0.at(4)); hiPx = Number(c1.at(2)); loPx = Number(c1.at(3)); livePx = Number(c1.at(4)); } } } catch {} }
         if (livePx > 0 && Number.isFinite(livePx)) {
           const prevPx = (openPx > 0 && Number.isFinite(openPx)) ? openPx : Number((livePx * 0.995).toFixed(2));
           const chg = Number((livePx - prevPx).toFixed(2)), chgPct = Number(((chg / Math.max(prevPx, 0.01)) * 100).toFixed(2));

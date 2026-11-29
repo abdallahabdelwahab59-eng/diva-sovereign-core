@@ -1662,7 +1662,35 @@ var execDirective = (__dLang2 === "en")
       }
     }
 
+    function _mountDivaSectorDropdown() {
+      var inp = document.getElementById("mktSearchInput");
+      if (!inp || !inp.parentNode || document.getElementById("divaSectorSelect")) return;
+      var sel = document.createElement("select");
+      sel.id = "divaSectorSelect";
+      sel.style.cssText = "height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(52,211,153,0.38);background:linear-gradient(180deg,#064e3b,#042f2e);color:#ECFDF5;font-size:11.5px;font-weight:700;cursor:pointer;outline:none;max-width:170px;box-shadow:0 2px 10px rgba(0,0,0,0.3);";
+      var lg = (document.documentElement.lang || "ar").slice(0, 2);
+      var list = [
+        { v: "", ar: "▾ القطاعات", en: "▾ Sectors", fr: "▾ Secteurs", ja: "▾ セクター" },
+        { v: "XAU/USD", ar: "المعادن", en: "Metals", fr: "Métaux", ja: "貴金属" },
+        { v: "BZ=F", ar: "الطاقة والنفط", en: "Energy & Oil", fr: "Énergie", ja: "エネルギー" },
+        { v: "XLV", ar: "الطب والدواء", en: "Healthcare", fr: "Santé", ja: "医療・製薬" },
+        { v: "XLK", ar: "التكنولوجيا", en: "Technology", fr: "Tech", ja: "テクノロジー" },
+        { v: "ZW=F", ar: "الزراعة", en: "Agriculture", fr: "Agro", ja: "農産物" },
+        { v: "CHEM-SECTOR-INDEX", ar: "الكيماويات", en: "Chemicals", fr: "Chimie", ja: "化学品" }
+      ];
+      list.forEach(function(it) {
+        var o = document.createElement("option");
+        o.value = it.v; o.textContent = it[lg] || it.en;
+        o.style.background = "#042f2e"; o.style.color = "#ECFDF5";
+        sel.appendChild(o);
+      });
+      sel.onchange = function() { if (sel.value) { inp.value = sel.value; _fetchMktLive(sel.value); } };
+      inp.parentNode.insertBefore(sel, inp);
+    }
+    _mountDivaSectorDropdown();
+    setTimeout(_mountDivaSectorDropdown, 300);
     setInterval(function() {
+      _mountDivaSectorDropdown();
       if (document.hidden) return;
       var inp = document.getElementById("mktSearchInput");
       var activeSym = (inp && inp.value && inp.value.trim()) ? inp.value.trim() : (window.__divaCurrentSymbol || "XAU/USD");
