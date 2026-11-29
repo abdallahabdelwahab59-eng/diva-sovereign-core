@@ -1364,65 +1364,45 @@ var execDirective = (__dLang2 === "en")
 
     })();
   
+  
   // === Live Enterprise Hedging Simulator Engine ===
   (function initEnterpriseDryRunSimulator() {
-    var isUpdatingSim = false;
     function updateSimulatorMetrics() {
-      if (isUpdatingSim) return;
       var slider = document.getElementById("dryRunRatioSlider");
       var protEl = document.getElementById("dryRunProtVal");
       var saveEl = document.getElementById("dryRunSaveVal");
       var pxEl = document.getElementById("dryRunSafePx");
       if (!protEl || !saveEl || !pxEl) return;
 
-      isUpdatingSim = true;
-      try {
-        var ratio = slider ? (parseFloat(slider.value) || 75) : 75;
-        var lbl = document.getElementById("dryRunSliderLabel");
-        if (lbl) lbl.textContent = ratio + "%";
+      var ratio = slider ? (parseFloat(slider.value) || 75) : 75;
+      var lbl = document.getElementById("dryRunSliderLabel");
+      if (lbl) lbl.textContent = ratio + "%";
 
-        var kpiEls = document.querySelectorAll('.kpi-val, [id*="NetLiq"], [id*="Liquidity"]');
-        var baseCapital = 1000000;
-        kpiEls.forEach(function(el) {
-          var v = parseFloat((el.textContent || "").replace(/[^0-9.-]/g, ""));
-          if (v && v > 0) baseCapital = v;
-        });
+      var kpiEls = document.querySelectorAll('.kpi-val, [id*="NetLiq"], [id*="Liquidity"]');
+      var baseCapital = 1000000;
+      kpiEls.forEach(function(el) {
+        var v = parseFloat((el.textContent || "").replace(/[^0-9.-]/g, ""));
+        if (v && v > 0) baseCapital = v;
+      });
 
-        var priceEl = document.getElementById("mktPriceVal");
-        var rawPx = priceEl ? (priceEl.textContent || "").replace(/[^0-9.]/g, "") : "";
-        var spotPrice = parseFloat(rawPx);
-        if (!spotPrice || isNaN(spotPrice) || spotPrice <= 0) spotPrice = 2745.50;
+      var priceEl = document.getElementById("mktPriceVal");
+      var spotPrice = priceEl ? parseFloat((priceEl.textContent || "").replace(/[^0-9.]/g, "")) : 0;
+      if (!spotPrice || isNaN(spotPrice) || spotPrice <= 0) spotPrice = 2745.50;
 
-        var protectedCap = Math.round(baseCapital * (ratio / 100));
-        var savedMargin = Math.round(protectedCap * 0.0245);
-        var safeInternalPrice = (spotPrice * (1 - (0.0035 * (ratio / 100)))).toFixed(spotPrice >= 100 ? 2 : 4);
+      var protectedCap = Math.round(baseCapital * (ratio / 100));
+      var savedMargin = Math.round(protectedCap * 0.0245);
+      var safeInternalPrice = (spotPrice * (1 - (0.0035 * (ratio / 100)))).toFixed(spotPrice >= 100 ? 2 : 4);
 
-        var nextProt = "$" + protectedCap.toLocaleString("en-US");
-        var nextSave = "+$" + savedMargin.toLocaleString("en-US");
-
-        if (protEl.textContent !== nextProt) protEl.textContent = nextProt;
-        if (saveEl.textContent !== nextSave) saveEl.textContent = nextSave;
-        if (pxEl.textContent !== safeInternalPrice) pxEl.textContent = safeInternalPrice;
-      } finally {
-        isUpdatingSim = false;
-      }
+      protEl.textContent = "$" + protectedCap.toLocaleString("en-US");
+      saveEl.textContent = "+$" + savedMargin.toLocaleString("en-US");
+      pxEl.textContent = safeInternalPrice;
     }
 
     document.addEventListener("input", function(e) {
       if (e.target && e.target.id === "dryRunRatioSlider") updateSimulatorMetrics();
     });
-
-    // مراقب فوري يمنع أي سكريبت قديم من إعادة الخانات إلى "--"
-    var hud = document.getElementById("mktDryRunHud");
-    if (hud && typeof MutationObserver !== "undefined") {
-      new MutationObserver(function() {
-        var p = document.getElementById("dryRunProtVal");
-        if (p && p.textContent.trim() === "--") updateSimulatorMetrics();
-      }).observe(hud, { childList: true, subtree: true, characterData: true });
-    }
-
-    setInterval(updateSimulatorMetrics, 500);
-    setTimeout(updateSimulatorMetrics, 100);
+    setInterval(updateSimulatorMetrics, 600);
+    setTimeout(updateSimulatorMetrics, 150);
   })();
 
 </script>
