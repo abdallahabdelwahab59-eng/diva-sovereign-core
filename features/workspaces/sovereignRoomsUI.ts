@@ -467,22 +467,6 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   }, 400);
   
   window.renderDryRun = renderDryRun;
-  /* DRYRUN_QUICK_BTN_HOOK */
-  document.addEventListener("click", function(ev) {
-    var qBtn = ev.target && ev.target.closest ? ev.target.closest("#dryRunQuickBtns button[data-ratio]") : null;
-    if (!qBtn) return;
-    ev.preventDefault();
-    var r = Number(qBtn.getAttribute("data-ratio") || 75);
-    _curSim.lockRatio = r;
-    var sl = document.getElementById("dryRunRatioSlider");
-    if (sl) sl.value = String(r);
-    document.querySelectorAll("#dryRunQuickBtns button").forEach(function(b) {
-      b.style.background = b === qBtn ? "rgba(16,185,129,0.28)" : "rgba(16,185,129,0.1)";
-    });
-    var ban = document.getElementById("dryRunSqueezeBanner");
-    if (ban) delete ban.dataset.lockedMsg;
-    renderDryRun(r);
-  }, true);
   function renderDryRun(customRatio) {
           var ratio = Number(customRatio || _curSim.lockRatio || 75);
           var px = Number((typeof _curQuote !== "undefined" && _curQuote && _curQuote.price) ? _curQuote.price : (parseFloat((document.getElementById("mktPriceVal")?.textContent || "").replace(/[^0-9.]/g, "")) || 3643.86));
@@ -1411,7 +1395,67 @@ var execDirective = (__dLang2 === "en")
   
   
   /* GLOBAL_DRYRUN_GUARANTEE */
-  </script>
+  
+  /* SOVEREIGN_DIRECT_HUD_CONTROLLER */
+  (function() {
+    var activeRatio = 75;
+    function applyRatio(r) {
+      activeRatio = Math.max(25, Math.min(100, Number(r) || 75));
+      var sl = document.getElementById("dryRunRatioSlider");
+      var lb = document.getElementById("dryRunSliderLabel");
+      var pill = document.getElementById("dryRunLockPill");
+      var p = document.getElementById("dryRunProtVal");
+      var s = document.getElementById("dryRunSaveVal");
+      var x = document.getElementById("dryRunSafePx");
+
+      if (sl && Number(sl.value) !== activeRatio) sl.value = String(activeRatio);
+      if (lb) lb.textContent = activeRatio + "%";
+      if (pill) pill.textContent = "LOCK " + activeRatio + "%";
+
+      document.querySelectorAll("#dryRunQuickBtns button").forEach(function(b) {
+        var br = Number(b.getAttribute("data-ratio"));
+        b.style.background = br === activeRatio ? "rgba(16,185,129,0.35)" : "rgba(16,185,129,0.08)";
+        b.style.borderColor = br === activeRatio ? "#10B981" : "rgba(52,211,153,0.3)";
+      });
+
+      if (!p || !s || !x) return;
+      var pxEl = document.getElementById("mktPriceVal");
+      var px = pxEl ? parseFloat((pxEl.textContent || "").replace(/[^0-9.]/g, "")) : 0;
+      if (!px || isNaN(px) || px <= 0) px = 3643.86;
+
+      var prot = Math.round(1000000 * (activeRatio / 100));
+      var save = (prot * 0.0085).toFixed(2);
+      var spx = (px * (1 + (activeRatio / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4);
+
+      p.textContent = "$" + prot.toLocaleString("en-US");
+      s.textContent = "+$" + Number(save).toLocaleString("en-US", { minimumFractionDigits: 2 });
+      x.textContent = "$" + Number(spx).toLocaleString("en-US", { maximumFractionDigits: 4 });
+    }
+
+    window.addEventListener("click", function(ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("#dryRunQuickBtns button[data-ratio]") : null;
+      if (btn) {
+        ev.preventDefault();
+        applyRatio(btn.getAttribute("data-ratio"));
+      }
+    }, true);
+
+    window.addEventListener("input", function(ev) {
+      if (ev.target && ev.target.id === "dryRunRatioSlider") {
+        applyRatio(ev.target.value);
+      }
+    }, true);
+
+    window.addEventListener("change", function(ev) {
+      if (ev.target && ev.target.id === "dryRunRatioSlider") {
+        applyRatio(ev.target.value);
+      }
+    }, true);
+
+    setTimeout(function() { applyRatio(75); }, 200);
+  })();
+
+</script>
 </body>
 </html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
