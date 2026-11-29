@@ -424,7 +424,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var bH = document.getElementById("btnMktToCfo");
         if (bH) bH.addEventListener("click", function() {
           var qI = _lastMktQuote ? (_lastMktQuote.name + " [" + _lastMktQuote.symbol + "] @ " + _lastMktQuote.price + " " + _lastMktQuote.currency + " (" + Number(_lastMktQuote.changePct).toFixed(2) + "%)") : "Gold";
-          if (typeof sendCfoBriefing === "function") sendCfoBriefing("حلل خطة التحوط ضد التضخم وتقلب الأسعار بناءً على المؤشر الحي: " + qI + " واربطها بسيولة شركتي الفعلية.", 0);
+          if (typeof sendCfoBriefing === "function") sendCfoBriefing(((document.body.innerText.indexOf("総合財務サマリー") !== -1 || document.documentElement.lang === "ja") ? ("ライブ指標に基づきインフレ・価格変動ヘッジ計画を分析し、実際の流動性と連動させてください：" + qI) : (document.body.innerText.indexOf("Synthèse Financière") !== -1 || document.documentElement.lang === "fr") ? ("Analysez le plan de couverture contre l'inflation et la volatilité selon l'indice en direct : " + qI + " et reliez-le à la liquidité réelle de notre entreprise.") : (document.body.innerText.indexOf("Full Summary") !== -1 || document.documentElement.lang === "en") ? ("Analyze the inflation and price volatility hedging plan based on the live index: " + qI + " and link it to my company's actual liquidity.") : ("حلل خطة التحوط ضد التضخم وتقلب الأسعار بناءً على المؤشر الحي: " + qI + " واربطها بسيولة شركتي الفعلية.")), 0);
         });
       }
     
