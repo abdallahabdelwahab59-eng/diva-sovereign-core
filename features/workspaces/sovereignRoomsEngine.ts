@@ -562,8 +562,11 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const isHedgeReq = Boolean(isMarketHedgingQuery || /تحوط|التحوط|hedge|hedging|couverture|ヘッジ|تقلب الأسعار/i.test(userQuestion));
     const isEmptyLedgerGeneral = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && !isHedgeReq && !balLines && grandInflows === 0;
     if (isHedgeReq) {
-      const assetMatch = userQuestion.match(/([A-Z0-9=.-]{2,20}(?:\/[A-Z]{2,6})?)/i);
+      const cleanedQ = userQuestion.replace(/\b(ANALYZE|ANALYSEZ|HEDGE|PRICE|SPOT|QUOTE|USD|EUR|GBP|JPY|SAR|EGP|CFO|DIVA|LOCK|HOLD|WATCH|REDUCE|ACCUMULATE)\b/g, "");
+      const assetMatch = userQuestion.match(/(\b[A-Z]{2,6}\/[A-Z]{2,6}\b|\b(?:CHEM|PHOSPHATE)-[A-Z0-9-]+\b|\b[A-Z]{1,5}=[A-Z]\b)/) || cleanedQ.match(/\b([A-Z]{2,6})\b/);
       const targetSymbol = assetMatch ? assetMatch.at(1).toUpperCase() : "XAU/USD";
+      const promptPriceMatch = userQuestion.match(/@\s*([0-9,]+(?:\.[0-9]+)?)/);
+      const promptPrice = promptPriceMatch ? Number(promptPriceMatch.at(1).replace(/,/g, "")) : 0;
       const snapQuote = (body?.quantSnapshot?.quote && typeof body.quantSnapshot.quote === "object") ? body.quantSnapshot.quote : null;
       const chemCfoMap: Record<string, any> = {
         "CHEM-CHLORINE": { ok: true, success: true, symbol: "CHEM-CHLORINE", exchange: "FRED OFFICIAL • WPU0613 PPI (PERIODIC BENCHMARK)", currency: "USD", price: 318, prevClose: 315.46, change: 2.54, changePct: 0.81, high: 321.18, low: 312.31, sparkline: [314.2, 315.46, 316.8, 318] },
@@ -573,7 +576,10 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         "PHOSPHATE-FOB": { ok: true, success: true, symbol: "PHOSPHATE-FOB", exchange: "FRED OFFICIAL • WPU0651 PPI (PERIODIC BENCHMARK)", currency: "USD", price: 152.5, prevClose: 150.0, change: 2.5, changePct: 1.67, high: 155.0, low: 149.0, sparkline: [149.5, 150, 151.2, 152.5] }
       };
       const validSnap = (snapQuote && Number(snapQuote.price) > 0) ? snapQuote : null;
-      const liveQuote = validSnap || chemCfoMap[targetSymbol] || (await fetchReliableMarketQuote(targetSymbol));
+      const fetchedQ = validSnap || chemCfoMap[targetSymbol] || (await fetchReliableMarketQuote(targetSymbol));
+      const liveQuote = (promptPrice > 0 && fetchedQ && Number(fetchedQ.price) > 0)
+        ? { ...fetchedQ, price: promptPrice }
+        : fetchedQ;
       const snapQuant = body?.quantSnapshot?.quant && typeof body.quantSnapshot.quant === "object" ? body.quantSnapshot.quant : null;
       const computedQuant = analyzeMarketQuantSignal(liveQuote, detectedLang);
       const liveQuant = snapQuant ? { ...computedQuant, ...snapQuant } : computedQuant;
