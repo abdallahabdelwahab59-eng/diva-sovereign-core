@@ -734,10 +734,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             _activeQuote = q;
             var up = Number(q.change || 0) >= 0;
             var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
-            window.__divaLastQuantSnapshot = d; if (nE) nE.textContent = (/[\u0600-\u06FF]/.test(String(q.name || "")) ? String(q.name) : (String(q.name) + " (" + String(q.symbol) + ")"));
+            window.__divaLastQuantSnapshot = d; if (nE) { nE.style.color = "#F8FAFC"; var _arN = (q.symbol === "XAG/USD" && document.documentElement.lang === "ar") ? "الفضة الفورية (XAG/USD)" : (/[\u0600-\u06FF]/.test(String(q.name || "")) ? String(q.name) : (String(q.name) + " (" + String(q.symbol) + ")")); nE.textContent = _arN; }
       if (d && d.quant && d.quant.hedgeRatio) {
         var sl = document.getElementById("dryRunRatioSlider");
-        if (sl) {
+        if (sl) { sl.value = String(d.quant.hedgeRatio);
           sl.value = String(d.quant.hedgeRatio);
           sl.dispatchEvent(new Event("input", { bubbles: true }));
         }
