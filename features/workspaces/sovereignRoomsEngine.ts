@@ -411,7 +411,13 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const userQuestion = String(body.question || "").trim();
       const advisoryRecordId = Number(body.advisoryRecordId || 0);
       const explicitUiLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "";
-      const detectedLang = /[؀-ۿ]/.test(userQuestion) ? "ar" : /[぀-ヿ一-龯]/.test(userQuestion) ? "ja" : /(le|la|les|des|est|sont|pour|dans|risques|résumé|maximiser|couverture|identifiez|analyser)/i.test(userQuestion) ? "fr" : (String(body.locale || body.lang || "").slice(0, 2).toLowerCase() || "en");
+      const detectedLang = /[\u0600-\u06FF]/.test(userQuestion)
+      ? "ar"
+      : /[\u3040-\u30FF\u4E00-\u9FAF]/.test(userQuestion)
+      ? "ja"
+      : /\b(le|la|les|des|est|sont|pour|dans|risques|résumé|maximiser|couverture|identifiez|analyser|fraude|revenus)\b/i.test(userQuestion)
+      ? "fr"
+      : explicitUiLang || (String(body.locale || "").slice(0, 2).toLowerCase() === "fr" ? "fr" : "en");
 
       const langRule = detectedLang === "ja"
         ? "Write strictly in 100% pure, natural business Japanese (日本語). Use natural financial terms like '取引先' (never literal '実体'), '永久ブロック確定' instead of raw 'CONFIRMED_BLOCK', and 'システム外での直接本人確認' (never literal 'バンド外のベンダー検証'). Do NOT insert Arabic or English words except exact company names in quotes."
