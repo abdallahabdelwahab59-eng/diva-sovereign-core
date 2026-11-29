@@ -487,7 +487,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         body: JSON.stringify({
           action: "CFO_BRIEFING",
           prompt: "SEAL_HEDGE_LOCK: Ratio=" + ratio + "%, Protected=" + protTxt + ", SafePx=" + pxTxt,
-          lang: _divaLang || "en"
+          lang: (new URLSearchParams(window.location.search).get("lang") || document.documentElement.lang || _divaLang || "en").slice(0, 2).toLowerCase()
         })
       });
       var data = await res.json();
