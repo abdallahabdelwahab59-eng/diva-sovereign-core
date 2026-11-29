@@ -773,10 +773,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
                   } else if (_qSearch) {
                     supRoute = "GLOBAL COMMODITY DESK • " + _qSearch.toUpperCase() + " (195 MARKETS)";
                   } else var supRoute = (symStr.indexOf("HG=F") >= 0 || symStr.indexOf("COPPER") >= 0 || symStr.indexOf("ALU") >= 0 || symStr.indexOf("HRC=F") >= 0 || symStr.indexOf("STEEL") >= 0 || symStr.indexOf("IRON") >= 0 || symStr.indexOf("PHOSPHATE") >= 0) ? "INDUSTRIAL METALS • COMEX & LME DESK (195 MARKETS)"
-      : (symStr.indexOf("NG=F") >= 0 || symStr.indexOf("GAS") >= 0 || symStr.indexOf("OIL") >= 0 || symStr.indexOf("WTI") >= 0 || symStr.indexOf("BRENT") >= 0 || symStr.indexOf("CL=F") >= 0 || symStr.indexOf("BZ=F") >= 0) ? "GLOBAL ENERGY & FUEL SUPPLY DESK (195 MARKETS)"
+      : (symStr.indexOf("NG=F") >= 0 || symStr.indexOf("GAS") >= 0 || symStr.indexOf("OIL") >= 0 || symStr.indexOf("WTI") >= 0 || symStr.indexOf("BRENT") >= 0 || symStr.indexOf("CL=F") >= 0 || symStr.indexOf("BZ=F") >= 0 || symStr.indexOf("RB=F") >= 0) ? "GLOBAL ENERGY & FUEL SUPPLY DESK (195 MARKETS)"
       : symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
                       : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
-                      : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
+                      : (symStr.indexOf("KC=F") >= 0 || symStr.indexOf("ZW=F") >= 0 || symStr.indexOf("ZC=F") >= 0 || symStr.indexOf("SB=F") >= 0 || symStr.indexOf("COFFEE") >= 0 || symStr.indexOf("WHEAT") >= 0) ? "AGRICULTURAL COMMODITIES • ICE & CBOT DESK (195 MARKETS)"
+      : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
                       : "INTERBANK FX & CROSS-BORDER TREASURY ROUTE (195 MARKETS)";
 var _divaLang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
     var _qLive = (d && d.quant && typeof d.quant === "object") ? d.quant : null;
@@ -1492,7 +1493,8 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     var symStr = String(q.symbol || q.name || pairInput || "");
                     var supRoute = symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
                       : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
-                      : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
+                      : (symStr.indexOf("KC=F") >= 0 || symStr.indexOf("ZW=F") >= 0 || symStr.indexOf("ZC=F") >= 0 || symStr.indexOf("SB=F") >= 0 || symStr.indexOf("COFFEE") >= 0 || symStr.indexOf("WHEAT") >= 0) ? "AGRICULTURAL COMMODITIES • ICE & CBOT DESK (195 MARKETS)"
+      : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
                       : "INTERBANK FX & CROSS-BORDER TREASURY ROUTE (195 MARKETS)";
 var __dLang2 = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
 var execDirective = (__dLang2 === "en")
