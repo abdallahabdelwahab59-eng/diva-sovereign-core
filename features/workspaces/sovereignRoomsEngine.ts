@@ -534,7 +534,54 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       }
 
       let briefing = "";
-      const isEmptyLedgerGeneral = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && !isMarketHedgingQuery && !balLines && grandInflows === 0;
+      const isHedgeReq = Boolean(isMarketHedgingQuery || /تحوط|التحوط|hedge|hedging|couverture|ヘッジ|تقلب الأسعار/i.test(userQuestion));
+    const isEmptyLedgerGeneral = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && !isHedgeReq && !balLines && grandInflows === 0;
+    if (isHedgeReq) {
+      const assetMatch = userQuestion.match(/([A-Z0-9=.-]{2,12}(?:\/[A-Z]{2,6})?)/i);
+      const targetSymbol = assetMatch ? assetMatch.at(1).toUpperCase() : "XAU/USD";
+      const liveQuote = await fetchReliableMarketQuote(targetSymbol);
+      const liveQuant = analyzeMarketQuantSignal(liveQuote, detectedLang);
+      const effectiveCapital = grandInflows > 0 ? grandInflows : 1000000;
+      const capitalLabel = grandInflows > 0 ? `${grandInflows.toLocaleString("en-US")} (Actual Ledger)` : "$0 Actual ($1,000,000 Institutional Baseline)";
+      const suggestedProtectedUsd = Math.round(effectiveCapital * (liveQuant.hedgeRatio / 100));
+
+      if (env?.AI) {
+        const hedgeSystemPrompt = `You are DIVA Sovereign AI CFO, an institutional quantitative risk & treasury advisor.
+STRICT DATA INTEGRITY RULE: Use ONLY the exact numbers provided below. NEVER invent, guess, or fabricate any external figures.
+Respond ONLY in language code: ${detectedLang} (ar=Arabic, en=English, fr=French, ja=Japanese).
+Format as 3 concise, high-impact executive bullet points (max 22 words per bullet) covering:
+1. Quantitative market diagnosis for ${liveQuote.symbol} using exact price, range position, volatility, and momentum.
+2. Exact capital protection sizing (${liveQuant.hedgeRatio}% = ${suggestedProtectedUsd.toLocaleString("en-US")}) tied to the treasury liquidity state.
+3. Immediate execution directive and validity window (${liveQuant.validityHours}h).
+
+LIVE TELEMETRY & QUANT METRICS:
+- Asset: ${liveQuote.symbol} (${liveQuote.exchange || "INSTITUTIONAL_FEED"})
+- Live Price: ${liveQuote.price} ${liveQuote.currency || "USD"} (24h Change: ${liveQuote.changePct}%)
+- Daily Range: Low ${liveQuote.low} to High ${liveQuote.high} (Range Position: ${liveQuant.rangePositionPct}%)
+- Volatility: ${liveQuant.volatilityPct}% | Momentum Score: ${liveQuant.momentumScore} | Regime: ${liveQuant.regime}
+- Quant Recommended Hedge Ratio: ${liveQuant.hedgeRatio}% | Validity Window: ${liveQuant.validityHours}h
+- Treasury Liquidity: ${capitalLabel} | Suggested Protected Capital: ${suggestedProtectedUsd.toLocaleString("en-US")}`;
+
+        try {
+          const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+          const aiRes: any = await env.AI.run(model, {
+            messages: [
+              { role: "system", content: hedgeSystemPrompt },
+              { role: "user", content: userQuestion }
+            ],
+            temperature: 0.25,
+            max_tokens: 340
+          });
+          const rawAiText = String(aiRes?.response || "").trim();
+          if (rawAiText.length > 25) {
+            briefing = formatSovereignText(rawAiText, detectedLang);
+          }
+        } catch {}
+      }
+      if (!briefing) {
+        briefing = formatSovereignText(liveQuant.directive, detectedLang);
+      }
+    } else
     if (env?.AI && !isEmptyLedgerGeneral) {
         const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
         const aiRes: any = await env.AI.run(model, {
