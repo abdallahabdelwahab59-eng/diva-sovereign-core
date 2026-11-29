@@ -128,7 +128,6 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       background: radial-gradient(120% 100% at 50% 0%, rgba(16,185,129,0.11) 0%, rgba(4,16,12,0.96) 65%) !important;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     }
-    #mktDryRunHud {
       transform: translateZ(14px);
       background: linear-gradient(155deg, rgba(8,32,24,0.95) 0%, rgba(3,14,11,0.98) 100%) !important;
       border: 1px solid rgba(251,191,36,0.32) !important;
@@ -279,40 +278,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div id="mktSparkBox" style="width:100%;height:68px;background:rgba(16,185,129,0.05);border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:6px;display:flex;align-items:center;justify-content:center;"><span style="font-size:11px;color:#6EE7B7;">Loading Live Telemetry...</span></div>
             <button type="button" id="btnMktToCfo" class="btn-secondary" style="width:100%;border-color:rgba(52,211,153,0.55);color:#6EE7B7;font-size:12px;">${L.mktHedgeBtn}</button>
-        <div id="mktDryRunHud" style="display:block;margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(145deg,rgba(6,24,18,0.92),rgba(10,32,26,0.85));border:1px solid rgba(52,211,153,0.28);box-shadow:0 8px 28px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.06);">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-            <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#34D399;text-transform:uppercase;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:5px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${lang === "ar" ? "محاكاة الأثر المالي الفورية (DRY-RUN)" : lang === "ja" ? "リアルタイム財務影響シミュレーション" : lang === "fr" ? "SIMULATION D'IMPACT EN DIRECT" : "LIVE TREASURY DRY-RUN PREVIEW"}</span>
-            <span id="dryRunLockPill" dir="ltr" style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);color:#A7F3D0;">${lang === "fr" ? "VERROUILLAGE 75%" : lang === "ja" ? "固定 75％" : lang === "ar" ? "قفل 75٪" : "LOCK 75%"}</span>
-          </div>
-          <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(2,12,9,0.55);border:1px solid rgba(52,211,153,0.16);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:10.5px;color:#A7F3D0;">
-              <span>${lang === "ar" ? "نسبة التثبيت التفاعلية (اسحب للمحاكاة):" : lang === "ja" ? "ヘッジ固定比率スライダー:" : lang === "fr" ? "Ratio de verrouillage interactif :" : "Interactive Lock Ratio:"}</span>
-              <strong id="dryRunSliderLabel" dir="ltr" style="color:#FBBF24;">75%</strong>
-            </div>
-            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;accent-color:#10B981;cursor:pointer;height:5px;" />
-          </div>
-          <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#FDE68A;"></div>
-          <div style="font-size:10.5px;color:#94A3B8;margin-bottom:8px;display:flex;justify-content:space-between;"><span>${lang === "ar" ? "قيمة الصفقة ($):" : lang === "fr" ? "Montant Opération ($) :" : lang === "ja" ? "取引規模 ($):" : "Deal Size ($):"} <input type="number" id="dryRunDealInput" value="2450" min="100" step="250" dir="ltr" style="width:78px;background:rgba(2,12,9,0.85);border:1px solid rgba(52,211,153,0.4);border-radius:6px;color:#FBBF24;font-weight:800;font-size:11px;padding:2px 6px;text-align:center;" /></span><span id="dryRunRefPxTag" dir="ltr" style="color:#6EE7B7;">Ref: 3,641.67</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px;">
-            <div class="dry-metric-3d">
-              <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "رأس المال المحمي" : lang === "ja" ? "保全対象資本" : lang === "fr" ? "Capital Protégé" : "Protected Cap."}</div>
-              <div id="dryRunProtVal" dir="ltr" style="font-size:13px;font-weight:800;color:#F8FAFC;">--</div>
-            </div>
-            <div class="dry-metric-3d">
-              <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "توفير الهامش" : lang === "ja" ? "マージン保全額" : lang === "fr" ? "Marge Sauvée" : "Margin Saved"}</div>
-              <div id="dryRunSaveVal" dir="ltr" style="font-size:13px;font-weight:800;color:#34D399;">--</div>
-            </div>
-            <div class="dry-metric-3d">
-              <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "حد التسعير الآمن" : lang === "ja" ? "安全内部価格" : lang === "fr" ? "Prix Interne Sûr" : "Safe Internal Px"}</div>
-              <div id="dryRunSafePx" dir="ltr" style="font-size:13px;font-weight:800;color:#FBBF24;">--</div>
-            </div>
-          </div>
-          <div id="dryRunD1CompareBox" style="font-size:10.5px;color:#93C5FD;background:rgba(15,23,42,0.55);border:1px solid rgba(96,165,250,0.22);border-radius:9px;padding:6px 9px;margin-bottom:8px;text-align:center;">${lang === "ar" ? "مقارنة سجل D1: جاهز لتسجيل أول تثبيت مرجعي" : lang === "fr" ? "Comparaison D1 : Prêt pour le premier verrouillage" : lang === "ja" ? "D1台帳比較: 初回基準ロック待機中" : "D1 Ledger Delta: Ready for baseline lock"}</div><div id="dryRunFxTranslation" dir="ltr" style="font-size:10.5px;color:#A7F3D0;background:rgba(2,12,9,0.55);border:1px solid rgba(52,211,153,0.16);border-radius:9px;padding:7px;margin-bottom:10px;text-align:center;">Safe Internal FX: --</div><button type="button" id="btnCommitHedgeLock" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid rgba(251,191,36,0.5);background:linear-gradient(135deg,rgba(245,158,11,0.22),rgba(16,185,129,0.22));color:#FEF3C7;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:0.3px;transition:all 0.2s;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:6px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${lang === "ar" ? "اعتماد تثبيت التحوط وتوثيقه في سجل التدقيق (D1)" : lang === "ja" ? "ヘッジ固定を確定し監査台帳(D1)に記録" : lang === "fr" ? "Valider le verrouillage et enregistrer (D1)" : "Commit Hedge Lock to Sovereign Audit (D1)"}</button>
-          <div id="dryRunCommitReceipt" style="display:none;margin-top:8px;font-size:11px;color:#34D399;text-align:center;font-weight:700;"></div>
-        </div>
-          </div>
-        </div>
-        <div class="mkt-fx-strip" id="mktFxStrip">
+              </div>
+      <div class="mkt-fx-strip" id="mktFxStrip">
           <span class="mkt-fx-chip" dir="ltr">1 USD = -- EGP</span><span class="mkt-fx-chip" dir="ltr">1 USD = -- JPY</span><span class="mkt-fx-chip" dir="ltr">1 USD = -- SAR</span><span class="mkt-fx-chip" dir="ltr">1 USD = -- EUR</span>
         </div>
       </div>
@@ -535,7 +502,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             }
             if (d && d.fx) {
               var fxEl = document.getElementById("mktFxStrip");
-              if (fxEl) fxEl.innerHTML = ["USD", "EGP", "JPY", "SAR", "EUR"].map(function(k) {
+              if (fxEl) fxEl.innerHTML = ["EGP", "JPY", "SAR", "EUR"].map(function(k) {
                 return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(k === "USD" ? 1 : (d.fx[k] || 0)).toFixed(2) + ' ' + k + '</span>';
               }).join("");
             }
@@ -732,7 +699,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
           if (d && d.treasurySim && typeof _updateDryRunHud === "function") { _updateDryRunHud(d); }
           if (d && d.fx) {
             var fxEl = document.getElementById("mktFxStrip");
-            if (fxEl) fxEl.innerHTML = ["USD", "EGP", "JPY", "SAR", "EUR"].map(function(k) { return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(d.fx[k]).toFixed(2) + ' ' + k + '</span>'; }).join("");
+            if (fxEl) fxEl.innerHTML = ["EGP", "JPY", "SAR", "EUR"].map(function(k) { return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(d.fx[k]).toFixed(2) + ' ' + k + '</span>'; }).join("");
           }
         } catch (err) {}
         if (bd) bd.textContent = "LIVE TELEMETRY";
@@ -769,44 +736,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         }
       }, true);
       var _cfoStarted2 = false;
-      async function sendCfoBriefing(customText, advisoryId) {
-        var inp = document.getElementById("cfoQuestionInp");
-        var out = document.getElementById("cfoOut");
-        var scr = document.getElementById("cfoScreen");
-        var btn = document.getElementById("btnAiCfo");
-        if (!out) return;
-        var q = (customText !== undefined && customText !== null ? String(customText) : (inp ? inp.value : "")).trim();
-        var adv = Number(advisoryId || 0);
-        if (inp) inp.value = "";
-        if (btn) { btn.disabled = true; btn.textContent = "⏳"; }
-        if (scr) scr.scrollIntoView({ behavior: "smooth", block: "center" });
-        if (!_cfoStarted2) { out.innerHTML = ""; _cfoStarted2 = true; }
-        out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || _L2.qSum || "Summary") + '</div>');
-        var lid = "ai_load_" + Date.now();
-        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">⏳ ...</div>');
-        if (scr) scr.scrollTop = scr.scrollHeight;
-        try {
-          var r = await fetch("/workspace/action", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "CFO_BRIEFING", lang: _divaLang, lang: _divaLang, lang: _divaLang, question: q, advisoryRecordId: adv })
-          });
-          var res = await r.json();
-          var loadEl = document.getElementById(lid);
-          if (res && res.success && loadEl) {
-            var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
-          } else if (loadEl) {
-            loadEl.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + (res && res.error ? res.error : "Error") + '</div>';
-          }
-        } catch (err) {
-          var le = document.getElementById(lid);
-          if (le) le.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + String(err) + '</div>';
-        }
-        if (btn) { btn.disabled = false; btn.innerHTML = ICO_SEND; }
-        if (scr) scr.scrollTop = scr.scrollHeight;
-      }
+      
       document.addEventListener("click", function(e) {
         var t = e.target;
         if (!t || !t.closest) return;
