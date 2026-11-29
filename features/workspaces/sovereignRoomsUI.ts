@@ -453,10 +453,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
 
         /* DRYRUN_AUTO_BOOT */
   setTimeout(function() { if (typeof renderDryRun === "function") renderDryRun(); }, 150);
+  setInterval(function() { if (typeof renderDryRun === "function") renderDryRun(); }, 1200);
   document.addEventListener("input", function(e) { if (e.target && e.target.id === "dryRunRatioSlider" && typeof renderDryRun === "function") renderDryRun(Number(e.target.value)); });
   function renderDryRun(customRatio) {
           var ratio = Number(customRatio || _curSim.lockRatio || 75);
-          var px = Number(_curQuote.price || 3643.86);
+          var px = Number((typeof _curQuote !== "undefined" && _curQuote && _curQuote.price) ? _curQuote.price : (parseFloat((document.getElementById("mktPriceVal")?.textContent || "").replace(/[^0-9.]/g, "")) || 3643.86));
           var _liqTxt = (document.querySelector('.kpi-val, [id*="NetLiq"], [id*="Liquidity"]')?.textContent || "").replace(/[^0-9.-]/g, "");
     var baseCap = (parseFloat(_liqTxt) > 0) ? parseFloat(_liqTxt) : 1000000;
           var protUsd = Number((baseCap * (ratio / 100)).toFixed(2));
