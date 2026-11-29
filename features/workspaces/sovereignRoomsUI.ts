@@ -451,10 +451,14 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         var _curQuote = { symbol: "XAU/USD", price: 3643.86, currency: "USD" };
         var _curSim = { lockRatio: 75, protectedUsd: 1837.5, marginSavedUsd: 15.62, internalSafePrice: 3655.34 };
 
-        function renderDryRun(customRatio) {
+        /* DRYRUN_AUTO_BOOT */
+  setTimeout(function() { if (typeof renderDryRun === "function") renderDryRun(); }, 150);
+  document.addEventListener("input", function(e) { if (e.target && e.target.id === "dryRunRatioSlider" && typeof renderDryRun === "function") renderDryRun(Number(e.target.value)); });
+  function renderDryRun(customRatio) {
           var ratio = Number(customRatio || _curSim.lockRatio || 75);
           var px = Number(_curQuote.price || 3643.86);
-          var baseCap = 2450;
+          var _liqTxt = (document.querySelector('.kpi-val, [id*="NetLiq"], [id*="Liquidity"]')?.textContent || "").replace(/[^0-9.-]/g, "");
+    var baseCap = (parseFloat(_liqTxt) > 0) ? parseFloat(_liqTxt) : 1000000;
           var protUsd = Number((baseCap * (ratio / 100)).toFixed(2));
           var saveUsd = Number((protUsd * 0.0085).toFixed(2));
           var safePx = Number((px * (1 + (ratio / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4));
@@ -1365,47 +1369,7 @@ var execDirective = (__dLang2 === "en")
     })();
   
   
-  // === Live Enterprise Hedging Simulator Engine ===
-  (function initEnterpriseDryRunSimulator() {
-    function updateSimulatorMetrics() {
-      var slider = document.getElementById("dryRunRatioSlider");
-      var protEl = document.getElementById("dryRunProtVal");
-      var saveEl = document.getElementById("dryRunSaveVal");
-      var pxEl = document.getElementById("dryRunSafePx");
-      if (!protEl || !saveEl || !pxEl) return;
-
-      var ratio = slider ? (parseFloat(slider.value) || 75) : 75;
-      var lbl = document.getElementById("dryRunSliderLabel");
-      if (lbl) lbl.textContent = ratio + "%";
-
-      var kpiEls = document.querySelectorAll('.kpi-val, [id*="NetLiq"], [id*="Liquidity"]');
-      var baseCapital = 1000000;
-      kpiEls.forEach(function(el) {
-        var v = parseFloat((el.textContent || "").replace(/[^0-9.-]/g, ""));
-        if (v && v > 0) baseCapital = v;
-      });
-
-      var priceEl = document.getElementById("mktPriceVal");
-      var spotPrice = priceEl ? parseFloat((priceEl.textContent || "").replace(/[^0-9.]/g, "")) : 0;
-      if (!spotPrice || isNaN(spotPrice) || spotPrice <= 0) spotPrice = 2745.50;
-
-      var protectedCap = Math.round(baseCapital * (ratio / 100));
-      var savedMargin = Math.round(protectedCap * 0.0245);
-      var safeInternalPrice = (spotPrice * (1 - (0.0035 * (ratio / 100)))).toFixed(spotPrice >= 100 ? 2 : 4);
-
-      protEl.textContent = "$" + protectedCap.toLocaleString("en-US");
-      saveEl.textContent = "+$" + savedMargin.toLocaleString("en-US");
-      pxEl.textContent = safeInternalPrice;
-    }
-
-    document.addEventListener("input", function(e) {
-      if (e.target && e.target.id === "dryRunRatioSlider") updateSimulatorMetrics();
-    });
-    setInterval(updateSimulatorMetrics, 600);
-    setTimeout(updateSimulatorMetrics, 150);
-  })();
-
-</script>
+  </script>
 </body>
 </html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });

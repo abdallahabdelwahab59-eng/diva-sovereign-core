@@ -518,7 +518,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         userPrompt = `ADVISORY_EVENT: Record_ID=${advisoryTarget.id} | Lock_Type=${lockType} | Entity="${advisoryTarget.counterparty}" | Amount=${advisoryTarget.amount_usd} ${curCode} | Raw_Reason="${advisoryTarget.ai_note || ""}" | Entity_Approved_History=${entityApprovedCount} | Entity_Blocked_History=${entityBlockedCount} | Currency_Context (${curCode}): Net=${curBal.net}, Inflows=${curBal.inflows}, Outflows=${curBal.outflows}`;
       }
 
-      let briefing = "● جاهز لتحليل البيانات.";
+      let briefing = "";
       const isEmptyLedgerGeneral = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && !isMarketHedgingQuery && !balLines && grandInflows === 0;
     if (env?.AI && !isEmptyLedgerGeneral) {
         const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
