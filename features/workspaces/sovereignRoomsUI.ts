@@ -736,11 +736,12 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
             
       var _cb = document.getElementById("divaChemScheduleBox");
-      if (!_cb && nE && nE.parentNode) {
+      var _targetHost = document.getElementById("sovereignCommandSignal") || (nE && nE.parentNode && nE.parentNode.parentNode);
+      if (!_cb && _targetHost && _targetHost.parentNode) {
         _cb = document.createElement("div");
         _cb.id = "divaChemScheduleBox";
-        _cb.style.cssText = "display:none;margin-top:10px;padding:10px;border-radius:10px;background:rgba(6,78,59,0.28);border:1px solid rgba(52,211,153,0.28);max-height:240px;overflow-y:auto;";
-        nE.parentNode.appendChild(_cb);
+        _cb.style.cssText = "display:none;width:100%;box-sizing:border-box;margin:12px 0;padding:12px;border-radius:12px;background:rgba(6,78,59,0.32);border:1px solid rgba(52,211,153,0.3);max-height:260px;overflow-y:auto;";
+        _targetHost.parentNode.insertBefore(_cb, _targetHost);
       }
       if (_cb) {
         if (d && Array.isArray(d.schedule) && d.schedule.length > 0) {
