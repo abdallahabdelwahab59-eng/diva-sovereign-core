@@ -43,7 +43,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     const typeLbl = isAudit ? m.AUD : (r.tx_type === "INVOICE" ? m.INV : m.PAY);
     const partyLbl = r.counterparty === "Director Room Unlocked" ? m.UNLOCK : r.counterparty === "Director Room Locked" ? m.LOCK : r.counterparty;
     const stLbl = m[r.status] || r.status;
-    const clr = isAudit ? "#38BDF8" : r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#FBBF24" : "#6EE7B7";
+    const clr = isAudit ? "#38BDF8" : r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#34D399" : "#6EE7B7";
     const amtHtml = isAudit ? "" : `<strong>${Number(r.amount_usd).toLocaleString()} ${r.currency || "USD"}</strong> `;
     return `<div class="ledger-row"><div><strong style="color:${clr};">${typeLbl}</strong> • ${partyLbl}</div><div>${amtHtml}<span class="badge ${(r.status === "SEALED" || r.status === "CLEARED") ? "badge-ok" : "badge-blk"}">${stLbl}</span></div></div>`;
   };
@@ -65,7 +65,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .pill-grp{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
     .pill-btn{flex:1 1 auto;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#040605;color:#94A3B8;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s ease;text-align:center}
     .pill-btn.active{background:linear-gradient(180deg,#0f261e 0%,#050e0b 100%);border-color:rgba(52,211,153,0.65);color:#6EE7B7;box-shadow:0 0 12px rgba(16,185,129,0.2)}
-    .pill-btn.active-exp{background:linear-gradient(180deg,#2b1c08 0%,#120b03 100%);border-color:rgba(251,191,36,0.65);color:#FBBF24;box-shadow:0 0 12px rgba(251,191,36,0.18)}
+    .pill-btn.active-exp{background:linear-gradient(180deg,#2b1c08 0%,#120b03 100%);border-color:rgba(52, 211, 153,0.65);color:#34D399;box-shadow:0 0 12px rgba(52, 211, 153,0.18)}
     .cfo-hdr-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(52,211,153,0.18)}
     .cfo-agent-id{display:flex;align-items:center;gap:10px}
     .cfo-avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#10b981 0%,#064e3b 100%);border:1px solid rgba(167,243,208,0.6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#ecfdf5;box-shadow:0 4px 12px rgba(16,185,129,0.25)}
@@ -80,7 +80,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .cfo-dock-btn{width:46px !important;height:44px !important;margin:0 !important;padding:0 !important;border-radius:11px !important;font-size:16px !important;display:flex;align-items:center;justify-content:center}
     .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 10px #34D399;margin-inline-end:6px}
     .ledger-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-radius:10px;background:#040605;border:1px solid rgba(255,255,255,0.08);margin-top:8px;font-size:13px}
-    .pending-box{padding:12px 14px;border-radius:12px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.35);margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+    .pending-box{padding:12px 14px;border-radius:12px;background:rgba(52, 211, 153,0.08);border:1px solid rgba(52, 211, 153,0.35);margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
   .btn-primary,.btn-secondary,.pill-btn,.nav-btn,.copy-msg-btn{transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s ease,border-color .22s ease,background .22s ease;position:relative;overflow:hidden;will-change:transform}
     .btn-primary:hover:not(:disabled),.btn-secondary:hover:not(:disabled),.pill-btn:hover:not(:disabled),.nav-btn:hover:not(:disabled){transform:translateY(-2px) scale(1.015);box-shadow:0 8px 20px rgba(16,185,129,.28)}
     .btn-primary:active:not(:disabled),.btn-secondary:active:not(:disabled),.pill-btn:active:not(:disabled),.nav-btn:active:not(:disabled){transform:translateY(1px) scale(.97)}
@@ -131,8 +131,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     #mktDryRunHud {
       transform: translateZ(14px);
       background: linear-gradient(155deg, rgba(8,32,24,0.95) 0%, rgba(3,14,11,0.98) 100%) !important;
-      border: 1px solid rgba(251,191,36,0.32) !important;
-      box-shadow: 0 16px 38px rgba(0,0,0,0.6), inset 0 1px 0 rgba(251,191,36,0.22), 0 0 24px rgba(16,185,129,0.08) !important;
+      border: 1px solid rgba(52, 211, 153,0.32) !important;
+      box-shadow: 0 16px 38px rgba(0,0,0,0.6), inset 0 1px 0 rgba(52, 211, 153,0.22), 0 0 24px rgba(16,185,129,0.08) !important;
     }
     .dry-metric-3d {
       background: linear-gradient(180deg, rgba(16,42,34,0.65) 0%, rgba(4,15,12,0.9) 100%) !important;
@@ -152,7 +152,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         <h1 style="margin:4px 0 0;font-size:19px;color:#F8FAFC;">${L.title}</h1>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        ${isDirector ? '<button type="button" id="btnLockDir" class="btn-secondary" style="border-color:rgba(251,191,36,0.55);color:#FBBF24;">' + L.dirLock + '</button><button type="button" id="btnResetDb" class="btn-secondary" style="border-color:rgba(239,68,68,0.45);color:#FCA5A5;">' + L.reset + '</button>' : '<button type="button" id="btnOpenDirModal" class="btn-primary" style="width:auto;margin:0;height:36px;padding:0 14px;">' + L.dirEnter + '</button>'}
+        ${isDirector ? '<button type="button" id="btnLockDir" class="btn-secondary" style="border-color:rgba(52, 211, 153,0.55);color:#34D399;">' + L.dirLock + '</button><button type="button" id="btnResetDb" class="btn-secondary" style="border-color:rgba(239,68,68,0.45);color:#FCA5A5;">' + L.reset + '</button>' : '<button type="button" id="btnOpenDirModal" class="btn-primary" style="width:auto;margin:0;height:36px;padding:0 14px;">' + L.dirEnter + '</button>'}
         <a href="?lang=ar" class="btn-secondary">العربية</a>
         <a href="?lang=en" class="btn-secondary">English</a>
         <a href="?lang=ja" class="btn-secondary">日本語</a>
@@ -208,9 +208,9 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     </div>
 
     <div id="room_exec" class="room-panel active">
-      ${!isDirector ? `<div class="card" style="text-align:center;padding:28px 18px;border-color:rgba(251,191,36,0.35);">
+      ${!isDirector ? `<div class="card" style="text-align:center;padding:28px 18px;border-color:rgba(52, 211, 153,0.35);">
         <div style="width:58px;height:58px;margin:0 auto 14px;border-radius:16px;background:radial-gradient(circle at 30% 20%,rgba(52,211,153,0.22),rgba(15,23,20,0.95));border:1px solid rgba(52,211,153,0.45);box-shadow:0 10px 25px rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;color:#6EE7B7;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><rect x="9" y="10" width="6" height="5" rx="1.5"></rect><path d="M10 10V8a2 2 0 1 1 4 0v2"></path></svg></div>
-        <h4 style="justify-content:center;color:#FBBF24;margin-bottom:8px;">${L.dirModalTitle}</h4>
+        <h4 style="justify-content:center;color:#34D399;margin-bottom:8px;">${L.dirModalTitle}</h4>
         <div style="color:#CBD5E1;font-size:13.5px;max-width:460px;margin:0 auto 16px;line-height:1.7;">${L.dirLockedMsg}</div>
         <button type="button" id="btnOpenDirCard" class="btn-primary" style="max-width:240px;margin:auto;">${L.dirEnter}</button>
       </div>` : `
@@ -218,21 +218,21 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         ${balEntries.length === 0
           ? `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netLiq}</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;0.00</span></div></div>`
           : balEntries.map(([c, v]: any) => `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netBal}</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;${Number(v.net).toLocaleString()} ${c}</span></div></div>`).join("")}
-        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.blkFraud}</div><div id="kpiFraud" class="kpi-val" style="color:#FBBF24;">${st.blockedCount}</div></div>
+        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.blkFraud}</div><div id="kpiFraud" class="kpi-val" style="color:#34D399;">${st.blockedCount}</div></div>
         <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.sealedEnt}</div><div id="kpiSealed" class="kpi-val">${st.sealedCount}</div></div>
       </div>
 
       <div class="card" id="pendingCeoCard" style="${st.pendingList.length === 0 ? "display:none;" : ""}">
-        <h4><span style="color:#FBBF24;">${isEn ? "Pending Executive Approvals (>= 5,000)" : "طلبات صرف كبيرة بانتظار موافقة المدير"}</span><span class="badge badge-blk">${st.pendingList.length}</span></h4>
+        <h4><span style="color:#34D399;">${isEn ? "Pending Executive Approvals (>= 5,000)" : "طلبات صرف كبيرة بانتظار موافقة المدير"}</span><span class="badge badge-blk">${st.pendingList.length}</span></h4>
         <div id="pendingCeoList">
           ${st.pendingList.map((p: any) => `<div class="pending-box"><div><strong>${p.counterparty}</strong> — ${Number(p.amount_usd).toLocaleString()} ${p.currency}</div><div style="display:flex;gap:8px;"><button type="button" class="btn-primary ceo-act-btn" data-id="${p.id}" data-ok="1" style="width:auto;margin:0;height:36px;padding:0 14px;">${isEn ? "Approve" : "اعتماد"}</button><button type="button" class="btn-secondary ceo-act-btn" data-id="${p.id}" data-ok="0" style="border-color:#ef4444;color:#FCA5A5;">${isEn ? "Reject" : "رفض"}</button></div></div>`).join("")}
         </div>
       </div>
 
       <div class="card" id="govReviewCard" style="${(st.blockedList || []).length === 0 ? "display:none;" : ""}">
-        <h4><span style="color:#FBBF24;">${L.govTitle}</span><span id="govBadgeCount" class="badge badge-blk">${(st.blockedList || []).length}</span></h4>
+        <h4><span style="color:#34D399;">${L.govTitle}</span><span id="govBadgeCount" class="badge badge-blk">${(st.blockedList || []).length}</span></h4>
         <div id="govReviewList">
-          ${(st.blockedList || []).map((b: any) => `<div class="pending-box" style="flex-direction:column;align-items:stretch;gap:10px;background:${b.isVaultLocked ? "rgba(239,68,68,0.12)" : "rgba(251,191,36,0.07)"};border-color:${b.isVaultLocked ? "rgba(239,68,68,0.45)" : "rgba(251,191,36,0.35)"};">
+          ${(st.blockedList || []).map((b: any) => `<div class="pending-box" style="flex-direction:column;align-items:stretch;gap:10px;background:${b.isVaultLocked ? "rgba(239,68,68,0.12)" : "rgba(52, 211, 153,0.07)"};border-color:${b.isVaultLocked ? "rgba(239,68,68,0.45)" : "rgba(52, 211, 153,0.35)"};">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div><strong>${b.counterparty}</strong> — ${Number(b.amount_usd).toLocaleString()} ${b.currency}</div>
               <span class="badge badge-blk">${b.isVaultLocked ? "VAULT_LOCKED" : "AUTO-GUARD"}</span>
@@ -279,7 +279,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div id="mktSparkBox" style="width:100%;height:68px;background:rgba(16,185,129,0.05);border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:6px;display:flex;align-items:center;justify-content:center;"><span style="font-size:11px;color:#6EE7B7;">Loading Live Telemetry...</span></div>
             <button type="button" id="btnMktToCfo" class="btn-secondary" style="width:100%;border-color:rgba(52,211,153,0.55);color:#6EE7B7;font-size:12px;">${L.mktHedgeBtn}</button>
-        <div id="mktDryRunHud" style="display:block;margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(145deg,rgba(6,24,18,0.92),rgba(10,32,26,0.85));border:1px solid rgba(52,211,153,0.28);box-shadow:0 8px 28px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.06);;position:relative;z-index:9999;pointer-events:auto;">
+        <div id="mktDryRunHud" style="display:block;margin-top:14px;padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(11,22,18,0.96) 0%,rgba(6,13,10,0.98) 100%);border:1px solid rgba(52,211,153,0.18);box-shadow:0 12px 30px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.04);position:relative;z-index:9999;pointer-events:auto;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
             <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#34D399;text-transform:uppercase;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:5px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${lang === "ar" ? "محاكاة الأثر المالي الفورية (DRY-RUN)" : lang === "ja" ? "リアルタイム財務影響シミュレーション" : lang === "fr" ? "SIMULATION D'IMPACT EN DIRECT" : "LIVE TREASURY DRY-RUN PREVIEW"}</span>
             <span id="dryRunLockPill" dir="ltr" style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);color:#A7F3D0;">LOCK 75%</span>
@@ -287,7 +287,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(2,12,9,0.55);border:1px solid rgba(52,211,153,0.16);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:10.5px;color:#A7F3D0;">
               <span>${lang === "ar" ? "نسبة التثبيت التفاعلية (اسحب للمحاكاة):" : lang === "ja" ? "ヘッジ固定比率スライダー:" : lang === "fr" ? "Ratio de verrouillage interactif :" : "Interactive Lock Ratio:"}</span>
-              <strong id="dryRunSliderLabel" dir="ltr" style="color:#FBBF24;">75%</strong>
+              <strong id="dryRunSliderLabel" dir="ltr" style="color:#34D399;">75%</strong>
             </div>
             <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;height:32px;accent-color:#10B981;cursor:pointer;position:relative;z-index:30;margin:0;" />
       <div id="dryRunQuickBtns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;">
@@ -297,7 +297,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         <button type="button" data-ratio="100" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.3);background:rgba(16,185,129,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">100%</button>
       </div>
           </div>
-          <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#FDE68A;"></div>
+          <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(16, 185, 129,0.1);border:1px solid rgba(16, 185, 129,0.3);color:#FDE68A;"></div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;">
             <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "رأس المال المحمي" : lang === "ja" ? "保全対象資本" : lang === "fr" ? "Capital Protégé" : "Protected Cap."}</div>
@@ -309,11 +309,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             </div>
             <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "حد التسعير الآمن" : lang === "ja" ? "安全内部価格" : lang === "fr" ? "Prix Interne Sûr" : "Safe Internal Px"}</div>
-              <div id="dryRunSafePx" dir="ltr" style="font-size:13px;font-weight:800;color:#FBBF24;">$3,655.34</div>
+              <div id="dryRunSafePx" dir="ltr" style="font-size:13px;font-weight:800;color:#34D399;">$3,655.34</div>
             </div>
           </div>
-          <button type="button" id="btnCommitHedgeLock" type="button" style="width:100%;margin-top:12px;padding:13px 16px;border-radius:12px;border:1px solid rgba(52,211,153,0.45);background:linear-gradient(180deg,#065F46 0%,#064E3B 55%,#022C22 100%);color:#ECFDF5;font-weight:800;font-size:13px;letter-spacing:0.3px;cursor:pointer;box-shadow:0 5px 0 #011812,0 10px 22px rgba(0,0,0,0.55),inset 0 1px 0 rgba(110,231,183,0.28);transition:transform 0.1s ease,box-shadow 0.1s ease;position:relative;z-index:50;" ontouchstart="this.style.transform='translateY(3px)';this.style.boxShadow='0 2px 0 #011812,0 4px 10px rgba(0,0,0,0.4)';" ontouchend="this.style.transform='translateY(0)';this.style.boxShadow='0 5px 0 #011812,0 10px 22px rgba(0,0,0,0.55),inset 0 1px 0 rgba(110,231,183,0.28)';">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:6px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${lang === "ar" ? "اعتماد تثبيت التحوط وتوثيقه في سجل التدقيق (D1)" : lang === "ja" ? "ヘッジ固定を確定し監査台帳(D1)に記録" : lang === "fr" ? "Valider le verrouillage et enregistrer (D1)" : "Commit Hedge Lock to Sovereign Audit (D1)"}</button>
+          <button type="button" id="btnCommitHedgeLock" type="button" style="width:100%;margin-top:14px;padding:13px 16px;border-radius:12px;border:1px solid rgba(52,211,153,0.32);background:linear-gradient(180deg,#0F231C 0%,#091612 60%,#050D0A 100%);color:#ECFDF5;font-weight:800;font-size:13px;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 0 #020705,0 10px 20px rgba(0,0,0,0.6),inset 0 1px 0 rgba(52,211,153,0.22);transition:transform 0.1s ease,box-shadow 0.1s ease;position:relative;z-index:50;" ontouchstart="this.style.transform='translateY(3px)';this.style.boxShadow='0 1px 0 #020705,0 4px 10px rgba(0,0,0,0.5)';" ontouchend="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 0 #020705,0 10px 20px rgba(0,0,0,0.6),inset 0 1px 0 rgba(52,211,153,0.22)';">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:6px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${lang === "ar" ? "اعتماد تثبيت التحوط وتوثيقه في سجل التدقيق (D1)" : lang === "ja" ? "ヘッジ固定を確定し監査台帳(D1)に記録" : lang === "fr" ? "Valider le verrouillage et enregistrer (D1)" : "Commit Hedge Lock to Sovereign Audit (D1)"}</button>
           <div id="dryRunCommitReceipt" style="display:none;margin-top:8px;font-size:11px;color:#34D399;text-align:center;font-weight:700;"></div>
         </div>
           </div>
@@ -759,8 +759,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
                     var posInRange = spread > 0 ? Math.min(100, Math.max(0, Math.round(((pr - lo) / spread) * 100))) : 50;
                     var confidence = Math.min(97, Math.max(82, Math.round(84 + absChg * 12)));
                     var sigCode = chgP > 0.15 ? "LOCK / HEDGE" : chgP < -0.15 ? "ACCUMULATE" : "HOLD / WATCH";
-                    var sigBadgeColor = chgP > 0.15 ? "#34D399" : chgP < -0.15 ? "#38BDF8" : "#FBBF24";
-                    var sigBadgeBg = chgP > 0.15 ? "rgba(16,185,129,0.18)" : chgP < -0.15 ? "rgba(56,189,248,0.18)" : "rgba(245,158,11,0.18)";
+                    var sigBadgeColor = chgP > 0.15 ? "#34D399" : chgP < -0.15 ? "#38BDF8" : "#34D399";
+                    var sigBadgeBg = chgP > 0.15 ? "rgba(16,185,129,0.18)" : chgP < -0.15 ? "rgba(56,189,248,0.18)" : "rgba(16, 185, 129,0.18)";
                     var symStr = String(q.symbol || q.name || pairInput || "");
                     var _qSearch = String(window.__divaLastSearchQuery || "").trim();
                   var _activeSym = String((q && q.symbol) || symStr || "").toUpperCase();
@@ -1099,7 +1099,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
       function showRes(id, title, rows, seal, isWarn, printObj, printLabel) {
         var el = document.getElementById(id); if (!el) return;
         el.style.display = "block";
-        var h = '<div class="res-head"><strong style="color:' + (isWarn ? '#FBBF24' : '#6EE7B7') + ';">' + title + '</strong><span class="badge ' + (isWarn ? 'badge-blk' : 'badge-ok') + '">' + (isWarn ? 'ALERT' : 'SEALED') + '</span></div>';
+        var h = '<div class="res-head"><strong style="color:' + (isWarn ? '#34D399' : '#6EE7B7') + ';">' + title + '</strong><span class="badge ' + (isWarn ? 'badge-blk' : 'badge-ok') + '">' + (isWarn ? 'ALERT' : 'SEALED') + '</span></div>';
         rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;"><span style="color:#94A3B8;white-space:nowrap;flex-shrink:0;">' + r.k + '</span><strong style="text-align:end;">' + r.v + '</strong></div>'; });
         if (seal) h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;">SHA-256: ' + seal + '</div>';
         if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">' + (printLabel || ICO_PRINT + 'Print / Save PDF') + '</button>';
@@ -1165,7 +1165,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (grid) {
           var entries = Object.entries(st.balances || {});
           var cardsHtml = entries.length === 0 ? '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.netLiq || '') + '</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;0.00</span></div></div>' : entries.map(function(kv) { var cCode = Array.isArray(kv) ? kv.at(0) : "USD"; var cData = (Array.isArray(kv) && kv.at(1)) ? kv.at(1) : {}; return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.netBal || '') + '</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;' + Number(cData.net || 0).toLocaleString() + ' ' + cCode + '</span></div></div>'; }).join("");
-          cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.blkFraud || '') + '</div><div class="kpi-val" style="color:#FBBF24;"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;' + st.blockedCount + '</span></div></div><div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.sealedEnt || '') + '</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;' + st.sealedCount + '</span></div></div>';
+          cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.blkFraud || '') + '</div><div class="kpi-val" style="color:#34D399;"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;' + st.blockedCount + '</span></div></div><div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.sealedEnt || '') + '</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;' + st.sealedCount + '</span></div></div>';
           grid.innerHTML = cardsHtml;
         }
         var pCard = document.getElementById("pendingCeoCard"), pList = document.getElementById("pendingCeoList");
@@ -1182,7 +1182,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
             gCard.style.display = "block";
             var gb = document.getElementById("govBadgeCount"); if (gb) gb.textContent = String(st.blockedList.length);
             gList.innerHTML = st.blockedList.map(function(b) {
-              return '<div class="pending-box" style="flex-direction:column;align-items:stretch;gap:10px;background:' + (b.isVaultLocked ? 'rgba(239,68,68,0.12)' : 'rgba(251,191,36,0.07)') + ';border-color:' + (b.isVaultLocked ? 'rgba(239,68,68,0.45)' : 'rgba(251,191,36,0.35)') + ';">' +
+              return '<div class="pending-box" style="flex-direction:column;align-items:stretch;gap:10px;background:' + (b.isVaultLocked ? 'rgba(239,68,68,0.12)' : 'rgba(52, 211, 153,0.07)') + ';border-color:' + (b.isVaultLocked ? 'rgba(239,68,68,0.45)' : 'rgba(52, 211, 153,0.35)') + ';">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>' + b.counterparty + '</strong> — ' + Number(b.amount_usd).toLocaleString() + ' ' + b.currency + '</div><span class="badge badge-blk">' + (b.isVaultLocked ? 'VAULT_LOCKED' : 'AUTO-GUARD') + '</span></div>' +
                 '<div style="font-size:12px;color:#CBD5E1;">' + normJsNote(b.ai_note || '') + '</div>' +
                 (b.isVaultLocked ? '<div style="font-size:11.5px;color:#FCA5A5;font-weight:700;">' + (L.vaultWarn || '') + '</div>' : '<div class="pill-grp gov-rsn-grp" data-id="' + b.id + '"><button type="button" class="pill-btn gov-rsn-btn" data-rsn="' + (L.rsn1 || '') + '">' + (L.rsn1 || '') + '</button><button type="button" class="pill-btn gov-rsn-btn" data-rsn="' + (L.rsn2 || '') + '">' + (L.rsn2 || '') + '</button></div>') +
@@ -1228,7 +1228,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
           var typeLbl = isAud ? tMap.AUD : (r.tx_type === "INVOICE" ? tMap.INV : tMap.PAY);
           var partyLbl = r.counterparty === "Director Room Unlocked" ? tMap.UNLOCK : r.counterparty === "Director Room Locked" ? tMap.LOCK : r.counterparty;
           var stLbl = tMap[r.status] || r.status;
-          var clr = isAud ? "#38BDF8" : r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#FBBF24" : "#6EE7B7";
+          var clr = isAud ? "#38BDF8" : r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#34D399" : "#6EE7B7";
           var amtStr = isAud ? "" : ('<strong>' + Number(r.amount_usd).toLocaleString() + ' ' + (r.currency || "USD") + '</strong> ');
           return '<div class="ledger-row"><div><strong style="color:' + clr + ';">' + typeLbl + '</strong> • ' + partyLbl + '</div><div>' + amtStr + '<span class="badge ' + ((r.status === "SEALED" || r.status === "CLEARED") ? "badge-ok" : "badge-blk") + '">' + stLbl + '</span></div></div>';
         }).join("") : '<div style="color:#94A3B8;font-size:13px;">' + (L.noTx || '') + '</div>';
@@ -1481,8 +1481,8 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     var posInRange = spread > 0 ? Math.min(100, Math.max(0, Math.round(((pr - lo) / spread) * 100))) : 50;
                     var confidence = Math.min(97, Math.max(82, Math.round(84 + absChg * 12)));
                     var sigCode = chgP > 0.15 ? "LOCK / HEDGE" : chgP < -0.15 ? "ACCUMULATE" : "HOLD / WATCH";
-                    var sigBadgeColor = chgP > 0.15 ? "#34D399" : chgP < -0.15 ? "#38BDF8" : "#FBBF24";
-                    var sigBadgeBg = chgP > 0.15 ? "rgba(16,185,129,0.18)" : chgP < -0.15 ? "rgba(56,189,248,0.18)" : "rgba(245,158,11,0.18)";
+                    var sigBadgeColor = chgP > 0.15 ? "#34D399" : chgP < -0.15 ? "#38BDF8" : "#34D399";
+                    var sigBadgeBg = chgP > 0.15 ? "rgba(16,185,129,0.18)" : chgP < -0.15 ? "rgba(56,189,248,0.18)" : "rgba(16, 185, 129,0.18)";
                     var symStr = String(q.symbol || q.name || pairInput || "");
                     var supRoute = symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
                       : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
