@@ -734,10 +734,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             _activeQuote = q;
             var up = Number(q.change || 0) >= 0;
             var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
-            if (nE) nE.textContent = "\u2067" + q.name + "\u2069  •  \u2066" + q.symbol + "\u2069";
+            if (nE) nE.textContent = "\u2067" + q.name + "\u2069 • \u2066" + String(q.symbol || "").replace(/-/g, "\u2011") + "\u2069";
       if (d && d.quant && d.quant.hedgeRatio) {
         var sl = document.getElementById("dryRunRatioSlider");
-        if (sl && String(sl.value) !== String(d.quant.hedgeRatio)) {
+        if (sl) {
           sl.value = String(d.quant.hedgeRatio);
           sl.dispatchEvent(new Event("input", { bubbles: true }));
         }
