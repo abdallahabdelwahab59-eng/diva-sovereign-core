@@ -438,8 +438,19 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       if (matchedGlobalComm) {
         query = matchedGlobalComm.symbol;
       }
-      if (/^[A-Z0-9]{1,6}=F$/i.test(query.trim())) {
+      const sectorLiveMap: Array<{ keys: string[]; symbol: string }> = [
+        { keys: ["طبي", "الطبي", "دواء", "الدواء", "ادوية", "أدوية", "صحة", "الصحة", "pharma", "healthcare", "medical", "santé", "médical", "医療", "製薬", "医薬品"], symbol: "XLV" },
+        { keys: ["تكنولوجيا", "التكنولوجيا", "تقنية", "التقنية", "tech", "technology", "technologie", "テクノロジー", "技術"], symbol: "XLK" },
+        { keys: ["رقائق", "الرقائق", "اشباه الموصلات", "أشباه الموصلات", "semiconductor", "semiconductors", "chips", "semi-conducteurs", "半導体"], symbol: "SOXX" },
+        { keys: ["طاقة", "الطاقة", "energy", "énergie", "energie", "エネルギー"], symbol: "XLE" }
+      ];
+      const matchedSectorLive = sectorLiveMap.find((s) => s.keys.some((k) => normQ.includes(k.replace(/[أإآ]/g, "ا"))));
+      if (matchedSectorLive) {
+        query = matchedSectorLive.symbol;
+      }
+      if (/^([A-Z0-9]{1,6}=F|[A-Z]{2,5})$/i.test(query.trim()) && !/^(USD|EUR|GBP|JPY|SAR|EGP|BTC|ETH|XAU|XAG)$/i.test(query.trim())) {
         const futSym = query.trim().toUpperCase();
+        const extraNames: Record<string, string> = { "XLV": "S&P Global Healthcare & Pharma Sector (XLV)", "XLK": "S&P Global Technology Sector Index (XLK)", "SOXX": "PHLX Semiconductor & AI Chips Index (SOXX)", "XLE": "S&P Global Energy Sector Index (XLE)", "PFE": "Pfizer Inc. Pharmaceuticals (NYSE)", "JNJ": "Johnson & Johnson Healthcare (NYSE)", "LLY": "Eli Lilly & Co. Pharma (NYSE)", "NVO": "Novo Nordisk A/S Pharma (NYSE)", "NVDA": "NVIDIA Corp. AI & Semiconductors (NASDAQ)", "AAPL": "Apple Inc. Technology (NASDAQ)", "MSFT": "Microsoft Corp. Cloud & AI (NASDAQ)", "TSM": "Taiwan Semiconductor TSMC (NYSE)" };
         const futNames: Record<string, string> = {
           "HG=F": "COMEX Copper Futures",
           "ALI=F": "COMEX Aluminum Futures",
@@ -478,8 +489,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
                 ok: true,
                 success: true,
                 symbol: futSym,
-                name: futNames[futSym] || meta.shortName || futSym,
-                exchange: (meta.exchangeName || "CME / ICE") + " LIVE FUTURES",
+                name: extraNames[futSym] || futNames[futSym] || meta.shortName || futSym,
+                exchange: (meta.exchangeName || "CME / ICE") + " LIVE EXCHANGE",
                 currency: meta.currency || "USD",
                 price: livePx,
                 prevClose: prevPx,
