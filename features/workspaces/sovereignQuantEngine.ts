@@ -142,26 +142,16 @@ export async function recordIsolatedQuantAudit(
   if (!db) return seal;
 
   try {
-    const id = `qnt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const summary = `${params.symbol} @ ${params.price} (${params.provider}) -> ${params.quant.signalCode} [${params.quant.hedgeRatio}% | Pos:${params.quant.rangePositionPct}% | Vol:${params.quant.volatilityPct}%]`;
+    const unixNow = Math.floor(Date.now() / 1000);
+    const summary = `${params.symbol} @ ${params.price} (${params.provider}) -> ${params.quant.signalCode} [${params.quant.hedgeRatio}% | Pos:${params.quant.rangePositionPct}% | Vol:${params.quant.volatilityPct}%] | SEAL:${seal.slice(0, 16)}`;
     await db
       .prepare(
-        `INSERT INTO system_immutable_audit_trail (id, tenant_id, user_seat_id, action_type, actor, action, target, target_table, seal_hash, created_at)
-         VALUES (?, ?, ?, 'QUANT_SIGNAL_TELEMETRY', ?, ?, ?, 'market_quant_signals', ?, datetime('now'))`
+        `INSERT INTO system_immutable_audit_trail (tenant_id, user_seat_id, action_type, actor, action, target, target_table, created_at)
+         VALUES (?, ?, 'QUANT_SIGNAL_TELEMETRY', ?, ?, ?, 'market_quant_signals', ?)`
       )
-      .bind(id, params.tenantId, params.actorSeat, params.actorSeat, summary, params.symbol, seal)
+      .bind(params.tenantId, params.actorSeat, params.actorSeat, summary, params.symbol, unixNow)
       .run()
-      .catch(async () => {
-        // توافق احتياطي في حال اختلاف ترتيب الأعمدة الاختيارية في الجدول
-        await db
-          .prepare(
-            `INSERT INTO system_immutable_audit_trail (tenant_id, user_seat_id, action_type, actor, action, target, target_table)
-             VALUES (?, ?, 'QUANT_SIGNAL_TELEMETRY', ?, ?, ?, 'market_quant_signals')`
-          )
-          .bind(params.tenantId, params.actorSeat, params.actorSeat, summary, params.symbol)
-          .run()
-          .catch(() => {});
-      });
+      .catch(() => {});
   } catch {
     // عزل كامل للأخطاء حتى لا يتأثر عرض السعر الحي أبداً
   }
