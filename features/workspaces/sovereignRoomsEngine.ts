@@ -400,7 +400,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const mktLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "ar";
       const [quote, fx] = await Promise.all([fetchReliableMarketQuote(query), fetchReliableFxMap()]);
       const quant = analyzeMarketQuantSignal(quote, mktLang);
-      const { tenantId, actorSeat } = extractTenantContext(request, body);
+      const { tenantId, actorSeat } = await extractTenantContext(request, body);
       const auditSeal = await recordIsolatedQuantAudit(env?.DB, {
         tenantId,
         actorSeat,

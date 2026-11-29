@@ -19,16 +19,27 @@ async function computeAuditSha256(payload: string): Promise<string> {
     .toUpperCase();
 }
 
-export function extractTenantContext(request: Request, body: any): { tenantId: string; actorSeat: string } {
+export async function extractTenantContext(request: Request, body: any): Promise<{ tenantId: string; actorSeat: string }> {
   const headerTenant = request.headers.get("X-Tenant-ID") || request.headers.get("x-tenant-id") || "";
   const cookie = request.headers.get("Cookie") || "";
   const cookieTenant = (cookie.match(/diva_tenant=([a-zA-Z0-9_-]{3,64})/) || []).at(1) || "";
   const bodyTenant = String(body?.tenant_id || body?.tenantId || "").trim();
-  const tenantId = (headerTenant || cookieTenant || bodyTenant || "tenant-sovereign-primary").slice(0, 64);
+  const cfUser = request.headers.get("CF-Access-Authenticated-User-Email") || "";
+  const dirSess = (cookie.match(/diva_dir_sess=([A-F0-9]{16,32})/i) || []).at(1) || "";
 
+  let derivedTenant = "";
+  if (!headerTenant && !cookieTenant && !bodyTenant) {
+    const seed = cfUser || dirSess || request.headers.get("CF-Connecting-IP") || "";
+    if (seed) {
+      const h = await computeAuditSha256("TENANT_ISO|" + seed);
+      derivedTenant = "tenant-org-" + h.slice(0, 12).toLowerCase();
+    }
+  }
+
+  const tenantId = (headerTenant || cookieTenant || bodyTenant || derivedTenant || "tenant-sovereign-primary").slice(0, 64);
   const actorSeat = (
     request.headers.get("X-User-Seat") ||
-    String(body?.user_seat_id || "DIRECTOR-SEAT-01")
+    String(body?.user_seat_id || (dirSess ? "SEAT-" + dirSess.slice(0, 6) : "DIRECTOR-SEAT-01"))
   ).slice(0, 64);
 
   return { tenantId, actorSeat };
