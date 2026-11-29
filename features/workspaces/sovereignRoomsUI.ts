@@ -777,7 +777,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       : symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
                       : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
                       : (symStr.indexOf("KC=F") >= 0 || symStr.indexOf("ZW=F") >= 0 || symStr.indexOf("ZC=F") >= 0 || symStr.indexOf("SB=F") >= 0 || symStr.indexOf("COFFEE") >= 0 || symStr.indexOf("WHEAT") >= 0) ? "AGRICULTURAL COMMODITIES • ICE & CBOT DESK (195 MARKETS)"
-      : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
+      : symStr.indexOf("CHEM-") >= 0 ? "INDUSTRIAL CHEMICALS & CHLOR-ALKALI DESK (FRED OFFICIAL)" : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
                       : "INTERBANK FX & CROSS-BORDER TREASURY ROUTE (195 MARKETS)";
 var _divaLang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
     var _qLive = (d && d.quant && typeof d.quant === "object") ? d.quant : null;
@@ -1494,7 +1494,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     var supRoute = symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
                       : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
                       : (symStr.indexOf("KC=F") >= 0 || symStr.indexOf("ZW=F") >= 0 || symStr.indexOf("ZC=F") >= 0 || symStr.indexOf("SB=F") >= 0 || symStr.indexOf("COFFEE") >= 0 || symStr.indexOf("WHEAT") >= 0) ? "AGRICULTURAL COMMODITIES • ICE & CBOT DESK (195 MARKETS)"
-      : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
+      : symStr.indexOf("CHEM-") >= 0 ? "INDUSTRIAL CHEMICALS & CHLOR-ALKALI DESK (FRED OFFICIAL)" : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
                       : "INTERBANK FX & CROSS-BORDER TREASURY ROUTE (195 MARKETS)";
 var __dLang2 = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
 var execDirective = (__dLang2 === "en")
