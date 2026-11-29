@@ -779,7 +779,43 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (bd) bd.textContent = "LIVE TELEMETRY";
       }
 
-      setTimeout(function() { _fetchMktLive("XAU/USD"); }, 120);
+      
+  setTimeout(function() { _fetchMktLive("XAU/USD"); }, 120);
+  function __applyActiveDryRun(val) {
+    var r = Math.max(25, Math.min(100, Number(val) || 75));
+    var sl = document.getElementById("dryRunRatioSlider");
+    var lb = document.getElementById("dryRunSliderLabel");
+    var pill = document.getElementById("dryRunLockPill");
+    var p = document.getElementById("dryRunProtVal");
+    var s = document.getElementById("dryRunSaveVal");
+    var x = document.getElementById("dryRunSafePx");
+    if (sl) sl.value = String(r);
+    if (lb) lb.textContent = r + "%";
+    if (pill) pill.textContent = "LOCK " + r + "%";
+    var btns = document.querySelectorAll("#dryRunQuickBtns button");
+    for (var i = 0; i < btns.length; i++) {
+      var br = Number(btns[i].getAttribute("data-ratio"));
+      btns[i].style.background = (br === r) ? "rgba(16,185,129,0.45)" : "rgba(16,185,129,0.08)";
+      btns[i].style.borderColor = (br === r) ? "#34D399" : "rgba(52,211,153,0.3)";
+      btns[i].style.color = (br === r) ? "#FFFFFF" : "#A7F3D0";
+    }
+    if (p && s && x) {
+      var px = (_activeQuote && _activeQuote.price) ? Number(_activeQuote.price) : 3643.86;
+      var prot = Math.round(1000000 * (r / 100));
+      var save = (prot * 0.0085).toFixed(2);
+      var spx = (px * (1 + (r / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4);
+      p.textContent = "$" + prot.toLocaleString("en-US");
+      s.textContent = "+$" + Number(save).toLocaleString("en-US", { minimumFractionDigits: 2 });
+      x.textContent = "$" + Number(spx).toLocaleString("en-US", { maximumFractionDigits: 4 });
+    }
+  }
+  document.addEventListener("input", function(e) { if (e.target && e.target.id === "dryRunRatioSlider") __applyActiveDryRun(e.target.value); });
+  document.addEventListener("change", function(e) { if (e.target && e.target.id === "dryRunRatioSlider") __applyActiveDryRun(e.target.value); });
+  document.addEventListener("click", function(e) {
+    var b = e.target && e.target.closest ? e.target.closest("#dryRunQuickBtns button[data-ratio]") : null;
+    if (b) { e.preventDefault(); __applyActiveDryRun(b.getAttribute("data-ratio")); }
+  });
+
       document.addEventListener("click", function(e) {
         var t = e.target;
         if (!t || !t.closest) return;
