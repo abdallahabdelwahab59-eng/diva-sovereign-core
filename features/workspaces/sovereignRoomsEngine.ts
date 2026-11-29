@@ -415,7 +415,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       ? "ar"
       : /[\u3040-\u30FF\u4E00-\u9FAF]/.test(userQuestion)
       ? "ja"
-      : /\b(le|la|les|des|est|sont|pour|dans|risques|résumé|maximiser|couverture|identifiez|analyser|fraude|revenus)\b/i.test(userQuestion)
+      : /\b(le|la|les|des|un|une|du|au|aux|est|sont|pour|dans|donnez|financier|exécutif|complet|risques|résumé|maximiser|couverture|identifiez|analyser|fraude|revenus|notre|votre)\b/i.test(userQuestion)
       ? "fr"
       : explicitUiLang || (String(body.locale || "").slice(0, 2).toLowerCase() === "fr" ? "fr" : "en");
 
