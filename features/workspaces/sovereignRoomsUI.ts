@@ -485,7 +485,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "CFO_BRIEFING",
+          action: "CFO_BRIEFING", quantSnapshot: (typeof window !== "undefined" ? window.__divaLastQuantSnapshot : null),
           prompt: "SEAL_HEDGE_LOCK: Ratio=" + ratio + "%, Protected=" + protTxt + ", SafePx=" + pxTxt,
           lang: (new URLSearchParams(window.location.search).get("lang") || document.documentElement.lang || _divaLang || "en").slice(0, 2).toLowerCase()
         })
@@ -803,7 +803,7 @@ var __divaImpactLine = (__divaLang === "en")
 var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     sigBox.innerHTML =
                       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">SOVEREIGN COMMAND SIGNAL</span>' +
+                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">' + ((_divaLang === "ar") ? "إشارة القيادة السيادية" : (_divaLang === "ja") ? "ソブリン指令シグナル" : (_divaLang === "fr") ? "SIGNAL DE COMMANDE SOUVERAIN" : "SOVEREIGN COMMAND SIGNAL") + '</span>' +
                         '<span style="padding:3px 9px;border-radius:999px;background:' + sigBadgeBg + ';border:1px solid ' + sigBadgeColor + ';color:' + sigBadgeColor + ';font-weight:800;font-size:11px;letter-spacing:0.6px;">' + sigCode + ' • ' + confidence + '%</span>' +
                       '</div>' +
                       '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%'); var winTxt = (sigAction === 'LOCK / HEDGE') ? '24h' : '48h'; var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct.replace('%', '٪') + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') + '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + __divaImpactLine + '</div>' +
@@ -851,7 +851,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "CFO_BRIEFING",
+          action: "CFO_BRIEFING", quantSnapshot: (typeof window !== "undefined" ? window.__divaLastQuantSnapshot : null),
           prompt: "SEAL_HEDGE_LOCK: Ratio=" + ratio + "%, Protected=" + protTxt + ", SafePx=" + pxTxt,
           lang: activeL
         })
@@ -967,7 +967,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "CFO_BRIEFING", lang: _divaLang, lang: _divaLang, lang: _divaLang, question: q, advisoryRecordId: adv })
+            body: JSON.stringify({ action: "CFO_BRIEFING", quantSnapshot: (typeof window !== "undefined" ? window.__divaLastQuantSnapshot : null), lang: _divaLang, lang: _divaLang, lang: _divaLang, question: q, advisoryRecordId: adv })
           });
           var res = await r.json();
           var loadEl = document.getElementById(lid);
@@ -1284,7 +1284,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">⏳ ...</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
-          var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q, advisoryRecordId: adv });
+          var res = await callApi({ action: "CFO_BRIEFING", quantSnapshot: (typeof window !== "undefined" ? window.__divaLastQuantSnapshot : null), lang: LANG, question: q, advisoryRecordId: adv });
           var loadEl = document.getElementById(lid);
           if (res && res.success && loadEl) {
             var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -1351,7 +1351,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
             out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + _waitTxt + '</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
-          var res = await callApi({ action: "CFO_BRIEFING", lang: LANG, question: q, advisoryRecordId: adv });
+          var res = await callApi({ action: "CFO_BRIEFING", quantSnapshot: (typeof window !== "undefined" ? window.__divaLastQuantSnapshot : null), lang: LANG, question: q, advisoryRecordId: adv });
           var loadEl = document.getElementById(lid);
           if (res && res.success && loadEl) {
             var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -1499,7 +1499,7 @@ var execDirective = (__dLang2 === "en")
                     var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     sigBox.innerHTML =
                       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">SOVEREIGN COMMAND SIGNAL</span>' +
+                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">' + ((_divaLang === "ar") ? "إشارة القيادة السيادية" : (_divaLang === "ja") ? "ソブリン指令シグナル" : (_divaLang === "fr") ? "SIGNAL DE COMMANDE SOUVERAIN" : "SOVEREIGN COMMAND SIGNAL") + '</span>' +
                         '<span style="padding:3px 9px;border-radius:999px;background:' + sigBadgeBg + ';border:1px solid ' + sigBadgeColor + ';color:' + sigBadgeColor + ';font-weight:800;font-size:11px;letter-spacing:0.6px;">' + sigCode + ' • ' + confidence + '%</span>' +
                       '</div>' +
                       '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%'); var winTxt = (sigAction === 'LOCK / HEDGE') ? '24h' : '48h'; var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct.replace('%', '٪') + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') +
