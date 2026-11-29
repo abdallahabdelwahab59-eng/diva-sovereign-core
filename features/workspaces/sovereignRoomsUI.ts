@@ -279,7 +279,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div id="mktSparkBox" style="width:100%;height:68px;background:rgba(16,185,129,0.05);border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:6px;display:flex;align-items:center;justify-content:center;"><span style="font-size:11px;color:#6EE7B7;">Loading Live Telemetry...</span></div>
             <button type="button" id="btnMktToCfo" class="btn-secondary" style="width:100%;border-color:rgba(52,211,153,0.55);color:#6EE7B7;font-size:12px;">${L.mktHedgeBtn}</button>
-        <div id="mktDryRunHud" style="position:relative;z-index:9999;pointer-events:auto;" style="display:block;margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(145deg,rgba(6,24,18,0.92),rgba(10,32,26,0.85));border:1px solid rgba(52,211,153,0.28);box-shadow:0 8px 28px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.06);">
+        <div id="mktDryRunHud" style="display:block;margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(145deg,rgba(6,24,18,0.92),rgba(10,32,26,0.85));border:1px solid rgba(52,211,153,0.28);box-shadow:0 8px 28px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.06);;position:relative;z-index:9999;pointer-events:auto;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
             <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#34D399;text-transform:uppercase;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:5px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${lang === "ar" ? "محاكاة الأثر المالي الفورية (DRY-RUN)" : lang === "ja" ? "リアルタイム財務影響シミュレーション" : lang === "fr" ? "SIMULATION D'IMPACT EN DIRECT" : "LIVE TREASURY DRY-RUN PREVIEW"}</span>
             <span id="dryRunLockPill" dir="ltr" style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);color:#A7F3D0;">LOCK 75%</span>
@@ -1396,11 +1396,12 @@ var execDirective = (__dLang2 === "en")
   
   /* GLOBAL_DRYRUN_GUARANTEE */
   
+  
   /* SOVEREIGN_DIRECT_HUD_CONTROLLER */
   (function() {
-    var activeRatio = 75;
-    function applyRatio(r) {
-      activeRatio = Math.max(25, Math.min(100, Number(r) || 75));
+    var _r = 75;
+    function updateHud(ratio) {
+      _r = Math.max(25, Math.min(100, Number(ratio) || 75));
       var sl = document.getElementById("dryRunRatioSlider");
       var lb = document.getElementById("dryRunSliderLabel");
       var pill = document.getElementById("dryRunLockPill");
@@ -1408,51 +1409,51 @@ var execDirective = (__dLang2 === "en")
       var s = document.getElementById("dryRunSaveVal");
       var x = document.getElementById("dryRunSafePx");
 
-      if (sl && Number(sl.value) !== activeRatio) sl.value = String(activeRatio);
-      if (lb) lb.textContent = activeRatio + "%";
-      if (pill) pill.textContent = "LOCK " + activeRatio + "%";
+      if (sl) sl.value = String(_r);
+      if (lb) lb.textContent = _r + "%";
+      if (pill) pill.textContent = "LOCK " + _r + "%";
 
-      document.querySelectorAll("#dryRunQuickBtns button").forEach(function(b) {
-        var br = Number(b.getAttribute("data-ratio"));
-        b.style.background = br === activeRatio ? "rgba(16,185,129,0.35)" : "rgba(16,185,129,0.08)";
-        b.style.borderColor = br === activeRatio ? "#10B981" : "rgba(52,211,153,0.3)";
-      });
+      var btns = document.querySelectorAll("#dryRunQuickBtns button");
+      for (var i = 0; i < btns.length; i++) {
+        var br = Number(btns[i].getAttribute("data-ratio"));
+        btns[i].style.background = (br === _r) ? "rgba(16,185,129,0.4)" : "rgba(16,185,129,0.08)";
+        btns[i].style.borderColor = (br === _r) ? "#34D399" : "rgba(52,211,153,0.3)";
+        btns[i].style.color = (br === _r) ? "#FFFFFF" : "#A7F3D0";
+      }
 
       if (!p || !s || !x) return;
       var pxEl = document.getElementById("mktPriceVal");
       var px = pxEl ? parseFloat((pxEl.textContent || "").replace(/[^0-9.]/g, "")) : 0;
       if (!px || isNaN(px) || px <= 0) px = 3643.86;
 
-      var prot = Math.round(1000000 * (activeRatio / 100));
+      var prot = Math.round(1000000 * (_r / 100));
       var save = (prot * 0.0085).toFixed(2);
-      var spx = (px * (1 + (activeRatio / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4);
+      var spx = (px * (1 + (_r / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4);
 
       p.textContent = "$" + prot.toLocaleString("en-US");
       s.textContent = "+$" + Number(save).toLocaleString("en-US", { minimumFractionDigits: 2 });
       x.textContent = "$" + Number(spx).toLocaleString("en-US", { maximumFractionDigits: 4 });
     }
 
-    window.addEventListener("click", function(ev) {
+    function handleBtnEvent(ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest("#dryRunQuickBtns button[data-ratio]") : null;
       if (btn) {
-        ev.preventDefault();
-        applyRatio(btn.getAttribute("data-ratio"));
+        if (ev.cancelable) ev.preventDefault();
+        ev.stopPropagation();
+        updateHud(btn.getAttribute("data-ratio"));
       }
+    }
+
+    document.addEventListener("touchend", handleBtnEvent, { capture: true, passive: false });
+    document.addEventListener("click", handleBtnEvent, true);
+    document.addEventListener("input", function(ev) {
+      if (ev.target && ev.target.id === "dryRunRatioSlider") updateHud(ev.target.value);
+    }, true);
+    document.addEventListener("change", function(ev) {
+      if (ev.target && ev.target.id === "dryRunRatioSlider") updateHud(ev.target.value);
     }, true);
 
-    window.addEventListener("input", function(ev) {
-      if (ev.target && ev.target.id === "dryRunRatioSlider") {
-        applyRatio(ev.target.value);
-      }
-    }, true);
-
-    window.addEventListener("change", function(ev) {
-      if (ev.target && ev.target.id === "dryRunRatioSlider") {
-        applyRatio(ev.target.value);
-      }
-    }, true);
-
-    setTimeout(function() { applyRatio(75); }, 200);
+    setTimeout(function() { updateHud(75); }, 150);
   })();
 
 </script>
