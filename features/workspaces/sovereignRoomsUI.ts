@@ -812,7 +812,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                         '<span style="padding:3px 9px;border-radius:999px;background:' + sigBadgeBg + ';border:1px solid ' + sigBadgeColor + ';color:' + sigBadgeColor + ';font-weight:800;font-size:11px;letter-spacing:0.6px;">' + sigCode + ' • ' + confidence + '%</span>' +
                       '</div>' +
                       '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%'); var winTxt = (sigAction === 'LOCK / HEDGE') ? '24h' : '48h'; var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct.replace('%', '٪') + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') + '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + __divaImpactLine + '</div>' +
-                      '<div style="color:#F1F5F9;font-weight:500;margin-bottom:8px;">' + ((typeof qQuant !== "undefined" && qQuant && qQuant.directive) ? qQuant.directive : execDirective) + '</div>' +
+                      '<div style="color:#F1F5F9;font-weight:500;margin-bottom:8px;">' + ((typeof _qLive !== "undefined" && _qLive && _qLive.directive) ? _qLive.directive : execDirective) + '</div>' +
                       '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:7px;border-top:1px solid rgba(148,163,184,0.18);font-size:11px;color:#94A3B8;">' +
                         '<span>' + (_divaLang === "ar" ? "الفارق السعري:" : _divaLang === "ja" ? "スプレッド優位性:" : _divaLang === "fr" ? "AVANTAGE DE SPREAD :" : "SPREAD ADVANTAGE:") + ' <strong style="color:#34D399;">' + unitSpread + ' ' + (q.currency || "USD") + ' / UNIT</strong></span>' +
                         '<span style="color:#6EE7B7;">' + (_divaLang === "ar" ? "المحرك الداخلي: متزامن" : _divaLang === "ja" ? "内部エンジン: 同期済み" : _divaLang === "fr" ? "MOTEUR INTERNE : SYNCHRONISÉ" : "INTERNAL ENGINE: SYNCED") + '</span>' +
@@ -1552,7 +1552,48 @@ var execDirective = (__dLang2 === "en")
   /* GLOBAL_DRYRUN_GUARANTEE */
   
   
-  </script>
+  
+  /* SOVEREIGN_REALTIME_PULSE_ENGINE */
+  (function() {
+    if (window.__divaPulseActive) return;
+    window.__divaPulseActive = true;
+
+    function syncRatioAcrossSystem(liveRatio) {
+      var r = Math.max(25, Math.min(100, Number(liveRatio) || 75));
+      if (window.__divaLastQuantSnapshot && window.__divaLastQuantSnapshot.quant) {
+        window.__divaLastQuantSnapshot.quant.hedgeRatio = r;
+      }
+      var sigBox = document.getElementById("sovereignCommandSignal");
+      if (sigBox) {
+        var nums = sigBox.querySelectorAll("div");
+        for (var i = 0; i < nums.length; i++) {
+          var txt = nums[i].textContent || "";
+          if (txt.indexOf("التثبيت المقترح:") !== -1 || txt.indexOf("Suggested Lock:") !== -1 || txt.indexOf("推奨固定比率:") !== -1 || txt.indexOf("Couverture suggérée") !== -1) {
+            nums[i].textContent = txt.replace(/[0-9]{2,3}%/, r + "%");
+          }
+        }
+      }
+    }
+
+    setInterval(function() {
+      if (document.hidden) return;
+      var inp = document.getElementById("mktSearchInput");
+      var activeSym = (inp && inp.value && inp.value.trim()) ? inp.value.trim() : (window.__divaCurrentSymbol || "XAU/USD");
+      if (typeof _fetchMktLive === "function") {
+        _fetchMktLive(activeSym);
+      }
+    }, 12000);
+
+    document.addEventListener("input", function(ev) {
+      if (ev.target && ev.target.id === "dryRunRatioSlider") syncRatioAcrossSystem(ev.target.value);
+    }, true);
+    document.addEventListener("click", function(ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest("#dryRunQuickBtns button[data-ratio]") : null;
+      if (b) syncRatioAcrossSystem(b.getAttribute("data-ratio"));
+    }, true);
+  })();
+
+</script>
 </body>
 </html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
