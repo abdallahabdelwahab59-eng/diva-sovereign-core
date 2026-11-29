@@ -486,6 +486,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           }
         } catch {}
         if (!(livePx > 0 && Number.isFinite(livePx))) { try { const hd = await fetch("https://stooq.com" + encodeURIComponent(info.sq) + "&i=d"); if (hd.ok) { const rows = (await hd.text()).trim().split("\n"); if (rows.length >= 3) { const c1 = rows.at(-1)!.split(","), c0 = rows.at(-2)!.split(","); openPx = Number(c0.at(4)); hiPx = Number(c1.at(2)); loPx = Number(c1.at(3)); livePx = Number(c1.at(4)); } } } catch {} }
+        if (!(livePx > 0 && Number.isFinite(livePx))) { try { const hd = await fetch("https://stooq.com" + encodeURIComponent(info.sq) + "&i=d"); if (hd.ok) { const rows = (await hd.text()).trim().split("\n"); if (rows.length >= 3) { const c1 = rows.at(-1)!.split(","), c0 = rows.at(-2)!.split(","); openPx = Number(c0.at(4)); hiPx = Number(c1.at(2)); loPx = Number(c1.at(3)); livePx = Number(c1.at(4)); } } } catch {} }
         if (livePx > 0 && Number.isFinite(livePx)) {
           const prevPx = (openPx > 0 && Number.isFinite(openPx)) ? openPx : Number((livePx * 0.995).toFixed(2));
           const chg = Number((livePx - prevPx).toFixed(2)), chgPct = Number(((chg / Math.max(prevPx, 0.01)) * 100).toFixed(2));
