@@ -734,7 +734,14 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             _activeQuote = q;
             var up = Number(q.change || 0) >= 0;
             var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
-            if (nE) nE.textContent = q.name + " (" + q.symbol + ")";
+            if (nE) nE.textContent = "\u2067" + q.name + "\u2069  •  \u2066" + q.symbol + "\u2069";
+      if (d && d.quant && d.quant.hedgeRatio) {
+        var sl = document.getElementById("dryRunRatioSlider");
+        if (sl && String(sl.value) !== String(d.quant.hedgeRatio)) {
+          sl.value = String(d.quant.hedgeRatio);
+          sl.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
             if (eE) eE.textContent = q.exchange;
             if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + q.currency + '</span>';
             if (dE) { dE.style.color = up ? "#34D399" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
