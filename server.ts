@@ -234,7 +234,7 @@ const app = {
     if (pathname === "/logout") {
       const h = new Headers();
       h.set("Location", new URL("/", request.url).toString());
-      h.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+      h.set("Cache-Control", "no-store, no-cache, must-revalidate, no-store, no-cache, must-revalidate");
       h.set("Clear-Site-Data", '"cookies", "storage"');
       h.append("Set-Cookie", "diva_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0");
       h.append("Set-Cookie", "diva_session=; Path=/; Domain=.diva-core.com; HttpOnly; Secure; SameSite=Strict; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0");
