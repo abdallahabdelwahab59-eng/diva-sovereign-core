@@ -562,6 +562,7 @@ LIVE TELEMETRY & QUANT METRICS:
 - Live Price: ${liveQuote.price} ${liveQuote.currency || "USD"} (24h Change: ${liveQuote.changePct}%)
 - Daily Range: Low ${liveQuote.low} to High ${liveQuote.high} (Range Position: ${liveQuant.rangePositionPct}%)
 - Volatility: ${liveQuant.volatilityPct}% | Momentum Score: ${liveQuant.momentumScore} | Regime: ${liveQuant.regime}
+- Active Signal Regime: ${liveQuant.signalCode} (If HOLD / WATCH, advise balanced baseline monitoring, NOT urgent lock)
 - Quant Recommended Hedge Ratio: ${liveQuant.hedgeRatio}% | Validity Window: ${liveQuant.validityHours}h
 - Treasury Liquidity: ${capitalLabel} | Suggested Protected Capital: ${suggestedProtectedUsd.toLocaleString("en-US")}`;
 
