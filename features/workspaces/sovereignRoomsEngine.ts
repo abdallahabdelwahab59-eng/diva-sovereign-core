@@ -519,7 +519,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       }
 
       let briefing = "● جاهز لتحليل البيانات.";
-      if (env?.AI) {
+      const isEmptyLedgerGeneral = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && !isMarketHedgingQuery && !ballLines && grandInflows === 0;
+    if (env?.AI && !isEmptyLedgerGeneral) {
         const model = env.AI_MODEL_COMPLEX || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
         const aiRes: any = await env.AI.run(model, {
           temperature: 0.05,
