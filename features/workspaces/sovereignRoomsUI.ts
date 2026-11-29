@@ -772,7 +772,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
                     supRoute = "AGRI & GRAINS SUPPLY DESK (195 MARKETS)";
                   } else if (_qSearch) {
                     supRoute = "GLOBAL COMMODITY DESK • " + _qSearch.toUpperCase() + " (195 MARKETS)";
-                  } else var supRoute = (symStr.indexOf("HG=F") >= 0 || symStr.indexOf("COPPER") >= 0 || symStr.indexOf("ALU") >= 0) ? "INDUSTRIAL METALS • COMEX & LME DESK (195 MARKETS)"
+                  } else var supRoute = (symStr.indexOf("HG=F") >= 0 || symStr.indexOf("COPPER") >= 0 || symStr.indexOf("ALU") >= 0 || symStr.indexOf("HRC=F") >= 0 || symStr.indexOf("STEEL") >= 0 || symStr.indexOf("IRON") >= 0) ? "INDUSTRIAL METALS • COMEX & LME DESK (195 MARKETS)"
       : symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
                       : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
                       : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
