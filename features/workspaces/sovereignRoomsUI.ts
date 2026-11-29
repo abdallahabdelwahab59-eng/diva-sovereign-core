@@ -1168,7 +1168,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (!_cfoStarted) { out.innerHTML = ""; _cfoStarted = true; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
-        var _lCode = "${LANG}".slice(0, 2).toLowerCase();
+        var _lCode = "${lang}".slice(0, 2).toLowerCase();
       var _waitTxt = ({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing financials...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_lCode] || "⏳ Analyzing...";
             out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + _waitTxt + '</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
