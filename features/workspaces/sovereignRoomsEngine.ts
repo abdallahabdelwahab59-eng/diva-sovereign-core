@@ -250,7 +250,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     }
 
     if (action === "DIRECTOR_GOVERNANCE") {
-      if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
+      if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "انتهت صلاحية الجلسة في كونسول المستشار المالي (AI CFO) — يرجى تسجيل الدخول مرة أخرى لمتابعة التحليل." }), { status: 401, headers });
       const id = Number(body.id || 0);
       const decision = String(body.decision || "CONFIRMED_BLOCK");
       const reason = String(body.reason || "").trim();
@@ -392,7 +392,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     }
 
     if (action === "MARKET_TELEMETRY") {
-      if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
+      if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "انتهت صلاحية الجلسة في كونسول المستشار المالي (AI CFO) — يرجى تسجيل الدخول مرة أخرى لمتابعة التحليل." }), { status: 401, headers });
       let query = String(body.query || "XAU/USD").trim();
       if (query.includes("...") || query.length > 25) query = "XAU/USD";
       const mktLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "ar";
@@ -406,12 +406,12 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
 
     if (action === "CFO_BRIEFING") {
       try {
-      if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "DIRECTOR_AUTH_REQUIRED" }), { status: 401, headers });
+      if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "انتهت صلاحية الجلسة في كونسول المستشار المالي (AI CFO) — يرجى تسجيل الدخول مرة أخرى لمتابعة التحليل." }), { status: 401, headers });
       const sessionLang = String(body.lang || "ar");
       const userQuestion = String(body.question || "").trim();
       const advisoryRecordId = Number(body.advisoryRecordId || 0);
       const explicitUiLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "";
-      const detectedLang = explicitUiLang || sessionLang;
+      const detectedLang = /[؀-ۿ]/.test(userQuestion) ? "ar" : /[぀-ヿ一-龯]/.test(userQuestion) ? "ja" : /(le|la|les|des|est|sont|pour|dans|risques|résumé|maximiser|couverture|identifiez|analyser)/i.test(userQuestion) ? "fr" : (String(body.locale || body.lang || "").slice(0, 2).toLowerCase() || "en");
 
       const langRule = detectedLang === "ja"
         ? "Write strictly in 100% pure, natural business Japanese (日本語). Use natural financial terms like '取引先' (never literal '実体'), '永久ブロック確定' instead of raw 'CONFIRMED_BLOCK', and 'システム外での直接本人確認' (never literal 'バンド外のベンダー検証'). Do NOT insert Arabic or English words except exact company names in quotes."
