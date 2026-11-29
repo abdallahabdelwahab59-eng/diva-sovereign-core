@@ -536,7 +536,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             if (d && d.fx) {
               var fxEl = document.getElementById("mktFxStrip");
               if (fxEl) fxEl.innerHTML = ["USD", "EGP", "JPY", "SAR", "EUR"].map(function(k) {
-                return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(d.fx[k] || 0).toFixed(2) + ' ' + k + '</span>';
+                return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(k === "USD" ? 1 : (d.fx[k] || 0)).toFixed(2) + ' ' + k + '</span>';
               }).join("");
             }
           } catch (e) {}
@@ -1374,8 +1374,9 @@ var execDirective = (__dLang2 === "en")
     var pTxt = (document.getElementById("mktPriceVal") || {}).textContent || "";
     var livePx = parseFloat(pTxt.replace(/[^0-9.]/g, "")) || Number(qState.price) || 3643.86;
     var prot = Number((2450 * (ratio / 100)).toFixed(2));
-    var save = Number((prot * 0.0085).toFixed(2));
-    var safePx = Number((livePx * (1 + (ratio / 100) * 0.0042)).toFixed(livePx > 100 ? 2 : 4));
+    var volRate = Math.max(0.002, Math.abs(Number(qState.changePct || 0.2)) / 100);
+    var save = Number((prot * volRate).toFixed(2));
+    var safePx = Number((livePx * (1 + (ratio / 100) * volRate)).toFixed(livePx > 100 ? 2 : 4));
     sState = { lockRatio: ratio, protectedUsd: prot, marginSavedUsd: save, internalSafePrice: safePx };
 
     var map = {
@@ -1388,7 +1389,7 @@ var execDirective = (__dLang2 === "en")
     map.dryRunRefPxTag = "Ref: " + livePx.toLocaleString(undefined, { maximumFractionDigits: 4 }) + " " + (qState.currency || "USD");
     Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if (el) el.textContent = map[id]; });
     var fxB = document.getElementById("dryRunFxTranslation");
-    if (fxB) fxB.textContent = safePx.toFixed(2) + " USD • " + (safePx * 54.82).toFixed(0) + " EGP • " + (safePx * 159.52).toFixed(0) + " JPY • " + (safePx * 3.75).toFixed(1) + " SAR • " + (safePx * 0.91).toFixed(1) + " EUR";
+
     var fxB = document.getElementById("dryRunFxTranslation");
     if (fxB) fxB.textContent = safePx.toFixed(2) + " USD • " + (safePx * (fxState.EGP || 54.82)).toFixed(0) + " EGP • " + (safePx * (fxState.JPY || 159.52)).toFixed(0) + " JPY • " + (safePx * (fxState.SAR || 3.75)).toFixed(1) + " SAR • " + (safePx * (fxState.EUR || 0.91)).toFixed(1) + " EUR";
     var ban = document.getElementById("dryRunSqueezeBanner");
@@ -1440,7 +1441,7 @@ var execDirective = (__dLang2 === "en")
     paintHud();
   }
 
-  setTimeout(function(){ paintHud(75); }, 250);
+  setTimeout(function(){ syncTicker("XAU/USD"); }, 120);
   document.addEventListener("input", function(e){ if (e.target && (e.target.id === "dryRunRatioSlider" || e.target.id === "dryRunDealInput")) paintHud(); });
   document.addEventListener("click", async function(e){
     var t = e.target; if (!t || !t.closest) return;
