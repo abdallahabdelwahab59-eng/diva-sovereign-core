@@ -417,7 +417,9 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       ? "ja"
       : /\b(le|la|les|des|un|une|du|au|aux|est|sont|pour|dans|donnez|financier|exécutif|complet|risques|résumé|maximiser|couverture|identifiez|analyser|fraude|revenus|notre|votre)\b/i.test(userQuestion)
       ? "fr"
-      : explicitUiLang || (String(body.locale || "").slice(0, 2).toLowerCase() === "fr" ? "fr" : "en");
+      : /\b(the|and|for|with|give|me|full|executive|financial|summary|maximize|revenue|identify|any|fraud|risks|duplicate|how|can|we|hedge|analysis|audit)\b/i.test(userQuestion)
+      ? "en"
+      : (explicitUiLang || "en");
 
       const langRule = detectedLang === "ja"
         ? "Write strictly in 100% pure, natural business Japanese (日本語). Use natural financial terms like '取引先' (never literal '実体'), '永久ブロック確定' instead of raw 'CONFIRMED_BLOCK', and 'システム外での直接本人確認' (never literal 'バンド外のベンダー検証'). Do NOT insert Arabic or English words except exact company names in quotes."
