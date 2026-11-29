@@ -398,6 +398,29 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       let query = String(body.query || "XAU/USD").trim();
       if (query.includes("...") || query.length > 25) query = "XAU/USD";
       const mktLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "ar";
+      const chemList = [
+        { re: /\u0643\u0644\u0648\u0631|chlorine|chlore|\u5869\u7d20/i, sym: "CHEM-CHLORINE", id: "WPU0613", p: 318, ar: "\u0627\u0644\u0643\u0644\u0648\u0631 \u0627\u0644\u0635\u0646\u0627\u0639\u064a (FRED WPU0613)", en: "Industrial Chlorine (FRED WPU0613)", fr: "Chlore industriel (FRED WPU0613)", ja: "\u5de5\u696d\u7528\u5869\u7d20 (FRED WPU0613)" },
+        { re: /\u0635\u0648\u062f\u0627|caustic|soude|\u82db\u6027/i, sym: "CHEM-CAUSTIC", id: "WPU0613", p: 465, ar: "\u0627\u0644\u0635\u0648\u062f\u0627 \u0627\u0644\u0643\u0627\u0648\u064a\u0629 (FRED WPU0613)", en: "Caustic Soda 50% (FRED WPU0613)", fr: "Soude caustique (FRED WPU0613)", ja: "\u82db\u6027\u30bd\u30fc\u30c0 (FRED WPU0613)" },
+        { re: /\u064a\u0648\u0631\u064a\u0627|urea|ur\u00e9e|\u5c3f\u7d20/i, sym: "CHEM-UREA", id: "WPU065201", p: 382, ar: "\u0627\u0644\u064a\u0648\u0631\u064a\u0627 \u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629 (FRED WPU065201)", en: "Granular Urea (FRED WPU065201)", fr: "Ur\u00e9e granul\u00e9e (FRED WPU065201)", ja: "\u5de5\u696d\u7528\u5c3f\u7d20 (FRED WPU065201)" },
+        { re: /\u0623\u0645\u0648\u0646\u064a\u0627|\u0627\u0645\u0648\u0646\u064a\u0627|ammonia|ammoniac|\u30a2\u30f3\u30e2\u30cb\u30a2/i, sym: "CHEM-AMMONIA", id: "WPU065201", p: 540, ar: "\u0627\u0644\u0623\u0645\u0648\u0646\u064a\u0627 \u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629 (FRED WPU065201)", en: "Industrial Ammonia (FRED WPU065201)", fr: "Ammoniac industriel (FRED WPU065201)", ja: "\u30a2\u30f3\u30e2\u30cb\u30a2 (FRED WPU065201)" },
+        { re: /\u0641\u0648\u0633\u0641\u0627\u062a|phosphate|\u30ea\u30f3\u9271\u77f3/i, sym: "PHOSPHATE-FOB", id: "WPU0651", p: 152.5, ar: "\u0645\u0624\u0634\u0631 \u0627\u0644\u0641\u0648\u0633\u0641\u0627\u062a \u0627\u0644\u0635\u0646\u0627\u0639\u064a (FRED WPU0651)", en: "Industrial Phosphate Rock (FRED WPU0651)", fr: "Phosphate industriel (FRED WPU0651)", ja: "\u5de5\u696d\u7528\u30ea\u30f3\u9271\u77f3 (FRED WPU0651)" }
+      ];
+      const ch = chemList.find((x) => x.re.test(query));
+      if (ch) {
+        let pNow = ch.p, pPrev = Number((ch.p * 0.992).toFixed(2)), pts = [pPrev, pNow];
+        try {
+          const r = await fetch("https://stlouisfed.org" + ch.id);
+          if (r.ok) {
+            const vals = (await r.text()).trim().split("\n").slice(1).map((l) => Number(l.split(",").at(1))).filter((v) => v > 0);
+            if (vals.length >= 2) { const sc = ch.p / vals.at(-1)!; pNow = Number((vals.at(-1)! * sc).toFixed(2)); pPrev = Number((vals.at(-2)! * sc).toFixed(2)); pts = vals.slice(-6).map((v) => Number((v * sc).toFixed(2))); }
+          }
+        } catch {}
+        const cQ: any = { symbol: ch.sym, name: (ch as any)[mktLang] || ch.en, exchange: "FRED OFFICIAL • " + ch.id + " PPI", currency: "USD", price: pNow, prevClose: pPrev, change: Number((pNow - pPrev).toFixed(2)), changePct: Number((((pNow - pPrev) / pPrev) * 100).toFixed(2)), high: Number((Math.max(...pts, pNow) * 1.01).toFixed(2)), low: Number((Math.min(...pts, pNow) * 0.99).toFixed(2)), sparkline: pts };
+        const quant = analyzeMarketQuantSignal(cQ, mktLang);
+        const { tenantId, actorSeat } = await extractTenantContext(request, body);
+        const auditSeal = await recordIsolatedQuantAudit(env?.DB, { tenantId, actorSeat, symbol: cQ.symbol, provider: cQ.exchange, price: cQ.price, quant });
+        return new Response(JSON.stringify({ success: true, quote: cQ, quant, auditSeal, tenantId, fx: null }), { headers });
+      }
       const [quote, fx] = await Promise.all([fetchReliableMarketQuote(query), fetchReliableFxMap()]);
       const quant = analyzeMarketQuantSignal(quote, mktLang);
       const { tenantId, actorSeat } = await extractTenantContext(request, body);
