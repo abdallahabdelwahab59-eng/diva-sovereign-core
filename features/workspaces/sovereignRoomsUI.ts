@@ -1168,8 +1168,8 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (!_cfoStarted) { out.innerHTML = ""; _cfoStarted = true; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
-        var _lCode = (typeof _divaLang !== "undefined" && _divaLang) ? _divaLang : "en";
-  var _waitTxt = ({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing financials...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_lCode] || "⏳ Analyzing...";
+        var _lCode = (typeof LANG !== "undefined" && LANG) ? String(LANG).slice(0, 2).toLowerCase() : "en";
+      var _waitTxt = ({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing financials...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_lCode] || "⏳ Analyzing...";
             out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + _waitTxt + '</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
@@ -1372,44 +1372,45 @@ var execDirective = (__dLang2 === "en")
       var slider = hud.querySelector('input[type="range"]');
       var ratio = slider ? (parseFloat(slider.value) || 75) : 75;
 
-      // قراءة السيولة الصافية من الصفحة أو استخدام قاعدة محاكاة 1,000,000 USD للحساب الجديد
-      var liqEl = document.querySelector('[data-metric="net-liquidity"], .kpi-val, .metric-value');
-      var rawLiq = liqEl ? parseFloat((liqEl.textContent || "").replace(/[^0-9.-]/g, "")) : 0;
-      var baseCapital = (rawLiq && rawLiq > 0) ? rawLiq : 1000000;
+      // قراءة السيولة الصافية الفعلية أو 1,000,000 USD كقاعدة محاكاة قياسية
+      var kpiEls = document.querySelectorAll('.kpi-val, [id*="NetLiq"], [id*="Liquidity"]');
+      var baseCapital = 1000000;
+      kpiEls.forEach(function(el) {
+        var v = parseFloat((el.textContent || "").replace(/[^0-9.-]/g, ""));
+        if (v && v > 0) baseCapital = v;
+      });
 
-      // قراءة السعر الحي المعروض حالياً في البطاقة
-      var priceEl = document.querySelector('#mktLivePrice, .mkt-price-val, [id*="Price"]');
-      var spotPrice = priceEl ? parseFloat((priceEl.textContent || "").replace(/[^0-9.]/g, "")) : 1.0945;
-      if (!spotPrice || isNaN(spotPrice)) spotPrice = 1.0945;
+      // قراءة السعر الحي الفعلي من id="mktPriceVal"
+      var priceEl = document.getElementById("mktPriceVal");
+      var spotPrice = priceEl ? parseFloat((priceEl.textContent || "").replace(/[^0-9.]/g, "")) : 0;
+      if (!spotPrice || isNaN(spotPrice)) spotPrice = 2745.50;
 
       var protectedCap = Math.round(baseCapital * (ratio / 100));
-      var savedMargin = Math.round(protectedCap * 0.0245); // 2.45% حماية من تقلبات الصرف/السلع
-      var safeInternalPrice = (spotPrice * (1 - (0.0035 * (ratio / 100)))).toFixed(spotPrice > 10 ? 2 : 4);
+      var savedMargin = Math.round(protectedCap * 0.0245);
+      var safeInternalPrice = (spotPrice * (1 - (0.0035 * (ratio / 100)))).toFixed(spotPrice >= 100 ? 2 : 4);
 
-      // تحديث الخانات الثلاث داخل mktDryRunHud واستبدال "--" بالأرقام الحية
-      var valueBoxes = hud.querySelectorAll('.hud-val, .sim-val, [id*="HudVal"], div > div:last-child');
       var numericTargets = [];
-      hud.querySelectorAll('div, span').forEach(function(el) {
+      hud.querySelectorAll('div, span, strong').forEach(function(el) {
         if (el.children.length === 0 && (el.textContent.trim() === "--" || el.dataset.simSlot)) {
           numericTargets.push(el);
         }
       });
 
       if (numericTargets.length >= 3) {
-        numericTargets.dataset.simSlot = "1";
-        numericTargets.textContent = "$" + protectedCap.toLocaleString("en-US");
-        numericTargets.dataset.simSlot = "2";
-        numericTargets.textContent = "+$" + savedMargin.toLocaleString("en-US");
-        numericTargets.dataset.simSlot = "3";
-        numericTargets.textContent = safeInternalPrice;
+        numericTargets[0].dataset.simSlot = "1";
+        numericTargets[0].textContent = "$" + protectedCap.toLocaleString("en-US");
+        numericTargets[1].dataset.simSlot = "2";
+        numericTargets[1].textContent = "+$" + savedMargin.toLocaleString("en-US");
+        numericTargets[2].dataset.simSlot = "3";
+        numericTargets[2].textContent = safeInternalPrice;
       }
     }
 
     document.addEventListener("input", function(e) {
       if (e.target && e.target.closest("#mktDryRunHud")) updateSimulatorMetrics();
     });
-    setInterval(updateSimulatorMetrics, 1200);
-    setTimeout(updateSimulatorMetrics, 300);
+    setInterval(updateSimulatorMetrics, 1000);
+    setTimeout(updateSimulatorMetrics, 250);
   })();
 
 </script>
