@@ -822,7 +822,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                   }
           } else {
             var spErr = document.getElementById("mktSparkBox");
-            if (spErr) spErr.innerHTML = '<span style="font-size:11px;color:#FCA5A5;">Symbol unavailable — try XAU/USD, BTC/USD, USD/EGP</span>';
+            if (spErr) spErr.innerHTML = '<span style="font-size:11px;color:#FCA5A5;">' + ((document.documentElement.lang === "ar") ? "الرمز غير متاح مباشرة — جرّب XAU/USD أو HG=F أو الكلور أو اليوريا" : "Symbol unavailable — try XAU/USD, BTC/USD, Chlorine, Urea") + '</span>';
           }
           if (d && d.treasurySim && typeof _updateDryRunHud === "function") { _updateDryRunHud(d); }
           if (d && d.fx) {
