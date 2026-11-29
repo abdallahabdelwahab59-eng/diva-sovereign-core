@@ -295,15 +295,15 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;">
             <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "رأس المال المحمي" : lang === "ja" ? "保全対象資本" : lang === "fr" ? "Capital Protégé" : "Protected Cap."}</div>
-              <div id="dryRunProtVal" dir="ltr" style="font-size:13px;font-weight:800;color:#F8FAFC;">--</div>
+              <div id="dryRunProtVal" dir="ltr" style="font-size:13px;font-weight:800;color:#F8FAFC;">$750,000</div>
             </div>
             <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "توفير الهامش" : lang === "ja" ? "マージン保全額" : lang === "fr" ? "Marge Sauvée" : "Margin Saved"}</div>
-              <div id="dryRunSaveVal" dir="ltr" style="font-size:13px;font-weight:800;color:#34D399;">--</div>
+              <div id="dryRunSaveVal" dir="ltr" style="font-size:13px;font-weight:800;color:#34D399;">+$6,375.00</div>
             </div>
             <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "حد التسعير الآمن" : lang === "ja" ? "安全内部価格" : lang === "fr" ? "Prix Interne Sûr" : "Safe Internal Px"}</div>
-              <div id="dryRunSafePx" dir="ltr" style="font-size:13px;font-weight:800;color:#FBBF24;">--</div>
+              <div id="dryRunSafePx" dir="ltr" style="font-size:13px;font-weight:800;color:#FBBF24;">$3,655.34</div>
             </div>
           </div>
           <button type="button" id="btnCommitHedgeLock" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid rgba(251,191,36,0.5);background:linear-gradient(135deg,rgba(245,158,11,0.22),rgba(16,185,129,0.22));color:#FEF3C7;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:0.3px;transition:all 0.2s;">
@@ -1410,6 +1410,35 @@ var execDirective = (__dLang2 === "en")
     });
     setInterval(forceHydrateHud, 350);
     setTimeout(forceHydrateHud, 50);
+  })();
+
+
+  /* CLEAN_ENGINEERING_HUD_HOOK */
+  (function() {
+    function syncDryRunValues() {
+      var sl = document.getElementById("dryRunRatioSlider");
+      var v = sl ? (Number(sl.value) || 75) : 75;
+      var lb = document.getElementById("dryRunSliderLabel");
+      if (lb) lb.textContent = v + "%";
+      var p = document.getElementById("dryRunProtVal");
+      var s = document.getElementById("dryRunSaveVal");
+      var x = document.getElementById("dryRunSafePx");
+      if (!p || !s || !x) return;
+      var pxEl = document.getElementById("mktPriceVal");
+      var px = pxEl ? parseFloat((pxEl.textContent || "").replace(/[^0-9.]/g, "")) : 0;
+      if (!px || isNaN(px)) px = 3643.86;
+      var prot = Math.round(1000000 * (v / 100));
+      var save = (prot * 0.0085).toFixed(2);
+      var spx = (px * (1 + (v / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4);
+      p.textContent = "$" + prot.toLocaleString("en-US");
+      s.textContent = "+$" + Number(save).toLocaleString("en-US", { minimumFractionDigits: 2 });
+      x.textContent = Number(spx).toLocaleString("en-US", { maximumFractionDigits: 4 });
+    }
+    document.addEventListener("input", function(e) {
+      if (e.target && e.target.id === "dryRunRatioSlider") syncDryRunValues();
+    });
+    setInterval(syncDryRunValues, 800);
+    setTimeout(syncDryRunValues, 100);
   })();
 
 </script>
