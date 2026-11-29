@@ -772,11 +772,16 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
                     supRoute = "AGRI & GRAINS SUPPLY DESK (195 MARKETS)";
                   } else if (_qSearch) {
                     supRoute = "GLOBAL COMMODITY DESK • " + _qSearch.toUpperCase() + " (195 MARKETS)";
-                  } else var supRoute = symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
+                  } else var supRoute = (symStr.indexOf("HG=F") >= 0 || symStr.indexOf("COPPER") >= 0 || symStr.indexOf("ALU") >= 0) ? "INDUSTRIAL METALS • COMEX & LME DESK (195 MARKETS)"
+      : symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
                       : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
                       : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
                       : "INTERBANK FX & CROSS-BORDER TREASURY ROUTE (195 MARKETS)";
 var _divaLang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
+    var _qLive = (d && d.quant && typeof d.quant === "object") ? d.quant : null;
+    if (_qLive && _qLive.signalCode) { sigCode = String(_qLive.signalCode); }
+    if (_qLive && typeof _qLive.rangePositionPct === "number") { posInRange = Number(_qLive.rangePositionPct); }
+    if (_qLive && typeof _qLive.momentumScore === "number") { confidence = Math.min(98, Math.max(78, Math.round(80 + Math.abs(Number(_qLive.momentumScore)) * 0.16))); }
       var execDirective = (__divaLang === "en")
     ? (chgP > 0.15 ? ("Lock supply & hedge now before upward wave • Range " + posInRange + "٪") : chgP < -0.15 ? ("Accumulate & lock tranches gradually • Range " + posInRange + "٪") : ("Monitor liquidity & tune internal pricing • Range " + posInRange + "٪"))
     : (__divaLang === "ja")
@@ -1503,7 +1508,7 @@ var execDirective = (__dLang2 === "en")
                         '<span style="padding:3px 9px;border-radius:999px;background:' + sigBadgeBg + ';border:1px solid ' + sigBadgeColor + ';color:' + sigBadgeColor + ';font-weight:800;font-size:11px;letter-spacing:0.6px;">' + sigCode + ' • ' + confidence + '%</span>' +
                       '</div>' +
                       '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%'); var winTxt = (sigAction === 'LOCK / HEDGE') ? '24h' : '48h'; var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct.replace('%', '٪') + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') +
-                      '<div style="color:#F1F5F9;font-weight:500;margin-bottom:8px;">' + execDirective + '</div>' +
+                      '<div style="color:#F1F5F9;font-weight:500;margin-bottom:8px;">' + ((_qLive && _qLive.directive) ? _qLive.directive : execDirective) + '</div>' +
                       '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:7px;border-top:1px solid rgba(148,163,184,0.18);font-size:11px;color:#94A3B8;">' +
                         '<span>' + (_divaLang === "ar" ? "أفضلية الفارق السعري:" : _divaLang === "ja" ? "スプレッド優位性:" : _divaLang === "fr" ? "AVANTAGE DE SPREAD :" : "SPREAD ADVANTAGE:") + ' <strong style="color:#34D399;">' + unitSpread + ' ' + (q.currency || "USD") + ' / UNIT</strong></span>' +
                         '<span style="color:#6EE7B7;">' + (_divaLang === "ar" ? "المحرك الداخلي: متزامن" : _divaLang === "ja" ? "内部エンジン: 同期済み" : _divaLang === "fr" ? "MOTEUR INTERNE : SYNCHRONISÉ" : "INTERNAL ENGINE: SYNCED") + '</span>' +

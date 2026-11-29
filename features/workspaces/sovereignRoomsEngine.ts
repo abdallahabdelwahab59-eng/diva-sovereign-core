@@ -575,7 +575,8 @@ LIVE TELEMETRY & QUANT METRICS:
           });
           const rawAiText = String(aiRes?.response || "").trim();
           if (rawAiText.length > 25) {
-            briefing = formatSovereignText(rawAiText, detectedLang);
+            const cleanBiDiText = rawAiText.split("\n").map((ln) => ln.trim().replace(/^\.+|\.+$/g, "").trim()).join("\n");
+            briefing = formatSovereignText(cleanBiDiText, detectedLang);
           }
         } catch {}
       }
