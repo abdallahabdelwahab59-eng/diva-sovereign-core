@@ -1168,7 +1168,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (!_cfoStarted) { out.innerHTML = ""; _cfoStarted = true; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
-        var _lCode = (typeof LANG !== "undefined" && LANG) ? String(LANG).slice(0, 2).toLowerCase() : "en";
+        var _lCode = "${LANG}".slice(0, 2).toLowerCase();
       var _waitTxt = ({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing financials...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_lCode] || "⏳ Analyzing...";
             out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + _waitTxt + '</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
@@ -1372,7 +1372,6 @@ var execDirective = (__dLang2 === "en")
       var slider = hud.querySelector('input[type="range"]');
       var ratio = slider ? (parseFloat(slider.value) || 75) : 75;
 
-      // قراءة السيولة الصافية الفعلية أو 1,000,000 USD كقاعدة محاكاة قياسية
       var kpiEls = document.querySelectorAll('.kpi-val, [id*="NetLiq"], [id*="Liquidity"]');
       var baseCapital = 1000000;
       kpiEls.forEach(function(el) {
@@ -1380,7 +1379,6 @@ var execDirective = (__dLang2 === "en")
         if (v && v > 0) baseCapital = v;
       });
 
-      // قراءة السعر الحي الفعلي من id="mktPriceVal"
       var priceEl = document.getElementById("mktPriceVal");
       var spotPrice = priceEl ? parseFloat((priceEl.textContent || "").replace(/[^0-9.]/g, "")) : 0;
       if (!spotPrice || isNaN(spotPrice)) spotPrice = 2745.50;
