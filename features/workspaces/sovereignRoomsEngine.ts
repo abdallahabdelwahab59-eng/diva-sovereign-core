@@ -415,7 +415,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         { k: [u(1576,1608,1604,1610,32,1573,1610,1579,1610,1604,1610,1606), "polyethylene", "hdpe", u(12509,12522,12456,12481,12524,12531)], sym: "CHEM-HDPE", id: "WPU066", p: 1120.0, ar: u(1575,1604,1576,1608,1604,1610,32,1573,1610,1579,1610,1604,1610,1606,32,72,68,80,69), en: "Polyethylene HDPE", fr: "Polyéthylène HDPE", ja: u(12509,12522,12456,12481,12524,12531) }
       ];
       const ql = query.toLowerCase();
-      const ch = chemList.find((x) => x.sym.toLowerCase() === ql || x.k.some((w) => ql.includes(w)));
+      const normQ = ql.replace(/[أإآ]/g, "ا").trim();
+      const ch = chemList.find((x) => x.sym.toLowerCase() === normQ) || chemList.find((x) => x.k.some((w) => normQ.includes(w.replace(/[أإآ]/g, "ا"))));
       if (ch) {
         const sids = [...new Set(chemList.map((i) => i.id))];
         const fmap: Record<string, number[]> = {};
@@ -434,7 +435,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         const quant = analyzeMarketQuantSignal(cQ, mktLang);
         const { tenantId, actorSeat } = await extractTenantContext(request, body);
         const auditSeal = await recordIsolatedQuantAudit(env?.DB, { tenantId, actorSeat, symbol: cQ.symbol, provider: cQ.exchange, price: cQ.price, quant });
-        return new Response(JSON.stringify({ success: true, quote: cQ, quant, auditSeal, tenantId, schedule: liveSchedule, fx: null }), { headers });
+        return new Response(JSON.stringify({ success: true, quote: cQ, quant, auditSeal, tenantId, schedule: ch.isSector ? liveSchedule : [], fx: null }), { headers });
       }
       const [quote, fx] = await Promise.all([fetchReliableMarketQuote(query), fetchReliableFxMap()]);
       const quant = analyzeMarketQuantSignal(quote, mktLang);
