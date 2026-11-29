@@ -419,61 +419,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       
       if (document.getElementById("sovereignMarketTerminal")) {
 
-    function __syncDryRunDirect(val) {
-      var r = Math.max(25, Math.min(100, Number(val) || 75));
-      var sl = document.getElementById("dryRunRatioSlider");
-      var lb = document.getElementById("dryRunSliderLabel");
-      var pill = document.getElementById("dryRunLockPill");
-      var p = document.getElementById("dryRunProtVal");
-      var s = document.getElementById("dryRunSaveVal");
-      var x = document.getElementById("dryRunSafePx");
-      if (sl) sl.value = String(r);
-      if (lb) lb.textContent = r + "%";
-      if (pill) pill.textContent = "LOCK " + r + "%";
-      var btns = document.querySelectorAll("#dryRunQuickBtns button");
-      for (var i = 0; i < btns.length; i++) {
-        var br = Number(btns[i].getAttribute("data-ratio"));
-        btns[i].style.background = (br === r) ? "rgba(16,185,129,0.45)" : "rgba(16,185,129,0.08)";
-        btns[i].style.borderColor = (br === r) ? "#34D399" : "rgba(52,211,153,0.3)";
-        btns[i].style.color = (br === r) ? "#FFFFFF" : "#A7F3D0";
-      }
-      if (p && s && x) {
-        var pxEl = document.getElementById("mktPriceVal");
-        var px = pxEl ? parseFloat((pxEl.textContent || "").replace(/[^0-9.]/g, "")) : 0;
-        if (!px || isNaN(px) || px <= 0) px = 3643.86;
-        var prot = Math.round(1000000 * (r / 100));
-        var save = (prot * 0.0085).toFixed(2);
-        var spx = (px * (1 + (r / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4);
-        p.textContent = "$" + prot.toLocaleString("en-US");
-        s.textContent = "+$" + Number(save).toLocaleString("en-US", { minimumFractionDigits: 2 });
-        x.textContent = "$" + Number(spx).toLocaleString("en-US", { maximumFractionDigits: 4 });
-      }
-    }
-    var _drSl = document.getElementById("dryRunRatioSlider");
-    if (_drSl) {
-      _drSl.oninput = function() { __syncDryRunDirect(this.value); };
-      _drSl.onchange = function() { __syncDryRunDirect(this.value); };
-    }
-    var _drBtns = document.querySelectorAll("#dryRunQuickBtns button");
-    for (var _bi = 0; _bi < _drBtns.length; _bi++) {
-      _drBtns[_bi].onclick = function(e) {
-        e.preventDefault();
-        __syncDryRunDirect(this.getAttribute("data-ratio"));
-      };
-    }
-
-        loadMarketTelemetry("XAU/USD");
-        document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(b) {
-          b.addEventListener("click", function() {
-            document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x) { x.classList.remove("active"); });
-            b.classList.add("active");
-            loadMarketTelemetry(b.getAttribute("data-q") || "GC=F");
-          });
-        });
-        var bM = document.getElementById("btnFetchMkt"), iM = document.getElementById("mktSearchInp");
-        if (bM && iM) {
-          bM.addEventListener("click", function() { if (iM.value.trim()) loadMarketTelemetry(iM.value.trim()); });
-          iM.addEventListener("keydown", function(e) { if (e.key === "Enter") { e.preventDefault(); if (iM.value.trim()) loadMarketTelemetry(iM.value.trim()); } });
+    );
         }
         var bH = document.getElementById("btnMktToCfo");
         if (bH) bH.addEventListener("click", function() {
@@ -500,6 +446,30 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       (function initSovereignMarketAndDryRun() {
         var _curQuote = { symbol: "XAU/USD", price: 3643.86, currency: "USD" };
         var _curSim = { lockRatio: 75, protectedUsd: 1837.5, marginSavedUsd: 15.62, internalSafePrice: 3655.34 };
+    function setSimRatio(val) {
+      var r = Math.max(25, Math.min(100, Number(val) || 75));
+      _curSim.lockRatio = r;
+      var sl = document.getElementById("dryRunRatioSlider");
+      var lb = document.getElementById("dryRunSliderLabel");
+      var pill = document.getElementById("dryRunLockPill");
+      if (sl) sl.value = String(r);
+      if (lb) lb.textContent = r + "%";
+      if (pill) pill.textContent = "LOCK " + r + "%";
+      var btns = document.querySelectorAll("#dryRunQuickBtns button");
+      for (var i = 0; i < btns.length; i++) {
+        var br = Number(btns[i].getAttribute("data-ratio"));
+        btns[i].style.background = (br === r) ? "rgba(16,185,129,0.45)" : "rgba(16,185,129,0.08)";
+        btns[i].style.borderColor = (br === r) ? "#34D399" : "rgba(52,211,153,0.3)";
+        btns[i].style.color = (br === r) ? "#FFFFFF" : "#A7F3D0";
+      }
+      if (typeof renderDryRun === "function") renderDryRun(r);
+    }
+    document.addEventListener("input", function(e) { if (e.target && e.target.id === "dryRunRatioSlider") setSimRatio(e.target.value); });
+    document.addEventListener("change", function(e) { if (e.target && e.target.id === "dryRunRatioSlider") setSimRatio(e.target.value); });
+    document.addEventListener("click", function(e) {
+      var b = e.target && e.target.closest ? e.target.closest("#dryRunQuickBtns button[data-ratio]") : null;
+      if (b) { e.preventDefault(); setSimRatio(b.getAttribute("data-ratio")); }
+    });
 
         /* DRYRUN_AUTO_BOOT */
   setTimeout(function() { if (typeof renderDryRun === "function") renderDryRun(); }, 150);
