@@ -937,7 +937,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
           e.preventDefault();
           var qI = _activeQuote ? (_activeQuote.symbol + " @ " + _activeQuote.price + " " + _activeQuote.currency) : "XAU/USD";
           var hp = ({
-            ar: "حلل خطة التحوط ضد التضخم وتقلب الأسعار بناءً على المؤشر الحي: " + qI + " واربطها بسيولة شركتي الفعلية.",
+            ar: ((document.body.innerText.indexOf("総合財務サマリー") !== -1 || document.documentElement.lang === "ja") ? ("ライブ指標に基づきインフレ・価格変動ヘッジ計画を分析し、実際の流動性と連動させてください：" + qI) : (document.body.innerText.indexOf("Synthèse Financière") !== -1 || document.documentElement.lang === "fr") ? ("Analysez le plan de couverture contre l'inflation et la volatilité selon l'indice en direct : " + qI + " et reliez-le à la liquidité réelle de notre entreprise.") : (document.body.innerText.indexOf("Full Summary") !== -1 || document.documentElement.lang === "en") ? ("Analyze the inflation and price volatility hedging plan based on the live index: " + qI + " and link it to my company's actual liquidity.") : ("حلل خطة التحوط ضد التضخم وتقلب الأسعار بناءً على المؤشر الحي: " + qI + " واربطها بسيولة شركتي الفعلية.")),
             en: "Provide an inflation & price hedging plan based on live ticker: " + qI + " tied to our live D1 liquidity.",
             ja: "リアルタイム市場指標（" + qI + "）と当社の純流動性に基づき、インフレ・価格変動ヘッジ戦略を助言してください。",
             fr: "Proposez un plan de couverture contre l'inflation basé sur la cotation en direct : " + qI + " lié à notre liquidité D1."
