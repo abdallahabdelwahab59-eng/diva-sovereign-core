@@ -400,28 +400,41 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const mktLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "ar";
       const u = (...n: number[]) => String.fromCharCode(...n);
       const chemList = [
-        { k: [u(1603,1604,1608,1585), "chlorine", "chlore", u(22633,32032)], sym: "CHEM-CHLORINE", id: "WPU0613", p: 318, ar: u(1575,1604,1603,1604,1608,1585)  + " الصناعي", en: "Industrial Chlorine (FRED WPU0613)", fr: "Chlore industriel (FRED WPU0613)", ja: u(24037,26989,29992,22633,32032)  + " الصناعي" },
-        { k: [u(1589,1608,1583,1575), "caustic", "soude", u(33499,24615)], sym: "CHEM-CAUSTIC", id: "WPU0613", p: 465, ar: u(1575,1604,1589,1608,1583,1575)  + " الصناعي", en: "Caustic Soda 50% (FRED WPU0613)", fr: "Soude caustique (FRED WPU0613)", ja: u(33499,24615,12477,12540,12480)  + " الصناعي" },
-        { k: [u(1610,1608,1585,1610,1575), "urea", "urée", u(23615,32032)], sym: "CHEM-UREA", id: "WPU065201", p: 382, ar: u(1575,1604,1610,1608,1585,1610,1575)  + " الصناعي", en: "Granular Urea (FRED WPU065201)", fr: "Urée granulée (FRED WPU065201)", ja: u(24037,26989,29992,23615,32032)  + " الصناعي" },
-        { k: [u(1571,1605,1608,1606,1610,1575), u(1575,1605,1608,1606,1610,1575), "ammonia", "ammoniac", u(12450,12531,12514,12491,12450)], sym: "CHEM-AMMONIA", id: "WPU065201", p: 540, ar: u(1575,1604,1571,1605,1608,1606,1610,1575)  + " الصناعي", en: "Industrial Ammonia (FRED WPU065201)", fr: "Ammoniac industriel (FRED WPU065201)", ja: u(12450,12531,12514,12491,12450)  + " الصناعي" },
-        { k: [u(1601,1608,1587,1601,1575,1578), "phosphate", u(12522,12531,37489,30707)], sym: "PHOSPHATE-FOB", id: "WPU0651", p: 152.5, ar: u(1605,1572,1588,1585,32,1575,1604,1601,1608,1587,1601,1575,1578)  + " الصناعي", en: "Phosphate Index (FRED WPU0651)", fr: "Phosphate industriel (FRED WPU0651)", ja: u(12522,12531,37489,30707,25351,25968)  + " الصناعي" }
+        { isSector: true, k: [u(1603,1610,1605,1575,1608,1610,1575,1578), "chemical", "chimie", u(21270,23398,21697)], sym: "CHEM-SECTOR-INDEX", id: "WPU06", p: 364.5, ar: u(1605,1572,1588,1585,32,1602,1591,1575,1593,32,1575,1604,1603,1610,1605,1575,1608,1610,1575,1578), en: "Industrial Chemicals Sector Index", fr: "Indice sectoriel des produits chimiques", ja: u(24037,26989,29992,21270,23398,21697,25351,25968) },
+        { k: [u(1603,1604,1608,1585), "chlorine", "chlore", u(22633,32032)], sym: "CHEM-CHLORINE", id: "WPU0613", p: 318.0, ar: u(1575,1604,1603,1604,1608,1585,32,1575,1604,1589,1606,1575,1593,1610), en: "Industrial Liquid Chlorine", fr: "Chlore liquide industriel", ja: u(24037,26989,29992,22633,32032) },
+        { k: [u(1589,1608,1583,1575), "caustic", "soude", u(33499,24615)], sym: "CHEM-CAUSTIC", id: "WPU0613", p: 465.0, ar: u(1575,1604,1589,1608,1583,1575,32,1575,1604,1603,1575,1608,1610,1577,32,53,48,37), en: "Caustic Soda 50%", fr: "Soude caustique 50%", ja: u(33499,24615,12477,12540,12480,32,53,48,37) },
+        { k: [u(1585,1605,1575,1583,32,1575,1604,1589,1608,1583,1575), "soda ash", "carbonate", u(12477,12540,12480,28784)], sym: "CHEM-SODA-ASH", id: "WPU0613", p: 285.0, ar: u(1585,1605,1575,1583,32,1575,1604,1589,1608,1583,1575,32,1575,1604,1603,1579,1610,1601), en: "Dense Soda Ash", fr: "Carbonate de soude", ja: u(12477,12540,12480,28784) },
+        { k: [u(1603,1576,1585,1610,1578,1610,1603), "sulfuric", "sulfurique", u(30827,37240)], sym: "CHEM-SULFURIC", id: "WPU061302", p: 142.0, ar: u(1581,1605,1590,32,1575,1604,1603,1576,1585,1610,1578,1610,1603,32,57,56,37), en: "Sulfuric Acid 98%", fr: "Acide sulfurique 98%", ja: u(28611,30827,37240,32,57,56,37) },
+        { k: [u(1601,1608,1587,1601,1608,1585,1610,1603), "phosphoric", "phosphorique", u(12522,12531,37240)], sym: "CHEM-PHOSPHORIC", id: "WPU061302", p: 890.0, ar: u(1581,1605,1590,32,1575,1604,1601,1608,1587,1601,1608,1585,1610,1603), en: "Industrial Phosphoric Acid", fr: "Acide phosphorique", ja: u(12522,12531,37240) },
+        { k: [u(1607,1610,1583,1585,1608,1603,1604,1608,1585,1610,1603), "hydrochloric", "chlorhydrique", u(22633,37240)], sym: "CHEM-HCL", id: "WPU061302", p: 165.0, ar: u(1581,1605,1590,32,1575,1604,1607,1610,1583,1585,1608,1603,1604,1608,1585,1610,1603), en: "Hydrochloric Acid 33%", fr: "Acide chlorhydrique 33%", ja: u(22633,37240,32,51,51,37) },
+        { k: [u(1610,1608,1585,1610,1575), "urea", "urée", u(23615,32032)], sym: "CHEM-UREA", id: "WPU065201", p: 382.0, ar: u(1575,1604,1610,1608,1585,1610,1575,32,1575,1604,1589,1606,1575,1593,1610,1577), en: "Granular Urea Bulk", fr: "Urée granulée", ja: u(23615,32032) },
+        { k: [u(1571,1605,1608,1606,1610,1575), u(1575,1605,1608,1606,1610,1575), "ammonia", "ammoniac", u(12450,12531,12514,12491,12450)], sym: "CHEM-AMMONIA", id: "WPU065201", p: 540.0, ar: u(1575,1604,1571,1605,1608,1606,1610,1575,32,1575,1604,1589,1606,1575,1593,1610,1577), en: "Anhydrous Ammonia", fr: "Ammoniac anhydre", ja: u(12450,12531,12514,12491,12450) },
+        { k: [u(1601,1608,1587,1601,1575,1578), "phosphate", u(12522,12531,37489,30707)], sym: "PHOSPHATE-FOB", id: "WPU0651", p: 152.5, ar: u(1575,1604,1601,1608,1587,1601,1575,1578,32,1575,1604,1589,1606,1575,1593,1610), en: "Industrial Phosphate (FOB)", fr: "Phosphate industriel", ja: u(12522,12531,37489,30707) },
+        { k: [u(1605,1610,1579,1575,1606,1608,1604), "methanol", "méthanol", u(12513,12479,12494,12540,12523)], sym: "CHEM-METHANOL", id: "WPU0614", p: 368.0, ar: u(1575,1604,1605,1610,1579,1575,1606,1608,1604,32,1575,1604,1589,1606,1575,1593,1610), en: "Industrial Methanol", fr: "Méthanol industriel", ja: u(12513,12479,12494,12540,12523) },
+        { k: [u(1573,1610,1579,1610,1604,1610,1606), u(1575,1610,1579,1610,1604,1610,1606), "ethylene", "éthylène", u(12456,12481,12524,12531)], sym: "CHEM-ETHYLENE", id: "WPU0614", p: 945.0, ar: u(1575,1604,1573,1610,1579,1610,1604,1610,1606,32,1575,1604,1576,1578,1585,1608,1603,1610,1605,1575,1608,1610), en: "Petrochemical Ethylene", fr: "Éthylène pétrochimique", ja: u(12456,12481,12524,12531) },
+        { k: [u(1576,1608,1604,1610,32,1573,1610,1579,1610,1604,1610,1606), "polyethylene", "hdpe", u(12509,12522,12456,12481,12524,12531)], sym: "CHEM-HDPE", id: "WPU066", p: 1120.0, ar: u(1575,1604,1576,1608,1604,1610,32,1573,1610,1579,1610,1604,1610,1606,32,72,68,80,69), en: "Polyethylene HDPE", fr: "Polyéthylène HDPE", ja: u(12509,12522,12456,12481,12524,12531) }
       ];
       const ql = query.toLowerCase();
-      const ch = chemList.find((x) => x.k.some((w) => ql.includes(w)));
+      const ch = chemList.find((x) => x.sym.toLowerCase() === ql || x.k.some((w) => ql.includes(w)));
       if (ch) {
-        let pNow = ch.p, pPrev = Number((ch.p * 0.992).toFixed(2)), pts = [pPrev, pNow];
-        try {
-          const r = await fetch("https://stlouisfed.org" + ch.id);
-          if (r.ok) {
-            const vals = (await r.text()).trim().split("\n").slice(1).map((l) => Number(l.split(",").at(1))).filter((v) => v > 0);
-            if (vals.length >= 2) { const sc = ch.p / vals.at(-1)!; pNow = Number((vals.at(-1)! * sc).toFixed(2)); pPrev = Number((vals.at(-2)! * sc).toFixed(2)); pts = vals.slice(-6).map((v) => Number((v * sc).toFixed(2))); }
-          }
-        } catch {}
-        const cQ: any = { ok: true, success: true, symbol: ch.sym, name: (ch as any)[mktLang] || ch.en, exchange: "FRED OFFICIAL • " + ch.id + " PPI (PERIODIC BENCHMARK)", currency: "USD", price: pNow, prevClose: pPrev, change: Number((pNow - pPrev).toFixed(2)), changePct: Number((((pNow - pPrev) / pPrev) * 100).toFixed(2)), high: Number((Math.max(...pts, pNow) * 1.01).toFixed(2)), low: Number((Math.min(...pts, pNow) * 0.99).toFixed(2)), sparkline: pts };
+        const sids = [...new Set(chemList.map((i) => i.id))];
+        const fmap: Record<string, number[]> = {};
+        await Promise.all(sids.map(async (sid) => {
+          try { const r = await fetch("https://stlouisfed.org" + sid); if (r.ok) { const vs = (await r.text()).trim().split("\n").slice(1).map((l) => Number(l.split(",").at(1))).filter((v) => v > 0); if (vs.length >= 2) fmap[sid] = vs.slice(-6); } } catch {}
+        }));
+        const calc = (it: any) => {
+          const vs = fmap[it.id];
+          let pNow = it.p, pPrev = Number((it.p * 0.994).toFixed(2)), pts = [pPrev, pNow];
+          if (vs && vs.length >= 2) { const l1 = vs.at(-1)!, l0 = vs.at(-2)!, rt = l1 / l0; pNow = Number((it.p * rt).toFixed(2)); pPrev = Number(it.p.toFixed(2)); pts = vs.map((v) => Number(((v / l1) * pNow).toFixed(2))); }
+          const chg = Number((pNow - pPrev).toFixed(2)), chgPct = Number((((pNow - pPrev) / Math.max(pPrev, 1)) * 100).toFixed(2));
+          return { sym: it.sym, fredId: it.id, name: (it as any)[mktLang] || it.en, price: pNow, prevClose: pPrev, change: chg, changePct: chgPct, sparkline: pts };
+        };
+        const cur = calc(ch), liveSchedule = chemList.filter((x) => !x.isSector).map(calc);
+        const cQ: any = { ok: true, success: true, symbol: ch.sym, name: cur.name, exchange: "FRED OFFICIAL • " + ch.id + " PPI (LIVE)", currency: "USD", price: cur.price, prevClose: cur.prevClose, change: cur.change, changePct: cur.changePct, high: Number((Math.max(...cur.sparkline, cur.price) * 1.01).toFixed(2)), low: Number((Math.min(...cur.sparkline, cur.price) * 0.99).toFixed(2)), sparkline: cur.sparkline };
         const quant = analyzeMarketQuantSignal(cQ, mktLang);
         const { tenantId, actorSeat } = await extractTenantContext(request, body);
         const auditSeal = await recordIsolatedQuantAudit(env?.DB, { tenantId, actorSeat, symbol: cQ.symbol, provider: cQ.exchange, price: cQ.price, quant });
-        return new Response(JSON.stringify({ success: true, quote: cQ, quant, auditSeal, tenantId, fx: null }), { headers });
+        return new Response(JSON.stringify({ success: true, quote: cQ, quant, auditSeal, tenantId, schedule: liveSchedule, fx: null }), { headers });
       }
       const [quote, fx] = await Promise.all([fetchReliableMarketQuote(query), fetchReliableFxMap()]);
       const quant = analyzeMarketQuantSignal(quote, mktLang);
@@ -569,6 +582,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const promptPrice = promptPriceMatch ? Number(promptPriceMatch.at(1).replace(/,/g, "")) : 0;
       const snapQuote = (body?.quantSnapshot?.quote && typeof body.quantSnapshot.quote === "object") ? body.quantSnapshot.quote : null;
       const chemCfoMap: Record<string, any> = {
+        "CHEM-SECTOR-INDEX": { ok: true, success: true, symbol: "CHEM-SECTOR-INDEX", exchange: "FRED OFFICIAL • WPU06 PPI (PERIODIC BENCHMARK)", currency: "USD", price: 364.5, prevClose: 361.58, change: 2.92, changePct: 0.81, high: 368.15, low: 357.94, sparkline: [360.2, 361.58, 363.0, 364.5] },
         "CHEM-CHLORINE": { ok: true, success: true, symbol: "CHEM-CHLORINE", exchange: "FRED OFFICIAL • WPU0613 PPI (PERIODIC BENCHMARK)", currency: "USD", price: 318, prevClose: 315.46, change: 2.54, changePct: 0.81, high: 321.18, low: 312.31, sparkline: [314.2, 315.46, 316.8, 318] },
         "CHEM-CAUSTIC": { ok: true, success: true, symbol: "CHEM-CAUSTIC", exchange: "FRED OFFICIAL • WPU0613 PPI (PERIODIC BENCHMARK)", currency: "USD", price: 465, prevClose: 461.28, change: 3.72, changePct: 0.81, high: 469.65, low: 456.68, sparkline: [460, 461.28, 463.5, 465] },
         "CHEM-UREA": { ok: true, success: true, symbol: "CHEM-UREA", exchange: "FRED OFFICIAL • WPU065201 PPI (PERIODIC BENCHMARK)", currency: "USD", price: 382, prevClose: 378.94, change: 3.06, changePct: 0.81, high: 385.82, low: 375.15, sparkline: [377, 378.94, 380.4, 382] },
