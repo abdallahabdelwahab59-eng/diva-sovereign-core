@@ -1377,7 +1377,42 @@ var execDirective = (__dLang2 === "en")
     })();
   
   
-  </script>
+  
+  /* GLOBAL_DRYRUN_GUARANTEE */
+  (function() {
+    function forceHydrateHud() {
+      var p = document.getElementById("dryRunProtVal");
+      var s = document.getElementById("dryRunSaveVal");
+      var x = document.getElementById("dryRunSafePx");
+      var sl = document.getElementById("dryRunRatioSlider");
+      var lbl = document.getElementById("dryRunSliderLabel");
+      if (!p || !s || !x) return;
+
+      var ratio = sl ? (Number(sl.value) || 75) : 75;
+      if (lbl) lbl.textContent = ratio + "%";
+
+      var pxEl = document.getElementById("mktPriceVal");
+      var rawPx = pxEl ? (pxEl.textContent || "").replace(/[^0-9.]/g, "") : "";
+      var px = parseFloat(rawPx);
+      if (!px || isNaN(px) || px <= 0) px = 3643.86;
+
+      var baseCap = 1000000;
+      var prot = Math.round(baseCap * (ratio / 100));
+      var save = Number((prot * 0.0085).toFixed(2));
+      var safePx = Number((px * (1 + (ratio / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4));
+
+      p.textContent = "$" + prot.toLocaleString("en-US");
+      s.textContent = "+$" + save.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      x.textContent = safePx.toLocaleString("en-US", { maximumFractionDigits: 4 });
+    }
+    document.addEventListener("input", function(e) {
+      if (e.target && e.target.id === "dryRunRatioSlider") forceHydrateHud();
+    });
+    setInterval(forceHydrateHud, 350);
+    setTimeout(forceHydrateHud, 50);
+  })();
+
+</script>
 </body>
 </html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });

@@ -555,7 +555,16 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
           ja: `• リアルタイム台帳の純流動性と利益率: ${balLines || "0"}。\n• 収益集中度: ${topClientInfo}。\n• ガバナンス統制: ブロック件数 ${stats.blockedCount}件（VAULT_LOCKED ${vaultLockedRows.length}件、自動保留 ${Math.max(0, stats.blockedCount - vaultLockedRows.length)}件）。`,
           fr: `• Liquidité nette et marge en direct : ${balLines || "0"}.\n• Concentration des revenus : ${topClientInfo}.\n• Gouvernance : ${stats.blockedCount} écritures bloquées (${vaultLockedRows.length} VAULT_LOCKED, ${Math.max(0, stats.blockedCount - vaultLockedRows.length)} en révision).`,
         };
-        briefing = formatSovereignText(fallbackBriefs[detectedLang] || fallbackBriefs.en, detectedLang);
+        const growthBriefs: Record<string, string> = {
+        ar: "• خطة النمو الفورية: السجل الحقيقي يبدأ من 0؛ ابدأ بتسجيل فواتير المبيعات وتدفقات العملاء لتفعيل محرك التنبؤ.\n• تنويع الإيرادات: فعّل التحوط الآلي على عقود الاستيراد والتصدير لحماية هامش الربح من تقلب العملات.\n• تسريع السيولة: اربط فواتير كبار العملاء بجدول تحصيل مرحلي لتقليص دورة رأس المال العامل.",
+        en: "• Immediate Growth Action: Live ledger starts at 0; log active client invoices to activate predictive cashflow modeling.\n• Margin Expansion: Lock automated FX/commodity hedges on supplier contracts to protect net profit margins.\n• Liquidity Acceleration: Structure milestone billing for enterprise accounts to shorten working capital cycles.",
+        ja: "• 即時成長アクション: 現在の台帳残高は0です。顧客請求書を登録してキャッシュフロー予測を有効化してください。\n• 利益率の拡大: 仕入契約に為替・コモディティヘッジを適用し、為替変動リスクから利益を保護します。\n• 流動性の加速: 大口取引先にマイルストーン請求を導入し、運転資金サイクルを短縮します。",
+        fr: "• Action de croissance immédiate : Le grand livre démarre à 0 ; enregistrez vos factures clients pour activer la prévision de trésorerie.\n• Expansion des marges : Verrouillez des couvertures de change/matières premières sur vos contrats fournisseurs.\n• Accélération de la liquidité : Structurez une facturation par jalons pour réduire le cycle du fonds de roulement."
+      };
+      const selectedFallback = isGrowthQuery
+        ? (growthBriefs[detectedLang] || growthBriefs.en)
+        : (fallbackBriefs[detectedLang] || fallbackBriefs.en);
+      briefing = formatSovereignText(selectedFallback, detectedLang);
       }
 
       const seal = await sha256Hex(`CFO|${advisoryRecordId}|${stats.sealedCount}|${Date.now()}`);
