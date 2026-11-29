@@ -734,7 +734,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             _activeQuote = q;
             var up = Number(q.change || 0) >= 0;
             var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
-            if (nE) nE.innerHTML = "<bdi dir=\"auto\">" + q.name + "</bdi> <bdi dir=\"ltr\" style=\"opacity:0.85;font-size:0.9em;\">(" + q.symbol + ")</bdi>";
+            if (nE) nE.textContent = q.name + " (" + q.symbol + ")";
             if (eE) eE.textContent = q.exchange;
             if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + q.currency + '</span>';
             if (dE) { dE.style.color = up ? "#34D399" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
@@ -1465,7 +1465,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
             var q = res.quote; _lastMktQuote = q;
             var isUp = Number(q.change || 0) >= 0;
             var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
-            if (nE) nE.innerHTML = "<bdi dir=\"auto\">" + q.name + "</bdi> <bdi dir=\"ltr\" style=\"opacity:0.85;font-size:0.9em;\">(" + q.symbol + ")</bdi>";
+            if (nE) nE.textContent = q.name + " (" + q.symbol + ")";
             if (eE) eE.textContent = q.exchange;
             if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' <span style="font-size:13px;color:#94A3B8;">' + q.currency + '</span>';
             if (dE) { dE.style.color = isUp ? "#34D399" : "#FCA5A5"; dE.textContent = (isUp ? "+" : "") + Number(q.change).toFixed(2) + " (" + (isUp ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
