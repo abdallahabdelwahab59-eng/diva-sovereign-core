@@ -734,17 +734,41 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             _activeQuote = q;
             var up = Number(q.change || 0) >= 0;
             var nE = document.getElementById("mktSymName"), eE = document.getElementById("mktExTag"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow"), sE = document.getElementById("mktSparkBox");
-            var _b = document.getElementById("divaChemScheduleBox");
-      if (!_b && nE && nE.parentNode) { _b = document.createElement("div"); _b.id = "divaChemScheduleBox"; _b.style.cssText = "display:none;margin-top:10px;padding:10px;border-radius:10px;background:rgba(6,78,59,0.28);border:1px solid rgba(52,211,153,0.28);max-height:240px;overflow-y:auto;"; nE.parentNode.appendChild(_b); }
-      if (_b) {
+            
+      var _cb = document.getElementById("divaChemScheduleBox");
+      if (!_cb && nE && nE.parentNode) {
+        _cb = document.createElement("div");
+        _cb.id = "divaChemScheduleBox";
+        _cb.style.cssText = "display:none;margin-top:10px;padding:10px;border-radius:10px;background:rgba(6,78,59,0.28);border:1px solid rgba(52,211,153,0.28);max-height:240px;overflow-y:auto;";
+        nE.parentNode.appendChild(_cb);
+      }
+      if (_cb) {
         if (d && Array.isArray(d.schedule) && d.schedule.length > 0) {
-          var _h = '<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#6EE7B7;margin-bottom:6px;border-bottom:1px solid rgba(52,211,153,0.2);padding-bottom:4px;"><span>FRED Live Chemicals (12 Grades)</span><span>USD / TON</span></div>';
-          var _r = d.schedule.map(function(rw) {
-            var sg = (Number(rw.changePct) >= 0 ? "+" : "") + Number(rw.changePct).toFixed(2) + "%";
-            return '<div onclick="var i=document.getElementById(\'mktSearchInput\');if(i){i.value=\'' + rw.sym + '\';_fetchMktLive(\'' + rw.sym + '\');}" style="display:flex;justify-content:space-between;align-items:center;padding:5px 6px;font-size:11.5px;cursor:pointer;border-bottom:1px dashed rgba(255,255,255,0.06);"><div><div style="color:#E2E8F0;font-weight:700;">' + rw.name + '</div><div style="font-size:9.5px;color:#94A3B8;font-family:monospace;">' + rw.sym + ' • FRED ' + rw.fredId + '</div></div><div style="font-family:monospace;color:#34D399;font-weight:800;direction:ltr;">' + String.fromCharCode(36) + Number(rw.price).toFixed(2) + ' / TON (' + sg + ')</div></div>';
-          }).join("");
-          _b.innerHTML = _h + _r; _b.style.display = "block";
-        } else { _b.style.display = "none"; }
+          _cb.innerHTML = "";
+          var _hd = document.createElement("div");
+          _hd.style.cssText = "display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#6EE7B7;margin-bottom:6px;border-bottom:1px solid rgba(52,211,153,0.2);padding-bottom:4px;";
+          var _s1 = document.createElement("span");
+          _s1.textContent = (document.documentElement.lang === "ar") ? "دليل الكيماويات الصناعية (12 خامة — FRED)" : "Live Industrial Chemicals (12 Grades — FRED)";
+          var _s2 = document.createElement("span");
+          _s2.textContent = "USD / TON";
+          _hd.appendChild(_s1); _hd.appendChild(_s2); _cb.appendChild(_hd);
+          d.schedule.forEach(function(rw) {
+            var _row = document.createElement("div");
+            _row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:5px 6px;font-size:11.5px;cursor:pointer;border-bottom:1px dashed rgba(255,255,255,0.06);";
+            if (symStr === rw.sym) { _row.style.background = "rgba(16,185,129,0.22)"; _row.style.borderRadius = "6px"; }
+            _row.onclick = function() { var inp = document.getElementById("mktSearchInput"); if (inp) inp.value = rw.sym; _fetchMktLive(rw.sym); };
+            var _left = document.createElement("div");
+            var _nm = document.createElement("div"); _nm.style.cssText = "color:#E2E8F0;font-weight:700;"; _nm.textContent = rw.name;
+            var _sb = document.createElement("div"); _sb.style.cssText = "font-size:9.5px;color:#94A3B8;font-family:monospace;"; _sb.textContent = rw.sym + " • FRED " + rw.fredId;
+            _left.appendChild(_nm); _left.appendChild(_sb);
+            var _right = document.createElement("div");
+            _right.style.cssText = "font-family:monospace;color:#34D399;font-weight:800;direction:ltr;";
+            var _sg = (Number(rw.changePct) >= 0 ? "+" : "") + Number(rw.changePct).toFixed(2) + "%";
+            _right.textContent = String.fromCharCode(36) + Number(rw.price).toFixed(2) + " / TON (" + _sg + ")";
+            _row.appendChild(_left); _row.appendChild(_right); _cb.appendChild(_row);
+          });
+          _cb.style.display = "block";
+        } else { _cb.style.display = "none"; }
       }
       window.__divaLastQuantSnapshot = d; if (nE) { nE.style.color = "#F8FAFC"; var _arN = (q.symbol === "XAG/USD" && document.documentElement.lang === "ar") ? "الفضة الفورية (XAG/USD)" : (/[\u0600-\u06FF]/.test(String(q.name || "")) ? String(q.name) : (String(q.name) + " (" + String(q.symbol) + ")")); nE.textContent = _arN; }
       if (d && d.quant && d.quant.hedgeRatio) {
