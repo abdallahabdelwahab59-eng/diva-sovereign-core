@@ -821,7 +821,10 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       : symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
                       : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
                       : (symStr.indexOf("KC=F") >= 0 || symStr.indexOf("ZW=F") >= 0 || symStr.indexOf("ZC=F") >= 0 || symStr.indexOf("SB=F") >= 0 || symStr.indexOf("COFFEE") >= 0 || symStr.indexOf("WHEAT") >= 0) ? "AGRICULTURAL COMMODITIES • ICE & CBOT DESK (195 MARKETS)"
-      : symStr.indexOf("CHEM-") >= 0 ? "INDUSTRIAL CHEMICALS & CHLOR-ALKALI DESK (FRED OFFICIAL)" : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
+      : symStr.indexOf("CHEM-") >= 0 ? "INDUSTRIAL CHEMICALS & CHLOR-ALKALI DESK (FRED OFFICIAL)" : (symStr.indexOf("BZ=F") >= 0 || symStr.indexOf("CL=F") >= 0 || symStr.indexOf("NG=F") >= 0 || symStr.indexOf("HO=F") >= 0) ? "GLOBAL ENERGY & PETROLEUM DESK (ICE / NYMEX)"
+      : (symStr.indexOf("CT=F") >= 0 || symStr.indexOf("KC=F") >= 0 || symStr.indexOf("SB=F") >= 0 || symStr.indexOf("CC=F") >= 0 || symStr.indexOf("ZW=F") >= 0 || symStr.indexOf("ZC=F") >= 0 || symStr.indexOf("ZS=F") >= 0) ? "GLOBAL AGRI & SOFT COMMODITIES DESK (CBOT / ICE)"
+      : (symStr.indexOf("HG=F") >= 0 || symStr.indexOf("ALI=F") >= 0 || symStr.indexOf("HRC=F") >= 0 || symStr.indexOf("PL=F") >= 0 || symStr.indexOf("PA=F") >= 0) ? "INDUSTRIAL METALS & ALLOYS DESK (COMEX / LME)"
+      : symStr.indexOf("BTC") >= 0 ? "INSTITUTIONAL DIGITAL LIQUIDITY DESK (195 MARKETS)"
                       : "INTERBANK FX & CROSS-BORDER TREASURY ROUTE (195 MARKETS)";
 var _divaLang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).toLowerCase().slice(0, 2) : "ar";
     var _qLive = (d && d.quant && typeof d.quant === "object") ? d.quant : null;

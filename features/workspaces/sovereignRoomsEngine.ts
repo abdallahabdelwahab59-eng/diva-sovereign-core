@@ -438,6 +438,65 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       if (matchedGlobalComm) {
         query = matchedGlobalComm.symbol;
       }
+      if (/^[A-Z0-9]{1,6}=F$/i.test(query.trim())) {
+        const futSym = query.trim().toUpperCase();
+        const futNames: Record<string, string> = {
+          "HG=F": "COMEX Copper Futures",
+          "ALI=F": "COMEX Aluminum Futures",
+          "HRC=F": "CME US Midwest HRC Steel",
+          "PL=F": "NYMEX Platinum Futures",
+          "PA=F": "NYMEX Palladium Futures",
+          "BZ=F": "ICE Brent Crude Oil Futures",
+          "CL=F": "NYMEX WTI Crude Oil Futures",
+          "NG=F": "NYMEX Henry Hub Natural Gas",
+          "HO=F": "NYMEX Ultra-Low Sulfur Diesel",
+          "ZW=F": "CBOT Chicago SRW Wheat",
+          "ZC=F": "CBOT Corn Futures",
+          "ZS=F": "CBOT Soybean Futures",
+          "SB=F": "ICE Sugar No. 11 Futures",
+          "KC=F": "ICE Arabica Coffee C Futures",
+          "CC=F": "ICE Cocoa Futures",
+          "CT=F": "ICE Cotton No. 2 Futures",
+          "LBS=F": "CME Random Length Lumber"
+        };
+        try {
+          const yUrl = "https://yahoo.com" + encodeURIComponent(futSym) + "?interval=1d&range=5d";
+          const yRes = await fetch(yUrl, { headers: { "User-Agent": "Mozilla/5.0 (compatible; DIVA-Treasury/2.0)" } });
+          if (yRes.ok) {
+            const yJson: any = await yRes.json();
+            const res0 = yJson?.chart?.result?.at(0);
+            const meta = res0?.meta || {};
+            const closes = (res0?.indicators?.quote?.at(0)?.close || []).filter((v: any) => typeof v === "number" && v > 0);
+            const livePx = Number(meta.regularMarketPrice || closes.at(-1) || 0);
+            const prevPx = Number(meta.chartPreviousClose || meta.previousClose || closes.at(-2) || livePx);
+            if (livePx > 0) {
+              const chg = Number((livePx - prevPx).toFixed(4));
+              const chgPct = Number(((chg / Math.max(prevPx, 0.0001)) * 100).toFixed(2));
+              const hi = Number((meta.regularMarketDayHigh || Math.max(...closes, livePx)).toFixed(4));
+              const lo = Number((meta.regularMarketDayLow || Math.min(...closes, livePx)).toFixed(4));
+              const fQuote: any = {
+                ok: true,
+                success: true,
+                symbol: futSym,
+                name: futNames[futSym] || meta.shortName || futSym,
+                exchange: (meta.exchangeName || "CME / ICE") + " LIVE FUTURES",
+                currency: meta.currency || "USD",
+                price: livePx,
+                prevClose: prevPx,
+                change: chg,
+                changePct: chgPct,
+                high: hi,
+                low: lo,
+                sparkline: closes.length >= 2 ? closes : [prevPx, livePx]
+              };
+              const quant = analyzeMarketQuantSignal(fQuote, mktLang);
+              const { tenantId, actorSeat } = await extractTenantContext(request, body);
+              const auditSeal = await recordIsolatedQuantAudit(env?.DB, { tenantId, actorSeat, symbol: fQuote.symbol, provider: fQuote.exchange, price: fQuote.price, quant });
+              return new Response(JSON.stringify({ success: true, quote: fQuote, quant, auditSeal, tenantId, schedule: [], fx: null }), { headers });
+            }
+          }
+        } catch {}
+      }
       const ch = chemList.find((x) => x.sym.toLowerCase() === normQ) || chemList.find((x) => x.k.some((w) => normQ.includes(w.replace(/[أإآ]/g, "ا"))));
       if (ch) {
         const sids = [...new Set(chemList.map((i) => i.id))];
