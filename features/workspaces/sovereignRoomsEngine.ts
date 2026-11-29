@@ -417,7 +417,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
             if (vals.length >= 2) { const sc = ch.p / vals.at(-1)!; pNow = Number((vals.at(-1)! * sc).toFixed(2)); pPrev = Number((vals.at(-2)! * sc).toFixed(2)); pts = vals.slice(-6).map((v) => Number((v * sc).toFixed(2))); }
           }
         } catch {}
-        const cQ: any = { ok: true, symbol: ch.sym, name: (ch as any)[mktLang] || ch.en, exchange: "FRED OFFICIAL • " + ch.id + " PPI", currency: "USD", price: pNow, prevClose: pPrev, change: Number((pNow - pPrev).toFixed(2)), changePct: Number((((pNow - pPrev) / pPrev) * 100).toFixed(2)), high: Number((Math.max(...pts, pNow) * 1.01).toFixed(2)), low: Number((Math.min(...pts, pNow) * 0.99).toFixed(2)), sparkline: pts };
+        const cQ: any = { ok: true, success: true, symbol: ch.sym, name: (ch as any)[mktLang] || ch.en, exchange: "FRED OFFICIAL • " + ch.id + " PPI (PERIODIC BENCHMARK)", currency: "USD", price: pNow, prevClose: pPrev, change: Number((pNow - pPrev).toFixed(2)), changePct: Number((((pNow - pPrev) / pPrev) * 100).toFixed(2)), high: Number((Math.max(...pts, pNow) * 1.01).toFixed(2)), low: Number((Math.min(...pts, pNow) * 0.99).toFixed(2)), sparkline: pts };
         const quant = analyzeMarketQuantSignal(cQ, mktLang);
         const { tenantId, actorSeat } = await extractTenantContext(request, body);
         const auditSeal = await recordIsolatedQuantAudit(env?.DB, { tenantId, actorSeat, symbol: cQ.symbol, provider: cQ.exchange, price: cQ.price, quant });
@@ -562,9 +562,9 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const isHedgeReq = Boolean(isMarketHedgingQuery || /تحوط|التحوط|hedge|hedging|couverture|ヘッジ|تقلب الأسعار/i.test(userQuestion));
     const isEmptyLedgerGeneral = !advisoryTarget && !isFreeTextVaultQuery && !isRiskAuditQuery && !isHedgeReq && !balLines && grandInflows === 0;
     if (isHedgeReq) {
-      const assetMatch = userQuestion.match(/([A-Z0-9=.-]{2,12}(?:\/[A-Z]{2,6})?)/i);
+      const assetMatch = userQuestion.match(/([A-Z0-9=.-]{2,20}(?:\/[A-Z]{2,6})?)/i);
       const targetSymbol = assetMatch ? assetMatch.at(1).toUpperCase() : "XAU/USD";
-      const snapQuote = body?.quantSnapshot?.quote && typeof body.quantSnapshot.quote === "object" ? body.quantSnapshot.quote : null;
+      const snapQuote = (body?.quantSnapshot?.quote && typeof body.quantSnapshot.quote === "object") ? body.quantSnapshot.quote : null;
       const liveQuote = snapQuote || (await fetchReliableMarketQuote(targetSymbol));
       const snapQuant = body?.quantSnapshot?.quant && typeof body.quantSnapshot.quant === "object" ? body.quantSnapshot.quant : null;
       const computedQuant = analyzeMarketQuantSignal(liveQuote, detectedLang);
@@ -583,7 +583,7 @@ Format as 3 concise, high-impact executive bullet points (max 22 words per bulle
 3. Immediate execution directive and validity window (${liveQuant.validityHours}h).
 
 LIVE TELEMETRY & QUANT METRICS:
-- Asset: ${liveQuote.symbol} (${liveQuote.exchange || "INSTITUTIONAL_FEED"})
+- Asset: ${liveQuote.symbol} (${liveQuote.exchange || "INSTITUTIONAL_FEED"}) — Note: If PERIODIC BENCHMARK, state clearly that it is an official periodic producer price index, not a second-by-second spot exchange contract.
 - Live Price: ${liveQuote.price} ${liveQuote.currency || "USD"} (24h Change: ${liveQuote.changePct}%)
 - Daily Range: Low ${liveQuote.low} to High ${liveQuote.high} (Range Position: ${liveQuant.rangePositionPct}%)
 - Volatility: ${liveQuant.volatilityPct}% | Momentum Score: ${liveQuant.momentumScore} | Regime: ${liveQuant.regime}

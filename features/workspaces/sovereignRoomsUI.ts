@@ -725,7 +725,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD", lang: _divaLang })
+            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD", lang: (document.documentElement.lang || _divaLang || "ar").slice(0, 2) })
           });
           var d = await r.json();
           if (d && d.treasurySim && typeof _updateDryRunHud === "function") { _updateDryRunHud(d); }
