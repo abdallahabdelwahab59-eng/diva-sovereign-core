@@ -1,3 +1,4 @@
+import { analyzeMarketQuantSignal, extractTenantContext, recordIsolatedQuantAudit } from "./sovereignQuantEngine";
 import { fetchReliableMarketQuote, fetchReliableFxMap } from "./marketQuoteResolver";
 async function sha256Hex(str: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
@@ -211,7 +212,7 @@ function formatSovereignText(raw: string, lang: string): string {
 }
 
 export async function handleRoomsApi(request: Request, env: any): Promise<Response> {
-  const headers = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" };
+  const headers = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "https://diva-core.com", "Vary": "Origin" };
   try {
     const body: any = await request.json().catch(() => ({}));
     const action = String(body.action || "");
@@ -245,6 +246,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     }
 
     if (action === "RESET_LEDGER") {
+      if (!(await verifyDirectorSession(request, env))) return new Response(JSON.stringify({ success: false, error: "UNAUTHORIZED_RESET" }), { status: 401, headers });
       if (env?.DB) await env.DB.prepare("DELETE FROM sovereign_rooms_ledger").run();
       return new Response(JSON.stringify({ success: true, stats: await getRoomsLiveStats(env?.DB) }), { headers });
     }
@@ -397,9 +399,22 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       if (query.includes("...") || query.length > 25) query = "XAU/USD";
       const mktLang = ["ar", "en", "ja", "fr"].includes(String(body.lang || "")) ? String(body.lang) : "ar";
       const [quote, fx] = await Promise.all([fetchReliableMarketQuote(query), fetchReliableFxMap()]);
+      const quant = analyzeMarketQuantSignal(quote, mktLang);
+      const { tenantId, actorSeat } = extractTenantContext(request, body);
+      const auditSeal = await recordIsolatedQuantAudit(env?.DB, {
+        tenantId,
+        actorSeat,
+        symbol: quote.symbol || query,
+        provider: quote.exchange || "INSTITUTIONAL_FEED",
+        price: Number(quote.price || 0),
+        quant
+      });
       return new Response(JSON.stringify({
         success: true,
         quote,
+        quant,
+        auditSeal,
+        tenantId,
         fx: fx && fx.EGP ? { EGP: fx.EGP, JPY: fx.JPY, SAR: fx.SAR, AED: fx.AED, EUR: fx.EUR } : null
       }), { headers });
     }
