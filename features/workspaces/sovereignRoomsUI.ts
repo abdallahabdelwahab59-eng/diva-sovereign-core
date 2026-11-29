@@ -253,7 +253,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
 
       <div class="mkt-terminal" id="sovereignMarketTerminal">
         <div class="mkt-top-bar">
-          <div><div style="font-size:15px;font-weight:800;color:#F8FAFC;">${L.mktTitle}</div><div style="font-size:11px;color:#94A3B8;">GLOBAL COMMODITIES • NYSE • NASDAQ • TASI • FX</div></div>
+          <div><div style="font-size:13px;white-space:nowrap;font-weight:800;color:#F8FAFC;">${L.mktTitle}</div><div style="font-size:11px;color:#94A3B8;">GLOBAL COMMODITIES • NYSE • NASDAQ • TASI • FX</div></div>
           <span class="mkt-live-dot" id="mktLiveBadge">LIVE TELEMETRY</span>
         </div>
         <div class="mkt-ex-pills" id="mktPresetPills">
@@ -1092,7 +1092,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(2,6,4,0.92);overflow-y:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center;";
         m.innerHTML = '<div style="background:#fff;color:#0f172a;width:100%;max-width:640px;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.9);font-family:system-ui,-apple-system,sans-serif;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #059669;padding-bottom:14px;margin-bottom:18px;"><div><h2 style="margin:0;color:#065f46;font-size:18px;">DIVA SOVEREIGN TREASURY</h2><div style="font-size:12px;color:#475569;">Cryptographically Sealed Tax Document</div></div><div style="text-align:end;font-size:13px;"><strong>' + invData.invNo + '</strong><br/><span style="font-size:11px;color:#64748b;">' + invData.date + '</span></div></div>' +
-          '<p style="font-size:15px;margin:0 0 16px;"><strong>' + pLabels.to + ':</strong> ' + invData.party + '</p>' +
+          '<p style="font-size:13px;white-space:nowrap;margin:0 0 16px;"><strong>' + pLabels.to + ':</strong> ' + invData.party + '</p>' +
           '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px;"><thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">' + pLabels.desc + '</th><th style="border:1px solid #cbd5e1;padding:10px;text-align:' + (isRtl ? 'right' : 'left') + ';">' + pLabels.amt + '</th></tr></thead><tbody>' +
           '<tr><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.net + '</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.net + ' ' + invData.currency + '</td></tr>' +
           '<tr><td style="border:1px solid #cbd5e1;padding:10px;">' + pLabels.vat + ' (' + invData.taxRate + '%)</td><td style="border:1px solid #cbd5e1;padding:10px;">' + invData.vat + ' ' + invData.currency + '</td></tr>' +

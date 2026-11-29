@@ -610,7 +610,7 @@ LIVE TELEMETRY & QUANT METRICS:
           });
           const rawAiText = String(aiRes?.response || "").trim();
           if (rawAiText.length > 25) {
-            const cleanBiDiText = rawAiText.replace(/[、,،]?\s*(?:流動性\s*0|liquidité\s*0|(?:مع|بناءً على)?\s*سيولة\s*\$?0\$?|with\s*\$0\s*liquidity)/gi, "").split("\n").map((ln) => ln.trim().replace(/^\.+|\.+$/g, "").trim()).join("\n");
+            const cleanBiDiText = rawAiText.replace(/[、,،]?\s*(?:流動性\s*0|liquidité\s*0|(?:مع|بناءً على)?\s*سيولة\s*\$?0\$?|with\s*\$0\s*liquidity)/gi, "").split("\n").map((ln) => ln.trim().replace(/^[.\u3002]+|[.\u3002]+$/g, "").trim()).join("\n");
             briefing = formatSovereignText(cleanBiDiText, detectedLang);
           }
         } catch {}
