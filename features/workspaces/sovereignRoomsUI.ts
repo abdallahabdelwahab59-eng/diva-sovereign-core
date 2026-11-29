@@ -604,7 +604,14 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD", lang: (document.body.innerText.includes("Console 3D du Directeur") ? "fr" : (document.documentElement.lang || _divaLang || "en").slice(0, 2).toLowerCase()) })
+            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD", lang: (function() {
+    var txt = document.body.innerText || "";
+    if (txt.includes("Console 3D du Directeur")) return "fr";
+    if (txt.includes("ソブリンAI CFO")) return "ja";
+    if (txt.includes("شاشة المستشار المالي")) return "ar";
+    if (txt.includes("Sovereign AI CFO")) return "en";
+    return (document.documentElement.lang || _divaLang || "en").slice(0, 2).toLowerCase();
+  })().slice(0, 2).toLowerCase()) })
           });
           var d = await r.json();
           if (d && d.treasurySim && typeof _updateDryRunHud === "function") { _updateDryRunHud(d); }
