@@ -128,6 +128,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       background: radial-gradient(120% 100% at 50% 0%, rgba(16,185,129,0.11) 0%, rgba(4,16,12,0.96) 65%) !important;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     }
+    #mktDryRunHud {
       transform: translateZ(14px);
       background: linear-gradient(155deg, rgba(8,32,24,0.95) 0%, rgba(3,14,11,0.98) 100%) !important;
       border: 1px solid rgba(251,191,36,0.32) !important;
@@ -278,8 +279,40 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div id="mktSparkBox" style="width:100%;height:68px;background:rgba(16,185,129,0.05);border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:6px;display:flex;align-items:center;justify-content:center;"><span style="font-size:11px;color:#6EE7B7;">Loading Live Telemetry...</span></div>
             <button type="button" id="btnMktToCfo" class="btn-secondary" style="width:100%;border-color:rgba(52,211,153,0.55);color:#6EE7B7;font-size:12px;">${L.mktHedgeBtn}</button>
-              </div>
-      <div class="mkt-fx-strip" id="mktFxStrip">
+        <div id="mktDryRunHud" style="display:block;margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(145deg,rgba(6,24,18,0.92),rgba(10,32,26,0.85));border:1px solid rgba(52,211,153,0.28);box-shadow:0 8px 28px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.06);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#34D399;text-transform:uppercase;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:5px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${lang === "ar" ? "محاكاة الأثر المالي الفورية (DRY-RUN)" : lang === "ja" ? "リアルタイム財務影響シミュレーション" : lang === "fr" ? "SIMULATION D'IMPACT EN DIRECT" : "LIVE TREASURY DRY-RUN PREVIEW"}</span>
+            <span id="dryRunLockPill" dir="ltr" style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);color:#A7F3D0;">LOCK 75%</span>
+          </div>
+          <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(2,12,9,0.55);border:1px solid rgba(52,211,153,0.16);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:10.5px;color:#A7F3D0;">
+              <span>${lang === "ar" ? "نسبة التثبيت التفاعلية (اسحب للمحاكاة):" : lang === "ja" ? "ヘッジ固定比率スライダー:" : lang === "fr" ? "Ratio de verrouillage interactif :" : "Interactive Lock Ratio:"}</span>
+              <strong id="dryRunSliderLabel" dir="ltr" style="color:#FBBF24;">75%</strong>
+            </div>
+            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="5" value="75" style="width:100%;accent-color:#10B981;cursor:pointer;height:5px;" />
+          </div>
+          <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#FDE68A;"></div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;">
+            <div class="dry-metric-3d">
+              <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "رأس المال المحمي" : lang === "ja" ? "保全対象資本" : lang === "fr" ? "Capital Protégé" : "Protected Cap."}</div>
+              <div id="dryRunProtVal" dir="ltr" style="font-size:13px;font-weight:800;color:#F8FAFC;">--</div>
+            </div>
+            <div class="dry-metric-3d">
+              <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "توفير الهامش" : lang === "ja" ? "マージン保全額" : lang === "fr" ? "Marge Sauvée" : "Margin Saved"}</div>
+              <div id="dryRunSaveVal" dir="ltr" style="font-size:13px;font-weight:800;color:#34D399;">--</div>
+            </div>
+            <div class="dry-metric-3d">
+              <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "حد التسعير الآمن" : lang === "ja" ? "安全内部価格" : lang === "fr" ? "Prix Interne Sûr" : "Safe Internal Px"}</div>
+              <div id="dryRunSafePx" dir="ltr" style="font-size:13px;font-weight:800;color:#FBBF24;">--</div>
+            </div>
+          </div>
+          <button type="button" id="btnCommitHedgeLock" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid rgba(251,191,36,0.5);background:linear-gradient(135deg,rgba(245,158,11,0.22),rgba(16,185,129,0.22));color:#FEF3C7;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:0.3px;transition:all 0.2s;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:6px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${lang === "ar" ? "اعتماد تثبيت التحوط وتوثيقه في سجل التدقيق (D1)" : lang === "ja" ? "ヘッジ固定を確定し監査台帳(D1)に記録" : lang === "fr" ? "Valider le verrouillage et enregistrer (D1)" : "Commit Hedge Lock to Sovereign Audit (D1)"}</button>
+          <div id="dryRunCommitReceipt" style="display:none;margin-top:8px;font-size:11px;color:#34D399;text-align:center;font-weight:700;"></div>
+        </div>
+          </div>
+        </div>
+        <div class="mkt-fx-strip" id="mktFxStrip">
           <span class="mkt-fx-chip" dir="ltr">1 USD = -- EGP</span><span class="mkt-fx-chip" dir="ltr">1 USD = -- JPY</span><span class="mkt-fx-chip" dir="ltr">1 USD = -- SAR</span><span class="mkt-fx-chip" dir="ltr">1 USD = -- EUR</span>
         </div>
       </div>
@@ -421,8 +454,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         function renderDryRun(customRatio) {
           var ratio = Number(customRatio || _curSim.lockRatio || 75);
           var px = Number(_curQuote.price || 3643.86);
-          var dInp = document.getElementById("dryRunDealInput");
-    var baseCap = dInp ? Math.max(100, Number(dInp.value) || 2450) : 2450;
+          var baseCap = 2450;
           var protUsd = Number((baseCap * (ratio / 100)).toFixed(2));
           var saveUsd = Number((protUsd * 0.0085).toFixed(2));
           var safePx = Number((px * (1 + (ratio / 100) * 0.0042)).toFixed(px > 100 ? 2 : 4));
@@ -503,7 +535,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             if (d && d.fx) {
               var fxEl = document.getElementById("mktFxStrip");
               if (fxEl) fxEl.innerHTML = ["EGP", "JPY", "SAR", "EUR"].map(function(k) {
-                return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(k === "USD" ? 1 : (d.fx[k] || 0)).toFixed(2) + ' ' + k + '</span>';
+                return '<span class="mkt-fx-chip" dir="ltr">1 USD = ' + Number(d.fx[k] || 0).toFixed(2) + ' ' + k + '</span>';
               }).join("");
             }
           } catch (e) {}
@@ -604,14 +636,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD", lang: (function() {
-    var txt = document.body.innerText || "";
-    if (txt.includes("Console 3D du Directeur")) return "fr";
-    if (txt.includes("ソブリンAI CFO")) return "ja";
-    if (txt.includes("شاشة المستشار المالي")) return "ar";
-    if (txt.includes("Sovereign AI CFO")) return "en";
-    return (document.documentElement.lang || _divaLang || "en").slice(0, 2).toLowerCase();
-  })().slice(0, 2).toLowerCase()) })
+            body: JSON.stringify({ action: "MARKET_TELEMETRY", query: pairInput || "XAU/USD", lang: _divaLang })
           });
           var d = await r.json();
           if (d && d.treasurySim && typeof _updateDryRunHud === "function") { _updateDryRunHud(d); }
@@ -689,7 +714,7 @@ var __divaImpactLine = (__divaLang === "en")
 var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     sigBox.innerHTML =
                       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">${lang === "fr" ? "SIGNAL SOUVERAIN" : lang === "ja" ? "ソブリン統制シグナル" : lang === "ar" ? "إشارة القيادة السيادية" : "SOVEREIGN COMMAND SIGNAL"}</span>' +
+                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">SOVEREIGN COMMAND SIGNAL</span>' +
                         '<span style="padding:3px 9px;border-radius:999px;background:' + sigBadgeBg + ';border:1px solid ' + sigBadgeColor + ';color:' + sigBadgeColor + ';font-weight:800;font-size:11px;letter-spacing:0.6px;">' + sigCode + ' • ' + confidence + '%</span>' +
                       '</div>' +
                       '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%'); var winTxt = (sigAction === 'LOCK / HEDGE') ? '24h' : '48h'; var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct.replace('%', '٪') + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') + '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + __divaImpactLine + '</div>' +
@@ -701,7 +726,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                   }
           } else {
             var spErr = document.getElementById("mktSparkBox");
-            if (spErr) spErr.innerHTML = '<span style="font-size:11px;color:#FCA5A5;"></span>';
+            if (spErr) spErr.innerHTML = '<span style="font-size:11px;color:#FCA5A5;">Symbol unavailable — try XAU/USD, BTC/USD, USD/EGP</span>';
           }
           if (d && d.treasurySim && typeof _updateDryRunHud === "function") { _updateDryRunHud(d); }
           if (d && d.fx) {
@@ -743,7 +768,44 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         }
       }, true);
       var _cfoStarted2 = false;
-      
+      async function sendCfoBriefing(customText, advisoryId) {
+        var inp = document.getElementById("cfoQuestionInp");
+        var out = document.getElementById("cfoOut");
+        var scr = document.getElementById("cfoScreen");
+        var btn = document.getElementById("btnAiCfo");
+        if (!out) return;
+        var q = (customText !== undefined && customText !== null ? String(customText) : (inp ? inp.value : "")).trim();
+        var adv = Number(advisoryId || 0);
+        if (inp) inp.value = "";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳"; }
+        if (scr) scr.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (!_cfoStarted2) { out.innerHTML = ""; _cfoStarted2 = true; }
+        out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || _L2.qSum || "Summary") + '</div>');
+        var lid = "ai_load_" + Date.now();
+        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">⏳ ...</div>');
+        if (scr) scr.scrollTop = scr.scrollHeight;
+        try {
+          var r = await fetch("/workspace/action", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "CFO_BRIEFING", lang: _divaLang, lang: _divaLang, lang: _divaLang, question: q, advisoryRecordId: adv })
+          });
+          var res = await r.json();
+          var loadEl = document.getElementById(lid);
+          if (res && res.success && loadEl) {
+            var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
+          } else if (loadEl) {
+            loadEl.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + (res && res.error ? res.error : "Error") + '</div>';
+          }
+        } catch (err) {
+          var le = document.getElementById(lid);
+          if (le) le.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + String(err) + '</div>';
+        }
+        if (btn) { btn.disabled = false; btn.innerHTML = ICO_SEND; }
+        if (scr) scr.scrollTop = scr.scrollHeight;
+      }
       document.addEventListener("click", function(e) {
         var t = e.target;
         if (!t || !t.closest) return;
@@ -1106,9 +1168,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (!_cfoStarted) { out.innerHTML = ""; _cfoStarted = true; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
-        var _uiLang = (document.documentElement.lang || (typeof _divaLang !== "undefined" ? _divaLang : "") || "fr").slice(0, 2).toLowerCase();
-  if (document.body.innerText.includes("Console 3D du Directeur")) _uiLang = "fr";
-  var _waitTxt = ({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing financials...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_uiLang] || "⏳ Analyzing...";
+        var _waitTxt = ({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing ledger...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_divaLang] || "⏳ ...";
             out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + _waitTxt + '</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
@@ -1260,7 +1320,7 @@ var execDirective = (__dLang2 === "en")
                     var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     sigBox.innerHTML =
                       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">${lang === "fr" ? "SIGNAL SOUVERAIN" : lang === "ja" ? "ソブリン統制シグナル" : lang === "ar" ? "إشارة القيادة السيادية" : "SOVEREIGN COMMAND SIGNAL"}</span>' +
+                        '<span style="font-size:10px;letter-spacing:1.2px;font-weight:700;color:#94A3B8;">SOVEREIGN COMMAND SIGNAL</span>' +
                         '<span style="padding:3px 9px;border-radius:999px;background:' + sigBadgeBg + ';border:1px solid ' + sigBadgeColor + ';color:' + sigBadgeColor + ';font-weight:800;font-size:11px;letter-spacing:0.6px;">' + sigCode + ' • ' + confidence + '%</span>' +
                       '</div>' +
                       '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%'); var winTxt = (sigAction === 'LOCK / HEDGE') ? '24h' : '48h'; var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct.replace('%', '٪') + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') +
@@ -1303,130 +1363,6 @@ var execDirective = (__dLang2 === "en")
 
     })();
   </script>
-<script>
-(function(){
-  var qState = { symbol: "XAU/USD", price: 3643.86, currency: "USD" };
-  var sState = { lockRatio: 75, protectedUsd: 1837.5, marginSavedUsd: 15.62, internalSafePrice: 3655.34 };
-
-  function paintHud(rOverride) {
-    var ratio = Number(rOverride || sState.lockRatio || 75);
-    var pTxt = (document.getElementById("mktPriceVal") || {}).textContent || "";
-    var livePx = parseFloat(pTxt.replace(/[^0-9.]/g, "")) || Number(qState.price) || 3643.86;
-    var prot = Number((2450 * (ratio / 100)).toFixed(2));
-    var volRate = Math.max(0.002, Math.abs(Number(qState.changePct || 0.2)) / 100);
-    var save = Number((prot * volRate).toFixed(2));
-    var safePx = Number((livePx * (1 + (ratio / 100) * volRate)).toFixed(livePx > 100 ? 2 : 4));
-    sState = { lockRatio: ratio, protectedUsd: prot, marginSavedUsd: save, internalSafePrice: safePx };
-
-    var map = {
-      dryRunLockPill: ({ ar: "قفل " + ratio + "٪", fr: "VERROUILLAGE " + ratio + "%", ja: "固定 " + ratio + "％", en: "LOCK " + ratio + "%" })[l] || ("LOCK " + ratio + "%"),
-      dryRunSliderLabel: ratio + "%",
-      dryRunProtVal: "$" + prot.toLocaleString(),
-      dryRunSaveVal: "+$" + save.toFixed(2),
-      dryRunSafePx: safePx.toLocaleString(undefined, { maximumFractionDigits: 4 })
-    };
-    map.dryRunRefPxTag = "Ref: " + livePx.toLocaleString(undefined, { maximumFractionDigits: 4 }) + " " + (qState.currency || "USD");
-    map.dryRunLockPill = ({ ar: "قفل " + ratio + "٪", fr: "VERROUILLAGE " + ratio + "%", ja: "固定 " + ratio + "％", en: "LOCK " + ratio + "%" })[l] || ("LOCK " + ratio + "%");
-    Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if (el) el.textContent = map[id]; });
-    var fxB = document.getElementById("dryRunFxTranslation");
-    if (fxB) fxB.textContent = safePx.toFixed(2) + " USD • " + (safePx * Number(fxState.EGP || 54.82)).toFixed(0) + " EGP • " + (safePx * Number(fxState.JPY || 159.52)).toFixed(0) + " JPY • " + (safePx * Number(fxState.SAR || 3.75)).toFixed(1) + " SAR • " + (safePx * Number(fxState.EUR || 0.91)).toFixed(1) + " EUR";
-    var fxB = document.getElementById("dryRunFxTranslation");
-
-    var fxB = document.getElementById("dryRunFxTranslation");
-    if (fxB) fxB.textContent = safePx.toFixed(2) + " USD • " + (safePx * (fxState.EGP || 54.82)).toFixed(0) + " EGP • " + (safePx * (fxState.JPY || 159.52)).toFixed(0) + " JPY • " + (safePx * (fxState.SAR || 3.75)).toFixed(1) + " SAR • " + (safePx * (fxState.EUR || 0.91)).toFixed(1) + " EUR";
-    var ban = document.getElementById("dryRunSqueezeBanner");
-    if (ban) {
-      var l = (document.documentElement.lang || "ar").slice(0, 2);
-      ban.textContent = ({
-        ar: "حماية الهامش نشطة: تثبيت " + ratio + "٪ يحمي +$" + save.toFixed(2) + " من تقلبات السوق",
-        en: "MARGIN GUARD: Locking " + ratio + "% protects +$" + save.toFixed(2) + " USD",
-        ja: "マージン保護: " + ratio + "％固定で +$" + save.toFixed(2) + " USD を保全",
-        fr: "GARDE DE MARGE : " + ratio + "% protège +$" + save.toFixed(2) + " USD"
-      })[l] || ("Lock " + ratio + "% protects +$" + save.toFixed(2));
-    }
-  }
-
-  async function syncTicker(sym) {
-    try {
-      var l = (document.documentElement.lang || "ar").slice(0, 2);
-      var res = await fetch("/workspace/action", {
-        method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "MARKET_TELEMETRY", query: sym, lang: l })
-      });
-      var d = await res.json();
-      if (d && d.quote && d.quote.price) {
-        qState = d.quote;
-        window._activeQuote = d.quote;
-        var nE = document.getElementById("mktSymName"), pE = document.getElementById("mktPriceVal"), dE = document.getElementById("mktDeltaRow"), rE = document.getElementById("mktRangeRow");
-        if (nE) nE.textContent = (d.quote.name || sym) + " (" + (d.quote.symbol || sym) + ")";
-        if (pE) pE.innerHTML = Number(d.quote.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + (d.quote.currency || "USD") + '</span>';
-        if (dE) dE.textContent = (Number(d.quote.change || 0) >= 0 ? "+" : "") + Number(d.quote.change || 0).toFixed(2) + " (" + Number(d.quote.changePct || 0).toFixed(2) + "%)";
-        if (rE) rE.textContent = "HIGH: " + Number(d.quote.high || d.quote.price).toLocaleString() + " • LOW: " + Number(d.quote.low || d.quote.price).toLocaleString();
-        var sBox = document.getElementById("mktSparkBox");
-        if (sBox) {
-          var pts = Array.isArray(d.quote.sparkline) && d.quote.sparkline.length >= 2 ? d.quote.sparkline : [Number(d.quote.low || d.quote.price), Number(d.quote.price), Number(d.quote.high || d.quote.price)];
-          var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts), sp = (mx - mn) || 1;
-          var crd = pts.map(function(v, i){ return Math.round((i / (pts.length - 1)) * 300) + "," + Math.round(48 - ((v - mn) / sp) * 40); }).join(" ");
-          sBox.innerHTML = '<svg viewBox="0 0 300 54" width="100%" height="54" preserveAspectRatio="none"><polyline fill="none" stroke="#10B981" stroke-width="2.5" points="' + crd + '"/></svg>';
-        }
-        document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(b){
-          var p = (b.getAttribute("data-pair") || b.getAttribute("data-q") || "").toUpperCase();
-          b.classList.toggle("active", p === String(d.quote.symbol || sym).toUpperCase());
-        });
-        var d1Box = document.getElementById("dryRunD1CompareBox");
-        if (d1Box && d.lastCommittedHedge && d.lastCommittedHedge.reason) {
-          d1Box.textContent = "D1 (" + d.lastCommittedHedge.id + "): " + d.lastCommittedHedge.reason;
-        }
-      }
-    } catch (e) {}
-    paintHud();
-  }
-
-  setTimeout(function(){ syncTicker("XAU/USD"); }, 120);
-  document.addEventListener("input", function(e){ if (e.target && (e.target.id === "dryRunRatioSlider" || e.target.id === "dryRunDealInput")) paintHud(); });
-  document.addEventListener("click", async function(e){
-    var t = e.target; if (!t || !t.closest) return;
-    var pill = t.closest("#mktPresetPills .mkt-ex-btn");
-    if (pill) {
-      e.preventDefault(); e.stopImmediatePropagation();
-      document.querySelectorAll("#mktPresetPills .mkt-ex-btn").forEach(function(x){ x.classList.remove("active"); });
-      pill.classList.add("active");
-      syncTicker(pill.getAttribute("data-pair") || pill.getAttribute("data-q") || "XAU/USD");
-      return;
-    }
-    if (t.closest("#btnFetchMkt")) {
-      e.preventDefault(); e.stopImmediatePropagation();
-      var v = (document.getElementById("mktSearchInp") || {}).value || "";
-      if (v.trim()) syncTicker(v.trim());
-      return;
-    }
-    if (t.closest("#btnMktToCfo")) {
-      e.preventDefault(); e.stopImmediatePropagation();
-      var pTxt = "Analyze 3 What-If hedging scenarios (Immediate vs Staged vs Wait) for " + qState.symbol + " @ " + qState.price + " " + qState.currency + ", Lock " + sState.lockRatio + "%, Protected Cap $" + sState.protectedUsd + ", Margin Saved +$" + sState.marginSavedUsd + ", Safe Internal Px " + sState.internalSafePrice;
-      if (typeof sendCfoBriefing === "function") sendCfoBriefing(pTxt, 0);
-      return;
-    }
-    var cBtn = t.closest("#btnCommitHedgeLock");
-    if (cBtn) {
-      e.preventDefault(); e.stopImmediatePropagation();
-      cBtn.disabled = true;
-      var l = (document.documentElement.lang || "ar").slice(0, 2);
-      try {
-        var r = await fetch("/workspace/action", {
-          method: "POST", credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "HEDGE_LOCK_COMMIT", pair: qState.symbol, price: qState.price, currency: qState.currency, lockRatio: sState.lockRatio, marginSaved: sState.marginSavedUsd, lang: l })
-        });
-        var j = await r.json();
-        var rec = document.getElementById("dryRunCommitReceipt");
-        if (rec && j && j.success) { rec.style.display = "block"; rec.innerHTML = "✅ " + j.message + ' <span dir="ltr">[' + j.txId + ']</span>'; }
-      } catch (err) {}
-      cBtn.disabled = false;
-    }
-  }, true);
-})();
-</script>
 </body>
 </html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
