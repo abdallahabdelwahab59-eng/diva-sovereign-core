@@ -470,11 +470,15 @@ async function confRec(){
   finally { if(btn) btn.disabled = false; }
 }
 function finishRec(){
-  document.getElementById("rec-modal").style.display="none";
-  document.getElementById("rec-s1").style.display="block";
-  document.getElementById("rec-s2").style.display="none";
-  document.getElementById("rec-s3").style.display="none";
-  document.getElementById("totp")?.focus();
+  var s1 = document.getElementById("rec-s1"), s2 = document.getElementById("rec-s2"), s3 = document.getElementById("rec-s3");
+  var modal = document.getElementById("rec-modal") || (s3 && s3.parentElement);
+  if(modal && modal.id === "rec-modal") modal.style.display = "none";
+  if(s1) s1.style.display = "block";
+  if(s2) s2.style.display = "none";
+  if(s3) s3.style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  var totpInp = document.getElementById("totp");
+  if(totpInp){ totpInp.focus(); totpInp.style.borderColor = "#34D399"; }
 }
   </script><style id="diva-unbox-scifi">
   html { font-size: 16px !important; -webkit-text-size-adjust: 100% !important; }
