@@ -191,9 +191,9 @@ export function renderSwissOnboardingPage(req: Request): Response {
       const r = await fetch("/api/onboarding/send-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ firstName: fn, lastName: ln, orgName: org, organization: org, email, password: pw, jurisdiction: jur, accountType: acctType, lang: isAr ? "ar" : "en" }) });
       const d = await r.json();
       if (!r.ok || !d.success) { const msg = d.error || (isAr ? "تعذر إرسال رمز التحقق" : "Failed to send verification code."); if (e1) e1.textContent = msg; alert(msg); return; }
-      const p1 = document.getElementById("p1"), p2 = document.getElementById("p2"), d2 = document.getElementById("d2");
+      const p1 = document.getElementById("p1") || document.getElementById("b1")?.closest("div"), p2 = document.getElementById("p2"), d2 = document.getElementById("d2");
       if (p1) { p1.classList.add("hidden"); p1.style.display = "none"; }
-      if (p2) { p2.classList.remove("hidden"); p2.style.display = "block"; }
+      if (p2) { p2.className = ""; p2.removeAttribute("hidden"); p2.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;margin-top:16px;"; }
       if (d2) d2.textContent = (isAr ? "تم إرسال رمز التحقق (6 أرقام) إلى: " : "Sent 6-digit code to: ") + email;
       window.scrollTo({ top: 0, behavior: "smooth" });
       setTimeout(() => document.getElementById("otp")?.focus(), 120);
