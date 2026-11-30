@@ -1,3 +1,4 @@
+import { fetchReliableMarketQuote, fetchCommodityOrMetalQuote } from "./workspaces/marketQuoteResolver";
 // DIVA Core — Sovereign AI Invoice & Vendor Fraud Shield (/invoice-shield)
 const BENCHMARK_RATES: Record<string, { labelAr: string; labelEn: string; refPrice: number; unit: string }> = {
   PHOSPHATE: { labelAr: "الفوسفات الصناعي (USD/MT)", labelEn: "Industrial Phosphate (USD/MT)", refPrice: 152.5, unit: "TON" },
