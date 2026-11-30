@@ -1153,7 +1153,34 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.96) !important;
   }
 </style>
-</head><body>
+<style id="diva-3d-sovereign-theme">
+  :root { --d3-bg: #030707; --d3-card: rgba(9, 18, 17, 0.86); --d3-border: rgba(45, 212, 191, 0.24); --d3-glow: rgba(16, 185, 129, 0.22); }
+  html, body { background: radial-gradient(ellipse 90% 55% at 50% -10%, rgba(16,185,129,0.16), transparent 65%), radial-gradient(circle at 85% 90%, rgba(13,148,136,0.09), transparent 50%), #030707 !important; perspective: 1400px; }
+  .card, .tc-card, .panel, .box, [class*="card"], [class*="panel"], section > div[style*="border"] {
+    background: linear-gradient(165deg, rgba(16, 30, 28, 0.9) 0%, rgba(6, 13, 12, 0.94) 100%) !important;
+    border: 1px solid var(--d3-border) !important;
+    border-top: 1px solid rgba(94, 234, 212, 0.38) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.85), 0 0 24px -6px var(--d3-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    transform-style: preserve-3d;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+  }
+  .card:hover, .tc-card:hover, .panel:hover {
+    transform: translateY(-4px) rotateX(1.6deg) !important;
+    border-color: rgba(45, 212, 191, 0.48) !important;
+    box-shadow: 0 26px 48px -12px rgba(0, 0, 0, 0.92), 0 0 34px -4px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  button, a[style*="background:#10b981"], a[style*="background: #10b981"], .btn-primary {
+    border-radius: 12px !important;
+    box-shadow: 0 4px 0 rgba(6, 78, 59, 0.9), 0 10px 22px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+  }
+  button:active, .btn-primary:active {
+    transform: translateY(2px) !important;
+    box-shadow: 0 1px 0 rgba(6, 78, 59, 0.9), 0 4px 10px rgba(16, 185, 129, 0.2) !important;
+  }
+  h1, .tc-title { text-shadow: 0 4px 18px rgba(45, 212, 191, 0.28), 0 2px 4px rgba(0, 0, 0, 0.9) !important; letter-spacing: -0.01em; }
+</style></head><body>
 <div class="tc-shell" style="padding-bottom:116px;">
   <!-- شريط التحكم العلوي الموحد -->
   <div id="tcLangSwitch" style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:14px;">
