@@ -56,22 +56,8 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
       if (!email.includes("@")) return new Response(JSON.stringify({ success: false }), { status: 400 });
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_enterprise_accounts (id TEXT PRIMARY KEY, tenant_id TEXT, email TEXT UNIQUE, full_name TEXT, org_name TEXT, jurisdiction TEXT, password_hash TEXT, totp_secret TEXT, created_at TEXT DEFAULT (datetime('now')))").run();
       const user = await env.DB.prepare("SELECT email FROM diva_enterprise_accounts WHERE LOWER(TRIM(email)) = ?").bind(email).first();
-      if (user && env?.RESEND_API_KEY) {
-        const code = Math.floor(100000 + Math.random() * 900000).toString();
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("rec:" + email + ":" + code));
-        const h = Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_otp_verifications (email TEXT PRIMARY KEY, otp_hash TEXT, payload_json TEXT, expires_at INTEGER)").run();
-        await env.DB.prepare("INSERT OR REPLACE INTO diva_otp_verifications VALUES (?, ?, ?, ?)").bind("rec:" + email, h, "RECOVERY", Math.floor(Date.now()/1000) + 600).run();
-        await fetch("https://resend.com", {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + String(env.RESEND_API_KEY || "").trim(), "Content-Type": "application/json", "User-Agent": "DIVA-Core-Gateway/1.0" },
-          body: JSON.stringify({
-            from: "DIVA Security <concierge@diva-core.com>",
-            to: [email],
-            subject: "[" + code + "] DIVA Core Access Recovery Code",
-            html: "<div dir=\"ltr\" style=\"font-family:'IBM Plex Sans Arabic',Inter,sans-serif;background:radial-gradient(ellipse 90% 45% at 50% 0%,rgba(45,74,62,0.45),transparent 65%),radial-gradient(circle at 50% 100%,rgba(217,83,30,0.28),transparent 60%),#050908;color:#A7F3D0;padding:32px 24px;border-radius:20px;border:1px solid rgba(217,83,30,0.42);border-top:2px solid #10B981;max-width:460px;margin:auto;\"><div style=\"text-align:center;margin-bottom:18px;\"><div style=\"font-size:32px;font-weight:800;letter-spacing:-1px;color:#F8FAFC;\">DIVA Core</div><div style=\"font-size:10px;letter-spacing:2.4px;color:#6EE7B7;margin-top:4px;\">SOVEREIGN EDGE CLOUD • ACCESS RECOVERY</div></div><div style=\"text-align:center;\"><span style=\"display:inline-block;background:rgba(14,23,20,0.92);border:1px solid rgba(16,185,129,0.34);border-radius:999px;padding:6px 16px;font-size:11px;letter-spacing:1.1px;color:#34D399;font-weight:700;margin:0 auto 22px;\">● DIVA CORE // ACCESS RECOVERY</span></div><p style=\"color:#6EE7B7;font-size:14px;text-align:center;line-height:1.7;margin:0 0 18px;\">Your enterprise recovery code to reset credentials and re-bind 2FA (valid for 10 minutes):</p><div style=\"font-size:34px;font-weight:800;letter-spacing:10px;color:#FF9E44;text-shadow:0 0 14px rgba(255,158,68,0.85),0 0 32px rgba(234,88,12,0.55);background:radial-gradient(ellipse at 50% 50%,rgba(234,88,12,0.16),#080D0B 75%);padding:18px 16px;border-radius:14px;text-align:center;margin:16px 0 22px;border:1.5px solid rgba(255,158,68,0.72);box-shadow:0 0 28px rgba(234,88,12,0.34),inset 0 0 18px rgba(251,146,60,0.14);\">" + code + "</div><p style=\"color:#059669;font-size:11px;text-align:center;margin:0;\">Sovereign Edge Cloud • Isolated Tenant Protection • Zero-Trust</p></div>"
-          })
-        });
+      if (user) {
+        await sendDivaSecurityMail(env, email, "OTP", code);
       }
       return new Response(JSON.stringify({ success: Boolean(user), reason: !user ? "EMAIL_NOT_REGISTERED" : "DISPATCHED" }), { status: user ? 200 : 404, headers: { "Content-Type": "application/json" } });
     }
