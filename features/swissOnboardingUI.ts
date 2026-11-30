@@ -62,6 +62,9 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_active_sessions (sess_id TEXT PRIMARY KEY, tenant_id TEXT, expires_at INTEGER)").run();
       await env.DB.prepare("INSERT OR REPLACE INTO diva_active_sessions VALUES (?, ?, ?)").bind(sess, activeTid, Math.floor(Date.now()/1000)+86400).run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_enterprise_accounts (id TEXT PRIMARY KEY, tenant_id TEXT, email TEXT UNIQUE, full_name TEXT, org_name TEXT, jurisdiction TEXT, password_hash TEXT, totp_secret TEXT, created_at TEXT DEFAULT (datetime('now')))").run();
+      for (const col of ["tenant_id TEXT", "full_name TEXT", "first_name TEXT", "last_name TEXT", "org_name TEXT", "jurisdiction TEXT", "password_hash TEXT", "totp_secret TEXT"]) {
+        try { await env.DB.prepare("ALTER TABLE diva_enterprise_accounts ADD COLUMN " + col).run(); } catch {}
+      }
       await env.DB.prepare("INSERT OR REPLACE INTO diva_enterprise_accounts (id, tenant_id, email, full_name, org_name, jurisdiction, password_hash, totp_secret) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind("usr_" + crypto.randomUUID().slice(0, 8), tenantId, email, `${meta.fn} ${meta.ln}`.trim(), meta.org, meta.jur, meta.passwordHash, totpSecret).run();
       await env.DB.prepare("INSERT OR REPLACE INTO diva_tenants (tenant_id, tier, status, updated_at) VALUES (?, ?, 'ACTIVE', datetime('now'))").bind(tenantId, meta.jur || "EU-CENTRAL").run().catch(() => {});
       await env.DB.prepare("DELETE FROM diva_otp_verifications WHERE email = ?").bind(email).run().catch(() => {});

@@ -54,6 +54,7 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
     if (new URL(req.url).pathname === "/api/auth/recover-request") {
       const email = String(body.email || "").trim().toLowerCase();
       if (!email.includes("@")) return new Response(JSON.stringify({ success: false }), { status: 400 });
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_enterprise_accounts (id TEXT PRIMARY KEY, tenant_id TEXT, email TEXT UNIQUE, full_name TEXT, org_name TEXT, jurisdiction TEXT, password_hash TEXT, totp_secret TEXT, created_at TEXT DEFAULT (datetime('now')))").run();
       const user = await env.DB.prepare("SELECT email FROM diva_enterprise_accounts WHERE LOWER(TRIM(email)) = ?").bind(email).first();
       if (user && env?.RESEND_API_KEY) {
         const code = Math.floor(100000 + Math.random() * 900000).toString();
@@ -95,7 +96,7 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
       for (let i = 0; i < rnd.length; i++) newTotpSecret += b32[rnd[i] % 32];
       await env.DB.prepare("UPDATE diva_enterprise_accounts SET password_hash = ?, totp_secret = ? WHERE email = ?").bind(pwHash, newTotpSecret, email).run();
       await env.DB.prepare("DELETE FROM diva_otp_verifications WHERE email = ?").bind("rec:" + email).run();
-      try { await env.DB.prepare("DELETE FROM diva_sessions WHERE email = ?").bind(email).run(); } catch {}
+      try { await env.DB.prepare("DELETE FROM diva_active_sessions WHERE email = ?").bind(email).run(); } catch {}
       return new Response(JSON.stringify({ success: true, totpSecret: newTotpSecret }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
   
