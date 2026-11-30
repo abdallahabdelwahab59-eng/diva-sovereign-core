@@ -29,7 +29,37 @@ export function renderPublicGatewayPage(request: Request): Response {
     .sp{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:11px;padding:11px 6px}
     .sv{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#2DD4BF;margin-bottom:4px}
     .sl{font-size:11px;color:#94A3B8}
-  </style></head>
+  </style><style id="diva-3d-auth-theme">
+  body { background: #020606 !important; perspective: 1200px !important; overflow-x: hidden; }
+  body::before {
+    content: ""; position: fixed; inset: -30%; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(rgba(45, 212, 191, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(45, 212, 191, 0.08) 1px, transparent 1px);
+    background-size: 42px 42px;
+    transform: rotateX(62deg) translateY(-10%) translateZ(-120px);
+    mask-image: radial-gradient(ellipse 65% 55% at 50% 45%, #000 25%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 65% 55% at 50% 45%, #000 25%, transparent 78%);
+  }
+  .card, .box, .panel, .modal-box, form, main > div, body > div > div[style*="border"] {
+    background: linear-gradient(165deg, rgba(14, 28, 26, 0.92) 0%, rgba(5, 11, 10, 0.96) 100%) !important;
+    border: 1px solid rgba(45, 212, 191, 0.32) !important;
+    border-top: 1.5px solid rgba(94, 234, 212, 0.55) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.95), 0 0 40px -8px rgba(16, 185, 129, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.14) !important;
+    transform: translateZ(18px) rotateX(1.2deg);
+    transform-style: preserve-3d;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease !important;
+  }
+  button, a[href*="signup"], a[href*="login"] {
+    border-radius: 13px !important;
+    box-shadow: 0 5px 0 rgba(4, 60, 46, 0.95), 0 12px 26px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  button:active, a[href*="signup"]:active, a[href*="login"]:active {
+    transform: translateY(3px) !important;
+    box-shadow: 0 1px 0 rgba(4, 60, 46, 0.95), 0 4px 12px rgba(16, 185, 129, 0.25) !important;
+  }
+  h1, .brand, [class*="logo"] { text-shadow: 0 6px 24px rgba(45, 212, 191, 0.38), 0 2px 4px rgba(0, 0, 0, 0.95) !important; }
+</style></head>
   <body><div class="sh">
     <div class="brand">
       <div class="brand-title">DIVA Core</div>
