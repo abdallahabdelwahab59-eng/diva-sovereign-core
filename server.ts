@@ -307,7 +307,9 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
       const isSubdomainRequest = hostHeader.includes(".diva-core.com") && hostHeader !== "diva-core.com" && hostHeader !== "www.diva-core.com";
 
       // ⚡ 4. القائمة البيضاء للمسارات العامة
-      const isPublicRoute = 
+      if (pathname === "/invoice-shield") return await renderInvoiceShieldPage(request, env);
+    if (pathname === "/api/invoice-shield/audit") return await handleInvoiceShieldApi(request, env);
+    const isPublicRoute = 
         isSubdomainRequest ||
         pathname.startsWith('/ref/') || 
         pathname.startsWith('/api/v2/sentinel/logs') || 
