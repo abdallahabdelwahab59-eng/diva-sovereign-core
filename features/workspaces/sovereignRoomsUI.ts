@@ -805,7 +805,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         };
         inp.parentNode.insertBefore(sel, inp);
       }
-    })(); if (nE) { nE.style.color = "#F8FAFC"; var _arN = (q.symbol === "XAG/USD" && document.documentElement.lang === "ar") ? "الفضة الفورية (XAG/USD)" : (/[\u0600-\u06FF]/.test(String(q.name || "")) ? String(q.name) : (String(q.name) + " (" + String(q.symbol) + ")")); nE.textContent = _arN; }
+    })(); if (nE) { nE.style.color = "#F8FAFC"; var _arN = (q.symbol === "XAG/USD" && document.documentElement.lang === "ar") ? "الفضة الفورية (XAG/USD)" : (/[\u0600-\u06FF]/.test(String(q.name || "")) ? String(q.name) : ((String(q.name).indexOf(String(q.symbol)) !== -1 ? String(q.name) : (String(q.name) + " (" + String(q.symbol) + ")")))); nE.textContent = _arN; }
       if (d && d.quant && d.quant.hedgeRatio) {
         var sl = document.getElementById("dryRunRatioSlider");
         if (sl) { sl.value = String(d.quant.hedgeRatio);
