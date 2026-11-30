@@ -30,33 +30,42 @@ export function renderPublicGatewayPage(request: Request): Response {
     .sv{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#2DD4BF;margin-bottom:4px}
     .sl{font-size:11px;color:#94A3B8}
   </style><style id="diva-3d-auth-theme">
+  @keyframes divaGridFlow { 0% { background-position: 0 0, 0 0; } 100% { background-position: 0 48px, 0 0; } }
+  @keyframes divaAmbientBreath { 0%, 100% { opacity: 0.72; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+  @keyframes divaBorderGlow { 0%, 100% { border-top-color: rgba(94, 234, 212, 0.45); box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.96), 0 0 36px -10px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14); } 50% { border-top-color: rgba(94, 234, 212, 0.9); box-shadow: 0 32px 68px -10px rgba(0, 0, 0, 0.96), 0 0 52px -6px rgba(16, 185, 129, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22); } }
   html { background: #020606 !important; min-height: 100%; }
-  body { background: radial-gradient(circle at 50% 0%, rgba(16,185,129,0.14) 0%, rgba(2,6,6,0) 60%), #020606 !important; background-attachment: fixed !important; overflow-x: hidden; margin: 0 !important; padding: 24px 16px !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; min-height: 100vh !important; }
+  body { background: #020606 !important; overflow-x: hidden; margin: 0 !important; padding: 24px 16px !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; min-height: 100vh !important; }
   body::before {
     content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-    background-image: linear-gradient(rgba(45, 212, 191, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(45, 212, 191, 0.055) 1px, transparent 1px);
+    background-image: linear-gradient(rgba(45, 212, 191, 0.085) 1px, transparent 1px), linear-gradient(90deg, rgba(45, 212, 191, 0.085) 1px, transparent 1px);
     background-size: 48px 48px;
-    transform: perspective(1000px) rotateX(60deg) scale(1.8) translateY(-12%);
+    transform: perspective(950px) rotateX(60deg) scale(1.85) translateY(-12%);
     transform-origin: center top;
+    animation: divaGridFlow 14s linear infinite;
+  }
+  body::after {
+    content: ""; position: fixed; top: -15%; left: 15%; right: 15%; height: 55vh; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 25%, rgba(16, 185, 129, 0.22), rgba(13, 148, 136, 0.06) 45%, transparent 72%);
+    animation: divaAmbientBreath 7s ease-in-out infinite;
   }
   body > div, main { width: 100% !important; max-width: 480px !important; margin: 0 auto !important; }
   div[style*="justify-content:space-between"], div[style*="justify-content: space-between"] { width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 12px !important; }
   .card, .box, .panel, .modal-box, form, main > div {
     width: 100% !important; max-width: 480px !important; margin: 0 auto !important; box-sizing: border-box !important;
-    background: linear-gradient(170deg, #0B1715 0%, #050B0A 100%) !important;
-    backdrop-filter: blur(24px);
-    border: 1px solid rgba(45, 212, 191, 0.26) !important;
-    border-top: 1.5px solid rgba(94, 234, 212, 0.52) !important;
+    background: linear-gradient(170deg, #0B1917 0%, #050C0B 100%) !important;
+    border: 1px solid rgba(45, 212, 191, 0.3) !important;
+    border-top: 1.5px solid rgba(94, 234, 212, 0.65) !important;
     border-radius: 20px !important;
-    box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.95), 0 0 36px -10px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    animation: divaBorderGlow 6s ease-in-out infinite;
   }
   button, a[href*="signup"], a[href*="login"] {
     border-radius: 12px !important;
-    box-shadow: 0 4px 0 rgba(4, 60, 46, 0.92), 0 10px 22px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
-    transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+    box-shadow: 0 4px 0 rgba(4, 60, 46, 0.92), 0 10px 24px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
   }
+  button:hover, a[href*="signup"]:hover, a[href*="login"]:hover { filter: brightness(1.08); transform: translateY(-1px); }
   button:active, a[href*="signup"]:active, a[href*="login"]:active { transform: translateY(2px) !important; }
-  h1, .brand, [class*="logo"] { text-shadow: 0 4px 20px rgba(45, 212, 191, 0.35), 0 2px 4px rgba(0, 0, 0, 0.95) !important; text-align: center !important; }
+  h1, .brand, [class*="logo"] { text-shadow: 0 4px 24px rgba(45, 212, 191, 0.42), 0 2px 4px rgba(0, 0, 0, 0.95) !important; text-align: center !important; }
 </style></head>
   <body><div class="sh">
     <div class="brand">
