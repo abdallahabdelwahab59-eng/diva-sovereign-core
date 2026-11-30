@@ -195,6 +195,8 @@ export function renderSwissOnboardingPage(req: Request): Response {
       if (p1) { p1.classList.add("hidden"); p1.style.display = "none"; }
       if (p2) { p2.classList.remove("hidden"); p2.style.display = "block"; }
       if (d2) d2.textContent = (isAr ? "تم إرسال رمز التحقق (6 أرقام) إلى: " : "Sent 6-digit code to: ") + email;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => document.getElementById("otp")?.focus(), 120);
     } catch { if (e1) e1.textContent = isAr ? "خطأ في الاتصال بالخادم" : "Network error."; }
     finally { if (btn) btn.disabled = false; }
   }
