@@ -223,7 +223,49 @@ export function renderPublicGatewayPage(request: Request): Response {
         <div class="sp"><div class="sv">TOTP 2FA</div><div class="sl">${isAr ? "مصادقة ثنائية إلزامية" : "Mandatory 2FA"}</div></div>
       </div>
     </div>
-  </div></body></html>`;
+  </div><style id="diva-master-olive-copper">
+  html, body {
+    background: #050908 !important;
+    background-image: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(45, 74, 62, 0.36), transparent 65%), radial-gradient(circle at 50% 100%, rgba(194, 65, 12, 0.18), transparent 60%) !important;
+    background-attachment: fixed !important;
+  }
+  .card, .box, .panel, .modal-box, form, main > div {
+    background: linear-gradient(175deg, rgba(16, 26, 22, 0.84) 0%, rgba(7, 12, 10, 0.94) 100%) !important;
+    backdrop-filter: blur(24px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
+    border: 1px solid rgba(113, 138, 124, 0.28) !important;
+    border-top: 1.5px solid rgba(251, 146, 60, 0.45) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 34px 75px -14px rgba(0, 0, 0, 0.96), 0 0 46px -10px rgba(194, 65, 12, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  }
+  /* توحيد جميع الأزرار الأساسية بنفس الزرار البرتقالي النحاسي الفخم */
+  button:not([id*="show"]):not([id*="toggle"]):not([class*="close"]):not([aria-label*="Close"]),
+  a[href*="/signup"]:not(p a):not(span a):not(div[style*="text-align:center"] > a):not([href*="lang="]) {
+    background: linear-gradient(180deg, #D9531E 0%, #9A3412 100%) !important;
+    color: #FFF7ED !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(251, 146, 60, 0.48) !important;
+    border-top: 1px solid rgba(253, 186, 116, 0.78) !important;
+    border-radius: 13px !important;
+    box-shadow: 0 4px 0 #5C1D08, 0 14px 30px -4px rgba(217, 83, 30, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+  }
+  /* الحفاظ على رابط اللغة في الشريط العلوي أنيقاً بدون مستطيل */
+  a[href*="lang="], p a, span a, div[style*="text-align:center"] > a {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+    color: #FB923C !important; padding: 0 4px !important; font-weight: 700 !important;
+  }
+  input, select {
+    background: rgba(6, 11, 9, 0.88) !important;
+    border: 1px solid rgba(217, 83, 30, 0.32) !important;
+    color: #F5F5F0 !important;
+    border-radius: 12px !important;
+  }
+  input:focus, select:focus {
+    outline: none !important;
+    border-color: rgba(251, 146, 60, 0.75) !important;
+    box-shadow: 0 0 0 3px rgba(217, 83, 30, 0.2) !important;
+  }
+</style></body></html>`;
 
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
