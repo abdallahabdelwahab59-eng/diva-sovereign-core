@@ -407,7 +407,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   <div id="directorAuthModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,6,4,0.92);align-items:center;justify-content:center;padding:16px;">
     <div class="card" style="width:100%;max-width:400px;margin:0;border-color:rgba(52,211,153,0.45);">
       <h4><span>${L.dirModalTitle}</span><button type="button" id="btnCloseDirModal" class="btn-secondary" style="padding:4px 10px;">✕</button></h4>
-      <input id="dirPinInp" type="password" placeholder="${L.dirPinPh}" style="margin-top:8px;" />
+      <input id="dirPinInp" type="password" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" placeholder="${L.dirPinPh}" style="margin-top:8px;" />
       <div id="dirPinErr" style="display:none;color:#FCA5A5;font-size:12.5px;margin-top:8px;">${L.dirWrongPin}</div>
       <button type="button" id="btnSubmitDirPin" class="btn-primary">${L.dirUnlockBtn}</button>
     </div>
