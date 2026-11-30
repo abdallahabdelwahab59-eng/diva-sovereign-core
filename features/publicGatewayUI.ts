@@ -30,33 +30,33 @@ export function renderPublicGatewayPage(request: Request): Response {
     .sv{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#2DD4BF;margin-bottom:4px}
     .sl{font-size:11px;color:#94A3B8}
   </style><style id="diva-3d-auth-theme">
-  html { background: #020707 !important; min-height: 100%; }
-  body { background: radial-gradient(ellipse 90% 55% at 50% 10%, rgba(16,185,129,0.18), transparent 65%), #020707 !important; background-attachment: fixed !important; background-repeat: no-repeat !important; overflow-x: hidden; margin: 0 !important; padding: 24px 16px !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; min-height: 100vh !important; }
+  html { background: #020606 !important; min-height: 100%; }
+  body { background: radial-gradient(circle at 50% 0%, rgba(16,185,129,0.14) 0%, rgba(2,6,6,0) 60%), #020606 !important; background-attachment: fixed !important; overflow-x: hidden; margin: 0 !important; padding: 24px 16px !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; min-height: 100vh !important; }
   body::before {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background-image: linear-gradient(rgba(45, 212, 191, 0.11) 1px, transparent 1px), linear-gradient(90deg, rgba(45, 212, 191, 0.11) 1px, transparent 1px);
-    background-size: 40px 40px;
-    transform: perspective(900px) rotateX(58deg) scale(1.6) translateY(-10%);
+    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background-image: linear-gradient(rgba(45, 212, 191, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(45, 212, 191, 0.055) 1px, transparent 1px);
+    background-size: 48px 48px;
+    transform: perspective(1000px) rotateX(60deg) scale(1.8) translateY(-12%);
     transform-origin: center top;
-    mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 78%);
-    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 78%);
   }
-  body > div, main { width: 100% !important; max-width: 520px !important; margin: 0 auto !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
+  body > div, main { width: 100% !important; max-width: 480px !important; margin: 0 auto !important; }
+  div[style*="justify-content:space-between"], div[style*="justify-content: space-between"] { width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 12px !important; }
   .card, .box, .panel, .modal-box, form, main > div {
     width: 100% !important; max-width: 480px !important; margin: 0 auto !important; box-sizing: border-box !important;
-    background: linear-gradient(165deg, rgba(16, 34, 31, 0.94) 0%, rgba(5, 13, 12, 0.98) 100%) !important;
-    border: 1px solid rgba(45, 212, 191, 0.36) !important;
-    border-top: 2px solid rgba(94, 234, 212, 0.68) !important;
-    border-radius: 22px !important;
-    box-shadow: 0 32px 68px -12px rgba(0, 0, 0, 0.96), 0 0 44px -6px rgba(16, 185, 129, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.18) !important;
+    background: linear-gradient(170deg, #0B1715 0%, #050B0A 100%) !important;
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(45, 212, 191, 0.26) !important;
+    border-top: 1.5px solid rgba(94, 234, 212, 0.52) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.95), 0 0 36px -10px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
   }
   button, a[href*="signup"], a[href*="login"] {
-    border-radius: 13px !important;
-    box-shadow: 0 5px 0 rgba(4, 60, 46, 0.95), 0 12px 26px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 0 rgba(4, 60, 46, 0.92), 0 10px 22px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    transition: transform 0.14s ease, box-shadow 0.14s ease !important;
   }
-  button:active, a[href*="signup"]:active, a[href*="login"]:active { transform: translateY(3px) !important; }
-  h1, .brand, [class*="logo"] { text-shadow: 0 6px 26px rgba(45, 212, 191, 0.45), 0 2px 4px rgba(0, 0, 0, 0.95) !important; text-align: center !important; }
+  button:active, a[href*="signup"]:active, a[href*="login"]:active { transform: translateY(2px) !important; }
+  h1, .brand, [class*="logo"] { text-shadow: 0 4px 20px rgba(45, 212, 191, 0.35), 0 2px 4px rgba(0, 0, 0, 0.95) !important; text-align: center !important; }
 </style></head>
   <body><div class="sh">
     <div class="brand">

@@ -107,33 +107,33 @@ export function renderSwissOnboardingPage(req: Request): Response {
   const html = `<!DOCTYPE html><html lang="${lang}" dir="${isAr ? "rtl" : "ltr"}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>DIVA Core • Enterprise Sovereign Onboarding</title>
   <link href="https://googleapis.com" rel="stylesheet"/>
   <style>*{box-sizing:border-box}[hidden]{display:none!important}input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:#F8FAFC;-webkit-box-shadow:0 0 0px 1000px #07090D inset;transition:background-color 5000s ease-in-out 0s;}.jur-opt{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;font-size:13px;color:#CBD5E1;cursor:pointer;transition:background .15s,color .15s}.jur-opt:hover{background:rgba(255,255,255,.05);color:#FFFFFF}.jur-opt.active{background:rgba(45,212,191,.11);color:#2DD4BF;font-weight:600}@keyframes cPulse{0%,100%{opacity:1;box-shadow:0 0 8px #2DD4BF}50%{opacity:.45;box-shadow:0 0 2px #2DD4BF}}@keyframes barBreath{0%,100%{border-color:rgba(45,212,191,.2)}50%{border-color:rgba(45,212,191,.42)}}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;margin:0 7px;vertical-align:middle;animation:cPulse 3s ease-in-out infinite}body{margin:0;min-height:100vh;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(45,212,191,0.12),transparent 60%),radial-gradient(circle at 50% 0%,#11151d,#050609 75%);color:#F8FAFC;font-family:'IBM Plex Sans Arabic','Inter',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 14px}.sh{width:100%;max-width:520px}.nav,.sw{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-radius:12px;margin-bottom:14px;font-size:12px}.nav{background:rgba(14,16,22,.9);border:1px solid rgba(255,255,255,.08)}.nav a{color:#94A3B8;text-decoration:none;font-weight:600}.sw{justify-content:center;text-align:center;font-size:11.5px;background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.24);animation:barBreath 4.5s ease-in-out infinite;color:#CBD5E1;justify-content:center;gap:9px}.cr{width:22px;height:22px;border-radius:6px;background:rgba(45,212,191,0.14);border:1px solid rgba(45,212,191,0.35);color:#2DD4BF;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}.cd{background:linear-gradient(165deg,rgba(19,23,32,.96),rgba(9,11,16,.99));border:1px solid rgba(45,212,191,.28);border-top:1px solid rgba(45,212,191,.55);border-radius:20px;padding:24px 20px;box-shadow:0 24px 60px rgba(0,0,0,.85),0 0 36px rgba(45,212,191,.12),inset 0 1px 0 rgba(255,255,255,.06)}.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}.sp{padding:8px;border-radius:10px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#94A3B8}.sp.on{background:rgba(45,212,191,.1);border-color:rgba(45,212,191,.35);color:#2DD4BF;font-weight:700}h1{margin:0 0 6px;font-size:20px;text-align:center}.sub{margin:0 0 20px;font-size:12.5px;color:#94A3B8;line-height:1.55;text-align:center}.fl{margin-bottom:13px}label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#CBD5E1;margin-bottom:5px}.tp{font-family:inherit;font-size:10.5px;font-weight:600;color:#5EEAD4;background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.24);padding:2px 9px;border-radius:999px;letter-spacing:0.3px}input,select{width:100%;padding:11.5px 14px;border-radius:11px;background:rgba(7,9,13,0.9);border:1px solid rgba(255,255,255,.11);color:#F8FAFC;font-size:13.5px;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}input:hover,select:hover{border-color:rgba(255,255,255,.22)}input:focus,select:focus{border-color:#2DD4BF;background:#090C12;box-shadow:0 0 0 3px rgba(45,212,191,.12)}.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{width:100%;padding:13px;border-radius:11px;border:none;cursor:pointer;background:linear-gradient(135deg,#2DD4BF,#14B8A6);color:#041014;box-shadow:0 6px 22px rgba(45,212,191,.24);transition:transform .18s,box-shadow .2s;font-weight:700;font-size:14px;font-family:inherit;margin-top:6px;display:block;text-align:center;text-decoration:none}.tm{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;color:#94A3B8;line-height:1.6}.tm a{color:#2DD4BF;text-decoration:none}.sc{background:#07090D;border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:14px;margin:12px 0;font-family:'JetBrains Mono',monospace;font-size:15px;letter-spacing:2px;text-align:center}.er{color:#F87171;font-size:12px;margin-top:8px;display:none}</style><style id="diva-3d-auth-theme">
-  html { background: #020707 !important; min-height: 100%; }
-  body { background: radial-gradient(ellipse 90% 55% at 50% 10%, rgba(16,185,129,0.18), transparent 65%), #020707 !important; background-attachment: fixed !important; background-repeat: no-repeat !important; overflow-x: hidden; margin: 0 !important; padding: 24px 16px !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; min-height: 100vh !important; }
+  html { background: #020606 !important; min-height: 100%; }
+  body { background: radial-gradient(circle at 50% 0%, rgba(16,185,129,0.14) 0%, rgba(2,6,6,0) 60%), #020606 !important; background-attachment: fixed !important; overflow-x: hidden; margin: 0 !important; padding: 24px 16px !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; min-height: 100vh !important; }
   body::before {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background-image: linear-gradient(rgba(45, 212, 191, 0.11) 1px, transparent 1px), linear-gradient(90deg, rgba(45, 212, 191, 0.11) 1px, transparent 1px);
-    background-size: 40px 40px;
-    transform: perspective(900px) rotateX(58deg) scale(1.6) translateY(-10%);
+    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background-image: linear-gradient(rgba(45, 212, 191, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(45, 212, 191, 0.055) 1px, transparent 1px);
+    background-size: 48px 48px;
+    transform: perspective(1000px) rotateX(60deg) scale(1.8) translateY(-12%);
     transform-origin: center top;
-    mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 78%);
-    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 78%);
   }
-  body > div, main { width: 100% !important; max-width: 520px !important; margin: 0 auto !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
+  body > div, main { width: 100% !important; max-width: 480px !important; margin: 0 auto !important; }
+  div[style*="justify-content:space-between"], div[style*="justify-content: space-between"] { width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 12px !important; }
   .card, .box, .panel, .modal-box, form, main > div {
     width: 100% !important; max-width: 480px !important; margin: 0 auto !important; box-sizing: border-box !important;
-    background: linear-gradient(165deg, rgba(16, 34, 31, 0.94) 0%, rgba(5, 13, 12, 0.98) 100%) !important;
-    border: 1px solid rgba(45, 212, 191, 0.36) !important;
-    border-top: 2px solid rgba(94, 234, 212, 0.68) !important;
-    border-radius: 22px !important;
-    box-shadow: 0 32px 68px -12px rgba(0, 0, 0, 0.96), 0 0 44px -6px rgba(16, 185, 129, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.18) !important;
+    background: linear-gradient(170deg, #0B1715 0%, #050B0A 100%) !important;
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(45, 212, 191, 0.26) !important;
+    border-top: 1.5px solid rgba(94, 234, 212, 0.52) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.95), 0 0 36px -10px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
   }
   button, a[href*="signup"], a[href*="login"] {
-    border-radius: 13px !important;
-    box-shadow: 0 5px 0 rgba(4, 60, 46, 0.95), 0 12px 26px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 0 rgba(4, 60, 46, 0.92), 0 10px 22px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    transition: transform 0.14s ease, box-shadow 0.14s ease !important;
   }
-  button:active, a[href*="signup"]:active, a[href*="login"]:active { transform: translateY(3px) !important; }
-  h1, .brand, [class*="logo"] { text-shadow: 0 6px 26px rgba(45, 212, 191, 0.45), 0 2px 4px rgba(0, 0, 0, 0.95) !important; text-align: center !important; }
+  button:active, a[href*="signup"]:active, a[href*="login"]:active { transform: translateY(2px) !important; }
+  h1, .brand, [class*="logo"] { text-shadow: 0 4px 20px rgba(45, 212, 191, 0.35), 0 2px 4px rgba(0, 0, 0, 0.95) !important; text-align: center !important; }
 </style></head>
   <body><div class="sh">
   <div style="text-align:center;margin-bottom:20px;">
