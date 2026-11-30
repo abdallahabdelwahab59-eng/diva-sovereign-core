@@ -544,6 +544,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
     padding: 0 4px !important;
   }
 </style>
+<style>input[type='checkbox']{width:18px !important;height:18px !important;min-height:18px !important;accent-color:#10B981 !important;}</style>
 </body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
