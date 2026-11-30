@@ -1,3 +1,4 @@
+import { renderSovereignLegalPage } from "./features/sovereignLegalUI";
 import { SovereignEconomicKernel } from "./core/economicKernel";
 import { renderPublicGatewayPage } from './features/publicGatewayUI';
 import { renderSwissLoginPage, handleSwissLoginApi } from './features/swissLoginUI';
@@ -1241,7 +1242,10 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
       }
 
 
-      if (pathname === "/trust-center" || pathname.startsWith("/trust-center/")) {
+      if (pathname === "/privacy") return renderSovereignLegalPage(request, "privacy");
+    if (pathname === "/terms") return renderSovereignLegalPage(request, "terms");
+    if (pathname === "/trust") return Response.redirect(new URL("/trust-center" + new URL(request.url).search, request.url).toString(), 302);
+    if (pathname === "/trust-center" || pathname.startsWith("/trust-center/")) {
       return await handleTrustCenter(request, env);
     }
     if (pathname === "/sovereign-charter") {
