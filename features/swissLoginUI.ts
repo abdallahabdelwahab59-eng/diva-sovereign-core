@@ -58,11 +58,12 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
       const user = await env.DB.prepare("SELECT email FROM diva_enterprise_accounts WHERE LOWER(TRIM(email)) = ?").bind(email).first();
       if (user) {
         const code = String(Math.floor(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)));
-        const exp = Math.floor(Date.now() / 1000) + 600;
+        const exp = Math.floor(Date.now() / 1000) + 300;
         const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("rec:" + email + ":" + code));
         const otpHash = Array.from(new Uint8Array(raw)).map(x => x.toString(16).padStart(2, "0")).join("");
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_otp_verifications (email TEXT PRIMARY KEY, otp_hash TEXT NOT NULL, expires_at INTEGER NOT NULL)").run();
-        await env.DB.prepare("INSERT OR REPLACE INTO diva_otp_verifications (email, otp_hash, expires_at) VALUES (?, ?, ?)").bind("rec:" + email, otpHash, exp).run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_otp_verifications (email TEXT PRIMARY KEY, otp_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER DEFAULT 0)").run();
+        try { await env.DB.prepare("ALTER TABLE diva_otp_verifications ADD COLUMN attempts INTEGER DEFAULT 0").run(); } catch {}
+        await env.DB.prepare("INSERT OR REPLACE INTO diva_otp_verifications (email, otp_hash, expires_at, attempts) VALUES (?, ?, ?, 0)").bind("rec:" + email, otpHash, exp).run();
         const mRes = await sendDivaSecurityMail(env, email, "OTP", code);
         if (!mRes.ok) return new Response(JSON.stringify({ success: false, reason: mRes.detail || "MAIL_FAILED" }), { status: 502, headers: { "Content-Type": "application/json" } });
       }
@@ -75,8 +76,18 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
       const row = await env.DB.prepare("SELECT * FROM diva_otp_verifications WHERE email = ?").bind("rec:" + email).first();
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("rec:" + email + ":" + code));
       const h = Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");
-      if (!row || Number(row.expires_at) < Math.floor(Date.now()/1000) || h !== row.otp_hash || newPw.length < 8) {
-        return new Response(JSON.stringify({ success: false }), { status: 400 });
+      if (!row || Number(row.expires_at) < Math.floor(Date.now()/1000) || Number(row.attempts || 0) >= 5 || newPw.length < 8) {
+        await env.DB.prepare("DELETE FROM diva_otp_verifications WHERE email = ?").bind("rec:" + email).run();
+        return new Response(JSON.stringify({ success: false, reason: "OTP_LOCKED_OR_EXPIRED" }), { status: 400 });
+      }
+      if (h !== row.otp_hash) {
+        const nextAttempts = Number(row.attempts || 0) + 1;
+        if (nextAttempts >= 5) {
+          await env.DB.prepare("DELETE FROM diva_otp_verifications WHERE email = ?").bind("rec:" + email).run();
+        } else {
+          await env.DB.prepare("UPDATE diva_otp_verifications SET attempts = ? WHERE email = ?").bind(nextAttempts, "rec:" + email).run();
+        }
+        return new Response(JSON.stringify({ success: false, reason: "INVALID_OTP" }), { status: 400 });
       }
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const sHex = Array.from(salt).map(x => x.toString(16).padStart(2, "0")).join("");
@@ -90,6 +101,7 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
       await env.DB.prepare("UPDATE diva_enterprise_accounts SET password_hash = ?, totp_secret = ? WHERE email = ?").bind(pwHash, newTotpSecret, email).run();
       await env.DB.prepare("DELETE FROM diva_otp_verifications WHERE email = ?").bind("rec:" + email).run();
       try { await env.DB.prepare("DELETE FROM diva_active_sessions WHERE email = ?").bind(email).run(); } catch {}
+      try { await sendDivaSecurityMail(env, email, "SECURITY_ALERT", "RECOVERY_COMPLETED"); } catch {}
       return new Response(JSON.stringify({ success: true, totpSecret: newTotpSecret }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
   
