@@ -356,6 +356,12 @@ export function renderPublicGatewayPage(request: Request): Response {
   }
 </style>
 <style id="diva-lift-top">body{justify-content:flex-start !important;padding-top:9vh !important;}</style>
+<footer style="margin-top:26px;padding-top:16px;border-top:1px solid rgba(113,138,124,0.18);text-align:center;font-size:11px;line-height:1.75;color:#78716C;letter-spacing:0.2px;">
+  <div style="color:#9CA3AF;font-weight:600;">${lang === 'ar' ? '© 2026 DIVA Core • بنية سحابية عالمية تخدم 195 دولة' : '© 2026 DIVA Core • Global Sovereign Edge Across 195 Markets'}</div>
+  <div style="margin-top:4px;">${lang === 'ar'
+    ? 'حماية Zero-Trust وعزل كامل • <a href="/privacy?lang=ar" style="color:#10B981;text-decoration:none;font-weight:600;">الخصوصية</a> • <a href="/terms?lang=ar" style="color:#10B981;text-decoration:none;font-weight:600;">الشروط</a> • <a href="/trust?lang=ar" style="color:#10B981;text-decoration:none;font-weight:600;">مركز الأمان</a>'
+    : 'Zero-Trust &amp; Tenant Isolation • <a href="/privacy?lang=en" style="color:#10B981;text-decoration:none;font-weight:600;">Privacy</a> • <a href="/terms?lang=en" style="color:#10B981;text-decoration:none;font-weight:600;">Terms</a> • <a href="/trust?lang=en" style="color:#10B981;text-decoration:none;font-weight:600;">Trust Center</a>'}</div>
+</footer>
 </body></html>`;
 
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
