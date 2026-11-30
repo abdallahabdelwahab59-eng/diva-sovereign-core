@@ -149,8 +149,8 @@ export function renderSwissLoginPage(req: Request): Response {
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   html, body {
-    background: #04070D !important;
-    background-image: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(30, 64, 175, 0.22), transparent 65%), radial-gradient(circle at 80% 85%, rgba(14, 116, 144, 0.14), transparent 55%) !important;
+    background: #050908 !important;
+    background-image: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(45, 74, 62, 0.34), transparent 65%), radial-gradient(circle at 82% 88%, rgba(194, 65, 12, 0.14), transparent 55%) !important;
     background-attachment: fixed !important;
     overflow-x: hidden; margin: 0 !important; padding: 26px 16px !important;
     box-sizing: border-box !important; display: flex !important; flex-direction: column !important;
@@ -166,56 +166,66 @@ export function renderSwissLoginPage(req: Request): Response {
     position: relative !important; z-index: 10 !important;
     width: 100% !important; max-width: 470px !important; margin: 0 auto !important; box-sizing: border-box !important;
     background:
-      radial-gradient(380px circle at var(--mx) var(--my), rgba(96, 165, 250, 0.16), transparent 58%),
-      linear-gradient(170deg, rgba(12, 18, 30, 0.74) 0%, rgba(6, 10, 18, 0.86) 100%) !important;
-    backdrop-filter: blur(22px) saturate(150%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
-    border: 1px solid rgba(148, 163, 184, 0.22) !important;
-    border-top: 1.5px solid rgba(147, 197, 253, 0.48) !important;
+      radial-gradient(380px circle at var(--mx) var(--my), rgba(251, 146, 60, 0.14), transparent 58%),
+      linear-gradient(170deg, rgba(16, 26, 22, 0.78) 0%, rgba(7, 13, 11, 0.88) 100%) !important;
+    backdrop-filter: blur(22px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+    border: 1px solid rgba(113, 138, 124, 0.26) !important;
+    border-top: 1.5px solid rgba(251, 146, 60, 0.42) !important;
     border-radius: 22px !important;
-    box-shadow: 0 34px 75px -14px rgba(0, 0, 0, 0.95), 0 0 40px -12px rgba(37, 99, 235, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 34px 75px -14px rgba(0, 0, 0, 0.95), 0 0 42px -12px rgba(45, 74, 62, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
     animation: divaStaggerUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both !important;
   }
   h1, .brand, [class*="logo"] {
-    color: #F8FAFC !important;
-    text-shadow: 0 6px 28px rgba(96, 165, 250, 0.35), 0 2px 4px rgba(0, 0, 0, 0.95) !important;
+    color: #F5F5F0 !important;
+    text-shadow: 0 6px 26px rgba(234, 88, 12, 0.25), 0 2px 4px rgba(0, 0, 0, 0.95) !important;
     text-align: center !important;
     animation: divaStaggerUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both !important;
   }
-  /* أزرار ملكية ياقوتية داكنة فخمة (بدون أبيض سادة وبدون أخضر فاقع) */
-  button#b1, button#b2, button[type="submit"], .btn-primary, a.btn-primary, div[style*="grid"] > a[href*="signup"] {
-    background: linear-gradient(180deg, #1E3A8A 0%, #172554 100%) !important;
-    color: #F8FAFC !important;
+  /* توحيد جميع الأزرار الأساسية بالبرتقالي النحاسي العميق الحديث */
+  button:not([id*="show"]):not([id*="toggle"]):not([class*="close"]):not([aria-label*="Close"]),
+  a[href*="/signup"]:not(p a):not(span a):not(div[style*="text-align:center"] > a) {
+    background: linear-gradient(180deg, #D9531E 0%, #9A3412 100%) !important;
+    color: #FFF7ED !important;
     font-weight: 700 !important;
     letter-spacing: 0.01em !important;
-    border: 1px solid rgba(147, 197, 253, 0.42) !important;
-    border-top: 1px solid rgba(191, 219, 254, 0.72) !important;
+    border: 1px solid rgba(251, 146, 60, 0.45) !important;
+    border-top: 1px solid rgba(253, 186, 116, 0.75) !important;
     border-radius: 12px !important;
-    box-shadow: 0 4px 0 #0B132B, 0 12px 26px -4px rgba(30, 58, 138, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 4px 0 #5C1D08, 0 12px 26px -4px rgba(194, 65, 12, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
     transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
   }
-  button#b1:hover, button#b2:hover, button[type="submit"]:hover, div[style*="grid"] > a[href*="signup"]:hover {
-    filter: brightness(1.14) !important;
+  button:not([id*="show"]):not([id*="toggle"]):hover,
+  a[href*="/signup"]:not(p a):not(span a):hover {
+    filter: brightness(1.1) !important;
     transform: translateY(-1.5px) !important;
   }
-  button#b1:active, button#b2:active, button[type="submit"]:active, div[style*="grid"] > a[href*="signup"]:active {
+  button:not([id*="show"]):not([id*="toggle"]):active,
+  a[href*="/signup"]:not(p a):not(span a):active {
     transform: translateY(2px) !important;
   }
-  /* إبقاء الروابط النصية الصغيرة نظيفة بدون مستطيلات */
+  /* زر تسجيل الدخول الثانوي بلون زيتي عميق متناسق */
+  a[href*="/login"]:not(p a):not(span a):not(div[style*="text-align:center"] > a) {
+    background: linear-gradient(180deg, rgba(28, 43, 37, 0.92) 0%, rgba(15, 24, 20, 0.96) 100%) !important;
+    color: #E7E5E4 !important;
+    border: 1px solid rgba(113, 138, 124, 0.35) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 0 #090F0D, 0 8px 20px rgba(0, 0, 0, 0.5) !important;
+  }
   p a, span a, div[style*="text-align:center"] > a {
     background: transparent !important; border: none !important; box-shadow: none !important;
-    color: #93C5FD !important; padding: 0 4px !important; font-weight: 700 !important;
+    color: #FB923C !important; padding: 0 4px !important; font-weight: 700 !important;
   }
   input, select {
-    background: rgba(5, 9, 17, 0.82) !important;
-    border: 1px solid rgba(148, 163, 184, 0.24) !important;
-    color: #F1F5F9 !important;
+    background: rgba(8, 14, 12, 0.85) !important;
+    border: 1px solid rgba(113, 138, 124, 0.28) !important;
+    color: #F5F5F0 !important;
     border-radius: 11px !important;
   }
   input:focus, select:focus {
     outline: none !important;
-    border-color: rgba(147, 197, 253, 0.65) !important;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+    border-color: rgba(251, 146, 60, 0.68) !important;
+    box-shadow: 0 0 0 3px rgba(217, 83, 30, 0.18) !important;
   }
 </style>
 <script id="diva-3d-neural-engine">
@@ -284,7 +294,7 @@ export function renderSwissLoginPage(req: Request): Response {
           var d = Math.hypot(dx, dy);
           if (d < 135) {
             var alpha = (1 - d / 135) * (0.26 + Math.max(proj[a].boost, proj[b].boost) * 0.42);
-            ctx.strokeStyle = "rgba(186, 210, 235, " + alpha.toFixed(3) + ")";
+            ctx.strokeStyle = "rgba(231, 213, 195, " + alpha.toFixed(3) + ")";
             ctx.lineWidth = 0.8 + Math.max(proj[a].boost, proj[b].boost) * 0.9;
             ctx.beginPath(); ctx.moveTo(proj[a].sx, proj[a].sy); ctx.lineTo(proj[b].sx, proj[b].sy); ctx.stroke();
           }
@@ -294,7 +304,7 @@ export function renderSwissLoginPage(req: Request): Response {
         var p = proj[k];
         var r = (1.3 + p.boost * 2.4) * p.scale * 1.6;
         var aNode = 0.45 + p.boost * 0.55;
-        ctx.fillStyle = p.boost > 0.1 ? "rgba(248, 250, 252, " + aNode.toFixed(2) + ")" : "rgba(148, 163, 184, " + aNode.toFixed(2) + ")";
+        ctx.fillStyle = p.boost > 0.1 ? "rgba(251, 146, 60, " + aNode.toFixed(2) + ")" : "rgba(148, 163, 184, " + aNode.toFixed(2) + ")";
         ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx.fill();
       }
       requestAnimationFrame(frame);
