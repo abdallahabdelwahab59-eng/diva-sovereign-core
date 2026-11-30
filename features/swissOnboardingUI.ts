@@ -412,82 +412,91 @@ export function renderSwissOnboardingPage(req: Request): Response {
       pwBar.style.width = Math.min(100, sc) + "%";
       pwBar.style.background = sc < 40 ? "#EF4444" : sc < 80 ? "#F59E0B" : "#2DD4BF";
     });
-  } </script><style id="diva-master-olive-copper">
-  html, body {
+  } </script><style id="diva-unbox-scifi">
+  html { font-size: 16px !important; -webkit-text-size-adjust: 100% !important; }
+  body {
     background: #050908 !important;
-    background-image: radial-gradient(ellipse 85% 50% at 50% 0%, rgba(45, 74, 62, 0.38), transparent 65%), radial-gradient(circle at 50% 96%, rgba(217, 83, 30, 0.24), transparent 55%) !important;
+    background-image: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(45, 74, 62, 0.42), transparent 65%), radial-gradient(circle at 50% 98%, rgba(217, 83, 30, 0.28), transparent 55%) !important;
     background-attachment: fixed !important;
-    padding: 20px 18px !important;
+    padding: 22px 18px !important;
+    width: 100% !important;
+    min-width: 0 !important;
   }
-  /* إزالة الصندوق الخارجي الخانق ليكون المحتوى طافياً فوق الشبكة الـ 3D مثل لوحة الـ 6 أرقام */
-  body > div, main, .card, .box, .panel, form, main > div {
+  /* فك الصندوق الكبير المغلق عن كل الحاويات ليكون المحتوى طائراً في الفضاء الـ 3D */
+  body > div, main, section, form, .wrap, .container, .shell, .card, .box, .panel, .gate-card, .auth-card {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    max-width: 440px !important;
+    max-width: 430px !important;
     width: 100% !important;
-    margin: 0 auto !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
-  /* الكبسولات العلوية الزجاجية الطافية */
+  /* الكبسولات العلوية الطائرة */
   div[style*="justify-content:space-between"], div[style*="justify-content: space-between"],
   div[style*="border-radius:12px"][style*="padding:10px"], div[style*="border-radius: 12px"][style*="padding: 10px"] {
-    background: rgba(14, 23, 20, 0.76) !important;
+    background: rgba(14, 23, 20, 0.72) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
+    border: 1px solid rgba(113, 138, 124, 0.3) !important;
+    border-radius: 15px !important;
+    padding: 12px 16px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+  }
+  /* البطاقات الصغيرة الثلاث في الرئيسية (TOTP / ZERO-TRUST / ISO) */
+  div[style*="grid-template-columns"] > div {
+    background: rgba(14, 23, 20, 0.72) !important;
+    backdrop-filter: blur(16px) !important;
     border: 1px solid rgba(113, 138, 124, 0.28) !important;
     border-radius: 14px !important;
-    padding: 11px 16px !important;
-    margin-bottom: 12px !important;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+    padding: 12px 8px !important;
   }
-  /* الحقول المنسدلة وحقول الإدخال الفخمة بإطار نحاسي دافئ */
-  input, select, button[id*="jur"], div[role="button"] {
-    background: rgba(8, 13, 11, 0.86) !important;
+  /* الحقول والقوائم المنسدلة (بما فيها النطاق العالمي) بلون داكن زجاجي وحد نحاسي */
+  input, select, button[id*="jur"], button[aria-haspopup], [class*="select"] {
+    background: rgba(8, 13, 11, 0.85) !important;
     backdrop-filter: blur(16px) !important;
-    border: 1px solid rgba(217, 83, 30, 0.36) !important;
+    border: 1px solid rgba(217, 83, 30, 0.42) !important;
     color: #F5F5F0 !important;
-    border-radius: 13px !important;
-    min-height: 48px !important;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+    border-radius: 14px !important;
+    min-height: 50px !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
   }
-  input:focus, select:focus {
-    outline: none !important;
-    border-color: rgba(251, 146, 60, 0.82) !important;
-    box-shadow: 0 0 0 3px rgba(217, 83, 30, 0.22) !important;
-  }
-  /* الزرار الأساسي العريض المضيء مثل Confirm & Create Account */
+  /* الزرار الأساسي العريض المضيء فقط */
   button#b1, button#b2, button[type="submit"],
-  a[href*="/signup"]:not([href*="lang="]):not(p a):not(span a):not(div[style*="text-align:center"] > a) {
+  a[href*="/signup"]:not([href*="lang="]):not(p a):not(span a):not(div[style*="text-align"] > a) {
     background: linear-gradient(180deg, #D9531E 0%, #9A3412 100%) !important;
     color: #FFF7ED !important;
-    font-size: 15.5px !important;
+    font-size: 16px !important;
     font-weight: 700 !important;
-    min-height: 52px !important;
-    border: 1px solid rgba(251, 146, 60, 0.52) !important;
+    min-height: 54px !important;
+    border: 1px solid rgba(251, 146, 60, 0.55) !important;
     border-top: 1.5px solid rgba(253, 186, 116, 0.85) !important;
-    border-radius: 14px !important;
-    box-shadow: 0 4px 0 #5C1D08, 0 18px 38px -4px rgba(217, 83, 30, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    border-radius: 15px !important;
+    box-shadow: 0 4px 0 #5C1D08, 0 20px 42px -4px rgba(217, 83, 30, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
   }
   /* زر تسجيل الدخول الثانوي الزجاجي */
-  a[href*="/login"]:not([href*="lang="]):not(p a):not(span a):not(div[style*="text-align:center"] > a) {
-    background: rgba(16, 26, 22, 0.85) !important;
+  a[href*="/login"]:not([href*="lang="]):not(p a):not(span a):not(div[style*="text-align"] > a) {
+    background: rgba(16, 26, 22, 0.82) !important;
+    backdrop-filter: blur(16px) !important;
     color: #F5F5F0 !important;
-    font-size: 15.5px !important;
+    font-size: 16px !important;
     font-weight: 700 !important;
-    min-height: 52px !important;
+    min-height: 54px !important;
     border: 1px solid rgba(113, 138, 124, 0.35) !important;
-    border-radius: 14px !important;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+    border-radius: 15px !important;
   }
-  /* تنظيف رابط اللغة والروابط النصية تماماً بدون كبسولة برتقالية */
-  a[href*="lang="], p a, span a, div[style*="text-align:center"] > a {
+  /* تنظيف الروابط النصية وزر اللغة */
+  a[href*="lang="], p a, span a, div[style*="text-align"] > a {
     background: transparent !important; border: none !important; box-shadow: none !important;
-    min-height: auto !important; padding: 0 4px !important;
-    color: #F5F5F0 !important; font-weight: 700 !important;
+    min-height: auto !important; padding: 0 4px !important; color: #F5F5F0 !important; font-weight: 700 !important;
   }
-</style></body></html>`;
+</style>
+</body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 export function renderExternalGatewayPage(req: Request): Response {
