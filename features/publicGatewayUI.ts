@@ -355,6 +355,7 @@ export function renderPublicGatewayPage(request: Request): Response {
     padding: 0 4px !important;
   }
 </style>
+<style id="diva-lift-top">body{justify-content:flex-start !important;padding-top:9vh !important;}</style>
 </body></html>`;
 
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
