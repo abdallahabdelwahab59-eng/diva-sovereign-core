@@ -419,44 +419,77 @@ async function confRec(){
   </script><style id="diva-master-olive-copper">
   html, body {
     background: #050908 !important;
-    background-image: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(45, 74, 62, 0.36), transparent 65%), radial-gradient(circle at 50% 100%, rgba(194, 65, 12, 0.18), transparent 60%) !important;
+    background-image: radial-gradient(ellipse 85% 50% at 50% 0%, rgba(45, 74, 62, 0.38), transparent 65%), radial-gradient(circle at 50% 96%, rgba(217, 83, 30, 0.24), transparent 55%) !important;
     background-attachment: fixed !important;
+    padding: 20px 18px !important;
   }
-  .card, .box, .panel, .modal-box, form, main > div {
-    background: linear-gradient(175deg, rgba(16, 26, 22, 0.84) 0%, rgba(7, 12, 10, 0.94) 100%) !important;
-    backdrop-filter: blur(24px) saturate(145%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
+  /* إزالة الصندوق الخارجي الخانق ليكون المحتوى طافياً فوق الشبكة الـ 3D مثل لوحة الـ 6 أرقام */
+  body > div, main, .card, .box, .panel, form, main > div {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    max-width: 440px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+  }
+  /* الكبسولات العلوية الزجاجية الطافية */
+  div[style*="justify-content:space-between"], div[style*="justify-content: space-between"],
+  div[style*="border-radius:12px"][style*="padding:10px"], div[style*="border-radius: 12px"][style*="padding: 10px"] {
+    background: rgba(14, 23, 20, 0.76) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
     border: 1px solid rgba(113, 138, 124, 0.28) !important;
-    border-top: 1.5px solid rgba(251, 146, 60, 0.45) !important;
-    border-radius: 22px !important;
-    box-shadow: 0 34px 75px -14px rgba(0, 0, 0, 0.96), 0 0 46px -10px rgba(194, 65, 12, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    border-radius: 14px !important;
+    padding: 11px 16px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
   }
-  /* توحيد جميع الأزرار الأساسية بنفس الزرار البرتقالي النحاسي الفخم */
-  button:not([id*="show"]):not([id*="toggle"]):not([class*="close"]):not([aria-label*="Close"]),
-  a[href*="/signup"]:not(p a):not(span a):not(div[style*="text-align:center"] > a):not([href*="lang="]) {
-    background: linear-gradient(180deg, #D9531E 0%, #9A3412 100%) !important;
-    color: #FFF7ED !important;
-    font-weight: 700 !important;
-    border: 1px solid rgba(251, 146, 60, 0.48) !important;
-    border-top: 1px solid rgba(253, 186, 116, 0.78) !important;
-    border-radius: 13px !important;
-    box-shadow: 0 4px 0 #5C1D08, 0 14px 30px -4px rgba(217, 83, 30, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
-  }
-  /* الحفاظ على رابط اللغة في الشريط العلوي أنيقاً بدون مستطيل */
-  a[href*="lang="], p a, span a, div[style*="text-align:center"] > a {
-    background: transparent !important; border: none !important; box-shadow: none !important;
-    color: #FB923C !important; padding: 0 4px !important; font-weight: 700 !important;
-  }
-  input, select {
-    background: rgba(6, 11, 9, 0.88) !important;
-    border: 1px solid rgba(217, 83, 30, 0.32) !important;
+  /* الحقول المنسدلة وحقول الإدخال الفخمة بإطار نحاسي دافئ */
+  input, select, button[id*="jur"], div[role="button"] {
+    background: rgba(8, 13, 11, 0.86) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(217, 83, 30, 0.36) !important;
     color: #F5F5F0 !important;
-    border-radius: 12px !important;
+    border-radius: 13px !important;
+    min-height: 48px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
   }
   input:focus, select:focus {
     outline: none !important;
-    border-color: rgba(251, 146, 60, 0.75) !important;
-    box-shadow: 0 0 0 3px rgba(217, 83, 30, 0.2) !important;
+    border-color: rgba(251, 146, 60, 0.82) !important;
+    box-shadow: 0 0 0 3px rgba(217, 83, 30, 0.22) !important;
+  }
+  /* الزرار الأساسي العريض المضيء مثل Confirm & Create Account */
+  button#b1, button#b2, button[type="submit"],
+  a[href*="/signup"]:not([href*="lang="]):not(p a):not(span a):not(div[style*="text-align:center"] > a) {
+    background: linear-gradient(180deg, #D9531E 0%, #9A3412 100%) !important;
+    color: #FFF7ED !important;
+    font-size: 15.5px !important;
+    font-weight: 700 !important;
+    min-height: 52px !important;
+    border: 1px solid rgba(251, 146, 60, 0.52) !important;
+    border-top: 1.5px solid rgba(253, 186, 116, 0.85) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 0 #5C1D08, 0 18px 38px -4px rgba(217, 83, 30, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  }
+  /* زر تسجيل الدخول الثانوي الزجاجي */
+  a[href*="/login"]:not([href*="lang="]):not(p a):not(span a):not(div[style*="text-align:center"] > a) {
+    background: rgba(16, 26, 22, 0.85) !important;
+    color: #F5F5F0 !important;
+    font-size: 15.5px !important;
+    font-weight: 700 !important;
+    min-height: 52px !important;
+    border: 1px solid rgba(113, 138, 124, 0.35) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+  }
+  /* تنظيف رابط اللغة والروابط النصية تماماً بدون كبسولة برتقالية */
+  a[href*="lang="], p a, span a, div[style*="text-align:center"] > a {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+    min-height: auto !important; padding: 0 4px !important;
+    color: #F5F5F0 !important; font-weight: 700 !important;
   }
 </style></body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
