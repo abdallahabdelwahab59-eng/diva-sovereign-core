@@ -89,9 +89,14 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
       const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(newPw), "PBKDF2", false, ["deriveBits"]);
       const d = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, k, 256);
       const pwHash = `pbkdf2_sha256$100000${sHex}${Array.from(new Uint8Array(d)).map(x => x.toString(16).padStart(2, "0")).join("")}`;
-      await env.DB.prepare("UPDATE diva_enterprise_accounts SET password_hash = ? WHERE email = ?").bind(pwHash, email).run();
+      const b32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+      const rnd = crypto.getRandomValues(new Uint8Array(20));
+      let newTotpSecret = "";
+      for (let i = 0; i < rnd.length; i++) newTotpSecret += b32[rnd[i] % 32];
+      await env.DB.prepare("UPDATE diva_enterprise_accounts SET password_hash = ?, totp_secret = ? WHERE email = ?").bind(pwHash, newTotpSecret, email).run();
       await env.DB.prepare("DELETE FROM diva_otp_verifications WHERE email = ?").bind("rec:" + email).run();
-      return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+      try { await env.DB.prepare("DELETE FROM diva_sessions WHERE email = ?").bind(email).run(); } catch {}
+      return new Response(JSON.stringify({ success: true, totpSecret: newTotpSecret }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
   
     const email = String(body.email || "").trim().toLowerCase();
@@ -410,12 +415,61 @@ async function confRec(){
       <h1 style="font-size:18px;">${isAr ? "استعادة الوصول للمنشأة" : "Enterprise Access Recovery"}</h1>
       <p class="sub" id="rec-sub">${isAr ? "أدخل بريدك الإلكتروني المؤسسي لإرسال رمز الاستعادة المكون من 6 أرقام." : "Enter your email to receive a 6-digit recovery code."}</p>
       <div id="rec-s1"><div class="fl"><label><span>${isAr ? "البريد الإلكتروني" : "Email"}</span></label><input id="rec-em" type="email" dir="ltr" placeholder="name@company.com"/></div><button class="btn" onclick="sendRec(this)">${isAr ? "إرسال رمز الاستعادة" : "Send Recovery Code"}</button></div>
-      <div id="rec-s2" style="display:none;"><div class="fl"><label><span>${isAr ? "رمز الاستعادة (6 أرقام)" : "6-Digit Code"}</span></label><input id="rec-cd" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;letter-spacing:6px;font-family:'JetBrains Mono',monospace;"/></div><div class="fl"><label><span>${isAr ? "كلمة المرور الجديدة" : "New Password"}</span></label><input id="rec-npw" type="password" dir="ltr" placeholder="••••••••"/></div><button class="btn" onclick="confRec()">${isAr ? "تحديث كلمة المرور والدخول" : "Update Password"}</button></div>
+      <div id="rec-s2" style="display:none;"><div class="fl"><label><span>${isAr ? "رمز الاستعادة (6 أرقام)" : "6-Digit Code"}</span></label><input id="rec-cd" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;letter-spacing:6px;font-family:'JetBrains Mono',monospace;"/></div><div class="fl"><label><span>${isAr ? "كلمة المرور الجديدة" : "New Password"}</span></label><input id="rec-npw" type="password" dir="ltr" placeholder="••••••••"/></div><button class="btn" id="rec-b2" onclick="confRec()">${isAr ? "تحديث كلمة المرور وتجديد 2FA" : "Reset Password & Re-Bind 2FA"}</button><div id="rec-e2" style="color:#FCA5A5;font-size:12px;text-align:center;margin-top:8px;"></div></div>
+    <div id="rec-s3" style="display:none;text-align:center;">
+      <div style="color:#34D399;font-size:13px;font-weight:700;margin-bottom:8px;">${isAr ? "● تم استرداد الحساب وتجديد مفتاح المصادقة الثنائية" : "● Access Restored & 2FA Key Re-Issued"}</div>
+      <p class="sub" style="margin-bottom:10px;">${isAr ? "امسح أو انسخ مفتاح TOTP الجديد في تطبيق المصادقة قبل تسجيل الدخول:" : "Save your new TOTP 2FA secret key in your authenticator app:"}</p>
+      <div id="rec-totp" dir="ltr" style="font-family:monospace;font-size:15px;font-weight:800;letter-spacing:2px;color:#FF9E44;background:#080D0B;border:1px solid rgba(251,146,60,0.55);border-radius:12px;padding:12px;margin-bottom:14px;user-select:all;"></div>
+      <button class="btn" onclick="finishRec()">${isAr ? "متابعة لتسجيل الدخول الآمن" : "Proceed to Secure Sign In"}</button>
+    </div>
     </div>
   </div><script>
     function openRec(){document.getElementById("rec-modal").style.display="flex";document.getElementById("rec-em").value=document.getElementById("em").value;}
-    async function sendRec(){const em=document.getElementById("rec-em").value.trim();if(!em.includes("@"))return;await sendDivaSecurityMail(env, email, "OTP", code); if (false) await fetch("", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})});document.getElementById("rec-s1").style.display="none";document.getElementById("rec-s2").style.display="block";document.getElementById("rec-sub").textContent=isAr?"تم إرسال الرمز إلى بريدك الإلكتروني.":"Recovery code dispatched to your email.";}
-    async function confRec(){const em=document.getElementById("rec-em").value.trim(),code=document.getElementById("rec-cd").value.trim(),newPassword=document.getElementById("rec-npw").value;const r=await sendDivaSecurityMail(env, email, "OTP", code); if (false) await fetch("", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,code,newPassword})});if(r.ok){document.getElementById("rec-modal").style.display="none";document.getElementById("em").value=em;document.getElementById("pw").value=newPassword;}}
+    async function sendRec(){
+  const em = document.getElementById("rec-em").value.trim();
+  const sub = document.getElementById("rec-sub");
+  if(!em.includes("@")){ sub.style.color="#FCA5A5"; sub.textContent = isAr ? "يرجى إدخال بريد إلكتروني مؤسسي صحيح." : "Please enter a valid enterprise email."; return; }
+  const btn = document.querySelector("#rec-s1 .btn");
+  if(btn) btn.disabled = true;
+  try {
+    const r = await fetch("/api/auth/recover-request", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:em}) });
+    const d = await r.json();
+    if(!r.ok || !d.success){ sub.style.color="#FCA5A5"; sub.textContent = isAr ? "تعذر إرسال رمز الاستعادة." : "Unable to dispatch recovery code."; return; }
+    document.getElementById("rec-s1").style.display="none";
+    document.getElementById("rec-s2").style.display="block";
+    sub.style.color="#34D399";
+    sub.textContent = isAr ? "تم إرسال رمز الاستعادة (6 أرقام) إلى بريدك الإلكتروني." : "Recovery code dispatched to your email.";
+  } catch { sub.style.color="#FCA5A5"; sub.textContent = isAr ? "خطأ في الاتصال بالخادم." : "Network error."; }
+  finally { if(btn) btn.disabled = false; }
+}
+async function confRec(){
+  const em = document.getElementById("rec-em").value.trim();
+  const code = document.getElementById("rec-cd").value.trim();
+  const newPassword = document.getElementById("rec-npw").value;
+  const errEl = document.getElementById("rec-e2");
+  const btn = document.getElementById("rec-b2");
+  if(errEl) errEl.textContent = "";
+  if(code.length !== 6 || newPassword.length < 8){ if(errEl) errEl.textContent = isAr ? "أدخل الرمز (6 أرقام) وكلمة مرور من 8 أحرف على الأقل." : "Enter 6-digit code and 8+ char password."; return; }
+  if(btn) btn.disabled = true;
+  try {
+    const r = await fetch("/api/auth/recover-confirm", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:em, code, newPassword}) });
+    const d = await r.json();
+    if(!r.ok || !d.success){ if(errEl) errEl.textContent = isAr ? "رمز الاستعادة غير صحيح أو منتهي الصلاحية." : "Invalid or expired recovery code."; return; }
+    document.getElementById("rec-s2").style.display="none";
+    document.getElementById("rec-s3").style.display="block";
+    if(d.totpSecret) document.getElementById("rec-totp").textContent = d.totpSecret;
+    document.getElementById("em").value = em;
+    document.getElementById("pw").value = newPassword;
+  } catch { if(errEl) errEl.textContent = isAr ? "خطأ في الاتصال بالخادم." : "Network error."; }
+  finally { if(btn) btn.disabled = false; }
+}
+function finishRec(){
+  document.getElementById("rec-modal").style.display="none";
+  document.getElementById("rec-s1").style.display="block";
+  document.getElementById("rec-s2").style.display="none";
+  document.getElementById("rec-s3").style.display="none";
+  document.getElementById("totp")?.focus();
+}
   </script><style id="diva-unbox-scifi">
   html { font-size: 16px !important; -webkit-text-size-adjust: 100% !important; }
   body {
