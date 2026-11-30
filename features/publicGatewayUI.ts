@@ -307,6 +307,54 @@ export function renderPublicGatewayPage(request: Request): Response {
     min-height: auto !important; padding: 0 4px !important; color: #F5F5F0 !important; font-weight: 700 !important;
   }
 </style>
+<style id="diva-exact-cd-unbox">
+  .cd {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 8px 0 !important;
+  }
+  .nav {
+    background: rgba(14, 23, 20, 0.72) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border: 1px solid rgba(113, 138, 124, 0.3) !important;
+    border-radius: 14px !important;
+    padding: 12px 16px !important;
+  }
+  .btn-p {
+    background: linear-gradient(180deg, #D9531E 0%, #9A3412 100%) !important;
+    color: #FFF7ED !important;
+    border: 1px solid rgba(251, 146, 60, 0.55) !important;
+    border-top: 1.5px solid rgba(253, 186, 116, 0.85) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 0 #5C1D08, 0 18px 38px -4px rgba(217, 83, 30, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  }
+  .btn-s {
+    background: rgba(16, 26, 22, 0.82) !important;
+    backdrop-filter: blur(16px) !important;
+    color: #F5F5F0 !important;
+    border: 1px solid rgba(113, 138, 124, 0.35) !important;
+    border-radius: 14px !important;
+  }
+  #jurBtn, .jur-btn, select, input {
+    background: rgba(8, 13, 11, 0.86) !important;
+    border: 1px solid rgba(217, 83, 30, 0.42) !important;
+    color: #F5F5F0 !important;
+    border-radius: 13px !important;
+  }
+  .nav a, a[href*="lang="] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #F5F5F0 !important;
+    font-weight: 700 !important;
+    min-height: auto !important;
+    padding: 0 4px !important;
+  }
+</style>
 </body></html>`;
 
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
