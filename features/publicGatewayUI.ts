@@ -356,12 +356,22 @@ export function renderPublicGatewayPage(request: Request): Response {
   }
 </style>
 <style id="diva-lift-top">body{justify-content:flex-start !important;padding-top:9vh !important;}</style>
-<footer style="margin-top:26px;padding-top:16px;border-top:1px solid rgba(113,138,124,0.18);text-align:center;font-size:11px;line-height:1.75;color:#78716C;letter-spacing:0.2px;">
-  <div style="color:#9CA3AF;font-weight:600;">${lang === 'ar' ? '© 2026 DIVA Core • بنية سحابية عالمية تخدم 195 دولة' : '© 2026 DIVA Core • Global Sovereign Edge Across 195 Markets'}</div>
-  <div style="margin-top:4px;">${lang === 'ar'
-    ? 'حماية Zero-Trust وعزل كامل • <a href="/privacy?lang=ar" style="color:#10B981;text-decoration:none;font-weight:600;">الخصوصية</a> • <a href="/terms?lang=ar" style="color:#10B981;text-decoration:none;font-weight:600;">الشروط</a> • <a href="/trust?lang=ar" style="color:#10B981;text-decoration:none;font-weight:600;">مركز الأمان</a>'
-    : 'Zero-Trust &amp; Tenant Isolation • <a href="/privacy?lang=en" style="color:#10B981;text-decoration:none;font-weight:600;">Privacy</a> • <a href="/terms?lang=en" style="color:#10B981;text-decoration:none;font-weight:600;">Terms</a> • <a href="/trust?lang=en" style="color:#10B981;text-decoration:none;font-weight:600;">Trust Center</a>'}</div>
+<footer dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="margin-top:38px;padding:18px 14px 0;border-top:1px solid rgba(52,211,153,0.16);text-align:center;font-size:11px;line-height:1.85;color:rgba(167,243,208,0.62);letter-spacing:0.2px;max-width:400px;margin-left:auto;margin-right:auto;">
+  <div style="color:rgba(209,250,229,0.78);font-weight:600;unicode-bidi:plaintext;">${lang === 'ar' ? '© 2026 DIVA Core • بنية سحابية عالمية تخدم 195 دولة' : '© 2026 DIVA Core • Global Sovereign Edge Across 195 Markets'}</div>
+  <div style="margin-top:4px;padding:0 6px;">${lang === 'ar'
+    ? 'حماية <span dir="ltr" style="color:#34D399;">Zero-Trust</span> وعزل كامل • <a href="/privacy?lang=ar" style="color:#34D399;text-decoration:none;font-weight:600;">الخصوصية</a> • <a href="/terms?lang=ar" style="color:#34D399;text-decoration:none;font-weight:600;">الشروط</a> • <a href="/trust?lang=ar" style="color:#34D399;text-decoration:none;font-weight:600;">مركز الأمان</a>'
+    : 'Zero-Trust &amp; Tenant Isolation • <a href="/privacy?lang=en" style="color:#34D399;text-decoration:none;font-weight:600;">Privacy</a> • <a href="/terms?lang=en" style="color:#34D399;text-decoration:none;font-weight:600;">Terms</a> • <a href="/trust?lang=en" style="color:#34D399;text-decoration:none;font-weight:600;">Trust Center</a>'}</div>
 </footer>
+<style id="diva-radiant-emerald-accent">
+  body {
+    background-image: radial-gradient(ellipse 92% 46% at 50% 0%, rgba(16, 185, 129, 0.24), transparent 65%), radial-gradient(circle at 50% 98%, rgba(217, 83, 30, 0.28), transparent 55%) !important;
+  }
+  div[style*="grid-template-columns"] > div > div:first-child,
+  .nav span, .sub, [class*="badge"] {
+    color: #34D399 !important;
+    text-shadow: 0 0 14px rgba(52, 211, 153, 0.42) !important;
+  }
+</style>
 </body></html>`;
 
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
