@@ -77,7 +77,8 @@ export async function enforceRadarIngress(
 
 export function enforceRadarEgress(request: Request, response: Response): Response {
   const url = new URL(request.url);
-  const headers = new Headers(response.headers);
+  if (!response) return new Response(null, { status: 204 });
+  const headers = new Headers(response.headers || {});
 
   headers.set("X-DIVA-Radar-Gate", "ENFORCED-18-NODES");
   headers.set("X-Content-Type-Options", "nosniff");
