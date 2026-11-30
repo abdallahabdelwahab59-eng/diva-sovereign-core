@@ -418,21 +418,21 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       const normQ = ql.replace(/[أإآ]/g, "ا").trim();
       const globalCommodityAliases: Array<{ keys: string[]; symbol: string }> = [
         { keys: ["نحاس", "النحاس", "copper", "cuivre", "銅"], symbol: "HG=F" },
-        { keys: ["ألومنيوم", "الومنيوم", "الألومنيوم", "aluminum", "aluminium", "アルミニウム"], symbol: "ALI=F" },
+        { keys: ["ألومنيوم", "الومنيوم", "الألومنيوم", "aluminum", "aluminium", "アルミニウム"], symbol: "ALUMINUM/USD" },
         { keys: ["حديد", "الحديد", "صلب", "الصلب", "steel", "acier", "鉄鋼"], symbol: "HRC=F" },
-        { keys: ["بلاتين", "البلاتين", "platinum", "platine", "プラチナ"], symbol: "PL=F" },
-        { keys: ["بلاديوم", "البلاديوم", "palladium", "パラジウム"], symbol: "PA=F" },
-        { keys: ["برنت", "نفط", "بترول", "النفط", "البترول", "brent", "crude", "oil", "pétrole", "原油"], symbol: "BZ=F" },
+        { keys: ["بلاتين", "البلاتين", "platinum", "platine", "プラチナ"], symbol: "PLATINUM/USD" },
+        { keys: ["بلاديوم", "البلاديوم", "palladium", "パラジウム"], symbol: "PALLADIUM/USD" },
+        { keys: ["برنت", "نفط", "بترول", "النفط", "البترول", "brent", "crude", "oil", "pétrole", "原油"], symbol: "BRENT/USD" },
         { keys: ["غاز", "الغاز", "natural gas", "gaz naturel", "天然ガス"], symbol: "NG=F" },
-        { keys: ["ديزل", "سولار", "diesel", "heating oil", "gazole", "軽油"], symbol: "HO=F" },
-        { keys: ["قمح", "القمح", "wheat", "blé", "小麦"], symbol: "ZW=F" },
-        { keys: ["ذرة", "الذرة", "corn", "maïs", "トウモロコシ"], symbol: "ZC=F" },
-        { keys: ["صويا", "فول الصويا", "soybean", "soja", "大豆"], symbol: "ZS=F" },
-        { keys: ["سكر", "السكر", "sugar", "sucre", "砂糖"], symbol: "SB=F" },
-        { keys: ["بن", "البن", "قهوة", "coffee", "café", "コーヒー"], symbol: "KC=F" },
-        { keys: ["كاكاو", "الكاكاو", "cocoa", "cacao", "カカオ"], symbol: "CC=F" },
-        { keys: ["قطن", "القطن", "cotton", "coton", "綿花"], symbol: "CT=F" },
-        { keys: ["خشب", "أخشاب", "الأخشاب", "lumber", "bois", "木材"], symbol: "LBS=F" }
+        { keys: ["ديزل", "سولار", "diesel", "heating oil", "gazole", "軽油"], symbol: "DIESEL/USD" },
+        { keys: ["قمح", "القمح", "wheat", "blé", "小麦"], symbol: "WHEAT/USD" },
+        { keys: ["ذرة", "الذرة", "corn", "maïs", "トウモロコシ"], symbol: "CORN/USD" },
+        { keys: ["صويا", "فول الصويا", "soybean", "soja", "大豆"], symbol: "SOYBEAN/USD" },
+        { keys: ["سكر", "السكر", "sugar", "sucre", "砂糖"], symbol: "SUGAR/USD" },
+        { keys: ["بن", "البن", "قهوة", "coffee", "café", "コーヒー"], symbol: "COFFEE/USD" },
+        { keys: ["كاكاو", "الكاكاو", "cocoa", "cacao", "カカオ"], symbol: "COCOA/USD" },
+        { keys: ["قطن", "القطن", "cotton", "coton", "綿花"], symbol: "COTTON/USD" },
+        { keys: ["خشب", "أخشاب", "الأخشاب", "lumber", "bois", "木材"], symbol: "LUMBER/USD" }
       ];
       const matchedGlobalComm = globalCommodityAliases.find((g) => g.keys.some((k) => normQ.includes(k.replace(/[أإآ]/g, "ا"))));
       if (matchedGlobalComm) {
