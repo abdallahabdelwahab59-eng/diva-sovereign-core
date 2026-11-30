@@ -186,9 +186,9 @@ export function renderSwissOnboardingPage(req: Request): Response {
     if (!consent) { if (e1) e1.textContent = isAr ? "يرجى الموافقة على الشروط والخصوصية" : "Please agree to Privacy, KYC/KYB, and Billing."; return; }
     if (btn) btn.disabled = true;
     try {
-      const r = await fetch("/api/onboarding/send-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ firstName: fn, lastName: ln, organization: org, email, password: pw, jurisdiction: jur, accountType: acctType, lang: isAr ? "ar" : "en" }) });
+      const r = await fetch("/api/onboarding/send-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ firstName: fn, lastName: ln, orgName: org, organization: org, email, password: pw, jurisdiction: jur, accountType: acctType, lang: isAr ? "ar" : "en" }) });
       const d = await r.json();
-      if (!r.ok || !d.success) { if (e1) e1.textContent = d.error || (isAr ? "تعذر إرسال رمز التحقق" : "Failed to send verification code."); return; }
+      if (!r.ok || !d.success) { const msg = d.error || (isAr ? "تعذر إرسال رمز التحقق" : "Failed to send verification code."); if (e1) e1.textContent = msg; alert(msg); return; }
       const p1 = document.getElementById("p1"), p2 = document.getElementById("p2"), d2 = document.getElementById("d2");
       if (p1) { p1.classList.add("hidden"); p1.style.display = "none"; }
       if (p2) { p2.classList.remove("hidden"); p2.style.display = "block"; }
