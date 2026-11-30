@@ -167,6 +167,55 @@ export function renderSwissOnboardingPage(req: Request): Response {
     const m = document.getElementById("jur-menu");
     if (w && m && !w.contains(e.target) && m.style.display === "block") toggleJurMenu();
   });
+  
+  async function sendOtp() {
+    const e1 = document.getElementById("e1");
+    const btn = document.getElementById("b1");
+    if (e1) e1.textContent = "";
+    const fn = (document.getElementById("fn")?.value || "").trim();
+    const ln = (document.getElementById("ln")?.value || "").trim();
+    const org = (document.getElementById("org")?.value || "").trim();
+    const email = (document.getElementById("em")?.value || "").trim();
+    const pw = document.getElementById("pw")?.value || "";
+    const cpw = document.getElementById("cpw")?.value || "";
+    const jur = document.getElementById("jur")?.value || "GLOBAL-195";
+    const acctType = document.getElementById("acctType")?.value || "INDIVIDUAL_KYC";
+    const consent = document.getElementById("divaSignupConsent")?.checked;
+    if (!fn || !ln || !email || !pw) { if (e1) e1.textContent = isAr ? "يرجى إكمال جميع الحقول المطلوبة" : "Please fill in all required fields."; return; }
+    if (pw !== cpw || pw.length < 8) { if (e1) e1.textContent = isAr ? "كلمة المرور غير متطابقة أو أقل من 8 أحرف" : "Passwords do not match or are under 8 characters."; return; }
+    if (!consent) { if (e1) e1.textContent = isAr ? "يرجى الموافقة على الشروط والخصوصية" : "Please agree to Privacy, KYC/KYB, and Billing."; return; }
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch("/api/onboarding/send-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ firstName: fn, lastName: ln, organization: org, email, password: pw, jurisdiction: jur, accountType: acctType, lang: isAr ? "ar" : "en" }) });
+      const d = await r.json();
+      if (!r.ok || !d.success) { if (e1) e1.textContent = d.error || (isAr ? "تعذر إرسال رمز التحقق" : "Failed to send verification code."); return; }
+      const p1 = document.getElementById("p1"), p2 = document.getElementById("p2"), d2 = document.getElementById("d2");
+      if (p1) p1.classList.add("hidden");
+      if (p2) p2.classList.remove("hidden");
+      if (d2) d2.textContent = (isAr ? "تم إرسال رمز التحقق (6 أرقام) إلى: " : "Sent 6-digit code to: ") + email;
+    } catch { if (e1) e1.textContent = isAr ? "خطأ في الاتصال بالخادم" : "Network error."; }
+    finally { if (btn) btn.disabled = false; }
+  }
+  async function verOtp() {
+    const e2 = document.getElementById("e2");
+    const btn = document.getElementById("b2");
+    if (e2) e2.textContent = "";
+    const email = (document.getElementById("em")?.value || "").trim();
+    const code = (document.getElementById("otp")?.value || "").trim();
+    if (code.length !== 6) { if (e2) e2.textContent = isAr ? "أدخل الرمز المكون من 6 أرقام" : "Enter the 6-digit code."; return; }
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch("/api/onboarding/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) });
+      const d = await r.json();
+      if (!r.ok || !d.success) { if (e2) e2.textContent = d.error || (isAr ? "رمز التحقق غير صحيح" : "Invalid verification code."); return; }
+      const p2 = document.getElementById("p2"), p3 = document.getElementById("p3"), totpEl = document.getElementById("totp");
+      if (p2) p2.classList.add("hidden");
+      if (p3) p3.classList.remove("hidden");
+      if (totpEl && d.totpSecret) totpEl.textContent = d.totpSecret;
+    } catch { if (e2) e2.textContent = isAr ? "خطأ في الاتصال بالخادم" : "Network error."; }
+    finally { if (btn) btn.disabled = false; }
+  }
+
   function copyTotp(){const t=document.getElementById("totp").textContent;navigator.clipboard?.writeText(t);const b=document.getElementById("cp-btn");if(b)b.textContent=isAr?"تم النسخ ✓":"Copied ✓";} function togglePw() {
     let show = false;
     ["pw", "cpw"].forEach(id => {
