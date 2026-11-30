@@ -299,6 +299,10 @@ async function fredLast(series: string): Promise<{ price: number; date: string }
   } catch { return null; }
 }
 
+
+async function fetchBinanceSpot(pair: string): Promise<number | null> { try { const r = await fetch("https://api.binance.com/api/v3/ticker/price?symbol=" + pair, { signal: AbortSignal.timeout(4000) }); if (!r.ok) return null; const d: any = await r.json(); const n = Number(d?.price); return Number.isFinite(n) && n > 0 ? n : null; } catch { return null; } }
+async function fetchOkxSpot(instId: string): Promise<number | null> { try { const r = await fetch("https://www.okx.com/api/v5/market/ticker?instId=" + instId, { signal: AbortSignal.timeout(4000) }); if (!r.ok) return null; const d: any = await r.json(); const n = Number(d?.data?.[0]?.last); return Number.isFinite(n) && n > 0 ? n : null; } catch { return null; } }
+
 export async function fetchCommodityOrMetalQuote(sym: string): Promise<{ ok: boolean; price: number; source: string; note?: string }> {
   const q = String(sym || "").trim().toUpperCase();
   if (q.includes("BTC")) {

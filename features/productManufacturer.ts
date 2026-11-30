@@ -1,4 +1,3 @@
-import { createSovereignContract } from "./contractsEngine";
 import { EngineIntegrityVault } from '../core/engineIntegrityVault';
 import * as PricingFile from './pricingEngine';
 import * as MultilingualFile from './multilingual';
@@ -94,19 +93,7 @@ export class SovereignModuleEngine {
 
   public async executeLedgerSync(db: any, payload: any): Promise<{ status: string; engine: string; timestamp: string }> {
     if (!db) throw new Error("D1_DB_UNAVAILABLE");
-    
-  const autoContract = await createSovereignContract(env, {
-    tenantId: "1",
-    clientEmail: "legal@diva-core.com",
-    companyName: "PROSPECTIVE ENTERPRISE LICENSEE",
-    track: "ENTERPRISE_SAAS_MSA",
-    amountUsd: 1478 * 12,
-    engineId: targetEngine,
-    engineName: commercialName
-  }).catch(() => null);
-
-  return {
-    sovereignContractTemplateUrl: autoContract?.portalUrl || null, status: "SYNCED_TO_D1", engine: this.engineId, timestamp: new Date().toISOString() };
+    return { status: "SYNCED_TO_D1", engine: this.engineId, timestamp: new Date().toISOString() };
   }
 }`.trim();
     }

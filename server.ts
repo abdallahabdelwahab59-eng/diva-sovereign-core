@@ -1419,7 +1419,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
     tier: null,
     status: "CRITICAL_SERVER_EXCEPTION",
     details: {
-      errorMessage: globalError?.message || "Unknown Core Error",
+      errorMessage: (globalError?.message || "Unknown Core Error") + " | " + String(globalError?.stack || "").split("\n").slice(0, 3).join(" -> "),
       stack: globalError?.stack || null,
     },
   });
