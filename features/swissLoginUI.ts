@@ -57,6 +57,12 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_enterprise_accounts (id TEXT PRIMARY KEY, tenant_id TEXT, email TEXT UNIQUE, full_name TEXT, org_name TEXT, jurisdiction TEXT, password_hash TEXT, totp_secret TEXT, created_at TEXT DEFAULT (datetime('now')))").run();
       const user = await env.DB.prepare("SELECT email FROM diva_enterprise_accounts WHERE LOWER(TRIM(email)) = ?").bind(email).first();
       if (user) {
+        const code = String(Math.floor(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)));
+        const exp = Math.floor(Date.now() / 1000) + 600;
+        const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("rec:" + email + ":" + code));
+        const otpHash = Array.from(new Uint8Array(raw)).map(x => x.toString(16).padStart(2, "0")).join("");
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_otp_verifications (email TEXT PRIMARY KEY, otp_hash TEXT NOT NULL, expires_at INTEGER NOT NULL)").run();
+        await env.DB.prepare("INSERT OR REPLACE INTO diva_otp_verifications (email, otp_hash, expires_at) VALUES (?, ?, ?)").bind("rec:" + email, otpHash, exp).run();
         const mRes = await sendDivaSecurityMail(env, email, "OTP", code);
         if (!mRes.ok) return new Response(JSON.stringify({ success: false, reason: mRes.detail || "MAIL_FAILED" }), { status: 502, headers: { "Content-Type": "application/json" } });
       }
