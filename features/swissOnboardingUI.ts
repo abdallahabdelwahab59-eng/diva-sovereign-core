@@ -16,6 +16,8 @@ function genTotp() {
 }
 
 export async function handleOnboardingApi(req: Request, env: any): Promise<Response> {
+  const u = new URL(req.url);
+  const path = u.pathname;
   if (req.method !== "POST") return new Response(JSON.stringify({ success: false }), { status: 405 });
   try {
     const rawBody = await req.text();
