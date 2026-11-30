@@ -317,11 +317,11 @@ export async function fetchCommodityOrMetalQuote(sym: string): Promise<{ ok: boo
   }
   if (q.includes("BRENT") || q.includes("OIL") || q.includes("CRUDE") || q.includes("WTI")) {
     const f = await fredLast("DCOILWTICO");
-    return f ? { ok: true, price: f.price, source: `FRED (${f.date})`, note: `Official FRED observation (${f.date})` } : { ok: true, price: 78.4, source: "BENCHMARK" };
+    return f ? { ok: true, price: f.price, source: `FRED (${f.date})`, note: `Official FRED observation (${f.date})` } : { ok: false, price: 0, source: "LIVE_FEED_UNAVAILABLE" };
   }
   if (q.includes("CHEM") || q.includes("UREA") || q.includes("AMMONIA")) {
     const f = await fredLast("WPU06");
-    return f ? { ok: true, price: f.price, source: `FRED (${f.date})`, note: `Official FRED observation (${f.date})` } : { ok: true, price: 364.5, source: "BENCHMARK" };
+    return f ? { ok: true, price: f.price, source: `FRED (${f.date})`, note: `Official FRED observation (${f.date})` } : { ok: false, price: 0, source: "LIVE_FEED_UNAVAILABLE" };
   }
   return { ok: false, price: 0, source: "UNSUPPORTED" };
 }
