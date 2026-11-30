@@ -72,7 +72,7 @@ export async function handleSwissLoginApi(req: Request, env: any): Promise<Respo
           })
         });
       }
-      return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ success: Boolean(user), reason: !user ? "EMAIL_NOT_REGISTERED" : "DISPATCHED" }), { status: user ? 200 : 404, headers: { "Content-Type": "application/json" } });
     }
     if (new URL(req.url).pathname === "/api/auth/recover-confirm") {
       const email = String(body.email || "").trim().toLowerCase();
@@ -434,7 +434,7 @@ async function confRec(){
   try {
     const r = await fetch("/api/auth/recover-request", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:em}) });
     const d = await r.json();
-    if(!r.ok || !d.success){ sub.style.color="#FCA5A5"; sub.textContent = isAr ? "تعذر إرسال رمز الاستعادة." : "Unable to dispatch recovery code."; return; }
+    if(!r.ok || !d.success){ sub.style.color="#FCA5A5"; sub.textContent = d.reason === "EMAIL_NOT_REGISTERED" ? (isAr ? "هذا البريد غير مسجل في قاعدة المنشآت." : "This email is not registered.") : (isAr ? "تعذر إرسال رمز الاستعادة." : "Unable to dispatch recovery code."); return; }
     document.getElementById("rec-s1").style.display="none";
     document.getElementById("rec-s2").style.display="block";
     sub.style.color="#34D399";
