@@ -77,6 +77,7 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
 
 export function renderSwissOnboardingPage(req: Request): Response {
   const _u = new URL(req.url);
+  const lang = _u.searchParams.get("lang") === "en" ? "en" : "ar";
   const stepParam = _u.searchParams.get("step") || "1";
   const preEmail = (_u.searchParams.get("email") || "").replace(/[<>"']/g, "");
   const dispParam = (_u.searchParams.get("dispatch") || "").replace(/[<>"']/g, "");
@@ -190,6 +191,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
   } `;
 }
 export function renderExternalGatewayPage(req: Request): Response {
+  const lang = new URL(req.url).searchParams.get("lang") === "en" ? "en" : "ar";
   const isAr = lang === "ar";
   const html = `<!DOCTYPE html><html lang="${lang}" dir="${isAr ? "rtl" : "ltr"}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>DIVA CORE • Sovereign Gateway</title>
   <link href="https://googleapis.com" rel="stylesheet"/>
