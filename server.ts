@@ -230,6 +230,11 @@ const app = {
     try {
       const geo = extractEdgeGeo(request);
       const url = new URL(request.url);
+    // FORCE_HTTPS_301
+    if (url.protocol === "http:" && url.hostname === "diva-core.com") {
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
       const pathname = url.pathname;
     // DIRECT_LOGOUT_GATE
     if (pathname === "/logout") {
