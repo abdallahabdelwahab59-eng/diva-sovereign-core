@@ -211,10 +211,10 @@ export function renderSwissOnboardingPage(req: Request): Response {
     try {
       const r = await fetch("/api/onboarding/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) });
       const d = await r.json();
-      if (!r.ok || !d.success) { if (e2) e2.textContent = d.error || (isAr ? "رمز التحقق غير صحيح" : "Invalid verification code."); return; }
+      if (!r.ok || !d.success) { const m = d.error || (isAr ? "رمز التحقق غير صحيح أو منتهي" : "Invalid or expired code."); if (e2) e2.textContent = m; alert(m); return; }
       const p2 = document.getElementById("p2"), p3 = document.getElementById("p3"), totpEl = document.getElementById("totp");
       if (p2) { p2.classList.add("hidden"); p2.style.display = "none"; }
-      if (p3) { p3.classList.remove("hidden"); p3.style.display = "block"; }
+      if (p3) { p3.className = ""; p3.removeAttribute("hidden"); p3.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;margin-top:16px;"; p3.scrollIntoView({ behavior: "smooth" }); }
       if (totpEl && d.totpSecret) totpEl.textContent = d.totpSecret;
     } catch { if (e2) e2.textContent = isAr ? "خطأ في الاتصال بالخادم" : "Network error."; }
     finally { if (btn) btn.disabled = false; }
