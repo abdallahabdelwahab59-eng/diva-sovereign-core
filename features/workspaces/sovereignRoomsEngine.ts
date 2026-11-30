@@ -221,7 +221,13 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
     if (action === "DIRECTOR_UNLOCK") {
       const pin = String(body.pin || "").trim();
       const secret = String(env?.DIRECTOR_PASSCODE || env?.DIRECTOR_SECRET || "DIVA-2026");
-      if (!pin || pin !== secret) return new Response(JSON.stringify({ success: false, error: "INVALID_DIRECTOR_PIN" }), { status: 403, headers });
+      let validPin = Boolean(pin && pin === secret);
+    if (!validPin && pin && env?.DB) {
+      const pwHash = await sha256Hex(pin);
+      const acct = await env.DB.prepare("SELECT id FROM diva_enterprise_accounts WHERE password_hash = ? LIMIT 1").bind(pwHash).first().catch(() => null);
+      if (acct) validPin = true;
+    }
+    if (!validPin) return new Response(JSON.stringify({ success: false, error: "INVALID_DIRECTOR_PIN" }), { status: 403, headers });
       const rnd = new Uint8Array(12);
       crypto.getRandomValues(rnd);
       const nonce = Array.from(rnd).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
