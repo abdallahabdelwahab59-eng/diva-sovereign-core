@@ -31,78 +31,77 @@ export function renderPublicGatewayPage(request: Request): Response {
     .sl{font-size:11px;color:#94A3B8}
   </style><style id="diva-3d-auth-theme">
   @keyframes divaStaggerUp {
-    0% { opacity: 0; transform: translateY(22px) scale(0.985); filter: blur(6px); }
-    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    0% { opacity: 0; transform: translateY(20px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
-  html { background: #030508 !important; min-height: 100%; }
-  body {
-    background: radial-gradient(ellipse 85% 50% at 50% -5%, rgba(56, 189, 248, 0.08), transparent 65%), #030508 !important;
-    background-attachment: fixed !important; overflow-x: hidden; margin: 0 !important; padding: 28px 16px !important;
+  html, body {
+    background: #04070D !important;
+    background-image: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(30, 64, 175, 0.22), transparent 65%), radial-gradient(circle at 80% 85%, rgba(14, 116, 144, 0.14), transparent 55%) !important;
+    background-attachment: fixed !important;
+    overflow-x: hidden; margin: 0 !important; padding: 26px 16px !important;
     box-sizing: border-box !important; display: flex !important; flex-direction: column !important;
     align-items: center !important; justify-content: center !important; min-height: 100vh !important;
   }
-  #diva-3d-neural { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
-  body > div, main { width: 100% !important; max-width: 470px !important; margin: 0 auto !important; }
+  #diva-3d-neural { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 0 !important; pointer-events: none !important; }
+  body > div, main { position: relative !important; z-index: 10 !important; width: 100% !important; max-width: 470px !important; margin: 0 auto !important; }
   div[style*="justify-content:space-between"], div[style*="justify-content: space-between"] {
     width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 12px !important;
   }
   .card, .box, .panel, .modal-box, form, main > div {
-    --mx: 50%; --my: 0%;
-    position: relative; width: 100% !important; max-width: 470px !important; margin: 0 auto !important; box-sizing: border-box !important;
+    --mx: 50%; --my: 10%;
+    position: relative !important; z-index: 10 !important;
+    width: 100% !important; max-width: 470px !important; margin: 0 auto !important; box-sizing: border-box !important;
     background:
-      radial-gradient(420px circle at var(--mx) var(--my), rgba(226, 232, 240, 0.09), transparent 55%),
-      linear-gradient(175deg, rgba(13, 18, 26, 0.84) 0%, rgba(5, 8, 13, 0.94) 100%) !important;
-    backdrop-filter: blur(28px) saturate(140%) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(140%) !important;
-    border: 1px solid rgba(148, 163, 184, 0.18) !important;
-    border-top: 1px solid rgba(248, 250, 252, 0.34) !important;
+      radial-gradient(380px circle at var(--mx) var(--my), rgba(96, 165, 250, 0.16), transparent 58%),
+      linear-gradient(170deg, rgba(12, 18, 30, 0.74) 0%, rgba(6, 10, 18, 0.86) 100%) !important;
+    backdrop-filter: blur(22px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-top: 1.5px solid rgba(147, 197, 253, 0.48) !important;
     border-radius: 22px !important;
-    box-shadow: 0 36px 80px -16px rgba(0, 0, 0, 0.96), 0 0 1px 1px rgba(255, 255, 255, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-    animation: divaStaggerUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    box-shadow: 0 34px 75px -14px rgba(0, 0, 0, 0.95), 0 0 40px -12px rgba(37, 99, 235, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    animation: divaStaggerUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both !important;
   }
   h1, .brand, [class*="logo"] {
     color: #F8FAFC !important;
-    text-shadow: 0 8px 30px rgba(148, 163, 184, 0.25), 0 2px 4px rgba(0, 0, 0, 0.95) !important;
+    text-shadow: 0 6px 28px rgba(96, 165, 250, 0.35), 0 2px 4px rgba(0, 0, 0, 0.95) !important;
     text-align: center !important;
-    animation: divaStaggerUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    animation: divaStaggerUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both !important;
   }
-  /* استبدال اللون الفاقع ببلاتين سويسري / تيتانيوم مؤسسي فخم */
-  button[id="b1"], button[id="b2"], button[type="submit"], a[href*="signup"], button[style*="10b981"], button[style*="2dd4bf"], a[style*="10b981"] {
-    background: linear-gradient(180deg, #F8FAFC 0%, #CBD5E1 100%) !important;
-    color: #020617 !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.01em !important;
-    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  /* أزرار ملكية ياقوتية داكنة فخمة (بدون أبيض سادة وبدون أخضر فاقع) */
+  button#b1, button#b2, button[type="submit"], .btn-primary, a.btn-primary, div[style*="grid"] > a[href*="signup"] {
+    background: linear-gradient(180deg, #1E3A8A 0%, #172554 100%) !important;
+    color: #F8FAFC !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    border: 1px solid rgba(147, 197, 253, 0.42) !important;
+    border-top: 1px solid rgba(191, 219, 254, 0.72) !important;
     border-radius: 12px !important;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 12px 28px -6px rgba(203, 213, 225, 0.28), 0 4px 10px rgba(0, 0, 0, 0.6) !important;
-    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, filter 0.18s ease !important;
+    box-shadow: 0 4px 0 #0B132B, 0 12px 26px -4px rgba(30, 58, 138, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
   }
-  button[id="b1"]:hover, button[id="b2"]:hover, button[type="submit"]:hover, a[href*="signup"]:hover {
-    filter: brightness(1.04) !important;
+  button#b1:hover, button#b2:hover, button[type="submit"]:hover, div[style*="grid"] > a[href*="signup"]:hover {
+    filter: brightness(1.14) !important;
     transform: translateY(-1.5px) !important;
-    box-shadow: 0 1px 0 #fff inset, 0 16px 34px -6px rgba(226, 232, 240, 0.38), 0 6px 14px rgba(0, 0, 0, 0.7) !important;
   }
-  button[id="b1"]:active, button[id="b2"]:active, button[type="submit"]:active, a[href*="signup"]:active {
-    transform: translateY(1px) scale(0.99) !important;
+  button#b1:active, button#b2:active, button[type="submit"]:active, div[style*="grid"] > a[href*="signup"]:active {
+    transform: translateY(2px) !important;
   }
-  a[href*="login"], button[style*="transparent"] {
-    background: rgba(15, 23, 34, 0.75) !important;
-    color: #E2E8F0 !important;
-    border: 1px solid rgba(148, 163, 184, 0.24) !important;
-    border-radius: 12px !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 20px rgba(0, 0, 0, 0.5) !important;
+  /* إبقاء الروابط النصية الصغيرة نظيفة بدون مستطيلات */
+  p a, span a, div[style*="text-align:center"] > a {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+    color: #93C5FD !important; padding: 0 4px !important; font-weight: 700 !important;
   }
   input, select {
-    background: rgba(6, 10, 16, 0.88) !important;
-    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+    background: rgba(5, 9, 17, 0.82) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
     color: #F1F5F9 !important;
     border-radius: 11px !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
   }
   input:focus, select:focus {
     outline: none !important;
-    border-color: rgba(226, 232, 240, 0.65) !important;
-    box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.14) !important;
+    border-color: rgba(147, 197, 253, 0.65) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
   }
 </style>
 <script id="diva-3d-neural-engine">
@@ -170,7 +169,7 @@ export function renderPublicGatewayPage(request: Request): Response {
           var dx = proj[a].sx - proj[b].sx, dy = proj[a].sy - proj[b].sy;
           var d = Math.hypot(dx, dy);
           if (d < 135) {
-            var alpha = (1 - d / 135) * (0.14 + Math.max(proj[a].boost, proj[b].boost) * 0.42);
+            var alpha = (1 - d / 135) * (0.26 + Math.max(proj[a].boost, proj[b].boost) * 0.42);
             ctx.strokeStyle = "rgba(186, 210, 235, " + alpha.toFixed(3) + ")";
             ctx.lineWidth = 0.8 + Math.max(proj[a].boost, proj[b].boost) * 0.9;
             ctx.beginPath(); ctx.moveTo(proj[a].sx, proj[a].sy); ctx.lineTo(proj[b].sx, proj[b].sy); ctx.stroke();
@@ -180,7 +179,7 @@ export function renderPublicGatewayPage(request: Request): Response {
       for (var k = 0; k < proj.length; k++) {
         var p = proj[k];
         var r = (1.3 + p.boost * 2.4) * p.scale * 1.6;
-        var aNode = 0.28 + p.boost * 0.68;
+        var aNode = 0.45 + p.boost * 0.55;
         ctx.fillStyle = p.boost > 0.1 ? "rgba(248, 250, 252, " + aNode.toFixed(2) + ")" : "rgba(148, 163, 184, " + aNode.toFixed(2) + ")";
         ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx.fill();
       }
