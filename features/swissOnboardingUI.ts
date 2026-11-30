@@ -192,7 +192,7 @@ export function renderSwissOnboardingPage(req: Request): Response {
       const d = await r.json();
       if (!r.ok || !d.success) { const msg = d.error || (isAr ? "تعذر إرسال رمز التحقق" : "Failed to send verification code."); if (e1) e1.textContent = msg; alert(msg); return; }
       const p1 = document.getElementById("p1") || document.getElementById("b1")?.closest("div"), p2 = document.getElementById("p2"), d2 = document.getElementById("d2");
-      if (p1) { p1.classList.add("hidden"); p1.style.display = "none"; }
+      if (p1) { p1.className = "hidden"; p1.style.cssText = "display:none !important;"; } document.querySelectorAll("#p1, .step1-wrap").forEach(el => el.style.cssText = "display:none !important;"); var b1El = document.getElementById("b1"); if (b1El && b1El.parentElement) b1El.parentElement.style.cssText = "display:none !important;";
       if (p2) { p2.className = ""; p2.removeAttribute("hidden"); p2.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;margin-top:16px;"; }
       if (d2) d2.textContent = (isAr ? "تم إرسال رمز التحقق (6 أرقام) إلى: " : "Sent 6-digit code to: ") + email;
       window.scrollTo({ top: 0, behavior: "smooth" });
