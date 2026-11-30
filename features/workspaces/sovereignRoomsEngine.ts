@@ -1,5 +1,5 @@
 import { analyzeMarketQuantSignal, extractTenantContext, recordIsolatedQuantAudit } from "./sovereignQuantEngine";
-import { fetchReliableMarketQuote, fetchReliableFxMap } from "./marketQuoteResolver";
+import { fetchReliableMarketQuote, fetchReliableFxMap, fetchCommodityOrMetalQuote } from "./marketQuoteResolver";
 async function sha256Hex(str: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
@@ -555,14 +555,15 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         return new Response(JSON.stringify({ success: true, quote: cQ, quant, auditSeal, tenantId, schedule: ch.isSector ? liveSchedule : [], fx: null }), { headers });
       }
       const [quote, fx] = await Promise.all([fetchReliableMarketQuote(query), fetchReliableFxMap()]);
-      const quant = analyzeMarketQuantSignal(quote, mktLang);
+      const resolvedQuote = await resolveEnhancedQuote(query, quote);
+  const quant = analyzeMarketQuantSignal(resolvedQuote, mktLang);
       const { tenantId, actorSeat } = await extractTenantContext(request, body);
       const auditSeal = await recordIsolatedQuantAudit(env?.DB, {
         tenantId,
         actorSeat,
-        symbol: quote.symbol || query,
-        provider: quote.exchange || "INSTITUTIONAL_FEED",
-        price: Number(quote.price || 0),
+        symbol: resolvedQuote.symbol || query,
+        provider: resolvedQuote.exchange || "INSTITUTIONAL_FEED",
+        price: Number(resolvedQuote.price || 0),
         quant
       });
       return new Response(JSON.stringify({
@@ -709,7 +710,8 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
       };
       const validSnap = (snapQuote && Number(snapQuote.price) > 0) ? snapQuote : null;
       const fetchedQ = validSnap || chemCfoMap[targetSymbol] || (await fetchReliableMarketQuote(targetSymbol));
-      const liveQuote = (promptPrice > 0 && fetchedQ && Number(fetchedQ.price) > 0)
+      const resolvedFetchedQ = await resolveEnhancedQuote(targetSymbol, fetchedQ);
+  const liveQuote = (promptPrice > 0 && resolvedFetchedQ && Number(resolvedFetchedQ.price) > 0)
         ? { ...fetchedQ, price: promptPrice }
         : fetchedQ;
       const snapQuant = body?.quantSnapshot?.quant && typeof body.quantSnapshot.quant === "object" ? body.quantSnapshot.quant : null;
@@ -816,4 +818,15 @@ LIVE TELEMETRY & QUANT METRICS:
   } catch (e: any) {
     return new Response(JSON.stringify({ success: false, error: String(e?.message || e) }), { status: 500, headers });
   }
+}
+
+async function resolveEnhancedQuote(sym: string, fallbackQuote: any): Promise<any> {
+  try {
+    const live = await fetchCommodityOrMetalQuote(sym);
+    if (live?.ok && Number(live.price) > 0 && fallbackQuote) {
+      const px = Number(live.price);
+      return { ...fallbackQuote, price: px, exchange: live.source || fallbackQuote.exchange, statusNote: live.note || fallbackQuote.statusNote };
+    }
+  } catch {}
+  return fallbackQuote;
 }
