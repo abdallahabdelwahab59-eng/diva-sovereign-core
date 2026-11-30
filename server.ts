@@ -328,7 +328,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
         pathname === '/api/factory/generate' ||
         pathname === '/api/factory/components' ||
         pathname === '/api/sovereign/license/verify' ||
-        pathname === '/trust-center' ||
+        pathname === '/trust-center' || pathname === '/privacy' || pathname === '/terms' || pathname === '/trust' ||
         pathname.startsWith('/trust-center/') ||
         pathname === '/sovereign-charter' ||
         pathname.startsWith('/sovereign-charter/') ||
@@ -1243,6 +1243,10 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
 
 
       if (pathname === "/privacy") return renderSovereignLegalPage(request, "privacy");
+    if (pathname === "/terms") return renderSovereignLegalPage(request, "terms");
+    if (pathname === "/trust") return Response.redirect(new URL("/trust-center" + new URL(request.url).search, request.url).toString(), 302);
+    // PUBLIC_LEGAL_ROUTES_GATE
+    if (pathname === "/privacy") return renderSovereignLegalPage(request, "privacy");
     if (pathname === "/terms") return renderSovereignLegalPage(request, "terms");
     if (pathname === "/trust") return Response.redirect(new URL("/trust-center" + new URL(request.url).search, request.url).toString(), 302);
     if (pathname === "/trust-center" || pathname.startsWith("/trust-center/")) {
