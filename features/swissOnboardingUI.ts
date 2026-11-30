@@ -16,7 +16,6 @@ function genTotp() {
 }
 
 export async function handleOnboardingApi(req: Request, env: any): Promise<Response> {
-  const path = new URL(req.url).pathname;
   if (req.method !== "POST") return new Response(JSON.stringify({ success: false }), { status: 405 });
   try {
     const rawBody = await req.text();
@@ -40,7 +39,6 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       const mailRes = await sendDivaSecurityMail(env, email, "OTP", code);
       const mailId = mailRes.ok ? "SENT_VIA_DIVA_MAIL" : ("ERR_" + mailRes.status + "_CODE_" + code);
       if (!rawBody.trim().startsWith("{")) {
-        const u = new URL(req.url);
         return Response.redirect(u.origin + "/signup?step=2&email=" + encodeURIComponent(email) + "&dispatch=" + encodeURIComponent(mailId), 303);
       }
       return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -67,7 +65,6 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       await env.DB.prepare("DELETE FROM diva_otp_verifications WHERE email = ?").bind(email).run().catch(() => {});
       const ckVal = `diva_session=${sess}|${tenantId}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`;
         if (!rawBody.trim().startsWith("{")) {
-          const u = new URL(req.url);
           return new Response(null, { status: 303, headers: { "Location": u.origin + "/signup?step=3&email=" + encodeURIComponent(email) + "&totp=" + encodeURIComponent(totpSecret), "Set-Cookie": ckVal } });
         }
         return new Response(JSON.stringify({ success: true, totpSecret }), { status: 200, headers: { "Content-Type": "application/json", "Set-Cookie": ckVal } });
@@ -84,7 +81,6 @@ export function renderSwissOnboardingPage(req: Request): Response {
   const preEmail = (_u.searchParams.get("email") || "").replace(/[<>"']/g, "");
   const dispParam = (_u.searchParams.get("dispatch") || "").replace(/[<>"']/g, "");
   const totpParam = (_u.searchParams.get("totp") || "").replace(/[<>"']/g, "");
-  const lang = new URL(req.url).searchParams.get("lang") === "en" ? "en" : "ar";
   function postJson(url, data) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -135,8 +131,8 @@ export function renderSwissOnboardingPage(req: Request): Response {
   <div class="fl"><label><span>${isAr ? "اسم المنشأة" : "Organization"}</span></label><input id="org"/></div>
   <div class="fl"><label><span>${isAr ? "البريد الإلكتروني" : "Email"}</span><span class="tp">${isAr ? "بريد مؤسسي معتمد" : "ENTERPRISE EMAIL"}</span></label><input id="em" type="email" value="${preEmail}" dir="ltr" placeholder="name@company.com"/></div>
   <div class="r2"><div class="fl"><label><span>${isAr ? "كلمة المرور" : "Password"}</span></label><div style="position:relative;"><input id="pw" type="password" dir="ltr" placeholder="••••••••" style="padding-left:14px;padding-right:58px;"/><button type="button" id="pw-toggle-btn" onclick="togglePw()" style="position:absolute;top:50%;right:10px;transform:translateY(-50%);background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.28);border-radius:7px;color:#5EEAD4;letter-spacing:0.2px;cursor:pointer;font-size:10.5px;font-weight:600;padding:3px 8px;font-family:inherit;transition:all .2s;">${isAr ? "إظهار" : "Show"}</button></div><div style="height:3px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden;"><div id="pw-bar" style="height:100%;width:0%;transition:width .25s,background .25s;"></div></div></div><div class="fl"><label><span>${isAr ? "تأكيد كلمة المرور" : "Confirm"}</span></label><input id="cpw" type="password" dir="ltr" placeholder="••••••••"/></div></div>
-  <button class="btn" id="b1" onclick="sendOtp()">${isAr ? "متابعة التفعيل وتوثيق الهوية" : "Continue & Verify Identity"}</button><div class="er" id="e1"></div>
-  <div style="text-align:center;margin-top:14px;font-size:12px;color:#94A3B8;">${isAr ? "لديك حساب مؤسسي بالفعل؟" : "Already have an enterprise account?"} <a href="/login?lang=${lang}" style="color:#2DD4BF;text-decoration:none;font-weight:700;">${isAr ? "تسجيل الدخول" : "Sign in"}</a></div><div class="tm"><strong style="color:#E2E8F0">${isAr ? "شروط الاستخدام وحماية البيانات:" : "Terms of Use:"}</strong> ${isAr ? 'بمتابعتك فإنك توافق على شروط الخدمة وعزل بيانات منشأتك بالكامل.' : 'By continuing you agree to the Terms of Service.'}</div></div>
+  <div class="fl"><label><span>${isAr ? "نوع الحساب / المسار" : "Account Type / Track"}</span><span class="tp">${isAr ? "تحديد الهوية" : "KYC / KYB"}</span></label><select id="acctType" style="width:100%;padding:12px 15px;border-radius:12px;background:#07090D;border:1px solid rgba(255,255,255,.13);color:#F8FAFC;font-size:13px;font-family:inherit;"><option value="INDIVIDUAL_KYC">${isAr ? "حساب فردي (تحقق KYC)" : "Individual Account (KYC Verification)"}</option><option value="COMPANY_KYB">${isAr ? "حساب شركة / منشأة (تحقق KYB وفوترة)" : "Business / Enterprise Account (KYB & Billing)"}</option></select></div><div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#07090D;border:1px solid rgba(45,212,191,.22);font-size:12px;line-height:1.5;color:#CBD5E1"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="divaSignupConsent" style="accent-color:#2DD4BF"><span>${isAr ? "أوافق على الخصوصية والتحقق (KYC / KYB) والفوترة." : "I agree to Privacy, KYC / KYB, and Billing."}</span></label><details style="margin-top:5px"><summary style="cursor:pointer;color:#5EEAD4;font-size:11px">${isAr ? "البنود" : "Terms"}</summary><div style="margin-top:5px;color:#94A3B8;font-size:11px">${isAr ? "<p>1. عزل تام للبيانات في 195 دولة.</p><p>2. تحقق الهوية والمنشأة قبل التفعيل الكامل.</p><p>3. فواتير رسمية ويُمنع إدخال أسرار في الذكاء الاصطناعي.</p>" : "<p>1. Full tenant isolation across 195 countries.</p><p>2. KYC / KYB verification prior to full activation.</p><p>3. Official billing; never submit secrets to AI.</p>"}</div></details></div><button class="btn" id="b1" onclick="sendOtp()">${isAr ? "متابعة التفعيل وتوثيق الهوية" : "Continue & Verify Identity"}</button><div class="er" id="e1"></div>
+  <div style="text-align:center;margin-top:14px;font-size:12px;color:#94A3B8;">${isAr ? "لديك حساب مؤسسي بالفعل؟" : "Already have an enterprise account?"} <a href="/login?lang=${lang}" style="color:#2DD4BF;text-decoration:none;font-weight:700;">${isAr ? "تسجيل الدخول" : "Sign in"}</a></div></div>
   <div id="p2" ${stepParam === "2" ? "" : "hidden"}><h1>${isAr ? "أدخل رمز التحقق (6 أرقام)" : "Enter 6-Digit Code"}</h1><p class="sub" id="d2">${stepParam === "2" ? (isAr ? "تم إرسال رمز التحقق (6 أرقام) إلى: " + preEmail  : "Sent 6-digit code to: " + preEmail) : ""}</p><div class="fl"><label><span>${isAr ? "الرمز المرسل لبريدك" : "6-Digit Code"}</span><span class="tp">${isAr ? "صالح 5 دقائق" : "VALID 5 MIN"}</span></label><input id="otp" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:8px"/></div><button class="btn" id="b2" onclick="verOtp()">${isAr ? "تأكيد الرمز وإنشاء الحساب" : "Confirm & Create Account"}</button><div class="er" id="e2"></div></div>
   <div id="p3" ${stepParam === "3" ? "" : "hidden"}><h1>${isAr ? "تم تفعيل حسابك بنجاح" : "Account Activated"}</h1><p class="sub">${isAr ? "أضف مفتاح المصادقة الثنائية (2FA) في تطبيق التحقق على هاتفك لتأمين حسابك:" : "Add this setup key to Google Authenticator:"}</p><div class="sc" id="totp" dir="ltr"></div><a href="/?lang=${lang}" class="btn">${isAr ? "الدخول إلى مساحة العمل ←" : "Enter Workspace →"}</a></div></div></div>
   <script>
@@ -191,52 +187,9 @@ export function renderSwissOnboardingPage(req: Request): Response {
       pwBar.style.width = Math.min(100, sc) + "%";
       pwBar.style.background = sc < 40 ? "#EF4444" : sc < 80 ? "#F59E0B" : "#2DD4BF";
     });
-  }
-  ["fn", "ln", "org", "em", "pw", "cpw", "otp"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener("input", () => { el.style.border = "1px solid rgba(255,255,255,.12)"; el.style.boxShadow = "none"; });
-  });
-  function sendOtp() {
-    const pw = document.getElementById("pw").value, cpw = document.getElementById("cpw").value;
-    const fn = document.getElementById("fn").value.trim(), org = document.getElementById("org").value.trim(), em = document.getElementById("em").value.trim();
-    const sh = document.getElementById("shield-emblem");
-    if (pw.length < 8 || pw !== cpw) {
-      ["pw","cpw"].forEach(id => { const el=document.getElementById(id); el.style.border="1px solid #EF4444"; el.style.boxShadow="0 0 12px rgba(239,68,68,0.4)"; });
-      if (sh) { sh.style.background="linear-gradient(135deg,#EF4444,#B91C1C)"; sh.style.color="#FFF"; }
-      return;
-    }
-    if (!fn || !org || !em.includes("@")) {
-      ["fn","org","em"].forEach(id => { const el=document.getElementById(id); if(!el.value.trim()) { el.style.border="1px solid #EF4444"; el.style.boxShadow="0 0 12px rgba(239,68,68,0.4)"; } });
-      if (sh) { sh.style.background="linear-gradient(135deg,#EF4444,#B91C1C)"; sh.style.color="#FFF"; }
-      return;
-    }
-    const f = document.createElement("form");
-    f.method = "POST";
-    f.action = "/api/onboarding/send-otp";
-    const fields = { jurisdiction: document.getElementById("jur")?.value || "GLOBAL-195", firstName: fn, lastName: (document.getElementById("ln")?.value || "").trim(), orgName: org, email: em, password: pw };
-    Object.entries(fields).forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); });
-    document.body.appendChild(f);
-    f.submit();
-  }
-  function verOtp() {
-    const em = document.getElementById("em").value.trim(), code = document.getElementById("otp").value.trim();
-    if (code.length !== 6) {
-      const el = document.getElementById("otp"); el.style.border = "1px solid #EF4444"; el.style.boxShadow = "0 0 12px rgba(239,68,68,0.4)";
-      return;
-    }
-    const f = document.createElement("form");
-    f.method = "POST";
-    f.action = "/api/onboarding/verify-otp";
-    Object.entries({ email: em, code }).forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); });
-    document.body.appendChild(f);
-    f.submit();
-  }
-</script></body></html>`;
-  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  } `;
 }
-
 export function renderExternalGatewayPage(req: Request): Response {
-  const lang = new URL(req.url).searchParams.get("lang") === "en" ? "en" : "ar";
   const isAr = lang === "ar";
   const html = `<!DOCTYPE html><html lang="${lang}" dir="${isAr ? "rtl" : "ltr"}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>DIVA CORE • Sovereign Gateway</title>
   <link href="https://googleapis.com" rel="stylesheet"/>
