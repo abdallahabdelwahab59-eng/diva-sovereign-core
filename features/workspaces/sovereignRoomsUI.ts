@@ -143,6 +143,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     }
 
   </style>
+<style id="diva-mobile-gpu-boost">
+  * { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .card, .box, .panel, [style*="backdrop-filter"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  body { overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+</style>
 </head>
 <body>
   <div class="container">
