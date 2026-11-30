@@ -80,7 +80,7 @@ export async function handleContractsRouter(request: Request, env: any): Promise
   const jsonH = { 'Content-Type': 'application/json; charset=utf-8' };
   try {
     if (url.pathname.endsWith('/verify')) {
-      const cid = (url.searchParams.get('id') || '').trim();
+      const pathTail = url.pathname.split('/').filter(Boolean).pop() || ''; const cid = (url.searchParams.get('id') || (pathTail !== 'portal' && pathTail !== 'sign' && pathTail !== 'verify' ? pathTail : '') || '').trim();
       const r: any = cid && env?.DB ? await env.DB.prepare('SELECT contract_id, company_name, tier, status, crypto_seal, signed_at, expires_at FROM diva_sovereign_contracts WHERE contract_id = ? LIMIT 1').bind(cid).first().catch(() => null) : null;
       if (!r) return new Response(JSON.stringify({ verified: false, error: 'CONTRACT_NOT_FOUND' }, null, 2), { status: 404, headers: jsonH });
       return new Response(JSON.stringify({ verified: r.status === 'SIGNED_EXECUTED_ACTIVE', contractId: r.contract_id, enterprise: r.company_name, licenseTrack: r.tier, status: r.status, cryptographicSealSha256: r.crypto_seal, signedAtUtc: r.signed_at, validUntilUtc: r.expires_at }, null, 2), { status: 200, headers: jsonH });
@@ -107,7 +107,7 @@ export async function handleContractsRouter(request: Request, env: any): Promise
       return new Response(JSON.stringify({ success: true, status: 'SIGNED_EXECUTED_ACTIVE', contractId, cryptographicLegalSeal: finalSeal, provisionedApiKey: issuedKey }), { status: 200, headers: jsonH });
     }
 
-    if (url.pathname.endsWith('/portal')) {
+    if (request.method === 'GET' && (url.pathname.includes('/portal') || url.pathname.includes('/sign'))) {
       const cid = url.searchParams.get('id') || '';
       const rec: any = cid && env?.DB ? await env.DB.prepare('SELECT * FROM diva_sovereign_contracts WHERE contract_id = ? LIMIT 1').bind(cid).first() : null;
       if (!rec) return new Response('Contract Not Found', { status: 404 });
