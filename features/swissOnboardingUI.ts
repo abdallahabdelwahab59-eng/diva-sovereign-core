@@ -188,7 +188,8 @@ export function renderSwissOnboardingPage(req: Request): Response {
       pwBar.style.width = Math.min(100, sc) + "%";
       pwBar.style.background = sc < 40 ? "#EF4444" : sc < 80 ? "#F59E0B" : "#2DD4BF";
     });
-  } `;
+  } </script></body></html>`;
+  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 export function renderExternalGatewayPage(req: Request): Response {
   const lang = new URL(req.url).searchParams.get("lang") === "en" ? "en" : "ar";
