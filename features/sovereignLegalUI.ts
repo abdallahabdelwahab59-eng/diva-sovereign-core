@@ -105,6 +105,22 @@ export function renderSovereignLegalPage(req: Request, page: "privacy" | "terms"
       <a class="cta-back" href="/?lang=${lang}">${isAr ? "العودة إلى بوابة DIVA Core" : "Return to DIVA Core Gateway"}</a>
     </div>
   </div>
+<style id="diva-dark-copper-cta-text">
+  .btn-p, button#b1, button#b2, button[type="submit"], .cta-back,
+  a.btn-p, a[href*="/signup"]:not(.nav a):not(p a):not(span a):not(div[style*="text-align"] > a):not(.sub a) {
+    color: #140700 !important;
+    font-weight: 800 !important;
+    text-shadow: 0 1px 0 rgba(255, 247, 237, 0.45) !important;
+  }
+  .sub a, p a, span a, div[style*="text-align"] > a {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #FFB86C !important;
+    text-shadow: 0 0 12px rgba(255, 184, 108, 0.7) !important;
+    padding: 0 4px !important;
+  }
+</style>
 </body>
 </html>`;
 

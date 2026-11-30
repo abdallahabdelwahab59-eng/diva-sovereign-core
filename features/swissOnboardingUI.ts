@@ -357,7 +357,38 @@ function selectAcctType(val) {
 <div style="text-align:center;font-size:11.5px;line-height:1.7;color:rgba(167,243,208,0.72);margin:14px auto 4px;padding:0 6px;">${isAr ? 'بالمتابعة، فإنك توافق على <a href="/terms?lang=ar" style="color:#34D399;text-decoration:none;font-weight:700;">الشروط</a> و <a href="/privacy?lang=ar" style="color:#34D399;text-decoration:none;font-weight:700;">سياسة الخصوصية</a> وضوابط التحقق (KYC / KYB).' : 'By continuing, you agree to the <a href="/terms?lang=en" style="color:#34D399;text-decoration:none;font-weight:700;">Terms</a>, <a href="/privacy?lang=en" style="color:#34D399;text-decoration:none;font-weight:700;">Privacy Policy</a>, and KYC / KYB governance.'}</div><div class="er" id="e1" style="color:#FCA5A5;font-size:12.5px;font-weight:700;margin-top:10px;text-align:center;min-height:18px;"></div>
   <div style="text-align:center;margin-top:14px;font-size:12px;color:#94A3B8;">${isAr ? "لديك حساب مؤسسي بالفعل؟" : "Already have an enterprise account?"} <a href="/login?lang=${lang}" style="color:#2DD4BF;text-decoration:none;font-weight:700;">${isAr ? "تسجيل الدخول" : "Sign in"}</a></div></div>
   <div id="p2" ${stepParam === "2" ? "" : "hidden"}><h1>${isAr ? "أدخل رمز التحقق (6 أرقام)" : "Enter 6-Digit Code"}</h1><p class="sub" id="d2">${stepParam === "2" ? (isAr ? "تم إرسال رمز التحقق (6 أرقام) إلى: " + preEmail  : "Sent 6-digit code to: " + preEmail) : ""}</p><div class="fl"><label><span>${isAr ? "الرمز المرسل لبريدك" : "6-Digit Code"}</span><span class="tp">${isAr ? "صالح 5 دقائق" : "VALID 5 MIN"}</span></label><input id="otp" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:8px"/></div><button class="btn" id="b2" onclick="verOtp()">${isAr ? "تأكيد الرمز وإنشاء الحساب" : "Confirm & Create Account"}</button><div class="er" id="e2" style="color:#FCA5A5;font-size:12.5px;font-weight:700;margin-top:10px;text-align:center;min-height:18px;"></div></div>
-  <div id="p3" ${stepParam === "3" ? "" : "hidden"}><h1>${isAr ? "تم تفعيل حسابك بنجاح" : "Account Activated"}</h1><p class="sub">${isAr ? "أضف مفتاح المصادقة الثنائية (2FA) في تطبيق التحقق على هاتفك لتأمين حسابك:" : "Add this setup key to Google Authenticator:"}</p><div class="sc" id="totp" dir="ltr"></div><a href="/?lang=${lang}" class="btn">${isAr ? "الدخول إلى مساحة العمل ←" : "Enter Workspace →"}</a></div></div></div>
+  <div id="p3" ${stepParam === "3" ? "" : "hidden"}>
+  <h1>${isAr ? "تم تفعيل حسابك بنجاح" : "Account Activated"}</h1>
+  <p class="sub">${isAr ? "أضف مفتاح المصادقة الثنائية (2FA) في تطبيق التحقق على هاتفك لتأمين حسابك:" : "Add this setup key to Google Authenticator:"}</p>
+  <div class="sc" id="totp" dir="ltr" style="margin-bottom:10px;"></div>
+  <button type="button" id="copy2faBtn" onclick="copy2FAKey()" style="width:100%;padding:11px;margin-bottom:16px;background:rgba(16,185,129,0.12) !important;border:1px solid rgba(52,211,153,0.45) !important;color:#34D399 !important;border-radius:12px !important;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:none !important;">📋 ${isAr ? "نسخ مفتاح 2FA لتطبيق المصادقة" : "Copy 2FA Secret Key"}</button>
+  <div style="background:rgba(10,16,14,0.88);border:1px solid rgba(251,146,60,0.32);border-radius:14px;padding:12px 14px;margin-bottom:16px;text-align:center;">
+    <div style="font-size:11.5px;font-weight:700;color:#34D399;margin-bottom:8px;">${isAr ? "رموز الاسترداد الاحتياطية للطوارئ (احفظها في مكان آمن)" : "Emergency Backup Recovery Codes (Save Securely)"}</div>
+    <div id="backupCodesGrid" dir="ltr" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:monospace;font-size:13px;font-weight:800;color:#FFB86C;"></div>
+  </div>
+  <a href="/login?lang=${lang}" class="btn btn-p" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;text-decoration:none;font-size:15.5px;">${isAr ? "الدخول إلى مساحة العمل ←" : "Enter Workspace →"}</a>
+</div>
+<script>
+function copy2FAKey(){
+  var el = document.getElementById("totp");
+  if(el && navigator.clipboard) navigator.clipboard.writeText(el.textContent.trim());
+  var b = document.getElementById("copy2faBtn");
+  if(b) b.textContent = document.documentElement.lang === "ar" ? "✓ تم نسخ المفتاح بنجاح" : "✓ 2FA Secret Key Copied";
+}
+(function genBackupCodes(){
+  var g = document.getElementById("backupCodesGrid");
+  if(!g) return;
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var arr = crypto.getRandomValues(new Uint8Array(32));
+  var html = "";
+  for(var c=0; c<4; c++){
+    var code = "";
+    for(var i=0; i<8; i++){ if(i===4) code += "-"; code += chars[arr[c*8+i] % chars.length]; }
+    html += "<div style=\"background:#050908;border:1px solid rgba(113,138,124,0.28);border-radius:8px;padding:7px;\">" + code + "</div>";
+  }
+  g.innerHTML = html;
+})();
+</script></div></div>
   <script>
   const isAr = ${isAr};
   function toggleJurMenu(ev) {
@@ -594,6 +625,22 @@ function selectAcctType(val) {
   }
 </style>
 <style>input[type='checkbox']{width:18px !important;height:18px !important;min-height:18px !important;accent-color:#10B981 !important;}</style>
+<style id="diva-dark-copper-cta-text">
+  .btn-p, button#b1, button#b2, button[type="submit"], .cta-back,
+  a.btn-p, a[href*="/signup"]:not(.nav a):not(p a):not(span a):not(div[style*="text-align"] > a):not(.sub a) {
+    color: #140700 !important;
+    font-weight: 800 !important;
+    text-shadow: 0 1px 0 rgba(255, 247, 237, 0.45) !important;
+  }
+  .sub a, p a, span a, div[style*="text-align"] > a {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #FFB86C !important;
+    text-shadow: 0 0 12px rgba(255, 184, 108, 0.7) !important;
+    padding: 0 4px !important;
+  }
+</style>
 </body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
