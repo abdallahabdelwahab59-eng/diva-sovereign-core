@@ -37,7 +37,7 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
       const otpHash = await sha256Hex(email + ":" + code);
       const exp = Math.floor(Date.now() / 1000) + 300;
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS diva_otp_verifications (email TEXT PRIMARY KEY, otp_hash TEXT, payload_json TEXT, expires_at INTEGER)").run();
-      await env.DB.prepare("INSERT OR REPLACE INTO diva_otp_verifications VALUES (?, ?, ?, ?)").bind(email, otpHash, JSON.stringify({ fn, ln, org, jur, passwordHash }), exp).run();
+      await env.DB.prepare("INSERT OR REPLACE INTO diva_otp_verifications (email, otp_hash, payload_json, expires_at) VALUES (?, ?, ?, ?)").bind(email, otpHash, JSON.stringify({ fn, ln, org, jur, passwordHash }), exp).run();
       const mailRes = await sendDivaSecurityMail(env, email, "OTP", code);
       const mailId = mailRes.ok ? "SENT_VIA_DIVA_MAIL" : ("ERR_" + mailRes.status + "_CODE_" + code);
       if (!rawBody.trim().startsWith("{")) {
