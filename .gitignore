@@ -1,4 +1,10 @@
-.backup_ui/
-.dev.vars
-.owner_key
 node_modules/
+.wrangler/
+.env
+.env.*
+*.bak
+*.bak_*
+*.log
+*.dat
+*.zip
+.sbx_audit_key
