@@ -1,0 +1,5 @@
+module.exports = {
+    async fetch(request, env, ctx) {
+        return app.fetch(request, env, ctx);
+    }
+}; wrangler deploy server.mjs --no-bundle

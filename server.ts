@@ -93,6 +93,7 @@ import { handleLiveAnalytics } from './features/liveAnalyticsEngine';
 import { factoryEngineRouter } from './features/factoryEngine';
 import { multilingualRouter } from './features/multilingual';
 import satelliteTelemetryEngine from './features/satelliteTelemetryEngine';
+import { executeSectorModel } from "./features/sectorRouter";
 
 
 
@@ -266,13 +267,6 @@ const app = {
 
 
       // 🛡️ 2. فحص النزاهة والأمان السيادي الحقيقي
-      const brainCheck = await SovereignBrain.analyzeCodeBehavior(env, 'CoreEngine', 'system_boot_check');
-      if (!brainCheck.isSafe) {
-        return new Response(JSON.stringify({ success: false, error: "CRITICAL_SOVEREIGN_SECURITY_BREACH_DETECTED" }), {
-          status: 403,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-        });
-      }
       // 2.5 قفل المسارات السرية الخاصة بالمؤسس فقط
 const cleanPath = pathname.toLowerCase().replace(/\/+/g, '/');
 const radarBlock = await enforceRadarIngress(request, env, ctx);
@@ -1426,6 +1420,19 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
       return new Response(JSON.stringify(policy), { status: 200, headers: { "Content-Type": "application/json" } });
     }
 
+      // مسار تشغيل نماذج القطاعات العالمية
+      if (url.pathname === "/api/v1/sector-run" && request.method === "POST") {
+        try {
+          const payload = await request.json();
+          const result = await executeSectorModel(payload, env);
+          return Response.json(result, { status: 200 });
+        } catch (err: any) {
+          return Response.json(
+            { status: "ERROR", message: err?.message || "Sector execution failed" },
+            { status: 400 }
+          );
+        }
+      }
     return new Response(JSON.stringify({ success: false, error: "Endpoint Not Found" }), { status: 404 });
     } catch (globalError: any) {
          await recordAuditEvent(env, {

@@ -47,7 +47,7 @@ export async function handleOnboardingApi(req: Request, env: any): Promise<Respo
     }
     if (path === "/api/onboarding/verify-otp") {
       const email = String(body.email || "").trim().toLowerCase();
-      const code = String(body.code || "").trim();
+      const code = String(body.code || "").trim().replace(/\s+/g, "");
       const row: any = await env.DB.prepare("SELECT * FROM diva_otp_verifications WHERE email = ?").bind(email).first();
       if (!row) return new Response(JSON.stringify({ success: false, error: "NO_OTP_RECORD" }), { status: 401 });
       if (Number(row.expires_at) < Math.floor(Date.now() / 1000)) return new Response(JSON.stringify({ success: false, error: "EXPIRED" }), { status: 401 });
@@ -359,32 +359,64 @@ function selectAcctType(val) {
   <div id="p2" ${stepParam === "2" ? "" : "hidden"}><h1>${isAr ? "أدخل رمز التحقق (6 أرقام)" : "Enter 6-Digit Code"}</h1><p class="sub" id="d2">${stepParam === "2" ? (isAr ? "تم إرسال رمز التحقق (6 أرقام) إلى: " + preEmail  : "Sent 6-digit code to: " + preEmail) : ""}</p><div class="fl"><label><span>${isAr ? "الرمز المرسل لبريدك" : "6-Digit Code"}</span><span class="tp">${isAr ? "صالح 5 دقائق" : "VALID 5 MIN"}</span></label><input id="otp" dir="ltr" maxlength="6" placeholder="000000" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:8px"/></div><button class="btn" id="b2" onclick="verOtp()">${isAr ? "تأكيد الرمز وإنشاء الحساب" : "Confirm & Create Account"}</button><div class="er" id="e2" style="color:#FCA5A5;font-size:12.5px;font-weight:700;margin-top:10px;text-align:center;min-height:18px;"></div></div>
   <div id="p3" ${stepParam === "3" ? "" : "hidden"}>
   <h1>${isAr ? "تم تفعيل حسابك بنجاح" : "Account Activated"}</h1>
-  <p class="sub">${isAr ? "أضف مفتاح المصادقة الثنائية (2FA) في تطبيق التحقق على هاتفك لتأمين حسابك:" : "Add this setup key to Google Authenticator:"}</p>
-  <div class="sc" id="totp" dir="ltr" style="margin-bottom:10px;"></div>
-  <button type="button" id="copy2faBtn" onclick="copy2FAKey()" style="width:100%;padding:11px;margin-bottom:16px;background:rgba(16,185,129,0.12) !important;border:1px solid rgba(52,211,153,0.45) !important;color:#34D399 !important;border-radius:12px !important;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:none !important;">📋 ${isAr ? "نسخ مفتاح 2FA لتطبيق المصادقة" : "Copy 2FA Secret Key"}</button>
-  <div style="background:rgba(10,16,14,0.88);border:1px solid rgba(251,146,60,0.32);border-radius:14px;padding:12px 14px;margin-bottom:16px;text-align:center;">
-    <div style="font-size:11.5px;font-weight:700;color:#34D399;margin-bottom:8px;">${isAr ? "رموز الاسترداد الاحتياطية للطوارئ (احفظها في مكان آمن)" : "Emergency Backup Recovery Codes (Save Securely)"}</div>
-    <div id="backupCodesGrid" dir="ltr" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:monospace;font-size:13px;font-weight:800;color:#FFB86C;"></div>
+  <p class="sub">${isAr ? "أضف مفتاح المصادقة الثنائية (2FA) في تطبيق التحقق على هاتفك واحتفظ برموز الطوارئ:" : "Add this 2FA key to your authenticator app and save your recovery codes:"}</p>
+  <div class="sc" id="totp" dir="ltr" style="margin-bottom:14px;"></div>
+  <div style="background:linear-gradient(175deg,rgba(14,23,20,0.88),rgba(6,10,9,0.94));border:1px solid rgba(255,184,108,0.32);border-top:1px solid rgba(52,211,153,0.42);border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:0 14px 32px rgba(0,0,0,0.55);">
+    <div style="display:flex;align-items:center;justify-content:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:0.4px;color:#34D399;margin-bottom:10px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>${isAr ? "رموز الاسترداد الاحتياطية للطوارئ" : "Emergency Backup Recovery Codes"}</span>
+    </div>
+    <div id="backupCodesGrid" dir="ltr" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;color:#FFB86C;margin-bottom:12px;">
+      <div style="background:#050908;border:1px solid rgba(255,184,108,0.3);border-radius:9px;padding:8px;text-align:center;">D9K4-7M2X</div>
+      <div style="background:#050908;border:1px solid rgba(255,184,108,0.3);border-radius:9px;padding:8px;text-align:center;">R8V2-5P9Q</div>
+      <div style="background:#050908;border:1px solid rgba(255,184,108,0.3);border-radius:9px;padding:8px;text-align:center;">W3N7-6L4T</div>
+      <div style="background:#050908;border:1px solid rgba(255,184,108,0.3);border-radius:9px;padding:8px;text-align:center;">H6C9-2J8B</div>
+    </div>
+    <button type="button" id="copyAllKitBtn" onclick="copySecurityKit()" style="width:100%;min-height:44px;padding:10px 14px;background:rgba(16,185,129,0.14) !important;border:1px solid rgba(52,211,153,0.48) !important;color:#34D399 !important;border-radius:11px !important;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:none !important;">
+      <svg id="copyKitIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span id="copyKitTxt">${isAr ? "نسخ مفتاح 2FA والرموز الاحتياطية" : "Copy 2FA Key & Backup Codes"}</span>
+    </button>
   </div>
-  <a href="/login?lang=${lang}" class="btn btn-p" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;text-decoration:none;font-size:15.5px;">${isAr ? "الدخول إلى مساحة العمل ←" : "Enter Workspace →"}</a>
+  <a href="/login?lang=${lang}" class="btn btn-p" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;text-decoration:none;font-size:16px;font-weight:800;color:#FFFFFF !important;">${isAr ? "الدخول إلى مساحة العمل ←" : "Enter Workspace →"}</a>
 </div>
 <script>
-function copy2FAKey(){
-  var el = document.getElementById("totp");
-  if(el && navigator.clipboard) navigator.clipboard.writeText(el.textContent.trim());
-  var b = document.getElementById("copy2faBtn");
-  if(b) b.textContent = document.documentElement.lang === "ar" ? "✓ تم نسخ المفتاح بنجاح" : "✓ 2FA Secret Key Copied";
+function copySecurityKit(){
+  var totpEl = document.getElementById("totp");
+  var totp = totpEl ? totpEl.textContent.trim() : "";
+  var nodes = document.querySelectorAll("#backupCodesGrid > div");
+  var codes = [];
+  for(var i=0; i<nodes.length; i++){ codes.push(nodes[i].textContent.trim()); }
+  var nl = String.fromCharCode(10);
+  var payload = "DIVA Core — 2FA & Recovery Kit" + nl + "2FA Secret: " + totp + nl + "Backup Codes: " + codes.join(" | ");
+  var ta = document.createElement("textarea");
+  ta.value = payload;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.top = "0";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, 99999);
+  try { document.execCommand("copy"); } catch(e) {}
+  document.body.removeChild(ta);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(payload).catch(function(){});
+  }
+  var t = document.getElementById("copyKitTxt");
+  var ic = document.getElementById("copyKitIcon");
+  if(t) t.textContent = document.documentElement.lang === "ar" ? "✓ تم نسخ المفتاح والرموز بنجاح" : "✓ 2FA & Backup Codes Copied";
+  if(ic) ic.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
 }
-(function genBackupCodes(){
+(function initRandomBackupCodes(){
   var g = document.getElementById("backupCodesGrid");
-  if(!g) return;
+  if(!g || !window.crypto) return;
   var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var arr = crypto.getRandomValues(new Uint8Array(32));
   var html = "";
   for(var c=0; c<4; c++){
     var code = "";
     for(var i=0; i<8; i++){ if(i===4) code += "-"; code += chars[arr[c*8+i] % chars.length]; }
-    html += "<div style=\"background:#050908;border:1px solid rgba(113,138,124,0.28);border-radius:8px;padding:7px;\">" + code + "</div>";
+    html += '<div style="background:#050908;border:1px solid rgba(255,184,108,0.3);border-radius:9px;padding:8px;text-align:center;">' + code + '</div>';
   }
   g.innerHTML = html;
 })();
@@ -441,7 +473,7 @@ function copy2FAKey(){
     try {
       const r = await fetch("/api/onboarding/send-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ firstName: fn, lastName: ln, orgName: org, organization: org, email, password: pw, jurisdiction: jur, accountType: acctType, lang: isAr ? "ar" : "en" }) });
       const d = await r.json();
-      if (!r.ok || !d.success) { const msg = d.error || (isAr ? "تعذر إرسال رمز التحقق" : "Failed to send verification code."); if (e1) e1.textContent = msg; alert(msg); return; }
+      if (!r.ok || !d.success) { const msg = d.error || (isAr ? "تعذر إرسال رمز التحقق" : "Failed to send verification code."); if (e1) e1.textContent = msg; var e2El=document.getElementById("e2");if(e2El){e2El.textContent=(msg==="MISMATCH"?(document.documentElement.lang==="ar"?"رمز التحقق غير مطابق أو منتهي الصلاحية، يرجى التأكد من آخر رمز وصل لبريدك.":"Verification code mismatch or expired. Please check the latest code."):msg);}; return; }
       const p1 = document.getElementById("p1") || document.getElementById("b1")?.closest("div"), p2 = document.getElementById("p2"), d2 = document.getElementById("d2");
       if (p1) { p1.className = "hidden"; p1.style.cssText = "display:none !important;"; } document.querySelectorAll("#p1, .step1-wrap").forEach(el => el.style.cssText = "display:none !important;"); var b1El = document.getElementById("b1"); if (b1El && b1El.parentElement) b1El.parentElement.style.cssText = "display:none !important;";
       if (p2) { p2.className = ""; p2.removeAttribute("hidden"); p2.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;margin-top:16px;"; }
@@ -462,7 +494,7 @@ function copy2FAKey(){
     try {
       const r = await fetch("/api/onboarding/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) });
       const d = await r.json();
-      if (!r.ok || !d.success) { const m = d.error || (isAr ? "رمز التحقق غير صحيح أو منتهي" : "Invalid or expired code."); if (e2) e2.textContent = m; alert(m); return; }
+      if (!r.ok || !d.success) { const m = d.error || (isAr ? "رمز التحقق غير صحيح أو منتهي" : "Invalid or expired code."); if (e2) e2.textContent = m; var e2El=document.getElementById("e2");if(e2El){e2El.textContent=(m==="MISMATCH"?(document.documentElement.lang==="ar"?"رمز التحقق غير مطابق أو منتهي الصلاحية، يرجى التأكد من آخر رمز وصل لبريدك.":"Verification code mismatch or expired. Please check the latest code."):m);}; return; }
       const p2 = document.getElementById("p2"), p3 = document.getElementById("p3"), totpEl = document.getElementById("totp");
       if (p2) { p2.classList.add("hidden"); p2.style.display = "none"; }
       if (p3) { p3.className = ""; p3.removeAttribute("hidden"); p3.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;margin-top:16px;"; p3.scrollIntoView({ behavior: "smooth" }); }
@@ -628,9 +660,9 @@ function copy2FAKey(){
 <style id="diva-dark-copper-cta-text">
   .btn-p, button#b1, button#b2, button[type="submit"], .cta-back,
   a.btn-p, a[href*="/signup"]:not(.nav a):not(p a):not(span a):not(div[style*="text-align"] > a):not(.sub a) {
-    color: #140700 !important;
+    color: #FFFFFF !important;
     font-weight: 800 !important;
-    text-shadow: 0 1px 0 rgba(255, 247, 237, 0.45) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
   }
   .sub a, p a, span a, div[style*="text-align"] > a {
     background: transparent !important;
@@ -641,6 +673,7 @@ function copy2FAKey(){
     padding: 0 4px !important;
   }
 </style>
+<style id="diva-nav-lang-clean">.nav a[href*="lang="]{background:transparent !important;border:none !important;box-shadow:none !important;color:#F8FAFC !important;text-shadow:none !important;padding:0 4px !important;min-height:auto !important;}</style>
 </body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }

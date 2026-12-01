@@ -1,0 +1,8 @@
+D="diva-core.com"
+P="/api/v2/edge"
+echo "=== 1. MATRIX ===" && curl -s "https://${D}${P}/sovereign-matrix"
+echo -e "\n=== 2. SHIELD (ATTACK BLOCK) ===" && curl -s -o /dev/null -w "HTTP_STATUS: %{http_code}\n" "https://${D}${P}/steel-shield?id=1'%20OR%20'1'='1"
+echo "=== 3. VAULT (AES-GCM-256) ===" && curl -s "https://${D}${P}/crypto-vault?text=DIVA_LIVE_DEMO"
+echo -e "\n=== 4. RADAR ===" && curl -s "https://${D}${P}/behavioral-radar"
+echo -e "\n=== 5. REPORTER ===" && curl -s "https://${D}${P}/reporter"
+echo -e "\n=== 6. SELF-HEALER ===" && curl -s "https://${D}${P}/self-healer"

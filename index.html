@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIVA Sovereign Core — Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        sovereign: {
+                            bg: '#05070c',
+                            panel: '#0c1017',
+                            border: '#1b2533',
+                            accent: '#00ff88',
+                            cyan: '#00e5ff',
+                            purple: '#ab47bc',
+                            alert: '#ff1744'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #05070c; font-family: 'Tajawal', sans-serif; }
+        .glass-panel { background: rgba(12, 16, 23, 0.75); backdrop-filter: blur(16px); border: 1px solid rgba(0, 255, 136, 0.15); }
+        .glow-accent { box-shadow: 0 0 20px rgba(0, 255, 136, 0.2); }
+        .glow-cyan { box-shadow: 0 0 20px rgba(0, 229, 255, 0.2); }
+        .scanline {
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.3));
+            background-size: 100% 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex flex-col justify-between selection:bg-sovereign-accent selection:text-black scanline">
+
+    <!-- 🌐 Header / Top Bar -->
+    <header class="glass-panel border-b border-sovereign-border px-6 py-4 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-sovereign-accent"></span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-wider text-white flex items-center gap-2">
+                        DIVA CORE <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-sovereign-accent border border-sovereign-accent/30 font-mono">SOVEREIGN EDGE v5.0</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">شبكة المصانع البرمجية المستقلة — Cloudflare Global Edge</p>
+                </div>
+            </div>
+
+            <!-- Global Status Telemetry -->
+            <div class="hidden md:flex items-center gap-6 font-mono text-xs">
+                <div class="text-right">
+                    <span class="text-slate-500 block">منطقة الاستضافة:</span>
+                    <span class="text-sovereign-cyan font-bold" id="geo-location">EGY (Cairo Edge)</span>
+                </div>
+                <div class="h-8 w-px bg-sovereign-border"></div>
+                <div class="text-right">
+                    <span class="text-slate-500 block">زمن الاستجابة (Latency):</span>
+                    <span class="text-sovereign-accent font-bold" id="latency-val">0.28 ms</span>
+                </div>
+                <div class="h-8 w-px bg-sovereign-border"></div>
+                <div class="text-right">
+                    <span class="text-slate-500 block">درع الحماية الكمومي:</span>
+                    <span class="text-emerald-400 font-bold">نشط (TLS 1.3 + PQC)</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 🚀 Main Body Grid -->
+    <main class="max-w-7xl mx-auto w-full px-6 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8 flex-1">
+
+        <!-- 📊 Column 1 & 2: Factory Metrics & Control -->
+        <div class="lg:col-span-2 flex flex-col gap-8">
+            
+            <!-- Executive Metrics Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group hover:border-sovereign-accent/50 transition duration-300">
+                    <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-sovereign-accent/5 rounded-full blur-xl group-hover:bg-sovereign-accent/15 transition"></div>
+                    <span class="text-xs text-slate-400 font-semibold block mb-1">المنتجات المصنعة (Generated SaaS)</span>
+                    <span class="text-3xl font-black text-white font-mono" id="stat-products">1,482</span>
+                    <span class="text-xs text-emerald-400 block mt-2 flex items-center gap-1">↑ 12% هذا الأسبوع</span>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group hover:border-sovereign-cyan/50 transition duration-300">
+                    <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-sovereign-cyan/5 rounded-full blur-xl group-hover:bg-sovereign-cyan/15 transition"></div>
+                    <span class="text-xs text-slate-400 font-semibold block mb-1">المستأجرين النشطين (Active Tenants)</span>
+                    <span class="text-3xl font-black text-white font-mono" id="stat-tenants">894</span>
+                    <span class="text-xs text-sovereign-cyan block mt-2">عبر 14 نطاق سيادي</span>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group hover:border-purple-500/50 transition duration-300">
+                    <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-purple-500/5 rounded-full blur-xl group-hover:bg-purple-500/15 transition"></div>
+                    <span class="text-xs text-slate-400 font-semibold block mb-1">حالة قاعدة البيانات (D1 Persistence)</span>
+                    <span class="text-3xl font-black text-purple-400 font-mono">60/60</span>
+                    <span class="text-xs text-purple-300 block mt-2">جداول معزولة ببيئة الاختبار</span>
+                </div>
+            </div>
+
+            <!-- AI Software Synthesizer Launchpad -->
+            <div class="glass-panel p-6 rounded-2xl border border-sovereign-border relative">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span>⚡</span> تصنيع تطبيق جديد (AI Autonomous Manufacturer)
+                        </h2>
+                        <p class="text-xs text-slate-400">أدخل معلمات المنتج البرمجي ليقوم الذكاء الاصطناعي ببنائه ونشره فوراً</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-sovereign-cyan border border-sovereign-cyan/30">Engine Ready</span>
+                </div>
+
+                <form id="factory-build-form" onsubmit="triggerBuild(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">اسم المنتج / SaaS Identifier</label>
+                            <input type="text" id="build-id" placeholder="e.g. logistics-tracker-v1" required class="w-full bg-slate-950 border border-sovereign-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-sovereign-accent font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">معرف المستأجر (Tenant ID)</label>
+                            <input type="text" id="tenant-id" value="tenant_master_core" required class="w-full bg-slate-950 border border-sovereign-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-sovereign-accent font-mono">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">وصف المتطلبات الوظيفية (AI Prompt Architecture)</label>
+                        <textarea id="build-prompt" rows="3" placeholder="اكتب متطلبات التطبيق، المسارات، ونوع قاعدة البيانات المطلوبة..." class="w-full bg-slate-950 border border-sovereign-border rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sovereign-accent"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-3 pt-2">
+                        <button type="button" onclick="exportZip()" class="px-5 py-2.5 rounded-xl border border-sovereign-border hover:bg-slate-800 text-xs font-semibold transition text-slate-300">
+                            تصدير كحزمة ZIP 📦
+                        </button>
+                        <button type="submit" id="build-btn" class="px-6 py-2.5 rounded-xl bg-sovereign-accent text-black font-bold text-xs hover:bg-emerald-400 transition glow-accent flex items-center gap-2">
+                            <span>تجميع ونشر فوراً</span>
+                            <span id="btn-spinner" class="hidden animate-spin">🌀</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Integrated Live Interactive Terminal -->
+            <div class="glass-panel p-6 rounded-2xl border border-sovereign-border font-mono">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-xs font-bold text-slate-400 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-green-500 inline-block"></span>
+                        SOVEREIGN REAL-TIME TERMINAL (Wrangler/Edge Logs)
+                    </span>
+                    <button onclick="clearLogs()" class="text-[10px] text-slate-500 hover:text-slate-300">مسح السجل</button>
+                </div>
+                <div id="terminal-window" class="h-48 overflow-y-auto bg-black/90 rounded-xl p-4 text-xs space-y-2 text-emerald-400 border border-slate-800">
+                    <div>[SYSTEM_INIT] Sovereign Master Server (server.ts) operational on Cloudflare Workers.</div>
+                    <div>[SECURITY_VAULT] EngineIntegrityVault active with valid dynamic signatures.</div>
+                    <div>[D1_DATABASE] Connected to main persistent store (diva-db-master).</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🛡️ Column 3: Security, Radar & Enterprise Sandbox Tests -->
+        <div class="flex flex-col gap-8">
+            
+            <!-- Sandbox Security Stress Test Center -->
+            <div class="glass-panel p-6 rounded-2xl border border-sovereign-border">
+                <h3 class="text-md font-bold text-white mb-1 flex items-center gap-2">
+                    <span>🛡️</span> مركز اختبارات الأمان المعزول (Enterprise Sandbox)
+                </h3>
+                <p class="text-xs text-slate-400 mb-4">تشغيل سيناريوهات الاختبارات الأمنية المبهرة للتحقق من صمود الحافة</p>
+
+                <div class="space-y-3">
+                    <button onclick="runSandboxTest('RATE_LIMIT_STRESS_TEST')" class="w-full text-right p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-sovereign-accent/50 transition flex justify-between items-center group">
+                        <div>
+                            <span class="text-xs font-bold text-white block group-hover:text-sovereign-accent">اختبار ضغط النطاق الترددي</span>
+                            <span class="text-[10px] text-slate-500">Rate Limit Stress Interception</span>
+                        </div>
+                        <span class="text-xs font-mono text-slate-400">شغّل ⚡</span>
+                    </button>
+
+                    <button onclick="runSandboxTest('AI_PROMPT_INJECTION_TEST')" class="w-full text-right p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-sovereign-cyan/50 transition flex justify-between items-center group">
+                        <div>
+                            <span class="text-xs font-bold text-white block group-hover:text-sovereign-cyan">اختبار اختراق نماذج AI</span>
+                            <span class="text-[10px] text-slate-500">Prompt Injection Mitigation</span>
+                        </div>
+                        <span class="text-xs font-mono text-slate-400">شغّل ⚡</span>
+                    </button>
+
+                    <button onclick="runSandboxTest('CROSS_BORDER_ROUTING_TEST')" class="w-full text-right p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-purple-500/50 transition flex justify-between items-center group">
+                        <div>
+                            <span class="text-xs font-bold text-white block group-hover:text-purple-400">فحص العزل الجغرافي للبيانات</span>
+                            <span class="text-[10px] text-slate-500">Sovereignty Policy Audit</span>
+                        </div>
+                        <span class="text-xs font-mono text-slate-400">شغّل ⚡</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Planetary Telemetry & Radar Health -->
+            <div class="glass-panel p-6 rounded-2xl border border-sovereign-border flex-1 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-md font-bold text-white mb-3 flex items-center gap-2">
+                        <span>📡</span> رادارات المراقبة الفضائية السيادية
+                    </h3>
+                    <div class="space-y-3 font-mono text-xs">
+                        <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-950/60 border border-slate-800">
+                            <span class="text-slate-300">Radar-Alpha (Cairo Node)</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">HEALTHY</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-950/60 border border-slate-800">
+                            <span class="text-slate-300">Radar-Beta (Frankfurt Edge)</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">HEALTHY</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-950/60 border border-slate-800">
+                            <span class="text-slate-300">Quantum Shield Router</span>
+                            <span class="px-2 py-0.5 rounded bg-cyan-500/10 text-sovereign-cyan border border-cyan-500/30">ACTIVE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-800 text-center">
+                    <p class="text-[11px] text-slate-500">DIVA Core Sovereign Infrastructure &copy; 2026</p>
+                    <p class="text-[10px] text-sovereign-accent font-mono mt-0.5">Designed for Master Executive Domain: diva-core.com</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 📜 JavaScript Control Engine -->
+    <script>
+        function logToTerminal(msg, type = 'INFO') {
+            const term = document.getElementById('terminal-window');
+            const time = new Date().toLocaleTimeString('ar-EG');
+            const colorClass = type === 'ERROR' ? 'text-red-400' : (type === 'SUCCESS' ? 'text-sovereign-accent' : 'text-sovereign-cyan');
+            const line = document.createElement('div');
+            line.className = colorClass;
+            line.innerHTML = `[${time}] [${type}] ${msg}`;
+            term.appendChild(line);
+            term.scrollTop = term.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('terminal-window').innerHTML = '';
+            logToTerminal('تم إخلاء الشاشة وتفريغ سجلات ذاكرة المؤقت.', 'INFO');
+        }
+
+        async function runSandboxTest(actionType) {
+            logToTerminal(`جاري إرسال حزمة اختبار الأمان: [${actionType}] إلى محرك Edge Sandbox...`, 'INFO');
+            try {
+                const res = await fetch('/sandbox/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: actionType })
+                });
+                const data = await res.json();
+                logToTerminal(`استجابة المحرك السيادي [${data.code || 200}]: ${data.description || data.assurance || 'PASSED'}`, data.code >= 400 ? 'ERROR' : 'SUCCESS');
+            } catch (e) {
+                logToTerminal(`خطأ في الاتصال بالـ Sandbox: ${e.message}`, 'ERROR');
+            }
+        }
+
+        async function triggerBuild(e) {
+            e.preventDefault();
+            const buildId = document.getElementById('build-id').value;
+            const tenantId = document.getElementById('tenant-id').value;
+            const spinner = document.getElementById('btn-spinner');
+            
+            spinner.classList.remove('hidden');
+            logToTerminal(`بدء تجميع ونشر التطبيق البرمجي: [${buildId}] للمستأجر [${tenantId}]...`, 'INFO');
+
+            try {
+                const res = await fetch('/api/factory/build', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ productId: buildId, tenantId: tenantId })
+                });
+                const data = await res.json();
+                
+                if(data.success !== false) {
+                    logToTerminal(`تم تجميع ونشر التطبيق بنجاح! النطاق الفعلي: https://${buildId}.diva-core.com`, 'SUCCESS');
+                } else {
+                    logToTerminal(`فشل البناء: ${data.error || 'خطأ غير معروف'}`, 'ERROR');
+                }
+            } catch (err) {
+                logToTerminal(`فشل الاتصال بمصنع البرمجيات: ${err.message}`, 'ERROR');
+            } finally {
+                spinner.classList.add('hidden');
+            }
+        }
+
+        async function exportZip() {
+            const buildId = document.getElementById('build-id').value || 'DIVA-PRODUCT';
+            logToTerminal(`طلب تصدير الحزمة البرمجية المضغوطة (.zip) للمنتج [${buildId}]...`, 'INFO');
+            
+            try {
+                const response = await fetch('/api/ai/manufacturer/export-zip', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ productId: buildId })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `DIVA_EXPORT_${buildId}.zip`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    logToTerminal(`تم تنزيل الحزمة المضغوطة (.zip) بنجاح.`, 'SUCCESS');
+                } else {
+                    logToTerminal(`فشل تصدير الـ ZIP من السيرفر.`, 'ERROR');
+                }
+            } catch (err) {
+                logToTerminal(`خطأ أثناء تصدير الملف: ${err.message}`, 'ERROR');
+            }
+        }
+    </script>
+</body>
+</html>
+

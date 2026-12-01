@@ -1,0 +1,1 @@
+curl -s -X POST "https://diva-core.com/api/v1/pricing" -H "Content-Type: application/json" -d '{"tenantId": "bank_enterprise_01", "baseCost": 1000, "serviceType": "SOVEREIGN_CLOUD", "industryContext": "BANKING"}'

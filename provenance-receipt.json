@@ -1,0 +1,15 @@
+{
+  "receiptType": "INDEPENDENT_OUT_OF_BAND_BUILD_PROVENANCE",
+  "verifiedAt": "2026-11-26T11:31:31.636Z",
+  "environment": [
+    ""
+  ],
+  "cloudflareDeployedVersionId": "69650956-114b-4940-bae6-2222fdf4572d",
+  "bundledArtifactSha256": "834afc45758c98884cb31cdbba3be4d31e8cc6661a4b4e8bad0c26ae219eebec",
+  "sourceHashes": {
+    "server.ts": "1bafba8943ab0b183be4b5e39e866948745bf07556031982a63545b6880e4302",
+    "features/universalExecutor.ts": "0bfd4be18673a92b1300bb5390b3d046669fd9211499986a11f4b75c795e46ef",
+    "features/attestationV5.ts": "47759c604a99b016d857d3513fffc8cfb7950b3ddc5b3240384f974d52ffe57c",
+    "features/trustCenterEngine.ts": "9a11ef20174160c971ed01637d700d7790e47429944baa540925a0080e2ab514"
+  }
+}

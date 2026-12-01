@@ -1,0 +1,1 @@
+{"success":false,"error":"D1_ERROR: table diva_security_audit_logs has no column named recorded_at: SQLITE_ERROR"}

@@ -46,7 +46,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     const targetEngine = (sc && sc !== "all:*") ? sc : "treasury-erp";
     const sampleCurl = `curl -X POST ${url.origin}/api/v1/execute/${targetEngine} -H "Authorization: Bearer ${pk}" -H "Content-Type: application/json" -d '{"tenant_ping":true}'`;
     trialResultHtml = `<div style="margin-top:14px;padding:14px;border-radius:12px;background:#0c0d10;border:1px solid #334155;font-family:'JetBrains Mono',monospace;font-size:12px;">
-      <div style="color:#f8fafc;font-weight:700;margin-bottom:8px;">${isAr ? "[ENCLAVE_PROVISIONED] بيانات الوصول السيادية لمدة 14 يوماً" : "[ENCLAVE_PROVISIONED] 14-DAY SOVEREIGN CREDENTIALS"}</div>
+      <div style="color:#f8fafc;font-weight:700;margin-bottom:8px;">${isAr ? "[ENCLAVE_PROVISIONED] بيانات الوصول السيادية لمدة 7 أيامً" : "[ENCLAVE_PROVISIONED] 7-DAY SOVEREIGN CREDENTIALS"}</div>
       <div dir="ltr" style="position:relative;display:flex;align-items:center;margin-bottom:8px;">
         <input id="trial_key_inp" type="text" readonly value="${pk}" style="width:100%;background:#08090b;padding:9px 38px 9px 11px;border:1px solid rgba(255,255,255,0.08);color:#f8fafc;font-family:monospace;font-size:12px;margin:0;">
         <button type="button" onclick="divaCopy('trial_key_inp',this)" title="Copy API Key" style="position:absolute;right:5px;padding:5px;background:#0c0d10;border:1px solid #334155;color:#94a3b8;cursor:pointer;display:flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
@@ -78,7 +78,8 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     "logistics": { title: "Autonomous Fleet & Container Telemetry", descAr: "منظومة تتبع الحاويات والأساطيل البحرية والبرية لحظياً عبر الحافة السحابية مع تنبيهات انحراف المسار والتأخير.", descEn: "Real-time global container and fleet telemetry engine with automated route deviation and ETA anomaly detection.", start: 591, biz: 1478 },
     "billing": { title: "Automated Sovereign Billing & Invoicing", descAr: "محرك الفوترة المؤسسية الآلي وإدارة الاشتراكات المتكررة والتسويات المالية العابرة للحدود بامتثال ضريبي كامل.", descEn: "Smart B2B invoicing, recurring subscription manager, and cross-border payment gateway integrator.", start: 199, biz: 499 },
     "radar": { title: "Cybersecurity Threat Radar", descAr: "رادار استشعار التهديدات السيبرانية والفحص الاستباقي للثغرات وحماية واجهات البرمجة في أقل من 6 أجزاء من الثانية.", descEn: "Advanced real-time vulnerability scanner and threat detection radar powered by autonomous edge intelligence.", start: 299, biz: 799 },
-    "cognitive": { title: "AI Cognitive Engine Model", descAr: "نموذج الاستدلال الذكي للمؤسسات وأتمتة القرارات التشغيلية المعقدة مع عزل صارم لبيانات كل عميل.", descEn: "Enterprise-grade LLM adapter and automated decision engine for multi-tenant operational pipelines.", start: 499, biz: 1290 }
+    "invoice-shield": { title: "AI Invoice & Vendor Fraud Shield", desAr: "درع تدقيق الفواتير الجنائي: فحص الحسابات البنكية IBAN، كشف الاحتيال وتكرار الصرف، ومقارنة الأسعار بالسوق اللحظي مع ختم SHA-256.", desEn: "4-layer forensic invoice audit, ISO-13616 IBAN BEC protection, duplicate detection, and live market price verification.", start: 299, biz: 799 },
+  "cognitive": { title: "AI Cognitive Engine Model", descAr: "نموذج الاستدلال الذكي للمؤسسات وأتمتة القرارات التشغيلية المعقدة مع عزل صارم لبيانات كل عميل.", descEn: "Enterprise-grade LLM adapter and automated decision engine for multi-tenant operational pipelines.", start: 499, biz: 1290 }
   };
 
   const radars = isAr ? [
@@ -204,47 +205,83 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     ...modules.map((mod: any) => `<option value="${mod.id || mod.name}">${mod.name}</option>`),
     `<option value="all:*">${isAr ? "باقة المنظومة الشاملة (All Sovereign Engines)" : "All Sovereign Engines (Full Suite)"}</option>`
   ].join("");
-  const seenTitles = new Set<string>();
-  globalThis.__sc=new Set(); const cardsHtml = modules.filter((m: any) => { const k = String(m.name || m.id).toLowerCase(); if (seenTitles.has(k)) return false; seenTitles.add(k); return true; }).map((m: any) => {
-    const mapped = Object.entries(nameMap).find(([k]) => String(m.id || m.name || "").toLowerCase().includes(k))?.[1];
-    const cleanTitle = mapped ? mapped.title : m.name; const dedupKey = String(cleanTitle).toLowerCase().trim(); if ((globalThis.__sc||(globalThis.__sc=new Set())).has(dedupKey)) return ""; globalThis.__sc.add(dedupKey);
-    const cleanDesc = mapped ? (isAr ? mapped.descAr : mapped.descEn) : (m.description || (isAr ? "محرك تشغيل مؤسسي معزول يعمل بالتنفيذ الحتمي على الحافة ونظافة الذاكرة الصفرية الاحتفاظ." : "Isolated enterprise cognitive engine with deterministic edge execution and zero-retention memory hygiene."));
-    const rawP = Number(String(m.price || pricing.businessSaaSPriceUSD).replace(/[^0-9.]/g, "")) || pricing.businessSaaSPriceUSD;
-    const bizP = mapped ? mapped.biz : (rawP > 15000 ? pricing.businessSaaSPriceUSD : Math.max(499, Math.round(rawP)));
-    const startP = mapped ? mapped.start : Math.max(149, Math.round(bizP * 0.4));
-    const prodHref = `/product?id=${encodeURIComponent(m.id)}&lang=${lang}${activeRef ? "&ref=" + encodeURIComponent(activeRef) : ""}`;
-
-    return `<div style="background:#0c0d10;border:1px solid rgba(255,255,255,0.08);border-radius:3px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
-      <div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-family:'JetBrains Mono',monospace;">
-          <span class="ltr" style="font-size:10px;color:#cbd5e1;background:#08090b;padding:3px 8px;border:1px solid #334155;">${m.category || "EDGE_CORE"}</span>
-          <span class="ltr" style="font-size:10px;color:#64748b;">HARDWARE_BOUND_EULA</span>
-        </div>
-        <h3 style="font-size:14.5px;font-weight:700;color:#f8fafc;margin-bottom:6px;">${cleanTitle}</h3>
-        <p style="font-size:12.5px;color:#94a3b8;margin-bottom:12px;">${cleanDesc}</p>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#94a3b8;">
-          <span style="background:#08090b;padding:3px 7px;border:1px solid rgba(255,255,255,0.08);">${isAr ? "تنفيذ حتمي على الحافة" : "Deterministic Edge"}</span>
-          <span style="background:#08090b;padding:3px 7px;border:1px solid rgba(255,255,255,0.08);">${isAr ? "نظافة الذاكرة الصفرية" : "Zero-Retention"}</span>
-          <span style="background:#08090b;padding:3px 7px;border:1px solid rgba(255,255,255,0.08);">SHA-256</span>
-        </div>
+  const catalogProducts = [
+    { id: "invoice-shield", tag: "FORENSIC_AUDIT", titleAr: "درع تدقيق الفواتير ومكافحة الاحتيال", titleEn: "AI Invoice & Vendor Fraud Shield", descAr: "فحص جنائي رباعي الطبقات: التحقق من الحسابات البنكية IBAN، كشف تلاعب الموردين وتكرار الصرف، ومقارنة الأسعار بالسوق اللحظي مع ختم SHA-256.", descEn: "4-layer forensic audit: ISO-13616 IBAN verification, BEC fraud & duplicate blocking, and live market price benchmarking with SHA-256 seal.", start: 299, biz: 799, demoHref: `/invoice-shield?lang=${lang}` },
+    { id: "treasury-erp", tag: "FINANCE_ERP", titleAr: "الخزينة السيادية والرقابة المالية", titleEn: "Sovereign Treasury & AML ERP", descAr: "إدارة السيولة اللحظية، دفتر الأستاذ المحاسبي المشفر، قفل حسابات الموردين المعتمدين، وغرفة الاعتمادات التنفيذية للمدير العام.", descEn: "Real-time liquidity governance, immutable cryptographic general ledger, locked vendor IBAN vaults, and executive approval room.", start: 499, biz: 1290, demoHref: `/workspace?lang=${lang}` }
+  ];
+  const detailsMap:any={
+  "invoice-shield":{
+    pAr:"حماية الشركات من تحويل الأموال لحسابات بنكية مخترقة (BEC) أو صرف فواتير مكررة أو مسعّرة بأعلى من البورصة.",
+    pEn:"Protects enterprises from Business Email Compromise (IBAN tampering), duplicate payouts, and inflated pricing.",
+    hAr:["1. إدخال بيانات الفاتورة أو رفع ملف CSV دفعة واحدة.","2. فحص آلي للـ IBAN والتكرار ومقارنة السعر بالبورصة اللحظية.","3. إصدار ختم اعتماد مشفر SHA-256 أو حظر الصرف فوراً."],
+    hEn:["1. Submit single invoice or batch CSV file.","2. Auto-verify IBAN MOD-97, duplicates, and live market price.","3. Issue SHA-256 cryptographic seal or block payout instantly."],
+    sAr:["عزل بيانات المنشأة (STD-01)","ختم تشفير SHA-256 (STD-03)","ترميز الدفع الآمن (STD-04)","تطهير المدخلات (STD-11)"],sEn:["Tenant Isolation (STD-01)","SHA-256 Seal (STD-03)","Tokenized Billing (STD-04)","Edge Sanitization (STD-11)"]
+  },
+  "treasury-erp":{
+    pAr:"إحكام الرقابة الداخلية على السيولة النقدية ومنع أي صرف خارج صلاحيات المدير العام مع سجل محاسبي غير قابل للتعديل.",
+    pEn:"Enforces strict internal liquidity governance, prevents unauthorized payouts, and maintains an immutable ledger.",
+    hAr:["1. توثيق حسابات الموردين المعتمدين وقفلها تشفيرياً.","2. توجيه العمليات المالية لغرفة اعتمادات المدير العام.","3. ترحيل القيود المعتمدة لدفتر الأستاذ المشفر لحظياً."],
+    hEn:["1. Onboard verified vendors and lock baseline IBANs.","2. Route high-risk disbursements to the Executive Approval Room.","3. Post approved entries to the immutable ledger in real time."],
+    sAr:["دفتر أستاذ مشفر (STD-03)","فصل الصلاحيات (STD-05)","الفوترة الضريبية (STD-10)","حماية ضد التلاعب (STD-12)"],sEn:["Immutable Ledger (STD-03)","RBAC Isolation (STD-05)","VAT E-Invoicing (STD-10)","Tamper Shield (STD-12)"]
+  }
+};
+const cardsHtml = catalogProducts.map((p) => {
+  const title = isAr ? p.titleAr : p.titleEn;
+  const desc = isAr ? p.descAr : p.descEn;
+  const d = detailsMap[p.id];
+  const checkoutBiz = `/checkout?product=${p.id}&plan=business&price=${p.biz}&lang=${lang}`;
+  const checkoutStart = `/checkout?product=${p.id}&plan=startup&price=${p.start}&lang=${lang}`;
+  const modal = `<div id="mdl-${p.id}" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,6,10,0.9);backdrop-filter:blur(10px);padding:16px;align-items:center;justify-content:center;">
+    <div style="width:100%;max-width:500px;background:#0f131a;border:1px solid rgba(234,88,12,0.5);border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.8);text-align:${isAr?"right":"left"};">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:10px;">
+        <span style="font-size:11px;color:#fb923c;font-weight:700;font-family:'JetBrains Mono',monospace;">${p.tag} // DETAILS</span>
+        <button type="button" onclick="document.getElementById('mdl-${p.id}').style.display='none'" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;">✕</button>
       </div>
-      <div style="padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
-        <div dir="ltr" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-family:monospace;">
-          <div style="padding:8px;background:#08090b;border:1px solid rgba(255,255,255,0.08);text-align:center;">
-            <span style="display:block;font-size:9.5px;color:#64748b;">STARTUP SAAS</span>
-            <span style="font-size:13px;font-weight:700;color:#cbd5e1;">${startP.toLocaleString("en-US")}<span style="font-size:10px;color:#64748b;">/mo</span></span>
-          </div>
-          <div style="padding:8px;background:#08090b;border:1px solid rgba(255,255,255,0.08);text-align:center;">
-            <span style="display:block;font-size:9.5px;color:#64748b;">BUSINESS SAAS</span>
-            <span style="font-size:13px;font-weight:700;color:#f8fafc;">${bizP.toLocaleString("en-US")}<span style="font-size:10px;color:#64748b;">/mo</span></span>
-          </div>
-        </div>
-        <a href="${prodHref}" style="display:block;text-align:center;background:#0b0c0f;color:#f8fafc;text-decoration:none;padding:9px 12px;border:1px solid #334155;border-radius:12px;font-size:11.5px;font-weight:600;">${isAr ? "المواصفات التقنية واتفاقية الترخيص" : "Technical Enclave & EULA Specs"}</a>
+      <h3 style="font-size:18px;font-weight:800;color:#fff;margin-bottom:10px;">${title}</h3>
+      <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:10px;margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:700;color:#fca5a5;margin-bottom:4px;">${isAr?"المشكلة التي يحلها المنتج:":"Problem Solved:"}</div>
+        <div style="font-size:12.5px;color:#e2e8f0;line-height:1.6;">${isAr?d.pAr:d.pEn}</div>
       </div>
-    </div>`;
-  }).join("");
-
-  const sectorSet = new Set<string>(["ALL"]);
+      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:700;color:#fb923c;margin-bottom:6px;">${isAr?"آلية العمل:":"How It Works:"}</div>
+        <ul style="font-size:12.5px;color:#cbd5e1;line-height:1.6;padding-inline-start:18px;margin:0;">${(isAr?d.hAr:d.hEn).map((x:string)=>`<li>${x}</li>`).join("")}</ul>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">${(isAr?d.sAr:d.sEn).map((x:string)=>`<span style="font-size:11px;background:rgba(234,88,12,0.12);color:#fdba74;border:1px solid rgba(234,88,12,0.3);padding:4px 9px;border-radius:8px;">✓ ${x}</span>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <a href="${checkoutBiz}" style="text-align:center;background:linear-gradient(135deg,#ea580c,#c2410c);color:#fff;text-decoration:none;padding:10px;border-radius:10px;font-size:12.5px;font-weight:700;">${isAr?"اشترك الآن":"Subscribe"}</a>
+        <a href="${p.demoHref}" style="text-align:center;background:rgba(255,255,255,0.08);color:#fff;text-decoration:none;padding:10px;border-radius:10px;font-size:12.5px;">${isAr?"معاينة حية":"Live Demo"}</a>
+      </div>
+    </div>
+  </div>`;
+  return `<div style="width:100%;max-width:100%;overflow:hidden;height:100%;min-height:370px;box-sizing:border-box;background:linear-gradient(160deg,rgba(20,24,33,0.95),rgba(10,12,16,0.98));border:1px solid rgba(255,255,255,0.1);border-top:2px solid #ea580c;border-radius:16px;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;text-align:${isAr?"right":"left"};">
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-family:'JetBrains Mono',monospace;">
+        <span style="font-size:10px;font-weight:700;color:#fb923c;background:rgba(234,88,12,0.12);padding:4px 10px;border-radius:20px;border:1px solid rgba(234,88,12,0.3);">${p.tag}</span>
+        <span style="font-size:10px;color:#34d399;">● SHA-256 VERIFIED</span>
+      </div>
+      <h3 style="font-size:17px;font-weight:800;color:#f8fafc;margin-bottom:8px;line-height:1.4;min-height:48px;">${title}</h3>
+      <p style="font-size:12.5px;color:#94a3b8;line-height:1.65;margin-bottom:14px;min-height:64px;">${desc}</p>
+      <button type="button" onclick="document.getElementById('mdl-${p.id}').style.display='flex'" style="width:100%;margin-bottom:14px;background:rgba(234,88,12,0.1);border:1px solid rgba(234,88,12,0.38);color:#fdba74;padding:9px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">✦ ${isAr?"عرض تفاصيل المنتج وآلية العمل":"View Full Product Details"}</button>
+    </div>
+    <div>
+      <div dir="ltr" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;font-family:'JetBrains Mono',monospace;">
+        <a href="${checkoutStart}" style="text-decoration:none;padding:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;text-align:center;">
+          <span style="display:block;font-size:9px;color:#94a3b8;margin-bottom:2px;">STARTUP PLAN</span>
+          <span style="font-size:15px;font-weight:800;color:#e2e8f0;">$${p.start}<span style="font-size:10px;color:#64748b;">/mo</span></span>
+        </a>
+        <a href="${checkoutBiz}" style="text-decoration:none;padding:10px;background:rgba(234,88,12,0.08);border:1px solid rgba(234,88,12,0.35);border-radius:12px;text-align:center;">
+          <span style="display:block;font-size:9px;color:#fb923c;margin-bottom:2px;">BUSINESS PLAN</span>
+          <span style="font-size:15px;font-weight:800;color:#ffffff;">$${p.biz}<span style="font-size:10px;color:#fdba74;">/mo</span></span>
+        </a>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <a href="${checkoutBiz}" style="display:block;text-align:center;background:linear-gradient(135deg,#ea580c,#c2410c);color:#ffffff;text-decoration:none;padding:10px;border-radius:10px;font-size:12px;font-weight:700;">${isAr?"اشترك الآن":"Subscribe"}</a>
+        <a href="${p.demoHref}" style="display:block;text-align:center;background:rgba(255,255,255,0.05);color:#e2e8f0;text-decoration:none;padding:10px;border:1px solid rgba(255,255,255,0.12);border-radius:10px;font-size:12px;font-weight:600;">${isAr?"معاينة حية":"Live Demo"}</a>
+      </div>
+    </div>
+  </div>` + modal;
+}).join("");
+const sectorSet = new Set<string>(["ALL"]);
   modules.forEach((m: any) => { const c = String(m.category || "SOVEREIGN_AI").toUpperCase().replace(/[^A-Z0-9_]/g, "_"); if (c) sectorSet.add(c); });
   const activeSector = (url.searchParams.get("sector") || "ALL").toUpperCase();
   const sectorTabsHtml = Array.from(sectorSet).map(sec => {
@@ -253,7 +290,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     return `<a href="${href}" style="padding:5px 10px;font-family:monospace;font-size:10.5px;text-decoration:none;border-radius:12px;border:1px solid ${isAct ? "#cbd5e1" : "rgba(255,255,255,0.08)"};background:${isAct ? "#0b0c0f" : "#0c0d10"};color:${isAct ? "#f8fafc" : "#64748b"};font-weight:${isAct ? "700" : "500"};">${sec}</a>`;
   }).join("");
   const html = `<!DOCTYPE html>
-<html lang="${lang}" dir="${isAr ? "rtl" : "ltr"}">
+<html lang="${lang}" dir="${isAr ? "rtl" : "ltr"}" style="overflow-x:hidden;max-width:100vw;">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -461,8 +498,15 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     box-shadow: 0 1px 0 rgba(6, 78, 59, 0.9), 0 4px 10px rgba(16, 185, 129, 0.2) !important;
   }
   h1, .tc-title { text-shadow: 0 4px 18px rgba(45, 212, 191, 0.28), 0 2px 4px rgba(0, 0, 0, 0.9) !important; letter-spacing: -0.01em; }
+</style><style>
+@media (max-width: 640px) {
+  html, body { max-width: 100% !important; overflow-x: hidden !important; }
+  .container, section, div { max-width: 100% !important; box-sizing: border-box !important; }
+  #catalog-grid { grid-template-columns: 1fr !important; padding: 0 4px !important; }
+  #catalog-grid > div { min-width: 0 !important; width: 100% !important; padding: 14px 12px !important; }
+}
 </style></head>
-<body>
+<body style="overflow-x:hidden;max-width:100vw;margin:0;">
 
   <div class="top diva-command-header-bar">
     <div style="display:flex;align-items:center;gap:12px">
@@ -486,7 +530,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
 <section class="diva-bento-hero" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin:18px auto 22px;max-width:1440px;padding:0 16px;">
   
   <!-- بطاقة التعريف واللغة الديناميكية -->
-  <div class="diva-glass" style="border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+  <div class="diva-glass" style="border-radius:16px;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
     <div>
       <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.22);font-family:'JetBrains Mono',monospace;font-size:11px;color:#2DD4BF;margin-bottom:12px;">
         <span style="width:6px;height:6px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;"></span>
@@ -512,7 +556,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   </div>
 
   <!-- بطاقة القياس الحي -->
-  <div class="diva-glass" style="border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+  <div class="diva-glass" style="border-radius:16px;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <span style="font-size:12px;color:#94A3B8;font-weight:600;">${isAr ? "القياس الحي للشبكة (Live Telemetry)" : "Live Network Telemetry"}</span>
       <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#D4AF37;">SHA-256 VERIFIED</span>
@@ -691,8 +735,8 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   </div>
 </div>
   <div class="box">
-    <div style="font-size:14.5px;font-weight:700;color:#f8fafc;margin-bottom:4px">${isAr ? "توفير البيئة التجريبية المعزولة المعزولة (14 يوماً)" : "Provision 14-Day Sovereign Sandbox Enclave"}</div>
-    <div style="font-size:12px;color:#94a3b8;margin-bottom:14px">${isAr ? "تفعيل بيئة تشغيل تجريبية معزولة (ak_live_...) بصلاحيات قطاعك وبحد 5,000 عملية موثقة." : "Provision an isolated sandbox enclave (ak_live_...) scoped to your sector with 5,000 audited operations."}</div>
+    <div style="font-size:14.5px;font-weight:700;color:#f8fafc;margin-bottom:4px">${isAr ? "توفير البيئة التجريبية المعزولة المعزولة (7 أيامً)" : "Provision 7-Day Sovereign Sandbox Enclave"}</div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:14px">${isAr ? "تفعيل بيئة تشغيل تجريبية معزولة (ak_live_...) بصلاحيات قطاعك ." : "Provision an isolated sandbox enclave (ak_live_...) scoped to your sector "}</div>
     <form novalidate method="POST" action="/?lang=${lang}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
       <input name="company_name" placeholder="${isAr ? "الاسم القانوني للكيان المؤسسي" : "Enterprise Legal Name"}">
       <input name="work_email" type="email" placeholder="${isAr ? "البريد الإلكتروني للمفوض بالتوقيع" : "Authorized Signatory Email"}">
@@ -704,7 +748,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   <div class="box">
     <div style="font-size:14.5px;font-weight:700;color:#f8fafc;margin-bottom:4px">${isAr ? "كتالوج المحركات السحابية المعتمدة" : "Production Sovereign Engines Catalog"}</div>
     <div style="font-size:12px;color:#94a3b8;margin-bottom:10px">${isAr ? "جميع المحركات مختومة تشفيرياً ببصمة SHA-256 ومحصّنة بطبقة الاستشفاء الذاتي." : "All engines are SHA-256 sealed and wrapped with automated self-healing circuit breakers."}</div>
-    <div dir="ltr" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px;">${sectorTabsHtml}</div>
+    
     <div class="grid">${cardsHtml}</div>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:11px;color:#64748b;padding:8px 2px;border-top:1px solid rgba(255,255,255,0.08);">

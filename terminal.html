@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DIVA Core - Multi-Tab Sovereign Terminal</title>
+  <!-- xterm.js styles -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+  <style>
+    body {
+      background-color: #1e1e1e;
+      color: #c9d1d9;
+      font-family: 'Fira Code', monospace, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* شريط الألسنة العلوي مثل Acode */
+    .tabs-bar {
+      display: flex;
+      background-color: #2d2d2d;
+      overflow-x: auto;
+      border-bottom: 1px solid #3c3c3c;
+      align-items: center;
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab {
+      background-color: #2d2d2d;
+      color: #858585;
+      padding: 8px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      border-top: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .tab.active {
+      background-color: #1e1e1e;
+      color: #ffffff;
+      border-top-color: #007acc;
+    }
+    .tab .close-btn {
+      font-size: 14px;
+      border-radius: 50%;
+      padding: 0 4px;
+    }
+    .tab .close-btn:hover {
+      background-color: #444;
+    }
+    .add-tab-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 12px;
+    }
+    /* حاوية التيرمنال */
+    .terminal-wrapper {
+      flex: 1;
+      position: relative;
+      background-color: #1e1e1e;
+    }
+    .terminal-pane {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: none;
+      padding: 5px;
+    }
+    .terminal-pane.active {
+      display: block;
+    }
+    /* لوحة مفاتيح وسريط سفلي للموبايل */
+    .mobile-toolbar {
+      display: flex;
+      background-color: #252526;
+      border-top: 1px solid #3c3c3c;
+      padding: 6px;
+      gap: 5px;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .mobile-btn {
+      background: #333;
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: monospace;
+      cursor: pointer;
+    }
+    .mobile-btn:active {
+      background: #007acc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شريط الألسنة العلوي -->
+  <div class="tabs-bar" id="tabsBar">
+    <button class="add-tab-btn" onclick="createNewTerminal()" title="فتح تيرمنال جديد">+</button>
+  </div>
+
+  <!-- حاوية الشاشات -->
+  <div class="terminal-wrapper" id="terminalWrapper"></div>
+
+  <!-- شريط أدوات سفلي مخصص للموبايل -->
+  <div class="mobile-toolbar">
+    <button class="mobile-btn" onclick="sendKey('help\r')">help</button>
+    <button class="mobile-btn" onclick="sendKey('tables\r')">tables</button>
+    <button class="mobile-btn" onclick="sendKey('status\r')">status</button>
+    <button class="mobile-btn" onclick="sendKey('clear\r')">clear</button>
+    <button class="mobile-btn" onclick="sendKey('\x1b')">ESC</button>
+  </div>
+
+  <script>
+    let terminals = [];
+    let activeTerminalId = null;
+    let terminalCounter = 0;
+
+    function createNewTerminal() {
+      terminalCounter++;
+      const id = terminalCounter;
+      const tabId = `tab-${id}`;
+      const paneId = `pane-${id}`;
+
+      // 1. إنشاء زر الـ Tab
+      const tabsBar = document.getElementById('tabsBar');
+      const addBtn = tabsBar.querySelector('.add-tab-btn');
+      
+      const tab = document.createElement('div');
+      tab.className = 'tab';
+      tab.id = tabId;
+      tab.innerHTML = `Terminal ${id} <span class="close-btn" onclick="closeTerminal(event, ${id})">×</span>`;
+      tab.onclick = () => switchTab(id);
+      tabsBar.insertBefore(tab, addBtn);
+
+      // 2. إنشاء شاشة العرض (Pane) للـ Terminal
+      const wrapper = document.getElementById('terminalWrapper');
+      const pane = document.createElement('div');
+      pane.className = 'terminal-pane';
+      pane.id = paneId;
+      wrapper.appendChild(pane);
+
+      // 3. تشغيل xterm.js داخل الشاشة
+      const term = new Terminal({
+        cursorBlink: true,
+        theme: {
+          background: '#1e1e1e',
+          foreground: '#d4d4d4',
+          cursor: '#aeafad',
+          green: '#4ec9b0',
+          cyan: '#569cd6',
+          red: '#f44747'
+        },
+        fontSize: 13,
+        fontFamily: 'Fira Code, monospace'
+      });
+
+      const fitAddon = new FitAddon.FitAddon();
+      term.loadAddon(fitAddon);
+      term.open(pane);
+      fitAddon.fit();
+
+      // 4. ربط الـ WebSocket البيئي الآمن
+      const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+      const ws = new WebSocket(`${protocol}${window.location.host}/api/terminal/ws`);
+
+      ws.onmessage = (event) => {
+        term.write(event.data);
+      };
+
+      term.onData((data) => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(data);
+        }
+      });
+
+      terminals.push({ id, tab, pane, term, ws });
+      switchTab(id);
+    }
+
+    function switchTab(id) {
+      terminals.forEach(t => {
+        if (t.id === id) {
+          t.tab.classList.add('active');
+          t.pane.classList.add('active');
+          activeTerminalId = t.id;
+        } else {
+          t.tab.classList.remove('active');
+          t.pane.classList.remove('active');
+        }
+      });
+    }
+
+    function closeTerminal(event, id) {
+      event.stopPropagation();
+      const index = terminals.findIndex(t => t.id === id);
+      if (index !== -1) {
+        terminals[index].ws.close();
+        terminals[index].tab.remove();
+        terminals[index].pane.remove();
+        terminals.splice(index, 1);
+
+        if (terminals.length > 0) {
+          switchTab(terminals[terminals.length - 1].id);
+        }
+      }
+    }
+
+    function sendKey(cmd) {
+      const active = terminals.find(t => t.id === activeTerminalId);
+      if (active && active.ws.readyState === WebSocket.OPEN) {
+        active.ws.send(cmd);
+      }
+    }
+
+    // فتح أول تيرمنال تلقائياً عند الدخول
+    window.onload = () => {
+      createNewTerminal();
+    };
+  </script>
+</body>
+</html>

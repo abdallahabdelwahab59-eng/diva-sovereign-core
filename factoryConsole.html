@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIVA Core — المنصة السيادية العالمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #090d16; color: #e2e8f0; }
+        .glass-panel { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.15); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-6">
+
+    <!-- شريط العرض العلوي النظيف -->
+    <header class="w-full max-w-5xl mx-auto flex justify-between items-center py-4 border-b border-slate-800">
+        <div class="flex items-center space-x-3 space-x-reverse">
+            <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></div>
+            <span class="font-bold text-lg tracking-wider text-sky-400">DIVA CORE</span>
+        </div>
+        <div class="text-xs text-slate-400 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800" id="statusBadge">
+            جارِ مزامنة البيئة السيادية...
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي للمنصة -->
+    <main class="w-full max-w-5xl mx-auto my-auto py-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <!-- بطاقة إصدار التراخيص والعقود الفورية -->
+        <div class="glass-panel p-8 rounded-2xl shadow-2xl flex flex-col justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-white mb-2">إصدار التراخيص السيادية</h2>
+                <p class="text-sm text-slate-400 mb-6">توليد عقود التشغيل الدائمة وتشفير الاعتمادات المؤسسية بشكل آلي بالكامل.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">اسم المؤسسة أو المستفيد</label>
+                        <input type="text" id="clientName" placeholder="أدخل اسم الجهة..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">لغة الوثيقة والتشغيل</label>
+                        <select id="targetLang" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                            <option value="ar">العربية (المنطقة العربية)</option>
+                            <option value="en">English (Global Enterprise)</option>
+                            <option value="fr">Français (Europe)</option>
+                            <option value="zh">中文 (Asia-Pacific)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="generateLicense()" class="mt-8 w-full bg-sky-600 hover:bg-sky-500 text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-sky-600/20 text-sm">
+                اعتماد وتوليد الرخصة الرسمية
+            </button>
+        </div>
+
+        <!-- لوحة عرض المخرجات الصامتة -->
+        <div class="glass-panel p-8 rounded-2xl shadow-2xl flex flex-col justify-between">
+            <div>
+                <h3 class="text-sm font-semibold text-slate-300 mb-4 tracking-wide">سجل الوثائق الصادرة</h3>
+                <div id="outputLog" class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4 h-64 overflow-y-auto text-xs font-mono text-slate-300 space-y-2">
+                    <p class="text-slate-500">> النظام جاهز لتلقي العمليات عبر البنية الموزعة...</p>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800/80 flex justify-between items-center text-xs text-slate-500">
+                <span>السيادة الجغرافية: مؤمنة</span>
+                <span class="text-emerald-400 font-semibold">حماية كاملة 100%</span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- تذييل المنصة النظيف -->
+    <footer class="w-full max-w-5xl mx-auto text-center text-xs text-slate-500 py-4 border-t border-slate-800">
+        جميع الحقوق محفوظة © 2026 DIVA Core. تشغيل سيادي آمن على الحافة.
+    </footer>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const browserLang = navigator.language || navigator.userLanguage;
+            const selectElem = document.getElementById('targetLang');
+            const statusBadge = document.getElementById('statusBadge');
+
+            if (browserLang.startsWith('ar')) {
+                selectElem.value = 'ar';
+                statusBadge.innerText = 'البيئة السيادية نشطة (العربية)';
+            } else if (browserLang.startsWith('fr')) {
+                selectElem.value = 'fr';
+                statusBadge.innerText = 'Environnement Souverain Actif';
+            } else if (browserLang.startsWith('zh')) {
+                selectElem.value = 'zh';
+                statusBadge.innerText = '主权运行环境已激活';
+            } else {
+                selectElem.value = 'en';
+                statusBadge.innerText = 'Sovereign Edge Active (Global)';
+            }
+        });
+
+        function generateLicense() {
+            const name = document.getElementById('clientName').value || "المستفيد المؤسسي العام";
+            const lang = document.getElementById('targetLang').value;
+            const outputLog = document.getElementById('outputLog');
+            const timestamp = new Date().toISOString();
+            
+            outputLog.innerHTML += `
+                <div class="border-b border-slate-900 pb-2">
+                    <span class="text-sky-400">[✓] تم إصدار الاعتماد بنجاح</span><br>
+                    <span class="text-slate-400">الجهة: ${name} | اللغة: ${lang.toUpperCase()}</span><br>
+                    <span class="text-slate-600 text-[10px]">${timestamp}</span>
+                </div>
+            `;
+            outputLog.scrollTop = outputLog.scrollHeight;
+        }
+    </script>
+</body>
+</html>

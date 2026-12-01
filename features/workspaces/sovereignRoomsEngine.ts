@@ -509,7 +509,7 @@ export async function handleRoomsApi(request: Request, env: any): Promise<Respon
         const info = sqMap[rawSym] || { sq: rawSym.endsWith("=F") ? rawSym.replace("=F", ".f").toLowerCase() : rawSym.toLowerCase() + ".us", name: rawSym, ex: "GLOBAL EXCHANGE LIVE" };
         let livePx = 0, openPx = 0, hiPx = 0, loPx = 0;
         try {
-          const r = await fetch("https://stooq.com" + encodeURIComponent(info.sq) + "&f=sd2t2ohlcv&h&e=csv", { headers: { "User-Agent": "Mozilla/5.0" } });
+          const r = await fetch("https://stooq.com" + encodeURIComponent(info.sq) + "&f=sd2t2ohlcv&h&e=csv", { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(1500) });
           if (r.ok) {
             const lines = (await r.text()).trim().split("\n");
             if (lines.length >= 2) { const cols = lines.at(1)!.split(","); openPx = Number(cols.at(3)); hiPx = Number(cols.at(4)); loPx = Number(cols.at(5)); livePx = Number(cols.at(6)); }

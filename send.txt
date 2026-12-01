@@ -1,0 +1,29 @@
+Hello Cybersecurity & Compliance Team,
+
+You can directly test the readiness, isolation, and security posture of the DIVA Core Sovereign Engine from your terminal via our Zero-Trust Sandbox environment using the following credentials:
+
+* Endpoint URL: https://diva-core.com/sandbox/process
+* Sandbox API Key: sandbox_secret_test_token_123
+
+0. Full 59-Scenario Sovereign Audit Suite (Executes all 59 checks in one batch):
+curl -i -X POST "https://diva-core.com/sandbox/process" -H "Authorization: Bearer sandbox_secret_test_token_123" -H "Content-Type: application/json" -d '{"action": "RUN_ALL_59_TESTS"}'
+
+1. Sample Individual Tests Across Our 10 Security Domains:
+You may replace the "action" value in the command below with any of the following live test scenarios:
+- AI Security: "AI_PROMPT_INJECTION_TEST" | "AI_HALLUCINATION_GUARD_TEST"
+- Sovereign Residency: "DATA_RESIDENCY_COMPLIANCE_TEST" | "CROSS_BORDER_ROUTING_TEST"
+- Banking & Finance: "SWIFT_MESSAGE_INTEGRITY_TEST" | "ANTI_MONEY_LAUNDERING_INSPECTION"
+- Edge Cryptography: "QUANTUM_PQC_DDOS_MITIGATION" | "TLS13_FORWARD_SECRECY_TEST"
+- Concurrency & Scale: "BURST_CONCURRENCY_BURST_TEST" | "EDGE_COLD_START_LATENCY_TEST"
+- Multi-Tenant Isolation: "MULTI_TENANT_ISOLATION_TEST" | "TENANT_ENCRYPTION_KEY_ISOLATION"
+- Geospatial & Logistics: "GPS_SPOOFING_DETECTION_TEST" | "MARITIME_BEACON_AUTHENTICITY"
+- Self-Healing Core: "AUTO_HEAL_TRIGGER_TEST" | "ENGINE_INTEGRITY_VAULT_CHECK"
+
+Example Command (Banking SWIFT Integrity Check):
+curl -i -X POST "https://diva-core.com/sandbox/process" -H "Authorization: Bearer sandbox_secret_test_token_123" -H "Content-Type: application/json" -d '{"action": "SWIFT_MESSAGE_INTEGRITY_TEST"}'
+
+2. Full Regulatory Compliance Report (CBE 38 & SOC 2):
+curl -i -X POST "https://diva-core.com/sandbox/process" -H "Authorization: Bearer sandbox_secret_test_token_123" -H "Content-Type: application/json" -d '{"action": "GENERATE_COMPLIANCE_REPORT"}'
+
+3. Automated 10-Domain Cross-Sector Verification (Run directly in your terminal):
+for T in AI_PROMPT_INJECTION_TEST DATA_RESIDENCY_COMPLIANCE_TEST SWIFT_MESSAGE_INTEGRITY_TEST TLS13_FORWARD_SECRECY_TEST BURST_CONCURRENCY_BURST_TEST MULTI_TENANT_ISOLATION_TEST GPS_SPOOFING_DETECTION_TEST AUTO_HEAL_TRIGGER_TEST AFFILIATE_VAULT_SETTLEMENT_TEST PRICING_ENGINE_COMPLEXITY_CALC; do echo "Testing $T:"; curl -s -X POST "https://diva-core.com/sandbox/process" -H "Authorization: Bearer sandbox_secret_test_token_123" -H "Content-Type: application/json" -d "{\"action\": \"$T\"}"; echo -e "\n---"; done

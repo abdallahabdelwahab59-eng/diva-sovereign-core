@@ -1,0 +1,10 @@
+2026-10-30T00:23:58Z ERR Cannot find a valid certificate for your origin at the path:
+
+    public/.cloudflared/cert.pem
+
+If the path above is wrong, specify the path with the -origincert option.
+If you don't have a certificate signed by Cloudflare, run the command:
+
+	cloudflared login
+ originCertPath=public/.cloudflared/cert.pem
+error parsing tunnel ID: Error locating origin cert: cannot find a valid certificate at the path public/.cloudflared/cert.pem

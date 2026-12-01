@@ -26,13 +26,12 @@ async function resolveActiveTenant(request: Request, env: any): Promise<{ tenant
   const cookie = request.headers.get("Cookie") || "";
   const m = cookie.match(/diva_session=([^;]+)/);
   if (m && env?.DB) {
-    const sess: any = await env.DB.prepare("SELECT email FROM diva_active_sessions WHERE token = ? LIMIT 1").bind(m[1].trim()).first().catch(() => null);
-    if (sess?.email) {
-      const acct: any = await env.DB.prepare("SELECT tenant_id, org_name FROM diva_enterprise_accounts WHERE LOWER(TRIM(email)) = ? LIMIT 1").bind(String(sess.email).toLowerCase()).first().catch(() => null);
-      if (acct?.tenant_id) return { tenantId: String(acct.tenant_id), orgName: String(acct.org_name || "Enterprise Tenant") };
-    }
+    const raw = decodeURIComponent(m[1].trim());
+    const keyVal = raw.split("|")[0].trim();
+    const kr: any = await env.DB.prepare("SELECT key_value, client_name FROM api_keys WHERE key_value = ? LIMIT 1").bind(keyVal).first().catch(() => null);
+    if (kr?.key_value) return { tenantId: String(kr.key_value), orgName: String(kr.client_name || "Enterprise Tenant") };
   }
-  return { tenantId: "DIVA-SANDBOX-CORP", orgName: "DIVA Enterprise Evaluation" };
+  return { tenantId: "ak_live_founder_sovereign_01", orgName: "DIVA Enterprise Evaluation" };
 }
 
 export async function handleInvoiceShieldApi(request: Request, env: any): Promise<Response> {
@@ -128,6 +127,8 @@ export async function handleInvoiceShieldApi(request: Request, env: any): Promis
       await env.DB.prepare("INSERT INTO diva_invoice_audits (seal_id, tenant_id, invoice_no, vendor_name, vendor_iban, commodity_code, qty, unit_price, total_amount, variance_pct, risk_score, verdict, findings_json, crypto_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
         .bind(sealId, tenantId, invoiceNo, vendorName, vendorIban || "N/A", commodity, qty, unitPrice, expectedTotal, variancePct, riskScore, verdict, JSON.stringify(findings), cryptoHash).run().catch(() => {});
     }
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS sovereign_erp_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, entry_id TEXT UNIQUE, tenant_id TEXT, tenant_name TEXT, entry_type TEXT, counterparty TEXT, debit_account TEXT, credit_account TEXT, net_usd REAL, vat_usd REAL, gross_usd REAL, risk_score INTEGER, decision TEXT, prev_hash TEXT, block_hash TEXT, created_at TEXT)").run().catch(()=>{}); if (verdict === "APPROVED" && vendorIban) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS erp_partners (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT, name TEXT, iban TEXT, status TEXT, created_at TEXT)").run().catch(()=>{}); const exP:any = await env.DB.prepare("SELECT id FROM erp_partners WHERE tenant_id=? AND LOWER(TRIM(name))=?").bind(tenantId, vendorName.toLowerCase()).first().catch(()=>null); if(!exP){ await env.DB.prepare("INSERT INTO erp_partners (tenant_id, name, iban, status, created_at) VALUES (?, ?, ?, 'VERIFIED', datetime('now'))").bind(tenantId, vendorName, vendorIban).run().catch(()=>{}); } }
+      const ledgerDec = verdict === "BLOCKED" ? "BLOCKED_BY_INVOICE_SHIELD" : verdict === "REVIEW_REQUIRED" ? "HELD_FOR_HUMAN_EXECUTIVE_APPROVAL" : "VERIFIED_AND_POSTED"; await env.DB.prepare("INSERT INTO sovereign_erp_ledger (entry_id, tenant_id, tenant_name, entry_type, counterparty, debit_account, credit_account, net_usd, vat_usd, gross_usd, risk_score, decision, prev_hash, block_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))").bind(sealId, tenantId, "Invoice Shield", "VENDOR_PAY", vendorName, "5100", "2100", expectedTotal, 0, expectedTotal, riskScore, ledgerDec, "GENESIS", cryptoHash).run().catch(()=>{});
     return new Response(JSON.stringify({ success: true, audit: { sealId, tenantId, invoiceNo, vendorName, vendorIban, commodity, qty, unitPrice, totalAmount: expectedTotal, variancePct, riskScore, verdict, findings, cryptoHash } }), { status: 200, headers });
   } catch (err: any) {
     return new Response(JSON.stringify({ success: false, error: err?.message || "AUDIT_ERROR" }), { status: 500, headers });
@@ -205,8 +206,8 @@ export async function renderInvoiceShieldPage(request: Request, env: any): Promi
           <div><label>${isAr ? "السلعة / المؤشر المرجعي" : "Commodity Benchmark"}</label>
             <input id="comm" placeholder="Product / Service / SKU (Any Industry)" />
           </div>
-          <div><label>${isAr ? "الكمية" : "Quantity"}</label><input id="qty" type="number" step="any" value="100" /></div>
-          <div><label>${isAr ? "سعر الوحدة (USD)" : "Unit Price (USD)"}</label><input id="uPrice" type="number" step="any" value="154.0" /></div>
+          <div><label>${isAr ? "الكمية" : "Quantity"}</label><input id="qty" type="number" step="any" placeholder="1" /></div>
+          <div><label>${isAr ? "سعر الوحدة (USD)" : "Unit Price (USD)"}</label><input id="uPrice" type="number" step="any" placeholder="0.00" /></div>
         </div>
         <button type="button" class="btn-cta" id="runBtn" onclick="runSingleAudit()">${isAr ? "تشغيل التدقيق الجنائي وإصدار الختم المشفر ←" : "Run Forensic Audit & Issue Seal →"}</button>
       </div>
@@ -236,9 +237,8 @@ export async function renderInvoiceShieldPage(request: Request, env: any): Promi
     async function runSingleAudit(){
       const btn = document.getElementById("runBtn"); btn.disabled = true;
       try {
-        const res = await fetch("/api/invoice-shield/audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        const res = await fetch("/api/invoice-shield/audit",{credentials:"same-origin", method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
           invoiceNo: document.getElementById("invNo").value, vendorName: document.getElementById("vName").value,
-cat << 'EOF' >> features/invoiceShieldSuite.ts
           vendorIban: document.getElementById("vIban").value, commodity: document.getElementById("comm").value,
           qty: Number(document.getElementById("qty").value), unitPrice: Number(document.getElementById("uPrice").value)
         })});
@@ -257,8 +257,7 @@ cat << 'EOF' >> features/invoiceShieldSuite.ts
       const f = document.getElementById("csvFile").files; if(!f) return;
       const lines = (await f.text()).split(/\\r?\\n/).filter(Boolean);
       for(let i = 1; i < lines.length; i++){
-        const c = lines[i].split(","); if(c.length < 6) continue;
-        await fetch("/api/invoice-shield/audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ invoiceNo: c, vendorName: c, vendorIban: c, commodity: c, qty: Number(c), unitPrice: Number(c) }) });
+        const c=lines[i].split(",").map(s=>s.trim()); if(c.length<6)continue; await fetch("/api/invoice-shield/audit",{credentials:"same-origin",method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({invoiceNo:c[0],vendorName:c[1],vendorIban:c[2],commodity:c[3],qty:Number(c[4]),unitPrice:Number(c[5])})});
       }
       loadLedger();
     }
