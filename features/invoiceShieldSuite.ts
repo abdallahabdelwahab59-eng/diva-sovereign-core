@@ -1,4 +1,5 @@
 import { fetchReliableMarketQuote, fetchCommodityOrMetalQuote } from "./workspaces/marketQuoteResolver";
+import { fetchReliableMarketQuote, fetchCommodityOrMetalQuote } from "./workspaces/marketQuoteResolver";
 // DIVA Core — Sovereign AI Invoice & Vendor Fraud Shield (/invoice-shield)
 const BENCHMARK_RATES: Record<string, { labelAr: string; labelEn: string; refPrice: number; unit: string }> = {
   PHOSPHATE: { labelAr: "الفوسفات الصناعي (USD/MT)", labelEn: "Industrial Phosphate (USD/MT)", refPrice: 152.5, unit: "TON" },
@@ -116,7 +117,7 @@ export async function handleInvoiceShieldApi(request: Request, env: any): Promis
     }
 
     let variancePct = 0;
-    const bench = BENCHMARK_RATES[commodity];
+    const mq = await fetchReliableMarketQuote(commodity).catch(() => null); const cq = !mq ? await fetchCommodityOrMetalQuote(commodity).catch(() => null) : null; const bench = mq?.price ? { refPrice: Number(mq.price) } : cq?.price ? { refPrice: Number(cq.price) } : BENCHMARK_RATES[commodity];
     let refPrice = bench ? bench.refPrice : 0;
     if (refPrice <= 0 && env?.DB) {
       const inv: any = await env.DB.prepare("SELECT unit_price FROM erp_inventory WHERE tenant_id = ? AND unit_price > 0 ORDER BY id DESC LIMIT 1").bind(tenantId).first().catch(() => null);
@@ -198,7 +199,7 @@ export async function renderInvoiceShieldPage(request: Request, env: any): Promi
       <div class="brand"><span class="dot"></span><span>DIVA Core • ${isAr ? "درع تدقيق الفواتير" : "Invoice Fraud Shield"}</span></div>
       <div class="nav-links">
         <a href="/workspace?lang=${lang}">${isAr ? "غرفة الخزينة" : "Treasury"}</a>
-        <a href="/trust-center?lang=${lang}">${isAr ? "مركز الثقة" : "Trust Center"}</a>
+        <a href="/invoice-shield?lang=ja">日本語</a><a href="/invoice-shield?lang=fr">Français</a>
         <a href="/invoice-shield?lang=${isAr ? "en" : "ar"}">${isAr ? "English" : "العربية"}</a>
       </div>
     </div>
@@ -216,13 +217,7 @@ export async function renderInvoiceShieldPage(request: Request, env: any): Promi
           <div><label>${isAr ? "اسم المورد" : "Vendor Name"}</label><input id="vName" placeholder="${isAr ? "شركة النيل للتوريدات" : "Nile Supplies Co."}" /></div>
           <div><label>${isAr ? "رقم IBAN للمورد" : "Vendor IBAN"}</label><input id="vIban" dir="ltr" placeholder="SA0380000000608010167519" /></div>
           <div><label>${isAr ? "السلعة / المؤشر المرجعي" : "Commodity Benchmark"}</label>
-            <select id="comm">
-              <option value="PHOSPHATE">${isAr ? "الفوسفات الصناعي (152.5 USD/MT)" : "Phosphate (152.5 USD/MT)"}</option>
-              <option value="STEEL">${isAr ? "الحديد الصناعي (645.0 USD/MT)" : "Steel (645.0 USD/MT)"}</option>
-              <option value="COPPER">${isAr ? "النحاس المكرر (9180 USD/MT)" : "Copper (9180 USD/MT)"}</option>
-              <option value="GOLD">${isAr ? "الذهب السبائك (2685 USD/OZ)" : "Gold (2685 USD/OZ)"}</option>
-              <option value="CUSTOM">${isAr ? "بند مخصص / خدمات" : "Custom Item"}</option>
-            </select>
+            <input id="comm" placeholder="Product / Service / SKU (Any Industry)" />
           </div>
           <div><label>${isAr ? "الكمية" : "Quantity"}</label><input id="qty" type="number" step="any" value="100" /></div>
           <div><label>${isAr ? "سعر الوحدة (USD)" : "Unit Price (USD)"}</label><input id="uPrice" type="number" step="any" value="154.0" /></div>
