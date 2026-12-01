@@ -1,14 +1,5 @@
 import { fetchReliableMarketQuote, fetchCommodityOrMetalQuote } from "./workspaces/marketQuoteResolver";
-import { fetchReliableMarketQuote, fetchCommodityOrMetalQuote } from "./workspaces/marketQuoteResolver";
 // DIVA Core — Sovereign AI Invoice & Vendor Fraud Shield (/invoice-shield)
-const BENCHMARK_RATES: Record<string, { labelAr: string; labelEn: string; refPrice: number; unit: string }> = {
-  PHOSPHATE: { labelAr: "الفوسفات الصناعي (USD/MT)", labelEn: "Industrial Phosphate (USD/MT)", refPrice: 152.5, unit: "TON" },
-  GOLD: { labelAr: "الذهب السبائك (USD/OZ)", labelEn: "Gold Bullion (USD/OZ)", refPrice: 2685.0, unit: "OZ" },
-  SILVER: { labelAr: "الفضة الصناعية (USD/OZ)", labelEn: "Industrial Silver (USD/OZ)", refPrice: 42.99, unit: "OZ" },
-  COPPER: { labelAr: "النحاس المكرر (USD/MT)", labelEn: "Refined Copper (USD/MT)", refPrice: 9180.0, unit: "TON" },
-  STEEL: { labelAr: "الحديد الصناعي (USD/MT)", labelEn: "Industrial Steel (USD/MT)", refPrice: 645.0, unit: "TON" },
-  CUSTOM: { labelAr: "بند مخصص / خدمات تشغيلية", labelEn: "Custom Item / Operational Services", refPrice: 0, unit: "UNIT" }
-};
 
 function validateIbanMod97(rawIban: string): boolean {
   const clean = rawIban.replace(/\s+/g, "").toUpperCase();
@@ -87,14 +78,14 @@ export async function handleInvoiceShieldApi(request: Request, env: any): Promis
 
     if (vendorIban) {
       if (!validateIbanMod97(vendorIban)) {
-        riskScore += 40;
+        riskScore += 75;
         findings.push({ severity: "HIGH", code: "INVALID_IBAN", ar: "رقم الحساب البنكي (IBAN) غير صحيح وفق معيار ISO 13616 MOD-97.", en: "Vendor IBAN failed ISO 13616 MOD-97 validation." });
       } else if (env?.DB) {
         const reg: any = await env.DB.prepare("SELECT iban FROM erp_partners WHERE tenant_id = ? AND LOWER(TRIM(name)) = ? LIMIT 1").bind(tenantId, vendorName.toLowerCase()).first().catch(() => null);
         const prev: any = await env.DB.prepare("SELECT vendor_iban FROM diva_invoice_audits WHERE tenant_id = ? AND LOWER(TRIM(vendor_name)) = ? AND verdict = 'APPROVED' ORDER BY created_at DESC LIMIT 1").bind(tenantId, vendorName.toLowerCase()).first().catch(() => null);
         const baseIban = String(reg?.iban || prev?.vendor_iban || "").replace(/\s+/g, "").toUpperCase();
         if (baseIban && baseIban !== vendorIban) {
-          riskScore += 55;
+          riskScore += 85;
           findings.push({ severity: "HIGH", code: "BEC_IBAN_TAMPER", ar: `تحذير اختراق مورد (BEC): رقم IBAN يختلف عن الحساب المعتمد للمورد (${baseIban.slice(0, 6)}...${baseIban.slice(-4)}).`, en: `Vendor BEC Alert: IBAN differs from baseline (${baseIban.slice(0, 6)}...${baseIban.slice(-4)}).` });
         } else {
           findings.push({ severity: "PASS", code: "IBAN_VERIFIED", ar: "رقم الحساب البنكي (IBAN) صحيح ومطابق لهوية المورد.", en: "Vendor IBAN and identity baseline verified." });
@@ -106,7 +97,7 @@ export async function handleInvoiceShieldApi(request: Request, env: any): Promis
       const dupNo: any = await env.DB.prepare("SELECT seal_id FROM diva_invoice_audits WHERE tenant_id = ? AND invoice_no = ? LIMIT 1").bind(tenantId, invoiceNo).first().catch(() => null);
       const dupAmt: any = await env.DB.prepare("SELECT invoice_no FROM diva_invoice_audits WHERE tenant_id = ? AND LOWER(TRIM(vendor_name)) = ? AND ABS(total_amount - ?) < 0.01 AND invoice_no != ? LIMIT 1").bind(tenantId, vendorName.toLowerCase(), expectedTotal, invoiceNo).first().catch(() => null);
       if (dupNo) {
-        riskScore += 60;
+        riskScore += 80;
         findings.push({ severity: "HIGH", code: "DUPLICATE_NO", ar: `فاتورة مكررة: رقم الفاتورة (${invoiceNo}) تم تدقيقه مسبقاً (${dupNo.seal_id}).`, en: `Duplicate Invoice #${invoiceNo} already audited (${dupNo.seal_id}).` });
       } else if (dupAmt) {
         riskScore += 35;
@@ -117,12 +108,7 @@ export async function handleInvoiceShieldApi(request: Request, env: any): Promis
     }
 
     let variancePct = 0;
-    const mq = await fetchReliableMarketQuote(commodity).catch(() => null); const cq = !mq ? await fetchCommodityOrMetalQuote(commodity).catch(() => null) : null; const bench = mq?.price ? { refPrice: Number(mq.price) } : cq?.price ? { refPrice: Number(cq.price) } : BENCHMARK_RATES[commodity];
-    let refPrice = bench ? bench.refPrice : 0;
-    if (refPrice <= 0 && env?.DB) {
-      const inv: any = await env.DB.prepare("SELECT unit_price FROM erp_inventory WHERE tenant_id = ? AND unit_price > 0 ORDER BY id DESC LIMIT 1").bind(tenantId).first().catch(() => null);
-      if (inv?.unit_price) refPrice = Number(inv.unit_price);
-    }
+    const SYM={GOLD:"XAU",SILVER:"XAG",COPPER:"COPPER",STEEL:"STEEL",PHOSPHATE:"PHOSPHATE"}; const q=SYM[commodity]||commodity; let refPrice=0; if(q&&q!=="CUSTOM"){const cq=await fetchCommodityOrMetalQuote(q).catch(()=>null); if(cq?.ok&&cq.price>0) refPrice=Number(cq.price); else{const mq=await fetchReliableMarketQuote(q).catch(()=>null); if(mq?.price>0) refPrice=Number(mq.price);}} if(refPrice<=0&&env?.DB){const h=await env.DB.prepare("SELECT AVG(unit_price) as p FROM diva_invoice_audits WHERE tenant_id=? AND commodity_code=? AND verdict='APPROVED'").bind(tenantId,commodity).first().catch(()=>null); if(h?.p>0) refPrice=Number(h.p);}
     if (refPrice > 0) {
       variancePct = Number((((unitPrice - refPrice) / refPrice) * 100).toFixed(2));
       if (variancePct > 8) {
@@ -234,7 +220,7 @@ export async function renderInvoiceShieldPage(request: Request, env: any): Promi
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-size:14px;">${isAr ? "سجل الفواتير المدققة (Live D1 Ledger)" : "Live D1 Audited Ledger"}</strong>
-        <button type="button" onclick="loadLedger()" style="background:transparent;border:1px solid rgba(52,211,153,0.4);color:#34D399;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:12px;">${isAr ? "تحديث" : "Refresh"}</button>
+        <button type="button" onclick="exportCsv()" style="background:rgba(255,184,108,0.12);border:1px solid rgba(255,184,108,0.4);color:#FFB86C;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:12px;margin-inline-end:6px;">${isAr ? "تصدير CSV" : "Export CSV"}</button><button type="button" onclick="loadLedger()" style="background:transparent;border:1px solid rgba(52,211,153,0.4);color:#34D399;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:12px;">${isAr ? "تحديث" : "Refresh"}</button>
       </div>
       <div style="overflow-x:auto;"><table><thead><tr><th>${isAr ? "الختم" : "Seal"}</th><th>${isAr ? "الفاتورة" : "Invoice"}</th><th>${isAr ? "المورد" : "Vendor"}</th><th>${isAr ? "الإجمالي" : "Total"}</th><th>${isAr ? "القرار" : "Verdict"}</th></tr></thead><tbody id="ledgerBody"><tr><td colspan="5" style="color:#94A3B8;">${isAr ? "جاري التحميل..." : "Loading..."}</td></tr></tbody></table></div>
     </div>
