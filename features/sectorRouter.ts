@@ -109,7 +109,7 @@ export async function executeSectorModel(payload: SectorPayload, env: SectorEnv)
 
       response = await env.AI.run(usedModel, {
         messages: [
-          { role: "system", content: "You are DIVA Core Sovereign Engine." },
+          { role: "system", content: "Reply in Arabic if lang is ar, otherwise English. Always reply in clean Arabic if lang is ar. You are DIVA Core Sovereign Engine." },
           { role: "user", content: input },
         ],
       });
