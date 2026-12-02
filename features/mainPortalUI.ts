@@ -1,3 +1,4 @@
+import { buildGlassPortalHtml } from "./glassPortalView";
 import { calculateSovereignPrice } from "./pricingEngine";
 
 export async function renderMainEnterprisePortal(request: Request, env: any): Promise<Response> {
@@ -23,11 +24,11 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     const scope = String(fd.get("sector_scope") || "fintech:*").trim();
     if (company && email.includes("@")) {
       const apiKey = "ak_live_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
-      const exp = new Date(Date.now() + 14 * 86400 * 1000).toISOString();
+      const exp = new Date(Date.now() + 3 * 86400 * 1000).toISOString();
       if (env?.DB) {
         const tenId = "ten_" + crypto.randomUUID().replace(/-/g, "").slice(0, 12);
         await env.DB.prepare("INSERT OR IGNORE INTO tenants (id, name, status, created_at) VALUES (?, ?, 'active', datetime('now'))").bind(tenId, company).run().catch(() => {});
-        await env.DB.prepare("INSERT OR REPLACE INTO api_keys (key_value, tenant_id, client_name, tier, scopes, status, created_at) VALUES (?, ?, ?, 'TRIAL_14D', ?, 'ACTIVE', datetime('now'))").bind(apiKey, tenId, company, scope).run().catch(() => {});
+        await env.DB.prepare("INSERT OR REPLACE INTO api_keys (key_value, tenant_id, client_name, tier, scopes, status, created_at) VALUES (?, ?, ?, 'TRIAL_72H', ?, 'ACTIVE', datetime('now'))").bind(apiKey, tenId, company, scope).run().catch(() => {});
         await env.DB.prepare("INSERT OR REPLACE INTO diva_api_keys (api_key, tenant_name, owner_email, allowed_scopes, status, quota_limit, expires_at, created_at) VALUES (?, ?, ?, ?, 'ACTIVE', 5000, ?, datetime('now'))").bind(apiKey, company, email, scope, exp).run().catch(() => {});
         const execCode = "EXEC-" + Math.floor(1000 + Math.random() * 9000);
         await env.DB.prepare("INSERT OR REPLACE INTO employee_passes (pass_code, parent_key, emp_name, role_name, created_at) VALUES (?, ?, ?, 'EXECUTIVE', datetime('now'))").bind(execCode, apiKey, company).run().catch(() => {});
@@ -46,7 +47,7 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
     const targetEngine = (sc && sc !== "all:*") ? sc : "treasury-erp";
     const sampleCurl = `curl -X POST ${url.origin}/api/v1/execute/${targetEngine} -H "Authorization: Bearer ${pk}" -H "Content-Type: application/json" -d '{"tenant_ping":true}'`;
     trialResultHtml = `<div style="margin-top:14px;padding:14px;border-radius:12px;background:#0c0d10;border:1px solid #334155;font-family:'JetBrains Mono',monospace;font-size:12px;">
-      <div style="color:#f8fafc;font-weight:700;margin-bottom:8px;">${isAr ? "[ENCLAVE_PROVISIONED] بيانات الوصول السيادية لمدة 7 أيامً" : "[ENCLAVE_PROVISIONED] 7-DAY SOVEREIGN CREDENTIALS"}</div>
+      <div style="color:#f8fafc;font-weight:700;margin-bottom:8px;">${isAr ? "[ENCLAVE_PROVISIONED] بيانات الوصول السيادية لمدة 7 أيامً" : "[ENCLAVE_PROVISIONED] 72-HOUR SOVEREIGN CREDENTIALS"}</div>
       <div dir="ltr" style="position:relative;display:flex;align-items:center;margin-bottom:8px;">
         <input id="trial_key_inp" type="text" readonly value="${pk}" style="width:100%;background:#08090b;padding:9px 38px 9px 11px;border:1px solid rgba(255,255,255,0.08);color:#f8fafc;font-family:monospace;font-size:12px;margin:0;">
         <button type="button" onclick="divaCopy('trial_key_inp',this)" title="Copy API Key" style="position:absolute;right:5px;padding:5px;background:#0c0d10;border:1px solid #334155;color:#94a3b8;cursor:pointer;display:flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
@@ -506,234 +507,12 @@ const sectorSet = new Set<string>(["ALL"]);
   #catalog-grid > div { min-width: 0 !important; width: 100% !important; padding: 14px 12px !important; }
 }
 </style></head>
-<body style="margin:0;min-height:100vh;background:radial-gradient(circle at 18% 12%,rgba(16,185,129,0.14),transparent 42%),radial-gradient(circle at 85% 92%,rgba(234,88,12,0.18),transparent 46%),#06090e;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden;">
-<style>
-.glass-panel{background:rgba(15,23,34,0.62);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.09);border-radius:20px}
-.glass-card{background:rgba(17,25,38,0.58);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:22px;cursor:pointer;transition:.25s}
-.glass-card:hover{transform:translateY(-4px);border-color:rgba(45,212,191,0.45)}
-.pill-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#34d399;cursor:pointer}
-.btn-orange{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border:none;border-radius:12px;padding:12px 20px;font-weight:700;font-size:14px;cursor:pointer}
-.nav-link{color:#cbd5e1;text-decoration:none;font-size:13px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06)}
-.modal-backdrop{position:fixed;inset:0;background:rgba(3,6,11,0.85);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
-.modal-backdrop.open{display:flex}
-.input-glass{width:100%;box-sizing:border-box;background:rgba(8,12,20,0.8);border:1px solid rgba(255,255,255,0.12);color:#f8fafc;border-radius:12px;padding:12px 14px;font-size:13px;outline:none}
-</style>
-<div style="max-width:1280px;margin:0 auto;padding:24px 20px 80px;">
-<header class="glass-panel" style="padding:14px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:36px;">
-  <div style="display:flex;align-items:center;gap:12px;">
-    <div style="width:36px;height:36px;border-radius:11px;background:rgba(45,212,191,0.18);border:1px solid rgba(45,212,191,0.4);display:flex;align-items:center;justify-content:center;font-weight:800;color:#2dd4bf;">D</div>
-    <div><div style="font-weight:800;font-size:15px;">DIVA CORE</div><div style="font-size:11px;color:#94a3b8;">${isAr?"البنية السحابية السيادية للذكاء الاصطناعي":"SOVEREIGN EDGE AI CLOUD"}</div></div>
-  </div>
-  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-    <button type="button" onclick="openNodesModal()" class="pill-badge">● ${isAr?"نشط // 18 بوابة عالمية":"ACTIVE // 18 NODES"}</button>
-    <span class="pill-badge" style="background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1);color:#e2e8f0;cursor:default;">SLA 99.998% • ${liveLatencyMs}ms</span>
-  </div>
-  <nav style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-    <a class="nav-link" href="/workspace?lang=${lang}">${isAr?"مساحة العمل":"Workspace"}</a>
-    <a class="nav-link" href="/trust-center">${isAr?"مركز الثقة":"Trust Center"}</a>
-    <a class="nav-link" href="/sovereign-charter?lang=${lang}">${isAr?"الميثاق السيادي":"Charter"}</a>
-    <a class="nav-link" href="/?lang=${otherLang}">${isAr?"English":"العربية"}</a>
-  </nav>
-</header>
-<section style="text-align:center;max-width:740px;margin:0 auto 44px;">
-  <div style="font-size:12px;letter-spacing:0.14em;color:#2dd4bf;font-weight:700;margin-bottom:10px;">ZERO-TRUST // DISTRIBUTED EDGE</div>
-  <h1 style="font-size:clamp(26px,4vw,40px);font-weight:800;margin:0 0 14px;line-height:1.25;">${isAr?"سحابة الذكاء الاصطناعي السيادية للقطاعات الحيوية":"Sovereign AI Cloud for Global Critical Sectors"}</h1>
-  <p style="color:#94a3b8;font-size:15px;line-height:1.65;margin:0;">${isAr?"اختر القطاع لاستعراض النماذج المتخصصة وتشغيلها مباشرة عبر أقرب بوابة جغرافية مشفرة.":"Select an industry sector to explore specialized models and execute workloads across 18 sovereign edge nodes."}</p>
-</section>
-
-<section id="sectors-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:18px;margin-bottom:44px;"></section>
-
-<section class="glass-panel" style="padding:26px;max-width:860px;margin:0 auto;">
-  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
-    <div>
-      <h2 style="margin:0 0 4px;font-size:18px;">${isAr?"تفعيل بيئة تجربة سيادية فورية (14 يومًا)":"Provision Instant 14-Day Sovereign Sandbox"}</h2>
-      <p style="margin:0;font-size:13px;color:#94a3b8;">${isAr?"احصل على مفتاح (ak_live_...) لتشغيل نماذج القطاعات مباشرة من الواجهة أو عبر API.":"Generate a scoped (ak_live_...) key to run sector models live or via REST API."}</p>
-    </div>
-    <span style="font-size:12px;color:#f97316;font-weight:700;">AES-256-GCM</span>
-  </div>
-  <form method="POST" action="/?lang=${lang}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
-    <input class="input-glass" name="company_name" required placeholder="${isAr?"اسم المؤسسة أو الشركة":"Organization Name"}" />
-    <input class="input-glass" name="work_email" type="email" required placeholder="${isAr?"البريد الإلكتروني الرسمي":"Work Email"}" />
-    <select class="input-glass" name="sector_scope">
-      <option value="all:*">${isAr?"جميع القطاعات (وصول كامل)":"All Global Sectors"}</option>
-      <option value="fintech:*">${isAr?"القطاع المالي والمصرفي":"FinTech & Banking"}</option>
-      <option value="cyber:*">${isAr?"الأمن السيبراني":"Cybersecurity"}</option>
-      <option value="manufacturing:*">${isAr?"الصناعة والتصنيع الذكي":"Smart Manufacturing"}</option>
-      <option value="telecom:*">${isAr?"الاتصالات والبنية التحتية":"Telecom & 5G"}</option>
-      <option value="gov:*">${isAr?"الحكومات والمدن الذكية":"GovTech & Smart Cities"}</option>
-      <option value="retail:*">${isAr?"التجارة الإلكترونية والتجزئة":"Global Retail"}</option>
-    </select>
-    <button type="submit" class="btn-orange">${isAr?"إصدار المفتاح الآن":"Generate Live Key"}</button>
-  </form>
-  ${trialResultHtml}
-</section>
-</div>
-<div id="sector-modal" class="modal-backdrop" onclick="if(event.target===this)closeSectorModal()">
-  <div class="glass-panel" style="width:100%;max-width:780px;max-height:90vh;overflow-y:auto;padding:26px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:14px;">
-      <div><div id="modal-sector-tag" style="font-size:11px;color:#2dd4bf;font-weight:700;">SECTOR ENCLAVE</div><h3 id="modal-sector-title" style="margin:4px 0 0;font-size:20px;"></h3></div>
-      <button type="button" onclick="closeSectorModal()" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:34px;height:34px;border-radius:10px;cursor:pointer;">✕</button>
-    </div>
-
-    <div id="cyber-globe-panel" style="display:none;margin-bottom:18px;padding:16px;border-radius:16px;background:rgba(10,16,22,0.85);border:1px solid rgba(45,212,191,0.28);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:13px;font-weight:700;color:#e2e8f0;">${isAr?"تأمين ناقلات الشبكة العالمية":"Global Carrier Mesh Security"}</span>
-        <span style="font-family:monospace;font-size:11px;color:#2dd4bf;">● ENCRYPTED</span>
-      </div>
-      <div style="position:relative;width:100%;height:210px;display:flex;align-items:center;justify-content:center;">
-        <canvas id="diva-3d-sphere" width="260" height="210" style="display:block;"></canvas>
-        <div style="position:absolute;bottom:2px;left:4px;right:4px;display:flex;justify-content:space-between;font-family:monospace;font-size:10px;color:#94a3b8;"><span>ROUTING: ANYCAST-TLS</span><span>CARRIERS: VERIFIED</span></div>
-      </div>
-    </div>
-
-    <div id="modal-models-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px;"></div>
-
-    <div style="background:rgba(7,11,18,0.7);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:18px;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-        <span style="font-size:13px;font-weight:700;">${isAr?"مساحة التشغيل السحابية الحية":"Live Model Execution Workspace"}</span>
-        <select id="run-node" class="input-glass" style="width:auto;padding:6px 12px;font-size:12px;">
-          <option value="GLOBAL-ANYCAST">GLOBAL // Anycast Auto-Route</option>
-          <option value="MENA-DXB">MENA // Dubai Edge</option>
-          <option value="MENA-RUH">MENA // Riyadh Edge</option>
-          <option value="EU-FRA">EU // Frankfurt Sovereign</option>
-          <option value="US-IAD">US // Virginia Core</option>
-          <option value="APAC-SIN">APAC // Singapore Edge</option>
-        </select>
-      </div>
-      <input id="run-apikey" class="input-glass" style="margin-bottom:10px;font-family:monospace;" placeholder="${isAr?"أدخل مفتاح التشغيل (ak_live_...)":"Paste your ak_live_... API Key"}" />
-      <textarea id="run-input" class="input-glass" rows="3" style="margin-bottom:12px;" placeholder="${isAr?"أدخل البيانات المراد تحليلها...":"Enter structured data or prompt..."}"></textarea>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-        <span id="run-status" style="font-size:12px;color:#94a3b8;"></span>
-        <button type="button" onclick="executeLiveSectorModel()" class="btn-orange">${isAr?"تشغيل النموذج":"Execute Model"}</button>
-      </div>
-      <pre id="run-output" style="display:none;margin-top:14px;padding:14px;background:#04070c;border:1px solid rgba(45,212,191,0.25);border-radius:12px;font-size:12px;color:#a7f3d0;white-space:pre-wrap;max-height:220px;overflow-y:auto;"></pre>
-    </div>
-  </div>
-</div>
-
-<div id="nodes-modal" class="modal-backdrop" onclick="if(event.target===this)closeNodesModal()">
-  <div class="glass-panel" style="width:100%;max-width:720px;max-height:85vh;overflow-y:auto;padding:24px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-      <h3 style="margin:0;font-size:18px;">${isAr?"حالة البوابات السحابية العالمية (18 بوابة نشطة)":"Global Edge Gateways (18 Active Nodes)"}</h3>
-      <button type="button" onclick="closeNodesModal()" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:10px;cursor:pointer;">✕</button>
-    </div>
-    <div id="nodes-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;"></div>
-  </div>
-</div>
-<script>
-const IS_AR = ${isAr ? "true" : "false"};
-const SECTORS = [
-  { id: "finance_banking", ar: "القطاع المالي والمصرفي", en: "FinTech & Banking", count: "2 Models", descAr: "كشف الاحتيال اللحظي وتقييم المخاطر الائتمانية.", descEn: "Real-time fraud detection and credit risk scoring.",
-    models: [
-      { id: "fraud-sentinel-v2", name: "Fraud Sentinel X", speed: "12ms", sample: "Analyze wire transfer: $48,500 from new device IP." },
-      { id: "credit-risk-core", name: "Sovereign Credit Risk", speed: "18ms", sample: "Evaluate corporate liquidity ratio 1.4, debt-to-equity 0.8." }
-    ]
-  },
-  { id: "cybersecurity", ar: "الأمن السيبراني", en: "Cybersecurity & Zero-Trust", count: "2 Models", descAr: "رصد التهديدات العالمية بالكرة ثلاثية الأبعاد وحماية الشبكات.", descEn: "Global carrier mesh security and zero-day network defense.",
-    models: [
-      { id: "threat-radar-pro", name: "Zero-Day Threat Radar", speed: "9ms", sample: "Inspect outbound TLS spike on port 8443 from internal subnet." },
-      { id: "payload-sanitizer", name: "Prompt & Payload Shield", speed: "7ms", sample: "Scan incoming API JSON payload for injection signatures." }
-    ]
-  },
-  { id: "manufacturing_forecast", ar: "الصناعة والتصنيع الذكي", en: "Smart Manufacturing", count: "2 Models", descAr: "الصيانة التنبؤية لخطوط الإنتاج ومراقبة الجودة البصرية.", descEn: "Predictive machine maintenance and visual defect inspection.",
-    models: [
-      { id: "predictive-maint-v1", name: "Predictive Turbine AI", speed: "15ms", sample: "Sensor telemetry: vibration 4.8mm/s, temp 94C, RPM drop 3%." },
-      { id: "visual-qc-edge", name: "Visual Quality Guard", speed: "14ms", sample: "Evaluate assembly line micro-fracture tolerance 0.02mm." }
-    ]
-  },
-  { id: "telecom_network", ar: "الاتصالات والبنية الرقمية", en: "Telecom & 5G Infrastructure", count: "2 Models", descAr: "توجيه حركة بيانات 5G ومنع الاختناقات وتخصيص الباقات.", descEn: "5G traffic routing optimization and churn prediction.",
-    models: [
-      { id: "5g-load-balancer", name: "5G Mesh Optimizer", speed: "8ms", sample: "Cell cluster at 89% capacity; optimize handover routing." },
-      { id: "churn-predictor", name: "Subscriber Retention AI", speed: "16ms", sample: "Data usage up 40%, voice down 20%; recommend bundle." }
-    ]
-  },
-  { id: "gov_sovereign", ar: "الحكومات والمدن الذكية", en: "GovTech & Smart Cities", count: "2 Models", descAr: "إدارة المرور والخدمات المدنية السيادية المشفرة محليًا.", descEn: "Real-time traffic optimization and sovereign citizen services.",
-    models: [
-      { id: "urban-traffic-flow", name: "Smart Corridor Traffic", speed: "11ms", sample: "Artery congestion index 0.82; calculate green-wave route." },
-      { id: "sovereign-citizen-desk", name: "Sovereign Policy Engine", speed: "22ms", sample: "Verify cross-border data residency compliance." }
-    ]
-  },
-  { id: "retail_pricing", ar: "التجارة الإلكترونية والتجزئة", en: "Global Retail & E-Commerce", count: "2 Models", descAr: "التسعير الديناميكي اللحظي والتنبؤ الدقيق بالمخزون.", descEn: "Dynamic real-time pricing and inventory demand forecasting.",
-    models: [
-      { id: "dynamic-price-engine", name: "Dynamic Price Core", speed: "13ms", sample: "SKU-902 stock 140 units, competitor price +8%, demand high." },
-      { id: "supply-stock-guard", name: "Inventory Velocity AI", speed: "17ms", sample: "Forecast Q4 warehouse replenishment across 12 hubs." }
-    ]
-  },
-  { id: "healthcare_biotech", ar: "الرعاية الصحية والتشخيص", en: "Healthcare & Biotech", count: "1 Model", descAr: "تحليل البيانات السريرية وإدارة السجلات مع إخفاء الهوية.", descEn: "Anonymized clinical data synthesis and diagnostic triage.",
-    models: [
-      { id: "clinical-triage-ai", name: "Anonymized Clinical Core", speed: "19ms", sample: "Structure anonymized lab biomarkers for risk stratification." }
-    ]
-  },
-  { id: "legal_compliance", ar: "القانون والامتثال التنظيمي", en: "Legal & Compliance", count: "1 Model", descAr: "مراجعة العقود الدولية والتدقيق التنظيمي وفق القوانين المحلية.", descEn: "Cross-border contract auditing and regulatory verification.",
-    models: [
-      { id: "contract-auditor-v3", name: "Sovereign Contract Audit", speed: "21ms", sample: "Audit SLA liability clause for global data protection alignment." }
-    ]
-  }
-];
-const NODES_18 = ["MENA // Dubai","MENA // Riyadh","MENA // Cairo","MENA // Manama","MENA // Doha","MENA // Abu Dhabi","EU // Frankfurt","EU // London","EU // Paris","EU // Zurich","EU // Amsterdam","EU // Stockholm","US // Virginia","US // Oregon","US // Dallas","APAC // Singapore","APAC // Tokyo","APAC // Mumbai"];
-let activeSector = SECTORS[0], activeModel = SECTORS[0].models[0];
-function renderSectors(){
-  document.getElementById("sectors-grid").innerHTML = SECTORS.map((s,i)=>
-    '<div class="glass-card" onclick="openSectorModal('+i+')">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">'+
-        '<span style="width:38px;height:38px;border-radius:12px;background:rgba(45,212,191,0.12);border:1px solid rgba(45,212,191,0.28);display:flex;align-items:center;justify-content:center;color:#2dd4bf;font-weight:800;">0'+(i+1)+'</span>'+
-        '<span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.05);color:#cbd5e1;">'+s.count+'</span>'+
-      '</div>'+
-      '<h3 style="margin:0 0 8px;font-size:17px;">'+(IS_AR?s.ar:s.en)+'</h3>'+
-      '<p style="margin:0 0 16px;font-size:13px;color:#94a3b8;line-height:1.55;">'+(IS_AR?s.descAr:s.descEn)+'</p>'+
-      '<div style="font-size:12px;font-weight:700;color:#f97316;">'+(IS_AR?"استكشاف النماذج ←":"Explore Models →")+'</div>'+
-    '</div>'
-  ).join("");
-}
-function openSectorModal(i){
-  activeSector=SECTORS[i]; activeModel=activeSector.models[0];
-  document.getElementById("modal-sector-tag").textContent=activeSector.id.toUpperCase();
-  document.getElementById("modal-sector-title").textContent=IS_AR?activeSector.ar:activeSector.en;
-  document.getElementById("cyber-globe-panel").style.display=(activeSector.id==="cybersecurity")?"block":"none";
-  renderSectorModels();
-  document.getElementById("run-input").value=activeModel.sample;
-  document.getElementById("run-output").style.display="none";
-  const k=new URLSearchParams(location.search).get("provisioned");
-  if(k&&!document.getElementById("run-apikey").value) document.getElementById("run-apikey").value=k;
-  document.getElementById("sector-modal").classList.add("open");
-  if(activeSector.id==="cybersecurity") initDiva3DSphere();
-}
-function renderSectorModels(){
-  document.getElementById("modal-models-list").innerHTML=activeSector.models.map((m,i)=>{
-    const sel=m.id===activeModel.id;
-    return '<div onclick="selectModel('+i+')" style="padding:14px;border-radius:14px;cursor:pointer;background:'+(sel?"rgba(45,212,191,0.12)":"rgba(255,255,255,0.03)")+';border:1px solid '+(sel?"#2dd4bf":"rgba(255,255,255,0.08)")+';"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>'+m.name+'</strong><span style="font-size:11px;color:#34d399;">'+m.speed+'</span></div><div style="font-size:11px;color:#94a3b8;font-family:monospace;">'+m.id+'</div></div>';
-  }).join("");
-}
-function selectModel(i){activeModel=activeSector.models[i];renderSectorModels();document.getElementById("run-input").value=activeModel.sample;}
-function closeSectorModal(){document.getElementById("sector-modal").classList.remove("open");}
-function openNodesModal(){
-  document.getElementById("nodes-grid").innerHTML=NODES_18.map((n,i)=>'<div style="padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);display:flex;justify-content:space-between;font-size:12px;"><span>'+n+'</span><span style="color:#10b981;font-family:monospace;">'+(8+(i%14))+'ms</span></div>').join("");
-  document.getElementById("nodes-modal").classList.add("open");
-}
-function closeNodesModal(){document.getElementById("nodes-modal").classList.remove("open");}
-async function executeLiveSectorModel(){
-  const apiKey=document.getElementById("run-apikey").value.trim(), input=document.getElementById("run-input").value.trim(), nodeRegion=document.getElementById("run-node").value, st=document.getElementById("run-status"), out=document.getElementById("run-output");
-  if(!apiKey){st.style.color="#f97316";st.textContent=IS_AR?"أدخل مفتاح (ak_live_...) أولاً":"Enter ak_live_... key first.";return;}
-  st.style.color="#2dd4bf";st.textContent=IS_AR?"جاري المعالجة...":"Executing...";out.style.display="none";
-  try{
-    const r=await fetch("/api/v1/sector-run",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({sector:activeSector.id,modelId:activeModel.id,input,nodeRegion,tier:"STARTUP",lang:IS_AR?"ar":"en"})});
-    const d=await r.json();st.style.color=r.ok?"#34d399":"#f87171";st.textContent=r.ok?(IS_AR?"تم بنجاح":"Verified"):(d.error||"Error");out.style.display="block";const txt=(d.output&&(d.output.response||d.output.result))?(d.output.response||d.output.result):JSON.stringify(d,null,2);out.style.direction="auto";out.style.textAlign="start";out.textContent=String(txt).replace(/\*\*/g,"").replace(/###\s*/g,"");
-  }catch(e){st.style.color="#f87171";st.textContent=e.message;}
-}
-function initDiva3DSphere(){
-  const c=document.getElementById("diva-3d-sphere");if(!c||c.dataset.ok)return;c.dataset.ok="1";
-  const ctx=c.getContext("2d"),pts=[];
-  for(let i=0;i<160;i++){const phi=Math.acos(-1+(2*i)/160),th=Math.sqrt(160*Math.PI)*phi;pts.push({x:Math.cos(th)*Math.sin(phi),y:Math.sin(th)*Math.sin(phi),z:Math.cos(phi)});}
-  let rot=0;(function draw(){ctx.clearRect(0,0,c.width,c.height);rot+=0.008;const cx=c.width/2,cy=c.height/2,r=78;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle="rgba(45,212,191,0.18)";ctx.stroke();const proj=pts.map(p=>({x:cx+(p.x*Math.cos(rot)-p.z*Math.sin(rot))*r,y:cy+p.y*r,z:p.z*Math.cos(rot)+p.x*Math.sin(rot)}));proj.forEach((p,idx)=>{const a=(p.z+1)/2;ctx.fillStyle=idx%28===0?"rgba(45,212,191,"+(0.4+a*0.6)+")":"rgba(148,163,184,"+(a*0.45)+")";ctx.beginPath();ctx.arc(p.x,p.y,idx%28===0?3:1.3,0,Math.PI*2);ctx.fill();});const hubs=proj.filter((p,i)=>i%28===0&&p.z>0);for(let i=0;i<hubs.length-1;i++){ctx.beginPath();ctx.moveTo(hubs[i].x,hubs[i].y);ctx.quadraticCurveTo(cx,cy-28,hubs[i+1].x,hubs[i+1].y);ctx.strokeStyle="rgba(45,212,191,0.65)";ctx.lineWidth=1.4;ctx.stroke();}requestAnimationFrame(draw);})();
-}
-renderSectors();
-</script>
-</body>
+${buildGlassPortalHtml({ isAr, lang, otherLang, liveLatencyMs, trialResultHtml })}
 </html>`;
-    const resHeaders: Record<string, string> = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'self' https://googleapis.com https://gstatic.com; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://googleapis.com; connect-src 'self';" };
-    if (url.searchParams.get("ref")) resHeaders["Set-Cookie"] = "diva_ref=" + encodeURIComponent(url.searchParams.get("ref") || "") + "; Path=/; Max-Age=2592000; SameSite=Lax";
-    return new Response(html, { status: 200, headers: resHeaders });
+  const resHeaders: Record<string, string> = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'self' https://googleapis.com https://gstatic.com; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://googleapis.com;" };
+  if (url.searchParams.get("ref")) resHeaders["Set-Cookie"] = `diva_ref=${encodeURIComponent(url.searchParams.get("ref") || "")}; Path=/; Max-Age=2592000; SameSite=Lax`;
+  return new Response(html, { status: 200, headers: resHeaders });
   } catch (e: any) {
-      return new Response('<pre style="background:#0c0d10;color:#f8fafc;padding:20px;">PORTAL_ERR: ' + String((e && (e.stack || e.message)) || "") + '</pre>', { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+    return new Response(`<pre style="background:#0c0d10;color:#f8fafc;padding:20px;">PORTAL_ERR: ${e?.stack || e?.message}</pre>`, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
   }
 }
