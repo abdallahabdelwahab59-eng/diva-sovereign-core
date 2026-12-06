@@ -92,18 +92,21 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     const dashErr = document.getElementById("dashErr");
 
     function unlock() {
-      if (ownerPass.value === EXPECTED) {
-        sessionStorage.setItem("diva_owner_ok", "1"); sessionStorage.setItem("diva_owner_key", ownerPass.value);
-        authErr.textContent = "";
-        authGate.classList.add("hidden");
-        dashView.classList.remove("hidden");
-        loadData();
-      } else {
-        authErr.textContent = "كلمة المرور غير صحيحة.";
-      }
-    }
+  var entered = (ownerPass && ownerPass.value ? ownerPass.value : "").trim();
+  var expectedClean = String(EXPECTED || "").trim();
+  if (entered && entered === expectedClean) {
+    sessionStorage.setItem("diva_owner_ok", "1");
+    sessionStorage.setItem("diva_owner_key", entered);
+    if (authErr) authErr.textContent = "";
+    if (authGate) authGate.classList.add("hidden");
+    if (dashView) dashView.classList.remove("hidden");
+    loadData();
+  } else if (authErr) {
+    authErr.textContent = "كلمة المرور غير صحيحة.";
+  }
+}
 
-    function fmtTs(ts) {
+function fmtTs(ts) {
       if (!ts) return "-";
       const n = Number(ts);
       if (!Number.isFinite(n)) return String(ts);
