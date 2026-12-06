@@ -75,7 +75,8 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
                 <th>آخر تحديث</th>
               </tr>
             </thead>
-            <tbody id="sectorsBody"></tbody>
+            <div id="liveSectorsCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:14px"></div>
+      <tbody id="sectorsBody"></tbody>
           </table>
         </div>
       </div>
@@ -157,7 +158,7 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     var avgHealth = scoreCount > 0 ? (scoreSum / scoreCount).toFixed(2) : "-";
 
     var engineEl = document.getElementById("engineMeta");
-    if (engineEl) engineEl.textContent = "DIVA Core - diva_sector_activations (LIVE)";
+    if (engineEl) engineEl.textContent = "DIVA Core - diva_sector_activations (" + liveCount + " LIVE)";
 
     var countEl = document.getElementById("mCount");
     if (countEl) countEl.textContent = String(liveCount);
@@ -174,23 +175,51 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     var incEl = document.getElementById("mIncident");
     if (incEl) incEl.textContent = firstInc ? ("INCIDENT: " + firstInc) : "";
 
+    function inferSectorRole(nameStr) {
+      var k = String(nameStr || "").toLowerCase();
+      if (k.indexOf("finance") !== -1 || k.indexOf("banking") !== -1) return "إدارة ومتابعة العمليات المالية والمصرفية";
+      if (k.indexOf("scr_quota") !== -1) return "مراقبة الحصص والحدود المخصصة للـ SCR";
+      if (k.indexOf("scr_usage") !== -1) return "تتبع معدل الاستهلاك الفعلي للـ SCR";
+      if (k.indexOf("scr_logs") !== -1) return "تسجيل ومراجعة سجلات تشغيل الـ SCR";
+      if (k.indexOf("cybersecurity") !== -1) return "حماية المنظومة ورصد التهديدات السيبرانية";
+      if (k.indexOf("alert_sec_audit") !== -1) return "تنبيهات التدقيق الأمني وفحص الامتثال";
+      if (k.indexOf("alert_quota") !== -1) return "تنبيهات الاقتراب من استهلاك الحصة المقررة";
+      return "تشغيل ومراقبة قطاع " + (nameStr || "نشط");
+    }
+
+    var cardsWrap = document.getElementById("liveSectorsCards");
     var tbody = document.getElementById("sectorsBody");
-    if (tbody) {
-      tbody.innerHTML = "";
-      for (var j = 0; j < liveSectors.length; j++) {
-        var item = liveSectors[j] || {};
-        var secName = String(item.sector || "-");
-        var matched = memoryBySector[secName.toLowerCase()] || {};
-        var memKey = String(matched.memory_key || secName || "-");
-        var statusLabel = Number(item.is_active ?? 1) === 1 ? "ACTIVE (is_active=1)" : "INACTIVE";
-        var healthLabel = (matched.calculated_health_score !== undefined && matched.calculated_health_score !== null) ? String(matched.calculated_health_score) : "-";
-        var incLabel = matched.latest_incident ? String(matched.latest_incident) : ("W:" + Number(matched.warning_count || 0) + " | C:" + Number(matched.critical_or_exception_count || 0));
-        var tsVal = item.updated_at || matched.last_updated || null;
+    if (cardsWrap) cardsWrap.innerHTML = "";
+    if (tbody) tbody.innerHTML = "";
+
+    for (var j = 0; j < liveSectors.length; j++) {
+      var item = liveSectors[j] || {};
+      var secName = String(item.sector || "-");
+      var matched = memoryBySector[secName.toLowerCase()] || {};
+      var memKey = String(matched.memory_key || secName || "-");
+      var isLiveRow = Number(item.is_active ?? 1) === 1;
+      var statusText = isLiveRow ? "نشط (is_active=1)" : "غير نشط";
+      var healthLabel = (matched.calculated_health_score !== undefined && matched.calculated_health_score !== null) ? String(matched.calculated_health_score) : "-";
+      var incLabel = matched.latest_incident ? String(matched.latest_incident) : ("W:" + Number(matched.warning_count || 0) + " | C:" + Number(matched.critical_or_exception_count || 0));
+      var tsVal = item.updated_at || matched.last_updated || null;
+      var roleText = inferSectorRole(secName);
+
+      if (cardsWrap) {
+        var card = document.createElement("div");
+        card.style.cssText = "border:1px solid rgba(34,197,94,0.35);background:rgba(15,23,42,0.7);border-radius:10px;padding:12px;text-align:right";
+        card.innerHTML =
+          "<div style=\"font-weight:700;font-size:14px;color:#f8fafc;margin-bottom:4px\">" + secName + "</div>" +
+          "<div style=\"font-size:12px;color:#cbd5e1;margin-bottom:8px\">" + roleText + "</div>" +
+          "<div style=\"font-size:12px;color:#22c55e;font-weight:700\">الحالة: " + statusText + " <span style=\"color:#94a3b8;font-weight:400\">| Health: " + healthLabel + "</span></div>";
+        cardsWrap.appendChild(card);
+      }
+
+      if (tbody) {
         var tr = document.createElement("tr");
         tr.innerHTML =
           "<td>" + memKey + "</td>" +
           "<td>" + secName + "</td>" +
-          "<td>" + statusLabel + " (" + healthLabel + ")</td>" +
+          "<td>" + statusText + " (" + healthLabel + ")</td>" +
           "<td>" + incLabel + "</td>" +
           "<td>" + fmtTs(tsVal) + "</td>";
         tbody.appendChild(tr);
