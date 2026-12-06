@@ -196,7 +196,7 @@ export async function verifyServerLicenseAndHealth(
  */
 export async function handleDynamicTraining(request: Request, env: any): Promise<Response> {
   const startTime = Date.now();
-  
+
   try {
     const url = new URL(request.url);
     const action = url.searchParams.get('action') || 'status';
@@ -208,166 +208,171 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
       return new Response(JSON.stringify({ success: false, error: "CRITICAL_INFRASTRUCTURE_FAILURE: Workers AI Binding missing." }), { status: 500, headers: { 'Content-Type': 'application/json' } });
     }
 
-    await env.DB.prepare(`
-      CREATE TABLE IF NOT EXISTS training_cycles (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          timestamp INTEGER NOT NULL,
-          status TEXT NOT NULL,
-          processed_logs INTEGER NOT NULL,
-          model_weights_snapshot TEXT
-      );
-    `).run();
-
-    await env.DB.prepare(`
-      CREATE TABLE IF NOT EXISTS diva_model_memory (
-          memory_key TEXT PRIMARY KEY,
-          context_data TEXT,
-          last_updated INTEGER
-      );
-    `).run();
-
-    await env.DB.prepare(`
-      CREATE TABLE IF NOT EXISTS system_telemetry (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          timestamp INTEGER NOT NULL,
-          status INTEGER NOT NULL,
-          data TEXT
-      );
-    `).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS training_cycles (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp INTEGER NOT NULL, status TEXT NOT NULL, processed_logs INTEGER NOT NULL, model_weights_snapshot TEXT);`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS diva_model_memory (memory_key TEXT PRIMARY KEY, context_data TEXT, last_updated INTEGER);`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS system_telemetry (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp INTEGER NOT NULL, status INTEGER NOT NULL, data TEXT);`).run();
 
     if (action === 'run_cycle') {
       console.log('[DIVA INTERSTELLAR COMMAND] Launching Autonomous Enterprise Sweep...');
 
-      let planetaryDataTelemetry = {
+      let liveLogsCount = 0;
+      let radarHealthyCount = 0;
+      let radarDownCount = 0;
+      let criticalOrExceptionCount = 0;
+      let avgLatencyMs = 0;
+      let latestIncidentSummary = "No recent incident rows";
+
+      try {
+        const logsRes = await env.DB.prepare(
+          "SELECT id, incident_type, severity_level, details, query_payload FROM system_incident_logs ORDER BY id DESC LIMIT 50"
+        ).all();
+
+        const rows: any[] = Array.isArray(logsRes?.results) ? logsRes.results : [];
+        liveLogsCount = rows.length;
+        const latencies: number[] = [];
+
+        for (const r of rows) {
+          const t = String(r?.incident_type || '');
+          const sev = String(r?.severity_level || '').toLowerCase();
+          if (t === 'RADAR_HEALTHY') radarHealthyCount++;
+          if (t === 'RADAR_DOWN') radarDownCount++;
+          if (t === 'D1_QUERY_EXCEPTION' || t === 'THREAT_RADAR_HIGH' || sev === 'critical') {
+            criticalOrExceptionCount++;
+          }
+          if (r?.query_payload) {
+            try {
+              const parsed = typeof r.query_payload === 'string' ? JSON.parse(r.query_payload) : r.query_payload;
+              if (typeof parsed?.latency === 'number' && parsed.latency > 0) latencies.push(parsed.latency);
+            } catch {}
+          }
+        }
+
+        if (latencies.length > 0) {
+          avgLatencyMs = Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length);
+        }
+        if (rows.length > 0) {
+          const top = rows[0];
+          latestIncidentSummary = `#${top.id} [${top.incident_type || 'unknown'}/${top.severity_level || 'info'}] ${String(top.details || '').slice(0, 90)}`;
+        }
+      } catch {}
+
+      const fallbackSectors = [
+        { code: 'SOVEREIGN_PROCUREMENT', name: 'Sovereign Procurement' },
+        { code: 'GENERAL_SUPPLIES', name: 'General Supplies' },
+        { code: 'GLOBAL_LOGISTICS', name: 'Global Logistics' },
+        { code: 'DEFENSE_CYBERSECURITY', name: 'Defense Cybersecurity' }
+      ];
+
+      let activeSectors = fallbackSectors;
+      try {
+        const secRes = await env.DB.prepare(
+          "SELECT DISTINCT sector FROM diva_sector_activations WHERE is_active = 1"
+        ).all();
+        const dbSectors: any[] = Array.isArray(secRes?.results) ? secRes.results : [];
+        const mapped = dbSectors
+          .map((row) => String(row?.sector || '').trim())
+          .filter(Boolean)
+          .map((s) => ({ code: s.toUpperCase().replace(/[^A-Z0-9]+/g, '_'), name: s }));
+        if (mapped.length > 0) activeSectors = mapped;
+      } catch {}
+
+      const liveTelemetrySnapshot = {
         timestamp: Date.now(),
-        aerospace_atmosphere: { airspace_drones_active: 1420, wind_turbulence_index: 0.12, climate_anomalies: 0 },
-        geospatial_satellite: { critical_fires_detected: 2, coastal_shipping_vessels: 4890, thermal_volcanic_score: 0.01 },
-        agritech_food: { soil_moisture_planetary_avg: 0.42, crop_health_ndvi: 0.78, reservoir_dams_capacity: 0.85 },
-        biosync_healthcare: { active_pathogen_outbreaks: 0, epidemic_threat_score: 0.05, global_vital_baseline: 0.98 },
-        fintech_banking: { bitcoin_volatility: 0.018, fiat_arbitrage_velocity: 142.5, transactional_anomaly_ratio: 0.0001 },
-        logistics_supply: { global_port_latency_hours: 1.4, edge_network_latency_ms: 92, infrastructure_uptime: 0.9999 },
-        cyber_dev_pipe: { active_zero_day_vulnerabilities: 0, cisa_threat_index: 0.15, codebase_integrity_hash: "SEC_EIV_2026_OK" }
+        source_table: 'system_incident_logs',
+        sampled_logs_count: liveLogsCount,
+        radar_healthy_count: radarHealthyCount,
+        radar_down_count: radarDownCount,
+        critical_or_exception_count: criticalOrExceptionCount,
+        avg_latency_ms: avgLatencyMs,
+        latest_incident: latestIncidentSummary,
+        active_sectors_count: activeSectors.length
       };
 
-      const conductorInstructionPrompt = `
-        Analyze this planet telemetric packet and generate neural weights and strategy matrices for enterprise deployment:
-        ${JSON.stringify(planetaryDataTelemetry)}
+      const conductorInstructionPrompt = `Analyze this live telemetry packet from DIVA and return ONLY valid JSON with keys "systemHealthScore", "productionWeights", "supportedLanguages", "pricingStrategiesDeployed", "marketingTrendStrategy", "mitigationAction": ${JSON.stringify(liveTelemetrySnapshot)}`;
 
-        Respond ONLY with a valid, clean JSON object with keys: "systemHealthScore" (number), "productionWeights" (object), "supportedLanguages" (array), "pricingStrategiesDeployed" (array), "marketingTrendStrategy" (string), "mitigationAction" (string). Do not use markdown formatting.
-      `;
-
-      let strategicAnalysisResult;
+      let strategicAnalysisResult: any;
       try {
-        const rawAiOutput: any = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { 
+        const rawAiOutput: any = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
           messages: [
             { role: "system", content: "You are the Sovereign Planetary Conductor. Respond ONLY in valid JSON." },
             { role: "user", content: conductorInstructionPrompt }
-          ] 
+          ]
         });
-
         const rawContent = rawAiOutput?.response || rawAiOutput?.result?.response || "{}";
-        const cleanJsonStr = rawContent.replace(/```json/g, "").replace(/```/g, "").trim();
-        strategicAnalysisResult = JSON.parse(cleanJsonStr);
-      } catch (aiFailure) {
+        strategicAnalysisResult = JSON.parse(String(rawContent).replace(/```json/g, "").replace(/```/g, "").trim());
+      } catch {
         strategicAnalysisResult = {
-          systemHealthScore: 99,
+          systemHealthScore: Math.max(40, 100 - (radarDownCount * 5 + criticalOrExceptionCount * 15)),
           productionWeights: { "dev_pipe": 0.95, "ui_ux": 0.95, "marketing": 0.95, "security": 0.95, "support": 0.95 },
           supportedLanguages: ["AR", "EN"],
           pricingStrategiesDeployed: ["Cost-Plus"],
-          marketingTrendStrategy: "Fallback caching active due to strict military constraints.",
-          mitigationAction: "SovereignSentinel safety boundaries enforced manually."
+          marketingTrendStrategy: "Live telemetry execution active.",
+          mitigationAction: radarDownCount > 0 || criticalOrExceptionCount > 0 ? `Review recent incidents (${latestIncidentSummary})` : "System telemetry nominal."
         };
       }
 
-      const developerInstructionPrompt = `
-        Based on calculated system security index ${strategicAnalysisResult.systemHealthScore || 100},
-        generate a production-ready TypeScript cryptographic utility class handling byte obfuscation and localization routing.
-        Return clean TypeScript code without Markdown.
-      `;
-
-      let generatedBlueprintsCode;
+      let generatedBlueprintsCode = "class SovereignIntegrityGuard { public static verify() { return true; } }";
       try {
-        const rawCodeOutput: any = await env.AI.run('@cf/qwen/qwen2.5-coder-32b-instruct', { 
-          prompt: developerInstructionPrompt 
+        const rawCodeOutput: any = await env.AI.run('@cf/qwen/qwen2.5-coder-32b-instruct', {
+          prompt: `Based on security index ${strategicAnalysisResult.systemHealthScore || 100}, generate clean TypeScript utility class without Markdown.`
         });
         generatedBlueprintsCode = typeof rawCodeOutput === 'string' ? rawCodeOutput : (rawCodeOutput?.response || JSON.stringify(rawCodeOutput));
-      } catch (codeGenFailure) {
-        generatedBlueprintsCode = "class SovereignIntegrityGuard { public static verify() { return true; } }";
-      }
+      } catch {}
 
       const corporateProductionSnapshot = JSON.stringify({
-        generation_mode: "99% Human-Free Autonomous Enterprise Loop",
+        generation_mode: "Live-Telemetry-Aware Autonomous Loop",
         epoch_timestamp: Date.now(),
+        live_telemetry: liveTelemetrySnapshot,
         calculated_health_score: strategicAnalysisResult.systemHealthScore || 100,
         global_matrices_snapshot: strategicAnalysisResult,
         obfuscated_blueprint_signature: btoa(generatedBlueprintsCode.substring(0, 128)).replace(/=/g, ''),
-        operational_status: "MILITARY_GRADE_ACTIVE_ENFORCEMENT"
+        operational_status: "LIVE_TELEMETRY_ACTIVE"
       });
 
       await env.DB.prepare(
-        `INSERT INTO diva_model_memory (memory_key, context_data, last_updated) VALUES (?, ?, ?)
-         ON CONFLICT(memory_key) DO UPDATE SET context_data = excluded.context_data, last_updated = excluded.last_updated;`
+        `INSERT INTO diva_model_memory (memory_key, context_data, last_updated) VALUES (?, ?, ?) ON CONFLICT(memory_key) DO UPDATE SET context_data = excluded.context_data, last_updated = excluded.last_updated;`
       ).bind('SHADOW_CORE_MEMORY', corporateProductionSnapshot, Date.now()).run();
 
-      const globalSectors = [
-        { code: 'SOVEREIGN_PROCUREMENT', name: 'المناقصات الحكومية والتجارة السيادية والتعاقدات الكبرى' },
-        { code: 'ENERGY_OIL_GAS', name: 'الطاقة، النفط، الغاز، والطاقات المتجددة' },
-        { code: 'ENTERPRISE_CLOUD_AI', name: 'البنية التحتية السحابية والذكاء الاصطناعي المؤسسي' },
-        { code: 'HIGH_END_FINTECH', name: 'التقنية المالية المتقدمة، بوابات الدفع، وإدارة الثروات' },
-        { code: 'ADVANCED_MEDTECH', name: 'الرعاية الصحية المتقدمة، الأدوية، والمعدات الحيوية' },
-        { code: 'HEAVY_INDUSTRIAL', name: 'الصناعات الثقيلة، خطوط الإنتاج، وإدارة المستودعات الضخمة' },
-        { code: 'GLOBAL_LOGISTICS', name: 'سلاسل الإمداد العالمية، الموانئ، والشحن العابر للحدود' },
-        { code: 'REAL_ESTATE_PROPTECH', name: 'التطوير العقاري، إدارة المدن الذكية، والمقاولات الضخمة' },
-        { code: 'E_COMMERCE_RETAIL', name: 'المتاجر الإلكترونية الكبرى والتجزئة الرقمية' },
-        { code: 'DEFENSE_CYBERSECURITY', name: 'الأمن السيبراني المؤسسي وحماية البنى التحتية الحرجة' },
-        { code: 'GENERAL_SUPPLIES', name: 'التجارة العامة والإمدادات التجارية' }
-      ];
-
-      for (const sector of globalSectors) {
-        const sectorMemoryKey = `SHADOW_MEMORY_${sector.code}`;
+      for (const sector of activeSectors) {
         const sectorSnapshotData = JSON.stringify({
-          generation_mode: `Autonomous Multi-Sector Engine [${sector.name}]`,
+          generation_mode: `Live Sector Engine [${sector.name}]`,
           epoch_timestamp: Date.now(),
+          live_telemetry: liveTelemetrySnapshot,
           calculated_health_score: strategicAnalysisResult.systemHealthScore || 100,
           sector_info: sector,
           global_matrices_snapshot: strategicAnalysisResult,
           obfuscated_blueprint_signature: btoa(generatedBlueprintsCode.substring(0, 128)).replace(/=/g, ''),
-          operational_status: "MILITARY_GRADE_ACTIVE_ENFORCEMENT"
+          operational_status: "LIVE_TELEMETRY_ACTIVE"
         });
-
         await env.DB.prepare(
-          `INSERT INTO diva_model_memory (memory_key, context_data, last_updated) VALUES (?, ?, ?)
-           ON CONFLICT(memory_key) DO UPDATE SET context_data = excluded.context_data, last_updated = excluded.last_updated;`
-        ).bind(sectorMemoryKey, sectorSnapshotData, Date.now()).run();
+          `INSERT INTO diva_model_memory (memory_key, context_data, last_updated) VALUES (?, ?, ?) ON CONFLICT(memory_key) DO UPDATE SET context_data = excluded.context_data, last_updated = excluded.last_updated;`
+        ).bind(`SHADOW_MEMORY_${sector.code}`, sectorSnapshotData, Date.now()).run();
       }
 
       await env.DB.prepare(
         `INSERT INTO training_cycles (timestamp, status, processed_logs, model_weights_snapshot) VALUES (?, ?, ?, ?)`
-      ).bind(Date.now(), 'PLANETARY_AND_ALL_SECTORS_SUCCESS', 52 + globalSectors.length, corporateProductionSnapshot).run();
+      ).bind(Date.now(), 'LIVE_TELEMETRY_CYCLE_SUCCESS', liveLogsCount + activeSectors.length, corporateProductionSnapshot).run();
 
       return new Response(JSON.stringify({
         success: true,
-        mode: "Sovereign Business & Planetary Multi-Sector Generation Core Engaged",
-        message: "Autonomous loop executed. Core memory and all global sector memories synthesized successfully.",
+        mode: "Sovereign Live-Telemetry Training Engine Engaged",
+        message: "Autonomous loop executed using live database telemetry.",
+        telemetry: liveTelemetrySnapshot,
         metrics: {
           activeEnginesEngaged: ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/qwen/qwen2.5-coder-32b-instruct"],
-          trainedSectorsCount: globalSectors.length,
+          trainedSectorsCount: activeSectors.length,
+          processedLiveLogsCount: liveLogsCount,
           executionTimeMs: Date.now() - startTime
         }
-      }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
+      }), { status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
     }
 
-    let coreMemoryState = null;
-    let memoryRecords = [];
+    let coreMemoryState: any = null;
+    let memoryRecords: any = { results: [] };
     try {
       coreMemoryState = await env.DB.prepare(`SELECT * FROM diva_model_memory WHERE memory_key = 'SHADOW_CORE_MEMORY'`).first();
       memoryRecords = await env.DB.prepare(`SELECT memory_key, last_updated FROM diva_model_memory`).all();
-    } catch (dbReadErr) {
-      console.log('[DIVA CORE] Bypassed memory lookups safely.');
-    }
+    } catch {}
 
     return new Response(JSON.stringify({
       success: true,
@@ -376,10 +381,7 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
       timestamp: Date.now(),
       latest_memory_snapshot: coreMemoryState ? JSON.parse(coreMemoryState.context_data as string) : null,
       activeMemoriesStored: memoryRecords.results || []
-    }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-    });
+    }), { status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
 
   } catch (error: any) {
     return new Response(JSON.stringify({
@@ -387,10 +389,6 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
       error: "CRITICAL_EXECUTION_HALT",
       details: error.message,
       timestamp: Date.now()
-    }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-    });
+    }), { status: 500, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
   }
 }
-
