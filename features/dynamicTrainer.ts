@@ -218,6 +218,7 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
       let liveLogsCount = 0;
       let radarHealthyCount = 0;
       let radarDownCount = 0;
+      let warningCount = 0;
       let criticalOrExceptionCount = 0;
       let avgLatencyMs = 0;
       let latestIncidentSummary = "No recent incident rows";
@@ -244,14 +245,19 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
             combined.includes('failed') ||
             combined.includes('unreachable');
 
+          const isWarning =
+            sev === 'warning' ||
+            t === 'warning' ||
+            combined.includes('warning');
+
           const isCriticalOrException =
             t === 'd1_query_exception' ||
             t === 'threat_radar_high' ||
             sev === 'critical' ||
+            sev === 'error' ||
             combined.includes('critical') ||
             combined.includes('exception') ||
             combined.includes('error') ||
-            combined.includes('warning') ||
             combined.includes('threat');
 
           const isHealthy =
@@ -263,6 +269,7 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
 
           if (isHealthy) radarHealthyCount++;
           if (isDown) radarDownCount++;
+          if (isWarning && !isCriticalOrException) warningCount++;
           if (isCriticalOrException) criticalOrExceptionCount++;
 
           if (r?.query_payload) {
@@ -308,6 +315,7 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
         sampled_logs_count: liveLogsCount,
         radar_healthy_count: radarHealthyCount,
         radar_down_count: radarDownCount,
+        warning_count: warningCount,
         critical_or_exception_count: criticalOrExceptionCount,
         avg_latency_ms: avgLatencyMs,
         latest_incident: latestIncidentSummary,
@@ -328,7 +336,7 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
         strategicAnalysisResult = JSON.parse(String(rawContent).replace(/```json/g, "").replace(/```/g, "").trim());
       } catch {
         strategicAnalysisResult = {
-          systemHealthScore: Math.max(40, 100 - (radarDownCount * 5 + criticalOrExceptionCount * 15)),
+          systemHealthScore: Math.max(40, 100 - (radarDownCount * 5 + criticalOrExceptionCount * 15 + Math.min(15, warningCount))),
           productionWeights: { "dev_pipe": 0.95, "ui_ux": 0.95, "marketing": 0.95, "security": 0.95, "support": 0.95 },
           supportedLanguages: ["AR", "EN"],
           pricingStrategiesDeployed: ["Cost-Plus"],
