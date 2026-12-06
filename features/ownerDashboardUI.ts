@@ -113,71 +113,84 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     async function loadData() {
   dashErr.textContent = "";
   try {
-    const passEl = document.getElementById("ownerPass") as HTMLInputElement | null;
-    const savedKey = sessionStorage.getItem("diva_owner_key") || (passEl ? passEl.value.trim() : "") || "DIVA-OWNER-2026";
-    const res = await fetch("/api/v1/owner/sectors-memory", {
+    var passEl = document.getElementById("ownerPass");
+    var savedKey = sessionStorage.getItem("diva_owner_key") || (passEl && passEl.value ? passEl.value.trim() : "") || "DIVA-OWNER-2026";
+    var res = await fetch("/api/v1/owner/sectors-memory", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
-      body: JSON.stringify({ ownerKey: savedKey }),
+      body: JSON.stringify({ ownerKey: savedKey })
     });
-    const data = await res.json();
-    if (!res.ok || data?.success === false) {
-      dashErr.textContent = data?.error || ("HTTP " + res.status);
+    var data = await res.json();
+    if (!res.ok || data.success === false) {
+      dashErr.textContent = data.error || ("HTTP " + res.status);
       return;
     }
 
-    const sectors = Array.isArray(data.sectors) ? data.sectors : [];
-    const totalCount = typeof data.count === "number" ? data.count : sectors.length;
-    const totalWarn = sectors.reduce((acc: number, s: any) => acc + Number(s?.warning_count ?? 0), 0);
-    const totalCrit = sectors.reduce((acc: number, s: any) => acc + Number(s?.critical_or_exception_count ?? 0), 0);
-    const scores = sectors
-      .map((s: any) => Number(s?.calculated_health_score))
-      .filter((n: number) => Number.isFinite(n));
-    const avgHealth = scores.length > 0
-      ? (scores.reduce((a: number, b: number) => a + b, 0) / scores.length).toFixed(2)
-      : "-";
+    var sectors = Array.isArray(data.sectors) ? data.sectors : [];
+    var totalCount = typeof data.count === "number" ? data.count : sectors.length;
+    var totalWarn = 0;
+    var totalCrit = 0;
+    var scoreSum = 0;
+    var scoreCount = 0;
+    var firstInc = "";
 
-    const engineEl = document.getElementById("engineMeta");
-    if (engineEl) engineEl.textContent = "DIVA Core — قراءة مباشرة لـ SHADOW_MEMORY (" + totalCount + " قطاع)";
+    for (var i = 0; i < sectors.length; i++) {
+      var s = sectors[i] || {};
+      totalWarn += Number(s.warning_count || 0);
+      totalCrit += Number(s.critical_or_exception_count || 0);
+      var sc = Number(s.calculated_health_score);
+      if (isFinite(sc)) {
+        scoreSum += sc;
+        scoreCount += 1;
+      }
+      if (!firstInc && s.latest_incident) {
+        firstInc = String(s.latest_incident);
+      }
+    }
 
-    const countEl = document.getElementById("mCount");
+    var avgHealth = scoreCount > 0 ? (scoreSum / scoreCount).toFixed(2) : "-";
+
+    var engineEl = document.getElementById("engineMeta");
+    if (engineEl) engineEl.textContent = "DIVA Core - SHADOW_MEMORY (" + totalCount + ")";
+
+    var countEl = document.getElementById("mCount");
     if (countEl) countEl.textContent = String(totalCount);
 
-    const healthEl = document.getElementById("mHealth");
+    var healthEl = document.getElementById("mHealth");
     if (healthEl) healthEl.textContent = String(avgHealth);
 
-    const warnEl = document.getElementById("mWarn");
+    var warnEl = document.getElementById("mWarn");
     if (warnEl) warnEl.textContent = String(totalWarn);
 
-    const critEl = document.getElementById("mCrit");
+    var critEl = document.getElementById("mCrit");
     if (critEl) critEl.textContent = String(totalCrit);
 
-    const incEl = document.getElementById("mIncident");
-    const firstInc = sectors.find((s: any) => s?.latest_incident)?.latest_incident;
-    if (incEl) incEl.textContent = firstInc ? ("آخر حدث: " + firstInc) : "";
+    var incEl = document.getElementById("mIncident");
+    if (incEl) incEl.textContent = firstInc ? ("INCIDENT: " + firstInc) : "";
 
-    const tbody = document.getElementById("sectorsBody");
+    var tbody = document.getElementById("sectorsBody");
     if (tbody) {
       tbody.innerHTML = "";
-      for (const item of sectors) {
-        const key = String(item?.memory_key || "");
-        const sectorLabel = String(item?.sector_code || item?.sector_name || (key.startsWith("SHADOW_MEMORY_") ? key.replace(/^SHADOW_MEMORY_/, "") : key) || "-");
-        const statusLabel = String(item?.operational_status || "-");
-        const healthLabel = item?.calculated_health_score !== undefined && item?.calculated_health_score !== null ? String(item.calculated_health_score) : "-";
-        const incLabel = String(item?.latest_incident || ("تحذيرات: " + Number(item?.warning_count ?? 0) + " | حرجة: " + Number(item?.critical_or_exception_count ?? 0)));
-        const tr = document.createElement("tr");
+      for (var j = 0; j < sectors.length; j++) {
+        var item = sectors[j] || {};
+        var key = String(item.memory_key || "");
+        var sectorLabel = String(item.sector_code || item.sector_name || (key.indexOf("SHADOW_MEMORY_") === 0 ? key.slice(14) : key) || "-");
+        var statusLabel = String(item.operational_status || "-");
+        var healthLabel = (item.calculated_health_score !== undefined && item.calculated_health_score !== null) ? String(item.calculated_health_score) : "-";
+        var incLabel = item.latest_incident ? String(item.latest_incident) : ("W:" + Number(item.warning_count || 0) + " | C:" + Number(item.critical_or_exception_count || 0));
+        var tr = document.createElement("tr");
         tr.innerHTML =
           "<td>" + (key || "-") + "</td>" +
           "<td>" + sectorLabel + "</td>" +
           "<td>" + statusLabel + " (" + healthLabel + ")</td>" +
           "<td>" + incLabel + "</td>" +
-          "<td>" + fmtTs(item?.last_updated) + "</td>";
+          "<td>" + fmtTs(item.last_updated) + "</td>";
         tbody.appendChild(tr);
       }
     }
-  } catch (e: any) {
-    dashErr.textContent = e?.message || "تعذر جلب بيانات الذاكرة";
+  } catch (e) {
+    dashErr.textContent = (e && e.message) ? e.message : "FETCH_ERROR";
   }
 }
 
