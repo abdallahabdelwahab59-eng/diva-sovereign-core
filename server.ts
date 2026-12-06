@@ -97,6 +97,7 @@ import { factoryEngineRouter } from './features/factoryEngine';
 import { multilingualRouter } from './features/multilingual';
 import satelliteTelemetryEngine from './features/satelliteTelemetryEngine';
 import { executeSectorModel } from "./features/sectorRouter";
+import { renderOwnerDashboardPage } from "./features/ownerDashboardUI";
 
 
 
@@ -380,7 +381,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
     pathname === '/sign' ||
     pathname.startsWith('/sign/') ||
     pathname === '/verify' ||
-    pathname.startsWith('/verify/') || pathname === '/developers' || pathname === '/signup' || pathname === '/login' || pathname === '/checkout' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/') || pathname.startsWith('/api/auth/') || pathname === '/api/v1/security/tenant-policy' || pathname.startsWith('/api/v1/billing/');
+    pathname.startsWith('/verify/') || pathname === '/owner' || pathname === '/developers' || pathname === '/signup' || pathname === '/login' || pathname === '/checkout' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/') || pathname.startsWith('/api/auth/') || pathname === '/api/v1/security/tenant-policy' || pathname.startsWith('/api/v1/billing/');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
@@ -1476,7 +1477,15 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
     }
 
       // مسار تشغيل نماذج القطاعات العالمية
-      if ((url.pathname === "/api/v1/training/sectors-memory" || url.pathname === "/api/v1/sectors/memory") && request.method === "GET") {
+      if (url.pathname === "/owner" && request.method === "GET") {
+    const expectedKey = String(env?.OWNER_ACCESS_KEY || "DIVA-OWNER-2026");
+    return new Response(renderOwnerDashboardPage(expectedKey), {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
+  if ((url.pathname === "/api/v1/training/sectors-memory" || url.pathname === "/api/v1/sectors/memory") && request.method === "GET") {
     return await handleSectorsMemoryEndpoint(request, env);
   }
 
