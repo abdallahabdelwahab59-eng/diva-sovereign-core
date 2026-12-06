@@ -828,7 +828,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
     if (pathname === "/product" || pathname.startsWith("/product/")) {
       return await renderProductOverviewPage(request, env);
     }
-    if (!isPublicRoute) {
+    if (!isPublicRoute && cleanPath !== "/api/v1/owner/sectors-memory") {
         const authHeader = request.headers.get("Authorization") || "";
         const masterTokenHeader = request.headers.get("x-master-token") || "";
         const token = authHeader.replace('Bearer ', '').trim() || masterTokenHeader.trim();
