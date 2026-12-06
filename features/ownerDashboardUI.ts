@@ -111,55 +111,77 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     }
 
     async function loadData() {
-      dashErr.textContent = "";
-      try {
-        const res = await fetch("/api/v1/training/sectors-memory", { cache: "no-store" });
-        const data = await res.json();
-        if (!res.ok || data?.success === false) {
-          dashErr.textContent = data?.error || ("فشل تحميل البيانات: HTTP " + res.status);
-          return;
-        }
-
-        const snap = data.latest_memory_snapshot || {};
-        const tel = snap.live_telemetry || {};
-        const memories = Array.isArray(data.activeMemoriesStored) ? data.activeMemoriesStored : [];
-        const activeSectorsCount = tel.active_sectors_count ?? memories.length;
-
-        document.getElementById("engineMeta").textContent =
-          (data.engine || "DIVA Core") + " — الحالة: " + (data.status || snap.operational_status || "ACTIVE");
-        document.getElementById("mCount").textContent =
-          memories.length + " ذاكرة (" + activeSectorsCount + " قطاع نشط)";
-        document.getElementById("mHealth").textContent =
-          snap.calculated_health_score !== undefined && snap.calculated_health_score !== null
-            ? String(snap.calculated_health_score)
-            : "-";
-        document.getElementById("mWarn").textContent = String(tel.warning_count ?? 0);
-        document.getElementById("mCrit").textContent = String(tel.critical_or_exception_count ?? 0);
-        document.getElementById("mIncident").textContent =
-          tel.latest_incident ? ("أحدث سجل: " + tel.latest_incident) : "";
-
-        const tbody = document.getElementById("sectorsBody");
-        tbody.innerHTML = "";
-        for (const item of memories) {
-          const key = String(item?.memory_key || "");
-          const sectorLabel = key.startsWith("SHADOW_MEMORY_")
-            ? key.replace(/^SHADOW_MEMORY_/, "")
-            : key;
-          const tr = document.createElement("tr");
-          tr.innerHTML =
-            "<td>" + (key || "-") + "</td>" +
-            "<td>" + (sectorLabel || "-") + "</td>" +
-            "<td>" + (snap.operational_status || data.status || "-") + "</td>" +
-            "<td>" + (tel.latest_incident || "-") + "</td>" +
-            "<td>" + fmtTs(item?.last_updated) + "</td>";
-          tbody.appendChild(tr);
-        }
-      } catch (e) {
-        dashErr.textContent = e?.message || "تعذر الاتصال بالمسار.";
-      }
+  dashErr.textContent = "";
+  try {
+    const passEl = document.getElementById("ownerPass") as HTMLInputElement | null;
+    const savedKey = sessionStorage.getItem("DIVA_OWNER_KEY") || (passEl ? passEl.value.trim() : "") || "DIVA-OWNER-2026";
+    const res = await fetch("/api/v1/owner/sectors-memory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify({ ownerKey: savedKey }),
+    });
+    const data = await res.json();
+    if (!res.ok || data?.success === false) {
+      dashErr.textContent = data?.error || ("HTTP " + res.status);
+      return;
     }
 
-    document.getElementById("loginBtn").addEventListener("click", unlock);
+    const sectors = Array.isArray(data.sectors) ? data.sectors : [];
+    const totalCount = typeof data.count === "number" ? data.count : sectors.length;
+    const totalWarn = sectors.reduce((acc: number, s: any) => acc + Number(s?.warning_count ?? 0), 0);
+    const totalCrit = sectors.reduce((acc: number, s: any) => acc + Number(s?.critical_or_exception_count ?? 0), 0);
+    const scores = sectors
+      .map((s: any) => Number(s?.calculated_health_score))
+      .filter((n: number) => Number.isFinite(n));
+    const avgHealth = scores.length > 0
+      ? (scores.reduce((a: number, b: number) => a + b, 0) / scores.length).toFixed(2)
+      : "-";
+
+    const engineEl = document.getElementById("engineMeta");
+    if (engineEl) engineEl.textContent = "DIVA Core — قراءة مباشرة لـ SHADOW_MEMORY (" + totalCount + " قطاع)";
+
+    const countEl = document.getElementById("mCount");
+    if (countEl) countEl.textContent = String(totalCount);
+
+    const healthEl = document.getElementById("mHealth");
+    if (healthEl) healthEl.textContent = String(avgHealth);
+
+    const warnEl = document.getElementById("mWarn");
+    if (warnEl) warnEl.textContent = String(totalWarn);
+
+    const critEl = document.getElementById("mCrit");
+    if (critEl) critEl.textContent = String(totalCrit);
+
+    const incEl = document.getElementById("mIncident");
+    const firstInc = sectors.find((s: any) => s?.latest_incident)?.latest_incident;
+    if (incEl) incEl.textContent = firstInc ? ("آخر حدث: " + firstInc) : "";
+
+    const tbody = document.getElementById("sectorsBody");
+    if (tbody) {
+      tbody.innerHTML = "";
+      for (const item of sectors) {
+        const key = String(item?.memory_key || "");
+        const sectorLabel = String(item?.sector_code || item?.sector_name || (key.startsWith("SHADOW_MEMORY_") ? key.replace(/^SHADOW_MEMORY_/, "") : key) || "-");
+        const statusLabel = String(item?.operational_status || "-");
+        const healthLabel = item?.calculated_health_score !== undefined && item?.calculated_health_score !== null ? String(item.calculated_health_score) : "-";
+        const incLabel = String(item?.latest_incident || ("تحذيرات: " + Number(item?.warning_count ?? 0) + " | حرجة: " + Number(item?.critical_or_exception_count ?? 0)));
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + (key || "-") + "</td>" +
+          "<td>" + sectorLabel + "</td>" +
+          "<td>" + statusLabel + " (" + healthLabel + ")</td>" +
+          "<td>" + incLabel + "</td>" +
+          "<td>" + fmtTs(item?.last_updated) + "</td>";
+        tbody.appendChild(tr);
+      }
+    }
+  } catch (e: any) {
+    dashErr.textContent = e?.message || "تعذر جلب بيانات الذاكرة";
+  }
+}
+
+document.getElementById("loginBtn").addEventListener("click", unlock);
     ownerPass.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
     document.getElementById("refreshBtn").addEventListener("click", loadData);
     document.getElementById("logoutBtn").addEventListener("click", () => {
