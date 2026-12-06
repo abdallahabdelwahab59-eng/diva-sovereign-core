@@ -1496,11 +1496,16 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
           headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
         });
       }
+      const reqHeaders: Record<string, string> = {
+        "Authorization": "Bearer ak_trial_39dac7fdbe57413a",
+      };
+      const masterSec = String((env as Record<string, unknown>)?.RADAR_SECRET_TOKEN || "").trim();
+      if (masterSec) {
+        reqHeaders["x-master-token"] = masterSec;
+      }
       const authedReq = new Request(new URL("/api/v1/training/sectors-memory", request.url).toString(), {
         method: "GET",
-        headers: {
-          "Authorization": "Bearer ak_trial_39dac7fdbe57413a",
-        },
+        headers: reqHeaders,
       });
       return await handleSectorsMemoryEndpoint(authedReq, env);
     } catch {
