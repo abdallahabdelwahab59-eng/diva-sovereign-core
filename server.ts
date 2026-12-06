@@ -1540,7 +1540,16 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
           last_updated: row.last_updated ?? parsed?.epoch_timestamp ?? null,
         };
       });
-      return new Response(JSON.stringify({ success: true, count: sectors.length, sectors }), {
+      const liveRes = await db
+            .prepare("SELECT sector, is_active, updated_at FROM diva_sector_activations WHERE is_active = 1 ORDER BY sector ASC")
+            .all();
+          const liveRows = Array.isArray(liveRes?.results) ? liveRes.results : [];
+          const liveSectors = liveRows.map((r: any) => ({
+            sector: String(r?.sector || ""),
+            is_active: Number(r?.is_active ?? 1),
+            updated_at: r?.updated_at ?? null,
+          }));
+          return new Response(JSON.stringify({ success: true, count: sectors.length, liveCount: liveSectors.length, sectors, liveSectors }), {
         status: 200,
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
       });

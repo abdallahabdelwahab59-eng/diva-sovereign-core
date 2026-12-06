@@ -128,7 +128,10 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     }
 
     var sectors = Array.isArray(data.sectors) ? data.sectors : [];
-    var totalCount = typeof data.count === "number" ? data.count : sectors.length;
+    var liveSectors = Array.isArray(data.liveSectors) ? data.liveSectors : [];
+    var liveCount = typeof data.liveCount === "number" ? data.liveCount : liveSectors.length;
+
+    var memoryBySector = {};
     var totalWarn = 0;
     var totalCrit = 0;
     var scoreSum = 0;
@@ -137,6 +140,8 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
 
     for (var i = 0; i < sectors.length; i++) {
       var s = sectors[i] || {};
+      var codeKey = String(s.sector_code || s.sector_name || s.memory_key || "").replace(/^SHADOW_MEMORY_/i, "").toLowerCase();
+      if (codeKey) memoryBySector[codeKey] = s;
       totalWarn += Number(s.warning_count || 0);
       totalCrit += Number(s.critical_or_exception_count || 0);
       var sc = Number(s.calculated_health_score);
@@ -152,10 +157,10 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     var avgHealth = scoreCount > 0 ? (scoreSum / scoreCount).toFixed(2) : "-";
 
     var engineEl = document.getElementById("engineMeta");
-    if (engineEl) engineEl.textContent = "DIVA Core - SHADOW_MEMORY (" + totalCount + ")";
+    if (engineEl) engineEl.textContent = "DIVA Core - diva_sector_activations (LIVE)";
 
     var countEl = document.getElementById("mCount");
-    if (countEl) countEl.textContent = String(totalCount);
+    if (countEl) countEl.textContent = String(liveCount);
 
     var healthEl = document.getElementById("mHealth");
     if (healthEl) healthEl.textContent = String(avgHealth);
@@ -172,20 +177,22 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     var tbody = document.getElementById("sectorsBody");
     if (tbody) {
       tbody.innerHTML = "";
-      for (var j = 0; j < sectors.length; j++) {
-        var item = sectors[j] || {};
-        var key = String(item.memory_key || "");
-        var sectorLabel = String(item.sector_code || item.sector_name || (key.indexOf("SHADOW_MEMORY_") === 0 ? key.slice(14) : key) || "-");
-        var statusLabel = String(item.operational_status || "-");
-        var healthLabel = (item.calculated_health_score !== undefined && item.calculated_health_score !== null) ? String(item.calculated_health_score) : "-";
-        var incLabel = item.latest_incident ? String(item.latest_incident) : ("W:" + Number(item.warning_count || 0) + " | C:" + Number(item.critical_or_exception_count || 0));
+      for (var j = 0; j < liveSectors.length; j++) {
+        var item = liveSectors[j] || {};
+        var secName = String(item.sector || "-");
+        var matched = memoryBySector[secName.toLowerCase()] || {};
+        var memKey = String(matched.memory_key || secName || "-");
+        var statusLabel = Number(item.is_active ?? 1) === 1 ? "ACTIVE (is_active=1)" : "INACTIVE";
+        var healthLabel = (matched.calculated_health_score !== undefined && matched.calculated_health_score !== null) ? String(matched.calculated_health_score) : "-";
+        var incLabel = matched.latest_incident ? String(matched.latest_incident) : ("W:" + Number(matched.warning_count || 0) + " | C:" + Number(matched.critical_or_exception_count || 0));
+        var tsVal = item.updated_at || matched.last_updated || null;
         var tr = document.createElement("tr");
         tr.innerHTML =
-          "<td>" + (key || "-") + "</td>" +
-          "<td>" + sectorLabel + "</td>" +
+          "<td>" + memKey + "</td>" +
+          "<td>" + secName + "</td>" +
           "<td>" + statusLabel + " (" + healthLabel + ")</td>" +
           "<td>" + incLabel + "</td>" +
-          "<td>" + fmtTs(item.last_updated) + "</td>";
+          "<td>" + fmtTs(tsVal) + "</td>";
         tbody.appendChild(tr);
       }
     }
