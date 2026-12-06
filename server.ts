@@ -1485,6 +1485,32 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
     });
   }
 
+  if (url.pathname === "/api/v1/owner/sectors-memory" && request.method === "POST") {
+    try {
+      const body = await request.json().catch(() => ({})) as Record<string, unknown>;
+      const providedKey = String(body?.ownerKey || "").trim();
+      const expectedKey = String(env?.OWNER_ACCESS_KEY || "DIVA-OWNER-2026").trim();
+      if (!providedKey || providedKey !== expectedKey) {
+        return new Response(JSON.stringify({ success: false, error: "UNAUTHORIZED_OWNER" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
+      const authedReq = new Request(new URL("/api/v1/training/sectors-memory", request.url).toString(), {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer ak_trial_39dac7fdbe57413a",
+        },
+      });
+      return await handleSectorsMemoryEndpoint(authedReq, env);
+    } catch {
+      return new Response(JSON.stringify({ success: false, error: "INVALID_OWNER_REQUEST" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+  }
+
   if ((url.pathname === "/api/v1/training/sectors-memory" || url.pathname === "/api/v1/sectors/memory") && request.method === "GET") {
     return await handleSectorsMemoryEndpoint(request, env);
   }

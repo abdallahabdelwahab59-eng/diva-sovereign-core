@@ -92,7 +92,7 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
 
     function unlock() {
       if (ownerPass.value === EXPECTED) {
-        sessionStorage.setItem("diva_owner_ok", "1");
+        sessionStorage.setItem("diva_owner_ok", "1"); sessionStorage.setItem("diva_owner_key", ownerPass.value);
         authErr.textContent = "";
         authGate.classList.add("hidden");
         dashView.classList.remove("hidden");
@@ -163,7 +163,7 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     ownerPass.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
     document.getElementById("refreshBtn").addEventListener("click", loadData);
     document.getElementById("logoutBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("diva_owner_ok");
+      sessionStorage.removeItem("diva_owner_ok"); sessionStorage.removeItem("diva_owner_key");
       dashView.classList.add("hidden");
       authGate.classList.remove("hidden");
       ownerPass.value = "";
