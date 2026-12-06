@@ -107,19 +107,19 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     if (dashView) dashView.classList.remove("hidden");
     loadData();
   } else {
-    if (authErr) authErr.textContent = "كلمة المرور غير مطابقة للمفتاح المعتمد.";
+    if (authErr) authErr.textContent = "كلمة المرور غير مطابقة.";
   }
 }
 
 function fmtTs(ts) {
-      if (!ts) return "-";
-      const n = Number(ts);
-      if (!Number.isFinite(n)) return String(ts);
-      const ms = n < 1e12 ? n * 1000 : n;
-      try { return new Date(ms).toLocaleString("ar-EG"); } catch { return String(ts); }
-    }
+  if (!ts) return "-";
+  const n = Number(ts);
+  if (!Number.isFinite(n)) return String(ts);
+  const ms = n < 1e12 ? n * 1000 : n;
+  try { return new Date(ms).toLocaleString("ar-EG"); } catch { return String(ts); }
+}
 
-    async function loadData() {
+async function loadData() {
   dashErr.textContent = "";
   try {
     var passEl = document.getElementById("ownerPass");
