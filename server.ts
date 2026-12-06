@@ -1509,7 +1509,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
       });
       return await handleSectorsMemoryEndpoint(authedReq, env);
     } catch {
-      return new Response(JSON.stringify({ success: false, error: "INVALID_OWNER_REQUEST" }), {
+      return new Response(JSON.stringify({ success: false, error: "OWNER_MEMORY_FETCH_FAILED" }), {
         status: 400,
         headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
       });
