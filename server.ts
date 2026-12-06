@@ -1507,7 +1507,43 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
         method: "GET",
         headers: reqHeaders,
       });
-      return await handleSectorsMemoryEndpoint(authedReq, env);
+      const db = (env as Record<string, any>)?.DB;
+      if (!db) {
+        return new Response(JSON.stringify({ success: false, error: "D1 database binding missing" }), {
+          status: 500,
+          headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
+      const res = await db
+        .prepare("SELECT memory_key, context_data, last_updated FROM diva_model_memory WHERE memory_key LIKE 'SHADOW_MEMORY_%' ORDER BY last_updated DESC")
+        .all();
+      const rows = Array.isArray(res?.results) ? res.results : [];
+      const sectors = rows.map((row: any) => {
+        let parsed: any = null;
+        try {
+          parsed = typeof row.context_data === "string" ? JSON.parse(row.context_data) : row.context_data;
+        } catch {
+          parsed = null;
+        }
+        const telemetry = parsed?.live_telemetry || {};
+        return {
+          memory_key: row.memory_key,
+          sector_code: parsed?.sector_info?.code || String(row.memory_key || "").replace(/^SHADOW_MEMORY_/, ""),
+          sector_name: parsed?.sector_info?.name || String(row.memory_key || "").replace(/^SHADOW_MEMORY_/, "").toLowerCase(),
+          operational_status: parsed?.operational_status || "UNKNOWN",
+          calculated_health_score: parsed?.calculated_health_score ?? null,
+          risk_assessment: parsed?.riskAssessment || null,
+          warning_count: telemetry?.warning_count ?? 0,
+          critical_or_exception_count: telemetry?.critical_or_exception_count ?? 0,
+          sampled_logs_count: telemetry?.sampled_logs_count ?? 0,
+          latest_incident: telemetry?.latest_incident || null,
+          last_updated: row.last_updated ?? parsed?.epoch_timestamp ?? null,
+        };
+      });
+      return new Response(JSON.stringify({ success: true, count: sectors.length, sectors }), {
+        status: 200,
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err || "UNKNOWN");
       return new Response(JSON.stringify({ success: false, error: "OWNER_MEMORY_FETCH_FAILED", detail }), {
