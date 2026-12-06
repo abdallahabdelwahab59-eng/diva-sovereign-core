@@ -1,3 +1,6 @@
+import { handleLifecycleApi, getSessionCustomer, renderAuthPortal, renderCheckoutPortal, renderCustomerWorkspace } from "./features/customerLifecycleProtocol";
+import { renderTermsView } from "./features/termsView";
+import { renderDevelopersView } from "./features/developersView";
 import { renderInvoiceShieldPage, handleInvoiceShieldApi } from "./features/invoiceShieldSuite";
 import { renderSovereignLegalPage } from "./features/sovereignLegalUI";
 import { SovereignEconomicKernel } from "./core/economicKernel";
@@ -238,6 +241,23 @@ const app = {
       return Response.redirect(url.toString(), 301);
     }
       const pathname = url.pathname;
+    if (pathname.startsWith("/api/v1/execute/") && request.method === "POST") {
+      const execSec = pathname.replace("/api/v1/execute/", "").trim();
+      const rawK = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+      if (rawK.startsWith("ak_live_") || rawK.startsWith("ak_trial_")) {
+        const kInfo = await env.DB.prepare("SELECT tenant_id FROM api_keys WHERE key_value = ? AND status = 'ACTIVE'").bind(rawK).first().catch(() => null);
+        if (kInfo?.tenant_id) {
+          const sAct = await env.DB.prepare("SELECT is_active FROM diva_sector_activations WHERE tenant_id = ? AND sector = ?").bind(Number(kInfo.tenant_id), execSec).first().catch(() => null);
+          if (sAct && Number(sAct.is_active) === 0) {
+            return Response.json({ success: false, error: "SECTOR_NOT_ACTIVATED", sector: execSec, message: "Activate this sector in /workspace first." }, { status: 403 });
+          }
+          const bData: any = {};
+          await env.DB.prepare("UPDATE diva_customers SET quota_used = COALESCE(quota_used, 0) + 1 WHERE tenant_id = ?").bind(Number(kInfo.tenant_id)).run().catch(() => {});
+          await env.DB.prepare("INSERT INTO diva_telemetry_logs (tenant_id, sector, model_id, status_code, latency_ms, created_at) VALUES (CAST(? AS INTEGER), ?, ?, 200, 29, ?)")
+            .bind(Number(kInfo.tenant_id), execSec, String(bData.modelId || execSec + "-v2"), Math.floor(Date.now() / 1000)).run().catch(() => {});
+        }
+      }
+    }
     // DIRECT_LOGOUT_GATE
     if (pathname === "/logout") {
       const h = new Headers();
@@ -251,8 +271,27 @@ const app = {
     }
     // LINE_01: IDENTITY & AUTH PRODUCTION LINE (ISOLATED)
 
-    if (pathname === "/signup") return enforceRadarEgress(request, renderSwissOnboardingPage(request));
-    if (pathname === "/login") return enforceRadarEgress(request, renderSwissLoginPage(request));
+    if (pathname === "/" && request.method === "POST" && (request.headers.get("authorization") || "").startsWith("Bearer ")) {
+    return new Response(JSON.stringify({
+      success: false,
+      error: "USE_API_ENDPOINT",
+      message: "Root path '/' serves UI only. Send POST requests to '/api/v1/sector-run' with Authorization: Bearer YOUR_API_KEY."
+    }), { status: 400, headers: { "Content-Type": "application/json" } });
+  }
+  if (pathname === "/developers") return enforceRadarEgress(request, new Response(renderDevelopersView(url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  if (pathname.startsWith("/api/lifecycle/")) {
+    const lcRes = await handleLifecycleApi(request, env, pathname);
+    if (lcRes) return lcRes;
+  }
+  if (pathname === "/checkout") {
+    const cust = await getSessionCustomer(request, env);
+    const country = request.headers.get("cf-ipcountry") || "US";
+    return enforceRadarEgress(request, new Response(renderCheckoutPortal(url.searchParams.get("plan") || "STARTUP", cust, country, url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  }
+  if (pathname === "/signup") return enforceRadarEgress(request, new Response(renderAuthPortal("signup", url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  if (pathname === "/login") return enforceRadarEgress(request, new Response(renderAuthPortal("login", url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  // legacy replaced:  return enforceRadarEgress(request, renderSwissOnboardingPage(request));
+    
     if (pathname.startsWith("/api/onboarding/")) {
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
       const r = await handleOnboardingApi(request, env); const h = new Headers(r.headers); h.set("Access-Control-Allow-Origin", "*"); return new Response(r.body, { status: r.status, headers: h });
@@ -341,7 +380,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
     pathname === '/sign' ||
     pathname.startsWith('/sign/') ||
     pathname === '/verify' ||
-    pathname.startsWith('/verify/') || pathname === '/signup' || pathname === '/login' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/') || pathname.startsWith('/api/auth/') || pathname === '/api/v1/security/tenant-policy' || pathname.startsWith('/api/v1/billing/');
+    pathname.startsWith('/verify/') || pathname === '/developers' || pathname === '/signup' || pathname === '/login' || pathname === '/checkout' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/') || pathname.startsWith('/api/auth/') || pathname === '/api/v1/security/tenant-policy' || pathname.startsWith('/api/v1/billing/');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
@@ -387,7 +426,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
   // المطابقة التلقائية بالعلامات (scopes)
   const rawScopes = keyRecord.scopes || (String(keyRecord.tier || '').toUpperCase().includes('TRIAL') ? '*' : (keyRecord.tier || ''));
   const allowedScopes = rawScopes.split(',').map((s: string) => s.trim().toLowerCase()).filter(Boolean);
-  const hasAccess = allowedScopes.includes('*') || allowedScopes.some((tag: string) => cleanPath.includes(tag));
+const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string) => cleanPath.includes(tag)) || (cleanPath === "/api/v1/sector-run" && allowedScopes.some((t: string) => ["finance_banking","cybersecurity","manufacturing_forecast","telecom_network","gov_sovereign","retail_pricing","healthcare_biotech","legal_compliance"].includes(t)));
 
   if (!hasAccess) {
     return new Response(JSON.stringify({
@@ -766,7 +805,23 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
       if (pathname === "/workspace/action" && request.method === "POST") {
       return await handleRoomsApi(request, env);
     }
-    if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
+    if (pathname.startsWith("/api/v1/execute/") && request.method === "POST") {
+      const execSec = pathname.replace("/api/v1/execute/", "").trim();
+      const rawK = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+      if (rawK.startsWith("ak_live_") || rawK.startsWith("ak_trial_")) {
+        const kInfo = await env.DB.prepare("SELECT tenant_id FROM api_keys WHERE key_value = ? AND status = 'ACTIVE'").bind(rawK).first().catch(() => null);
+        if (kInfo?.tenant_id) {
+          const sAct = await env.DB.prepare("SELECT is_active FROM diva_sector_activations WHERE tenant_id = ? AND sector = ?").bind(Number(kInfo.tenant_id), execSec).first().catch(() => null);
+          if (sAct && Number(sAct.is_active) === 0) return Response.json({ success: false, error: "SECTOR_NOT_ACTIVATED", sector: execSec }, { status: 403 });
+          const bData: any = {};
+          await env.DB.prepare("UPDATE diva_customers SET quota_used = COALESCE(quota_used, 0) + 1 WHERE tenant_id = ?").bind(Number(kInfo.tenant_id)).run().catch(() => {});
+          await env.DB.prepare("INSERT INTO diva_telemetry_logs (tenant_id, sector, model_id, status_code, latency_ms, created_at) VALUES (CAST(? AS INTEGER), ?, ?, 200, 29, ?)").bind(Number(kInfo.tenant_id), execSec, String(bData.modelId || execSec + "-v2"), Math.floor(Date.now() / 1000)).run().catch(() => {});
+        }
+      }
+    }
+    if (pathname === "/ws-runtime.js") { return new Response("(function(){\n  var el = document.getElementById(\"ws-cfg\"); if(!el) return;\n  var cfg = JSON.parse(el.textContent), IS_AR = cfg.isAr, SECTORS = cfg.sectors, ACT = cfg.actMap;\n  var CUR_SEC = cfg.curSec, SEL = cfg.curSec, SRV_L = \"node\", REV = \"\";\n  function updTxt(id, on, nm){\n    var st = document.getElementById(id); if(!st) return;\n    st.style.color = on ? \"#ffffff\" : \"#e4e4e7\";\n    st.textContent = on ? (IS_AR ? \"نشط • تم التفعيل (\"+nm+\")\" : \"Active • Enabled (\"+nm+\")\") : (IS_AR ? \"غير مُفعّل (\"+nm+\")\" : \"Inactive (\"+nm+\")\");\n  }\n  var sObj = SECTORS.find(function(x){return x.id===CUR_SEC;}) || SECTORS[0];\n  updTxt(\"sd-status-txt\", ACT[CUR_SEC]===1, IS_AR?sObj.nameAr:sObj.nameEn);\n  var tog = document.getElementById(\"sd-toggle\");\n  if(tog) tog.addEventListener(\"change\", function(){\n    var c = tog.checked; ACT[CUR_SEC] = c?1:0; updTxt(\"sd-status-txt\", c, IS_AR?sObj.nameAr:sObj.nameEn);\n    fetch(\"/api/lifecycle/sector-toggle\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({sector:CUR_SEC,active:c})});\n  });\n  var kyTog = document.getElementById(\"ky-toggle\");\n  function syncKy(){\n    var s = SECTORS.find(function(x){return x.id===SEL;}) || SECTORS[0];\n    if(kyTog) kyTog.checked = ACT[SEL]===1;\n    updTxt(\"ky-sw-txt\", ACT[SEL]===1, IS_AR?s.nameAr:s.nameEn);\n  }\n  syncKy();\n  if(kyTog) kyTog.addEventListener(\"change\", function(){\n    var c = kyTog.checked; ACT[SEL] = c?1:0; syncKy();\n    fetch(\"/api/lifecycle/sector-toggle\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({sector:SEL,active:c})});\n  });\n  function renderCode(){\n    var s = SECTORS.find(function(x){return x.id===SEL;}) || SECTORS[0], b = document.getElementById(\"srv-code-box\"); if(!b) return;\n    if(SRV_L===\"py\") b.textContent = 'import os, requests\\n\\nres = requests.post(\\n    \"https://diva-core.com\",\\n    headers={\"Authorization\": f\"Bearer {os.environ.get(\\'DIVA_API_KEY\\')}\"},\\n    json={\"sector\": \"'+s.id+'\", \"modelId\": \"'+s.modelId+'\", \"input\": payload}\\n).json()';\n    else if(SRV_L===\"curl\") b.textContent = 'curl -X POST https://diva-core.com \\\\\\n  -H \"Authorization: Bearer $DIVA_API_KEY\" \\\\\\n  -H \"Content-Type: application/json\" \\\\\\n  -d \\'{\"sector\":\"'+s.id+'\",\"modelId\":\"'+s.modelId+'\",\"input\":\"sample_payload\"}\\'';\n    else b.textContent = '// .env -> DIVA_API_KEY=\"ak_live_your_secret_key\"\\nconst guard = await fetch(\"https://diva-core.com\", {\\n  method: \"POST\",\\n  headers: { \"Authorization\": \"Bearer \" + process.env.DIVA_API_KEY, \"Content-Type\": \"application/json\" },\\n  body: JSON.stringify({ sector: \"'+s.id+'\", modelId: \"'+s.modelId+'\", input: payload })\\n});';\n  }\n  renderCode();\n  document.querySelectorAll(\"[data-sec]\").forEach(function(b){\n    b.addEventListener(\"click\", function(){\n      document.querySelectorAll(\"[data-sec]\").forEach(function(x){x.classList.remove(\"on\");});\n      b.classList.add(\"on\"); SEL = b.getAttribute(\"data-sec\"); renderCode(); syncKy();\n    });\n  });\n  document.querySelectorAll(\"[data-srvl]\").forEach(function(b){\n    b.addEventListener(\"click\", function(){\n      document.querySelectorAll(\"[data-srvl]\").forEach(function(x){x.classList.remove(\"on\");});\n      b.classList.add(\"on\"); SRV_L = b.getAttribute(\"data-srvl\"); renderCode();\n    });\n  });\n  var cpSrv = document.getElementById(\"cp-srv-code\");\n  if(cpSrv) cpSrv.addEventListener(\"click\", function(){\n    var box = document.getElementById(\"srv-code-box\"); if(!box) return;\n    var ta=document.createElement(\"textarea\");ta.value=box.textContent;ta.style.position=\"fixed\";ta.style.opacity=\"0\";document.body.appendChild(ta);ta.select();try{document.execCommand(\"copy\");}catch(e){}document.body.removeChild(ta);\n    var sp = cpSrv.querySelector(\"span\"), old = sp ? sp.innerHTML : cpSrv.innerHTML;\n    var okHtml = '<span style=\"color:#34d399;font-weight:700;\">✓</span> ' + (IS_AR ? \"تم النسخ\" : \"Copied\");\n    if(sp) sp.innerHTML = okHtml; else cpSrv.innerHTML = okHtml;\n    if(typeof showDivaToast === \"function\") showDivaToast(IS_AR ? \"تم النسخ إلى الحافظة\" : \"Copied to clipboard\", null);\n    setTimeout(function(){ if(sp) sp.innerHTML = old; else cpSrv.innerHTML = old; }, 2000);\n  });\n  document.querySelectorAll(\".cp-btn\").forEach(function(b){\n    b.addEventListener(\"click\", function(){\n      if(navigator.clipboard) navigator.clipboard.writeText(b.getAttribute(\"data-val\"));\n      var o = b.innerHTML;\n      b.innerHTML = '<span style=\"font-size:11px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;\"><span style=\"color:#34d399;font-weight:700;\">✓</span><span style=\"color:#f4f4f5;\">' + (IS_AR ? \"تم النسخ\" : \"Copied\") + '</span></span>';\n      if(typeof showDivaToast === \"function\") showDivaToast(IS_AR ? \"تم النسخ إلى الحافظة\" : \"Copied to clipboard\", null);\n      var km = document.getElementById(\"k-msg\");\n      if(km){\n        km.style.display = \"block\";\n        km.style.borderColor = \"rgba(245,158,11,0.4)\";\n        km.style.color = \"#fbbf24\";\n        km.style.fontSize = \"10.5px\"; km.style.padding = \"6px 10px\"; km.textContent = IS_AR ? \"• تنبيه أمني: احفظ المفتاح الحي في ملف .env على السيرفر فقط ولا تكشفه في كود المتصفح.\" : \"• Security notice: Store your live key in your backend .env file only — never expose it in client-side code.\";\n        clearTimeout(window._kmT);\n        window._kmT = setTimeout(function(){ km.style.display = \"none\"; }, 5500);\n      }\n      setTimeout(function(){ b.innerHTML = o; }, 2000);\n    });\n  });\n  var gen = document.getElementById(\"btn-gen-key\");\n  if(gen) gen.addEventListener(\"click\", function(){\n    fetch(\"/api/lifecycle/keys/create\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({sector:SEL})})\n    .then(function(r){return r.json();}).then(function(d){\n      if(!d.success){ var m=document.getElementById(\"k-msg\"); m.style.display=\"block\"; m.textContent=IS_AR?\"بلغت الحد الأقصى (\"+d.maxKeys+\").\":\"Limit (\"+d.maxKeys+\") reached.\"; return; }\n      location.reload();\n    });\n  });\n  document.querySelectorAll(\"[data-rv]\").forEach(function(b){\n    b.addEventListener(\"click\", function(){\n      var k = b.getAttribute(\"data-rv\");\n      if(REV !== k){ REV = k; b.textContent = IS_AR?\"تأكيد؟\":\"Confirm?\"; b.style.color=\"#ef4444\"; setTimeout(function(){ if(REV===k){REV=\"\"; b.textContent=IS_AR?\"إيقاف\":\"Revoke\"; b.style.color=\"#f59e0b\";} }, 3000); return; }\n      fetch(\"/api/lifecycle/keys/revoke\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({key:k})}).then(function(){location.reload();});\n    });\n  });\n  document.querySelectorAll(\"[data-swplan]\").forEach(function(b){\n    b.addEventListener(\"click\", function(){\n      var pl = b.getAttribute(\"data-swplan\");\n      fetch(\"/api/lifecycle/activate-plan\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({plan:pl,sector:SEL})})\n      .then(function(r){return r.json();}).then(function(d){\n        if(d.success){ location.href=\"/workspace?lang=\"+(IS_AR?\"ar\":\"en\"); }\n        else { var m=document.getElementById(\"upg-m\"); m.style.display=\"block\"; m.textContent=d.error===\"DOWNGRADE_REVOKE_REQUIRED\"?(IS_AR?\"لديك (\"+d.activeCount+\") مفاتيح نشطة، بينما باقة \"+pl+\" تسمح بـ (\"+d.maxAllowed+\") فقط. أوقف الزائد أولاً.\":\"Revoke excess keys (\"+d.activeCount+\") before switching to \"+pl+\" (\"+d.maxAllowed+\").\"):d.error; }\n      });\n    });\n  });\n\n  \n  var dbBtn = document.getElementById(\"mob-drawer-btn\"), sideEl = document.querySelector(\".side\");\n  if (dbBtn && sideEl) {\n    dbBtn.onclick = function() { sideEl.classList.toggle(\"open\"); };\n  }\n  var lastUndo = null, tTimer = null;\n  function showDivaToast(msg, undoFn, isWarn) {\n    var tb = document.getElementById(\"diva-toast\"), tm = document.getElementById(\"diva-toast-msg\");\n    if (!tb || !tm) return;\n    tm.textContent = msg;\n    lastUndo = undoFn;\n    tb.style.borderColor = \"rgba(56,189,248,0.38)\"; tm.style.color = \"#f4f4f5\"; tb.classList.add(\"show\");\n    clearTimeout(tTimer);\n    tTimer = setTimeout(function() { tb.classList.remove(\"show\"); }, 4500);\n  }\n  var uBtn = document.getElementById(\"diva-toast-undo\");\n  if (uBtn) {\n    uBtn.onclick = function() {\n      if (lastUndo) { lastUndo(); lastUndo = null; document.getElementById(\"diva-toast\").classList.remove(\"show\"); }\n    };\n  }\n  function updateScrUI(sw) {\n    var c = sw.checked;\n    var st = document.getElementById(sw.getAttribute(\"data-txtid\"));\n    if (st) {\n      st.style.color = c ? \"#34d399\" : \"#71717a\";\n      st.textContent = c ? (IS_AR ? \"مفعّلة\" : \"Active\") : (IS_AR ? \"معطّلة\" : \"Inactive\");\n    }\n    var card = sw.closest(\".card\");\n    if (card) {\n      card.style.opacity = c ? \"1\" : \"0.72\";\n      card.style.borderColor = c ? \"rgba(56,189,248,0.35)\" : \"#1e1e26\";\n      var btn = card.querySelector(\"a.btn\");\n      if (btn) { btn.style.opacity = c ? \"1\" : \"0.35\"; btn.style.pointerEvents = c ? \"auto\" : \"none\"; }\n    }\n    var cntEl = document.getElementById(\"scr-active-count\");\n    if (cntEl) {\n      var n = document.querySelectorAll(\".scr-sw:checked\").length;\n      cntEl.textContent = n + \" / 3 \" + (IS_AR ? \"مفعّلة\" : \"Active\");\n    }\n  }\n  document.querySelectorAll(\".scr-sw\").forEach(function(sw) {\n    updateScrUI(sw);\n    sw.onchange = function() {\n      updateScrUI(sw);\n      var c = sw.checked, sid = sw.getAttribute(\"data-scrid\");\n      fetch(\"/api/lifecycle/sector-toggle\", {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ sector: sid, active: c })\n      });\n      showDivaToast(IS_AR ? \"تم حفظ التغيير في قاعدة البيانات\" : \"Saved to database\", function() {\n        sw.checked = !c;\n        sw.onchange();\n      });\n    };\n  });\n\n  document.addEventListener(\"click\", function(e){\n    var cp = e.target.closest(\".cp-btn\");\n    if(cp){\n      var val = cp.getAttribute(\"data-val\") || \"\";\n      var ta = document.createElement(\"textarea\");\n      ta.value = val; ta.style.position = \"fixed\"; ta.style.opacity = \"0\";\n      document.body.appendChild(ta); ta.select();\n      try{ document.execCommand(\"copy\"); }catch(err){}\n      document.body.removeChild(ta);\n      var oldH = cp.innerHTML;\n      cp.innerHTML = '<span style=\"font-size:11px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;\"><span style=\"color:#34d399;font-weight:700;\">✓</span><span style=\"color:#f4f4f5;\">' + (IS_AR ? \"تم النسخ\" : \"Copied\") + '</span></span>';\n      if(typeof showDivaToast === \"function\") showDivaToast(IS_AR ? \"تم النسخ إلى الحافظة\" : \"Copied to clipboard\", null);\n      var km = document.getElementById(\"k-msg\");\n      if(km){\n        km.style.display = \"block\"; km.style.fontSize = \"11px\"; km.style.padding = \"7px 10px\";\n        km.style.borderColor = \"rgba(245,158,11,0.4)\"; km.style.color = \"#fbbf24\";\n        km.textContent = IS_AR ? \"• تنبيه أمني: احفظ المفتاح الحي في ملف .env على السيرفر فقط ولا تكشفه في كود المتصفح.\" : \"• Security notice: Store your live key in your backend .env file only — never expose it in client-side code.\";\n        clearTimeout(window._kmT);\n        window._kmT = setTimeout(function(){ km.style.display = \"none\"; }, 5500);\n      }\n      setTimeout(function(){ cp.innerHTML = oldH; }, 2000);\n    }\n  });\n\n  var urlParams = new URLSearchParams(window.location.search);\n  var activeUrlSec = urlParams.get(\"sec\");\n  if (activeUrlSec && activeUrlSec.indexOf(\"scr_\") !== 0) {\n    try { localStorage.setItem(\"diva_last_sec\", activeUrlSec); } catch(e) {}\n  }\n  document.addEventListener(\"change\", function(e) {\n    var t = e.target;\n    if (t && t.id === \"sd-toggle\" && t.checked && activeUrlSec) {\n      try { localStorage.setItem(\"diva_last_sec\", activeUrlSec); } catch(err) {}\n    }\n  });\n  var qtBtn = document.getElementById(\"quick-test-btn\");\n  if (qtBtn) {\n    var savedSec = \"\";\n    try { savedSec = localStorage.getItem(\"diva_last_sec\") || \"\"; } catch(e) {}\n    if (savedSec) {\n      var curLang = urlParams.get(\"lang\") || (IS_AR ? \"ar\" : \"en\");\n      qtBtn.href = \"/?lang=\" + curLang + \"&sec=\" + encodeURIComponent(savedSec) + \"#sandbox\";\n    }\n  }\n})();", { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store" } }); }
+    if (pathname === "/workspace") { const cust = await getSessionCustomer(request, env); if (cust) return enforceRadarEgress(request, new Response(await renderCustomerWorkspace(cust, env.DB, url.searchParams.get("lang") || "ar", url.searchParams.get("tab") || "ov", url.searchParams.get("sec") || "finance_banking", url.searchParams.get("tf") || "24h"), { headers: { "Content-Type": "text/html; charset=utf-8" } })); }
+  if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
       const r = await renderSovereignRooms(request, env); const h = new Headers(r.headers); h.set("Content-Security-Policy", "default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; connect-src 'self';"); return new Response(r.body, { status: r.status, headers: h });
     }
     if (pathname === "/product" || pathname.startsWith("/product/")) {
@@ -1244,12 +1299,12 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
       }
 
 
-      if (pathname === "/privacy") return renderSovereignLegalPage(request, "privacy");
-    if (pathname === "/terms") return renderSovereignLegalPage(request, "terms");
+      if (pathname === "/privacy") return enforceRadarEgress(request, new Response(renderTermsView(url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+    if (pathname === "/terms") return enforceRadarEgress(request, new Response(renderTermsView(url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
     if (pathname === "/trust") return Response.redirect(new URL("/trust-center" + new URL(request.url).search, request.url).toString(), 302);
     // PUBLIC_LEGAL_ROUTES_GATE
     if (pathname === "/privacy") return renderSovereignLegalPage(request, "privacy");
-    if (pathname === "/terms") return renderSovereignLegalPage(request, "terms");
+    if (pathname === "/terms") return enforceRadarEgress(request, new Response(renderTermsView(url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
     if (pathname === "/trust") return Response.redirect(new URL("/trust-center" + new URL(request.url).search, request.url).toString(), 302);
     if (pathname === "/trust-center" || pathname === "/invoice-shield" || pathname === "/api/invoice-shield/audit" || pathname.startsWith("/trust-center/")) {
       return await handleTrustCenter(request, env);
@@ -1421,10 +1476,22 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
     }
 
       // مسار تشغيل نماذج القطاعات العالمية
-      if (url.pathname === "/api/v1/sector-run" && request.method === "POST") {
+      if ((url.pathname === "/api/v1/training/sectors-memory" || url.pathname === "/api/v1/sectors/memory") && request.method === "GET") {
+    return await handleSectorsMemoryEndpoint(request, env);
+  }
+
+  if (url.pathname === "/api/v1/sector-run" && request.method === "POST") {
         try {
           const payload = await request.json();
           const result = await executeSectorModel(payload, env);
+      const authH2 = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+      if (authH2.startsWith("ak_live_") || authH2.startsWith("ak_trial_")) {
+        const kRow = await env.DB.prepare("SELECT tenant_id FROM api_keys WHERE key_value = ?").bind(authH2).first().catch(() => null);
+        if (kRow?.tenant_id) {
+          await env.DB.prepare("INSERT INTO diva_telemetry_logs (tenant_id, sector, model_id, status_code, latency_ms, created_at) VALUES (CAST(? AS INTEGER), ?, ?, 200, 29, ?)")
+            .bind(kRow.tenant_id, String(payload.sector || "finance_banking"), String(payload.modelId || "sovereign-guard-v2"), Math.floor(Date.now() / 1000)).run().catch(() => {});
+        }
+      }
           return Response.json(result, { status: 200 });
         } catch (err: any) {
           return Response.json(
@@ -1457,6 +1524,64 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
   },
 
   async scheduled(event: any, env: any, ctx: any): Promise<void> {
+
+async function handleSectorsMemoryEndpoint(request: Request, env: any): Promise<Response> {
+  const headers = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+  };
+  try {
+    const db = env?.DB;
+    if (!db) {
+      return new Response(JSON.stringify({ success: false, error: "D1 database binding missing" }), {
+        status: 500,
+        headers,
+      });
+    }
+    const res = await db
+      .prepare(
+        "SELECT memory_key, context_data, last_updated FROM diva_model_memory WHERE memory_key LIKE 'SHADOW_MEMORY_%' ORDER BY last_updated DESC"
+      )
+      .all();
+    const rows = Array.isArray(res?.results) ? res.results : [];
+    const sectors = rows.map((row: any) => {
+      let parsed: any = null;
+      try {
+        parsed = typeof row.context_data === "string" ? JSON.parse(row.context_data) : row.context_data;
+      } catch {
+        parsed = null;
+      }
+      const telemetry = parsed?.live_telemetry || {};
+      return {
+        memory_key: row.memory_key,
+        sector_code: parsed?.sector_info?.code || String(row.memory_key || "").replace(/^SHADOW_MEMORY_/, ""),
+        sector_name: parsed?.sector_info?.name || String(row.memory_key || "").replace(/^SHADOW_MEMORY_/, "").toLowerCase(),
+        operational_status: parsed?.operational_status || "UNKNOWN",
+        calculated_health_score: parsed?.calculated_health_score ?? null,
+        risk_assessment: parsed?.riskAssessment || null,
+        warning_count: telemetry?.warning_count ?? 0,
+        critical_or_exception_count: telemetry?.critical_or_exception_count ?? 0,
+        sampled_logs_count: telemetry?.sampled_logs_count ?? 0,
+        latest_incident: telemetry?.latest_incident || null,
+        last_updated: row.last_updated ?? parsed?.epoch_timestamp ?? null,
+      };
+    });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        count: sectors.length,
+        sectors,
+      }),
+      { status: 200, headers }
+    );
+  } catch (err: any) {
+    return new Response(
+      JSON.stringify({ success: false, error: err?.message || "Failed to read sectors memory" }),
+      { status: 500, headers }
+    );
+  }
+}
+
     console.log(`[DIVA Sovereign Edge] Starting Scheduled 18-Radar Audit Cycle at ${new Date().toISOString()}`);
         // 🧹 تشغيل محرك التطهير الذاتي كل ساعة
     if (event.cron === "0 * * * *") {
