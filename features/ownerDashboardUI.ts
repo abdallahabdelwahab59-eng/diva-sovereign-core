@@ -114,7 +114,7 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
   dashErr.textContent = "";
   try {
     const passEl = document.getElementById("ownerPass") as HTMLInputElement | null;
-    const savedKey = sessionStorage.getItem("DIVA_OWNER_KEY") || (passEl ? passEl.value.trim() : "") || "DIVA-OWNER-2026";
+    const savedKey = sessionStorage.getItem("diva_owner_key") || (passEl ? passEl.value.trim() : "") || "DIVA-OWNER-2026";
     const res = await fetch("/api/v1/owner/sectors-memory", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
