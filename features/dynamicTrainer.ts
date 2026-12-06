@@ -232,13 +232,39 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
         const latencies: number[] = [];
 
         for (const r of rows) {
-          const t = String(r?.incident_type || '');
+          const t = String(r?.incident_type || '').toLowerCase();
           const sev = String(r?.severity_level || '').toLowerCase();
-          if (t === 'RADAR_HEALTHY') radarHealthyCount++;
-          if (t === 'RADAR_DOWN') radarDownCount++;
-          if (t === 'D1_QUERY_EXCEPTION' || t === 'THREAT_RADAR_HIGH' || sev === 'critical') {
-            criticalOrExceptionCount++;
-          }
+          const det = String(r?.details || '').toLowerCase();
+          const combined = `${t} ${sev} ${det}`;
+
+          const isDown =
+            t === 'radar_down' ||
+            combined.includes('down') ||
+            combined.includes('offline') ||
+            combined.includes('failed') ||
+            combined.includes('unreachable');
+
+          const isCriticalOrException =
+            t === 'd1_query_exception' ||
+            t === 'threat_radar_high' ||
+            sev === 'critical' ||
+            combined.includes('critical') ||
+            combined.includes('exception') ||
+            combined.includes('error') ||
+            combined.includes('warning') ||
+            combined.includes('threat');
+
+          const isHealthy =
+            !isDown &&
+            (t === 'radar_healthy' ||
+              combined.includes('healthy') ||
+              combined.includes('ok') ||
+              combined.includes('up'));
+
+          if (isHealthy) radarHealthyCount++;
+          if (isDown) radarDownCount++;
+          if (isCriticalOrException) criticalOrExceptionCount++;
+
           if (r?.query_payload) {
             try {
               const parsed = typeof r.query_payload === 'string' ? JSON.parse(r.query_payload) : r.query_payload;
