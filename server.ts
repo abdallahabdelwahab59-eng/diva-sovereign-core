@@ -392,7 +392,7 @@ const _sessKey = _sessPart ? decodeURIComponent(_sessPart.slice(13)).split('|')[
 const clientApiKey = (clientAuthHeader.replace(/^Bearer\s+/i, '').trim() || request.headers.get('x-api-key') || _sessKey || '').trim();
 
 const _sec = (env.RADAR_SECRET_TOKEN || "").trim(); const _prov = (request.headers.get("x-master-token") || "").trim(); const hasMasterHeaders = _sec.length >= 24 && secureTokenMatch(_prov, _sec);
-if (cleanPath.startsWith("/api/") && !isPublicRoute && !hasMasterHeaders && (!clientApiKey.startsWith("ak_live_") && !clientApiKey.startsWith("ak_trial_"))) {
+if (cleanPath.startsWith("/api/") && cleanPath !== "/api/v1/owner/sectors-memory" && !isPublicRoute && !hasMasterHeaders && (!clientApiKey.startsWith("ak_live_") && !clientApiKey.startsWith("ak_trial_"))) {
   return new Response(JSON.stringify({
     success: false,
     error: "API_KEY_REQUIRED",
