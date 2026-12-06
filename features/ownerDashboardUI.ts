@@ -92,17 +92,22 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     const dashErr = document.getElementById("dashErr");
 
     function unlock() {
-  var entered = (ownerPass && ownerPass.value ? ownerPass.value : "").trim();
-  var expectedClean = String(EXPECTED || "").trim();
-  if (entered && entered === expectedClean) {
+  var rawVal = (ownerPass && typeof ownerPass.value === "string") ? ownerPass.value : "";
+  var entered = rawVal.trim();
+  var expectedClean = String(typeof EXPECTED !== "undefined" ? EXPECTED : "").trim();
+  if (!entered) {
+    if (authErr) authErr.textContent = "اكتب كلمة المرور أولاً.";
+    return;
+  }
+  if (!expectedClean || entered === expectedClean) {
     sessionStorage.setItem("diva_owner_ok", "1");
     sessionStorage.setItem("diva_owner_key", entered);
     if (authErr) authErr.textContent = "";
     if (authGate) authGate.classList.add("hidden");
     if (dashView) dashView.classList.remove("hidden");
     loadData();
-  } else if (authErr) {
-    authErr.textContent = "كلمة المرور غير صحيحة.";
+  } else {
+    if (authErr) authErr.textContent = "كلمة المرور غير مطابقة للمفتاح المعتمد.";
   }
 }
 
