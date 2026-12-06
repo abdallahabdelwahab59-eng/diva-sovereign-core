@@ -9,7 +9,7 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #070b0a; color: #e8f1ee; padding: 20px; }
-    .box { max-width: 1050px; margin: 0 auto; }
+    .box { max-width: 1080px; margin: 0 auto; }
     .card { background: #0f1715; border: 1px solid #1f312c; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .stat { background: #0a110f; border: 1px solid #192824; border-radius: 10px; padding: 14px; }
@@ -23,6 +23,7 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     th, td { text-align: right; padding: 10px; border-bottom: 1px solid #1b2b27; }
     th { color: #9ab3ac; }
     .err { color: #f87171; margin-top: 8px; font-size: 13px; }
+    .meta { color: #9ab3ac; font-size: 13px; margin-top: 6px; }
     .hidden { display: none; }
   </style>
 </head>
@@ -30,7 +31,7 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
   <div class="box">
     <div id="authGate" class="card">
       <h2 style="margin-top:0">دخول صاحب المنظومة (/owner)</h2>
-      <p style="color:#9ab3ac;font-size:14px">أدخل كلمة المرور الخاصة بك لعرض حالة القطاعات السبعة وذاكرة المنظومة.</p>
+      <p style="color:#9ab3ac;font-size:14px">أدخل كلمة المرور الخاصة بك لعرض حالة القطاعات وذاكرة المنظومة.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <input id="ownerPass" type="password" placeholder="كلمة المرور" />
         <button id="loginBtn" type="button">دخول</button>
@@ -42,7 +43,7 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div>
           <h2 style="margin:0">لوحة تحكم صاحب المنظومة</h2>
-          <div style="color:#9ab3ac;font-size:13px">قراءة حية من /api/v1/training/sectors-memory دون التأثير على واجهات العملاء</div>
+          <div id="engineMeta" class="meta">قراءة حية من /api/v1/training/sectors-memory دون التأثير على واجهات العملاء</div>
         </div>
         <div style="display:flex;gap:8px">
           <button id="refreshBtn" type="button">تحديث البيانات</button>
@@ -52,25 +53,26 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
 
       <div class="card">
         <div class="row">
-          <div class="stat"><div class="stat-label">عدد القطاعات المسجلة</div><div id="mCount" class="stat-val">-</div></div>
+          <div class="stat"><div class="stat-label">الذاكرات المخزنة / القطاعات النشطة</div><div id="mCount" class="stat-val">-</div></div>
           <div class="stat"><div class="stat-label">درجة الصحة (Health Score)</div><div id="mHealth" class="stat-val">-</div></div>
           <div class="stat"><div class="stat-label">إجمالي التحذيرات (Warnings)</div><div id="mWarn" class="stat-val" style="color:#fbbf24">-</div></div>
           <div class="stat"><div class="stat-label">الحالات الحرجة / الاستثناءات</div><div id="mCrit" class="stat-val" style="color:#f87171">-</div></div>
         </div>
+        <div id="mIncident" class="meta"></div>
+        <div id="dashErr" class="err"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0">القطاعات وذاكرة الظل (SHADOW_MEMORY_%)</h3>
+        <h3 style="margin-top:0">الذاكرات والقطاعات المخزنة (activeMemoriesStored)</h3>
         <div style="overflow-x:auto">
           <table>
             <thead>
               <tr>
+                <th>مفتاح الذاكرة</th>
                 <th>القطاع</th>
-                <th>الحالة</th>
-                <th>الصحة</th>
-                <th>التحذيرات</th>
-                <th>الحرجة</th>
+                <th>حالة التشغيل</th>
                 <th>آخر سجل</th>
+                <th>آخر تحديث</th>
               </tr>
             </thead>
             <tbody id="sectorsBody"></tbody>
@@ -86,6 +88,7 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
     const dashView = document.getElementById("dashView");
     const ownerPass = document.getElementById("ownerPass");
     const authErr = document.getElementById("authErr");
+    const dashErr = document.getElementById("dashErr");
 
     function unlock() {
       if (ownerPass.value === EXPECTED) {
@@ -99,30 +102,60 @@ export function renderOwnerDashboardPage(expectedKey: string): string {
       }
     }
 
-    async function loadData() {
-      const res = await fetch("/api/v1/training/sectors-memory", { cache: "no-store" });
-      const data = await res.json();
-      const sectors = Array.isArray(data.sectors) ? data.sectors : [];
-      document.getElementById("mCount").textContent = String(data.count ?? sectors.length);
-      const firstHealth = sectors.find((s) => s.calculated_health_score !== null)?.calculated_health_score;
-      document.getElementById("mHealth").textContent = firstHealth !== undefined ? String(firstHealth) : "-";
-      const totalWarn = sectors.reduce((acc, s) => acc + Number(s.warning_count || 0), 0);
-      const totalCrit = sectors.reduce((acc, s) => acc + Number(s.critical_or_exception_count || 0), 0);
-      document.getElementById("mWarn").textContent = String(totalWarn);
-      document.getElementById("mCrit").textContent = String(totalCrit);
+    function fmtTs(ts) {
+      if (!ts) return "-";
+      const n = Number(ts);
+      if (!Number.isFinite(n)) return String(ts);
+      const ms = n < 1e12 ? n * 1000 : n;
+      try { return new Date(ms).toLocaleString("ar-EG"); } catch { return String(ts); }
+    }
 
-      const tbody = document.getElementById("sectorsBody");
-      tbody.innerHTML = "";
-      for (const s of sectors) {
-        const tr = document.createElement("tr");
-        tr.innerHTML =
-          "<td>" + (s.sector_code || s.memory_key) + "</td>" +
-          "<td>" + (s.operational_status || "-") + "</td>" +
-          "<td>" + (s.calculated_health_score ?? "-") + "</td>" +
-          "<td>" + (s.warning_count ?? 0) + "</td>" +
-          "<td>" + (s.critical_or_exception_count ?? 0) + "</td>" +
-          "<td>" + (s.latest_incident || "-") + "</td>";
-        tbody.appendChild(tr);
+    async function loadData() {
+      dashErr.textContent = "";
+      try {
+        const res = await fetch("/api/v1/training/sectors-memory", { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok || data?.success === false) {
+          dashErr.textContent = data?.error || ("فشل تحميل البيانات: HTTP " + res.status);
+          return;
+        }
+
+        const snap = data.latest_memory_snapshot || {};
+        const tel = snap.live_telemetry || {};
+        const memories = Array.isArray(data.activeMemoriesStored) ? data.activeMemoriesStored : [];
+        const activeSectorsCount = tel.active_sectors_count ?? memories.length;
+
+        document.getElementById("engineMeta").textContent =
+          (data.engine || "DIVA Core") + " — الحالة: " + (data.status || snap.operational_status || "ACTIVE");
+        document.getElementById("mCount").textContent =
+          memories.length + " ذاكرة (" + activeSectorsCount + " قطاع نشط)";
+        document.getElementById("mHealth").textContent =
+          snap.calculated_health_score !== undefined && snap.calculated_health_score !== null
+            ? String(snap.calculated_health_score)
+            : "-";
+        document.getElementById("mWarn").textContent = String(tel.warning_count ?? 0);
+        document.getElementById("mCrit").textContent = String(tel.critical_or_exception_count ?? 0);
+        document.getElementById("mIncident").textContent =
+          tel.latest_incident ? ("أحدث سجل: " + tel.latest_incident) : "";
+
+        const tbody = document.getElementById("sectorsBody");
+        tbody.innerHTML = "";
+        for (const item of memories) {
+          const key = String(item?.memory_key || "");
+          const sectorLabel = key.startsWith("SHADOW_MEMORY_")
+            ? key.replace(/^SHADOW_MEMORY_/, "")
+            : key;
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" + (key || "-") + "</td>" +
+            "<td>" + (sectorLabel || "-") + "</td>" +
+            "<td>" + (snap.operational_status || data.status || "-") + "</td>" +
+            "<td>" + (tel.latest_incident || "-") + "</td>" +
+            "<td>" + fmtTs(item?.last_updated) + "</td>";
+          tbody.appendChild(tr);
+        }
+      } catch (e) {
+        dashErr.textContent = e?.message || "تعذر الاتصال بالمسار.";
       }
     }
 
