@@ -98,6 +98,7 @@ import { multilingualRouter } from './features/multilingual';
 import satelliteTelemetryEngine from './features/satelliteTelemetryEngine';
 import { executeSectorModel } from "./features/sectorRouter";
 import { renderOwnerDashboardPage } from "./features/ownerDashboardUI";
+import { renderOwnerGatePage } from "./features/ownerGateUI";
 
 
 
@@ -381,7 +382,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
     pathname === '/sign' ||
     pathname.startsWith('/sign/') ||
     pathname === '/verify' ||
-    pathname.startsWith('/verify/') || pathname === '/owner' || pathname === '/developers' || pathname === '/signup' || pathname === '/login' || pathname === '/checkout' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/') || pathname.startsWith('/api/auth/') || pathname === '/api/v1/security/tenant-policy' || pathname.startsWith('/api/v1/billing/');
+    pathname.startsWith('/verify/') || pathname === '/owner' || pathname === '/gate' || pathname === '/developers' || pathname === '/signup' || pathname === '/login' || pathname === '/checkout' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/') || pathname.startsWith('/api/auth/') || pathname === '/api/v1/security/tenant-policy' || pathname.startsWith('/api/v1/billing/');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
@@ -1477,7 +1478,13 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
     }
 
       // مسار تشغيل نماذج القطاعات العالمية
-      if (url.pathname === "/owner" && request.method === "GET") {
+      if (url.pathname === "/gate" && request.method === "GET") {
+      return new Response(renderOwnerGatePage(), {
+        status: 200,
+        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+    if (url.pathname === "/owner" && request.method === "GET") {
     const expectedKey = String(env?.OWNER_ACCESS_KEY || "DIVA-OWNER-2026");
     return new Response(renderOwnerDashboardPage(expectedKey), {
       status: 200,
@@ -1549,7 +1556,29 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
             is_active: Number(r?.is_active ?? 1),
             updated_at: r?.updated_at ?? null,
           }));
-          return new Response(JSON.stringify({ success: true, count: sectors.length, liveCount: liveSectors.length, sectors, liveSectors }), {
+          const safeCount = async (sql: string): Promise<number> => {
+        try {
+          const row: any = await db.prepare(sql).first();
+          return Number(row?.cnt ?? 0);
+        } catch {
+          return 0;
+        }
+      };
+      const [tenantsCount, customersCount, usersCount, subscriptionsCount, ticketsCount] = await Promise.all([
+        safeCount("SELECT COUNT(*) AS cnt FROM tenants"),
+        safeCount("SELECT COUNT(*) AS cnt FROM diva_customers"),
+        safeCount("SELECT COUNT(*) AS cnt FROM diva_users"),
+        safeCount("SELECT COUNT(*) AS cnt FROM diva_subscriptions"),
+        safeCount("SELECT COUNT(*) AS cnt FROM tickets"),
+      ]);
+      const summaryCounts = {
+        tenantsCount,
+        customersCount,
+        usersCount,
+        subscriptionsCount,
+        ticketsCount,
+      };
+      return new Response(JSON.stringify({ success: true, count: sectors.length, liveCount: liveSectors.length, sectors, liveSectors, summaryCounts }), {
         status: 200,
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
       });
@@ -1695,6 +1724,16 @@ async function handleSectorsMemoryEndpoint(request: Request, env: any): Promise<
     }
     
     console.log('[DIVA Core] Cron audit cycle completed and synced to D1.');
+          try {
+            await runRealReadinessCheck(env);
+          } catch (readinessErr: any) {
+            console.error('[DIVA Sovereign Edge] Readiness check error:', readinessErr?.message || readinessErr);
+          }
+          try {
+            await syncFreeExchangeRates(env);
+          } catch (fxErr: any) {
+            console.error('[DIVA Sovereign Edge] FX sync error:', fxErr?.message || fxErr);
+          }
 
       // 🛡️ تحديث شهادة مركز الثقة الموقعة V5 تلقائياً ضمن دورة الجدولة
       try {
@@ -1739,6 +1778,385 @@ async function handleSectorsMemoryEndpoint(request: Request, env: any): Promise<
     }
   }
 };
+
+
+async function runRealReadinessCheck(env: any, targetUrl = "https://diva-core.com/api/health"): Promise<void> {
+  if (!env?.DB || typeof DatabaseMasterEngine?.executeSecureQuery !== "function") return;
+  const controller = new AbortController();
+  const timeoutMs = 4000;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const tStart = performance.now();
+  let statusCode = 0;
+  let statusLabel = "UNHEALTHY";
+  let errorMsg: string | null = null;
+
+  try {
+    const resp = await fetch(targetUrl, {
+      method: "GET",
+      signal: controller.signal,
+      headers: { "Accept": "application/json", "User-Agent": "DIVA-Sovereign-Edge/Readiness" },
+    });
+    statusCode = resp.status;
+    const elapsedCheck = Math.max(0, Math.round(performance.now() - tStart));
+    if (resp.ok && elapsedCheck <= 2500) {
+      statusLabel = "HEALTHY";
+    } else if (resp.ok) {
+      statusLabel = "DEGRADED";
+    } else {
+      statusLabel = "UNHEALTHY";
+      errorMsg = `HTTP_${resp.status}`;
+    }
+  } catch (err: any) {
+    statusLabel = err?.name === "AbortError" ? "TIMEOUT" : "UNHEALTHY";
+    errorMsg = String(err?.message || err || "READINESS_ERROR").slice(0, 200);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const latencyMs = Math.max(0, Math.round(performance.now() - tStart));
+  const nowEpoch = Date.now();
+  const payload = {
+    target: targetUrl,
+    status: statusLabel,
+    statusCode,
+    latency_ms: latencyMs,
+    error: errorMsg,
+    checked_at: nowEpoch,
+  };
+
+  await DatabaseMasterEngine.executeSecureQuery(
+    env,
+    "INSERT INTO system_incident_logs (incident_type, details, query_payload, created_at) VALUES (?, ?, ?, ?)",
+    [
+      "CRON_READINESS_CHECK",
+      `Readiness ${statusLabel} (${latencyMs}ms) for ${targetUrl}`,
+      JSON.stringify(payload),
+      nowEpoch,
+    ]
+  );
+}
+
+async function syncFreeExchangeRates(env: any): Promise<void> {
+  if (!env?.DB) return;
+  const endpoints = [
+    "https://open.er-api.com/v6/latest/USD",
+    "https://api.frankfurter.app/latest?from=USD",
+  ];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    let validRates: Record<string, number> | null = null;
+    let usedSource = "";
+
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, {
+          method: "GET",
+          signal: controller.signal,
+          headers: { "Accept": "application/json", "User-Agent": "DIVA-Sovereign-Edge/FX" },
+        });
+        if (!res.ok) continue;
+        const data: any = await res.json();
+        const rawRates = data?.rates && typeof data.rates === "object" ? data.rates : null;
+        if (!rawRates) continue;
+
+        const cleanRates: Record<string, number> = { USD: 1.0 };
+        for (const [code, val] of Object.entries(rawRates)) {
+          const num = Number(val);
+          if (typeof code === "string" && /^[A-Z]{3}$/.test(code) && Number.isFinite(num) && num > 0) {
+            cleanRates[code] = num;
+          }
+        }
+        if (Object.keys(cleanRates).length >= 10) {
+          validRates = cleanRates;
+          usedSource = url;
+          break;
+        }
+      } catch {
+        // Try next free provider
+      }
+    }
+
+    if (!validRates) return;
+
+    const nowEpoch = Date.now();
+    const contextPayload = JSON.stringify({
+      base: "USD",
+      currency_count: Object.keys(validRates).length,
+      rates: validRates,
+      source: usedSource,
+      epoch_timestamp: nowEpoch,
+    });
+
+    await env.DB
+      .prepare(
+        "INSERT INTO diva_model_memory (memory_key, context_data, last_updated) VALUES (?, ?, ?) " +
+        "ON CONFLICT(memory_key) DO UPDATE SET context_data = excluded.context_data, last_updated = excluded.last_updated"
+      )
+      .bind("FX_RATES_USD_LATEST", contextPayload, nowEpoch)
+      .run();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+
+async function computeSovereignFxConversion(
+  env: any,
+  amount: number,
+  fromCurrency: string,
+  toCurrency: string
+): Promise<{
+  ok: boolean;
+  amount_input: number;
+  from: string;
+  to: string;
+  rate_cross?: number;
+  converted_amount?: number;
+  rate_from_usd?: number;
+  rate_to_usd?: number;
+  fx_timestamp?: number;
+  error?: string;
+}> {
+  const fromCode = String(fromCurrency || "").trim().toUpperCase();
+  const toCode = String(toCurrency || "").trim().toUpperCase();
+  const numAmount = Number(amount);
+
+  if (!Number.isFinite(numAmount) || numAmount < 0) {
+    return { ok: false, amount_input: amount, from: fromCode, to: toCode, error: "INVALID_AMOUNT" };
+  }
+  if (!/^[A-Z]{3}$/.test(fromCode) || !/^[A-Z]{3}$/.test(toCode)) {
+    return { ok: false, amount_input: numAmount, from: fromCode, to: toCode, error: "INVALID_CURRENCY_CODE" };
+  }
+  if (!env?.DB) {
+    return { ok: false, amount_input: numAmount, from: fromCode, to: toCode, error: "DB_UNAVAILABLE" };
+  }
+
+  const row: any = await env.DB
+    .prepare("SELECT context_data, last_updated FROM diva_model_memory WHERE memory_key = ? LIMIT 1")
+    .bind("FX_RATES_USD_LATEST")
+    .first();
+
+  if (!row?.context_data) {
+    return { ok: false, amount_input: numAmount, from: fromCode, to: toCode, error: "FX_RATES_NOT_FOUND" };
+  }
+
+  let parsed: any;
+  try {
+    parsed = JSON.parse(row.context_data);
+  } catch {
+    return { ok: false, amount_input: numAmount, from: fromCode, to: toCode, error: "FX_PAYLOAD_CORRUPT" };
+  }
+
+  const rates = parsed?.rates && typeof parsed.rates === "object" ? parsed.rates : null;
+  const rFrom = fromCode === "USD" ? 1.0 : Number(rates?.[fromCode]);
+  const rTo = toCode === "USD" ? 1.0 : Number(rates?.[toCode]);
+
+  if (!Number.isFinite(rFrom) || rFrom <= 0 || !Number.isFinite(rTo) || rTo <= 0) {
+    return { ok: false, amount_input: numAmount, from: fromCode, to: toCode, error: "CURRENCY_RATE_UNAVAILABLE" };
+  }
+
+  const crossRate = rTo / rFrom;
+  if (!Number.isFinite(crossRate) || crossRate <= 0) {
+    return { ok: false, amount_input: numAmount, from: fromCode, to: toCode, error: "INVALID_CROSS_RATE" };
+  }
+
+  const convertedRaw = numAmount * crossRate;
+  if (!Number.isFinite(convertedRaw)) {
+    return { ok: false, amount_input: numAmount, from: fromCode, to: toCode, error: "OVERFLOW_ERROR" };
+  }
+
+  const convertedRounded = Number(convertedRaw.toFixed(6));
+  const crossRounded = Number(crossRate.toFixed(8));
+
+  return {
+    ok: true,
+    amount_input: numAmount,
+    from: fromCode,
+    to: toCode,
+    rate_cross: crossRounded,
+    converted_amount: convertedRounded,
+    rate_from_usd: rFrom,
+    rate_to_usd: rTo,
+    fx_timestamp: Number(parsed?.epoch_timestamp || row?.last_updated || 0),
+  };
+}
+
+
+async function recordSmartReadinessTelemetry(
+  env: any,
+  snapshot: {
+    target: string;
+    status: string;
+    statusCode: number;
+    latency_ms: number;
+    error: string | null;
+    checked_at: number;
+  }
+): Promise<void> {
+  if (!env?.DB) return;
+  const nowEpoch = Number(snapshot?.checked_at || Date.now());
+  const statusUpper = String(snapshot?.status || "UNHEALTHY").toUpperCase();
+
+  await env.DB
+    .prepare(
+      "INSERT INTO diva_model_memory (memory_key, context_data, last_updated) VALUES (?, ?, ?) " +
+      "ON CONFLICT(memory_key) DO UPDATE SET context_data = excluded.context_data, last_updated = excluded.last_updated"
+    )
+    .bind("READINESS_LATEST_STATUS", JSON.stringify(snapshot), nowEpoch)
+    .run();
+
+  if (statusUpper !== "HEALTHY" && typeof DatabaseMasterEngine?.executeSecureQuery === "function") {
+    await DatabaseMasterEngine.executeSecureQuery(
+      env,
+      "INSERT INTO system_incident_logs (incident_type, details, query_payload, created_at) VALUES (?, ?, ?, ?)",
+      [
+        `READINESS_${statusUpper}`,
+        `Readiness ${statusUpper} (${snapshot.latency_ms}ms) for ${snapshot.target}`,
+        JSON.stringify(snapshot),
+        nowEpoch,
+      ]
+    );
+  }
+}
+
+
+async function getSovereignRuntimeContext(env: any): Promise<{
+  ok: boolean;
+  fx_ready: boolean;
+  fx_source: string | null;
+  fx_currency_count: number;
+  fx_updated_at: number;
+  readiness_status: string;
+  readiness_latency_ms: number | null;
+  readiness_updated_at: number;
+}> {
+  const fallback = {
+    ok: Boolean(env?.DB),
+    fx_ready: false,
+    fx_source: null,
+    fx_currency_count: 0,
+    fx_updated_at: 0,
+    readiness_status: "UNKNOWN",
+    readiness_latency_ms: null,
+    readiness_updated_at: 0,
+  };
+  if (!env?.DB) return fallback;
+
+  const res: any = await env.DB
+    .prepare("SELECT memory_key, context_data, last_updated FROM diva_model_memory WHERE memory_key IN (?, ?)")
+    .bind("FX_RATES_USD_LATEST", "READINESS_LATEST_STATUS")
+    .all();
+
+  const rows = Array.isArray(res?.results) ? res.results : [];
+  for (const row of rows) {
+    if (!row?.context_data) continue;
+    try {
+      const parsed = JSON.parse(row.context_data);
+      if (row.memory_key === "FX_RATES_USD_LATEST") {
+        const count = Number(parsed?.currency_count || (parsed?.rates ? Object.keys(parsed.rates).length : 0));
+        fallback.fx_ready = count > 0;
+        fallback.fx_source = typeof parsed?.source === "string" ? parsed.source : null;
+        fallback.fx_currency_count = Number.isFinite(count) ? count : 0;
+        fallback.fx_updated_at = Number(parsed?.epoch_timestamp || row?.last_updated || 0);
+      } else if (row.memory_key === "READINESS_LATEST_STATUS") {
+        fallback.readiness_status = String(parsed?.status || "UNKNOWN").toUpperCase();
+        fallback.readiness_latency_ms = Number.isFinite(Number(parsed?.latency_ms)) ? Number(parsed.latency_ms) : null;
+        fallback.readiness_updated_at = Number(parsed?.checked_at || row?.last_updated || 0);
+      }
+    } catch {
+      // Ignore malformed entry safely
+    }
+  }
+
+  return fallback;
+}
+
+
+async function evaluateSovereignPricingSnapshot(
+  env: any,
+  amount: number,
+  fromCurrency: string,
+  toCurrency: string
+): Promise<{
+  ok: boolean;
+  runtime: {
+    ok: boolean;
+    fx_ready: boolean;
+    fx_source: string | null;
+    fx_currency_count: number;
+    fx_updated_at: number;
+    readiness_status: string;
+    readiness_latency_ms: number | null;
+    readiness_updated_at: number;
+  };
+  conversion: {
+    ok: boolean;
+    amount_input: number;
+    from: string;
+    to: string;
+    rate_cross?: number;
+    converted_amount?: number;
+    rate_from_usd?: number;
+    rate_to_usd?: number;
+    fx_timestamp?: number;
+    error?: string;
+  };
+}> {
+  const runtime = await getSovereignRuntimeContext(env);
+  const conversion = await computeSovereignFxConversion(env, amount, fromCurrency, toCurrency);
+  return {
+    ok: Boolean(runtime?.ok && conversion?.ok),
+    runtime,
+    conversion,
+  };
+}
+
+
+function computeSectorWeights(
+  sectors: Array<{
+    id: string;
+    name: string;
+    activity_score?: number;
+    global_factor?: number;
+    stability_factor?: number;
+  }>
+): Array<{
+  id: string;
+  name: string;
+  raw_score: number;
+  weight_pct: number;
+}> {
+  if (!Array.isArray(sectors) || sectors.length === 0) return [];
+
+  const computed = sectors.map((sec) => {
+    const activity = Math.max(0, Number.isFinite(Number(sec?.activity_score)) ? Number(sec.activity_score) : 0);
+    const globalFactor = Number.isFinite(Number(sec?.global_factor)) && Number(sec.global_factor) > 0
+      ? Number(sec.global_factor)
+      : 1.0;
+    const stability = Number.isFinite(Number(sec?.stability_factor)) && Number(sec.stability_factor) >= 0
+      ? Math.min(1.0, Number(sec.stability_factor))
+      : 1.0;
+
+    const rawScore = Number((activity * globalFactor * stability).toFixed(6));
+    return {
+      id: String(sec?.id || sec?.name || "SECTOR"),
+      name: String(sec?.name || "Unnamed Sector"),
+      raw_score: rawScore,
+      weight_pct: 0,
+    };
+  });
+
+  const totalRaw = computed.reduce((acc, item) => acc + item.raw_score, 0);
+  if (totalRaw > 0) {
+    for (const item of computed) {
+      item.weight_pct = Number(((item.raw_score / totalRaw) * 100).toFixed(2));
+    }
+  }
+
+  return computed;
+}
 
 export default app;
 
