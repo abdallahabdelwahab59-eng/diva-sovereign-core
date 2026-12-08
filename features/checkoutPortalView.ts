@@ -103,6 +103,7 @@ export function renderUnifiedCheckoutHtml(params: {
         Paddle.Initialize({
           token: data.paddleToken,
           eventCallback: function(ev) {
+            if (ev && ev.name) { showBox("Paddle Event: " + ev.name + (ev.error ? " — " + JSON.stringify(ev.error) : ""), ev.name === "checkout.error"); }
             if (ev && ev.name === "checkout.error") {
               showBox("Paddle Checkout Error: " + JSON.stringify(ev.data || ev), true);
             }
@@ -110,8 +111,8 @@ export function renderUnifiedCheckoutHtml(params: {
         });
         var opts = { items: [{ priceId: data.priceId, quantity: 1 }], customData: data.customData || {} };
         if (data.customerEmail) opts.customer = { email: data.customerEmail };
+        showBox("Paddle SDK Ready — Opening checkout window...", false);
         Paddle.Checkout.open(opts);
-        document.getElementById("status-msg").style.display = "none";
       } catch (e) {
         showBox("Error: " + (e && e.message ? e.message : String(e)), true);
       }
