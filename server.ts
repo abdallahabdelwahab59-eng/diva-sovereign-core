@@ -1,3 +1,5 @@
+import { handlePaddleWebhook } from "./features/paddleWebhookHandler";
+import { renderUnifiedCheckoutHtml } from "./features/checkoutPortalView";
 import { handleLifecycleApi, getSessionCustomer, renderAuthPortal, renderCheckoutPortal, renderCustomerWorkspace } from "./features/customerLifecycleProtocol";
 import { renderTermsView } from "./features/termsView";
 import { renderDevelopersView } from "./features/developersView";
@@ -285,10 +287,11 @@ const app = {
     const lcRes = await handleLifecycleApi(request, env, pathname);
     if (lcRes) return lcRes;
   }
-  if (pathname === "/checkout") {
+  if (pathname === "/api/billing/paddle-webhook") { return handlePaddleWebhook(request, env); }
+    if (pathname === "/checkout") {
     const cust = await getSessionCustomer(request, env);
     const country = request.headers.get("cf-ipcountry") || "US";
-    return enforceRadarEgress(request, new Response(renderCheckoutPortal(url.searchParams.get("plan") || "STARTUP", cust, country, url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+    return enforceRadarEgress(request, new Response(renderUnifiedCheckoutHtml({ planRaw: url.searchParams.get("plan") || "GROWTH", productRaw: url.searchParams.get("product") || "", customPriceRaw: url.searchParams.get("price") || "", cycleRaw: url.searchParams.get("cycle") || "monthly", cust, country, lang: url.searchParams.get("lang") || "ar" }), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
   }
   if (pathname === "/signup") return enforceRadarEgress(request, new Response(renderAuthPortal("signup", url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
   if (pathname === "/login") return enforceRadarEgress(request, new Response(renderAuthPortal("login", url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
