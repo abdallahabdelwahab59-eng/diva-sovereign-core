@@ -6,7 +6,7 @@ export async function handlePaddleCheckoutSession(request: Request, env: any, cu
 
   const pRes = await fetch("https://https://paddle.com", {
     method: "POST",
-    headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+    headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "DIVA-Core-Billing/1.0" },
     body: JSON.stringify({ items: [{ price_id: priceId, quantity: 1 }] })
   });
   const pData: any = await pRes.json().catch(() => ({}));
