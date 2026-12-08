@@ -40,6 +40,7 @@ export async function handlePaddleWebhook(request: Request, env: any): Promise<R
     if (txId) {
       await env.DB.prepare("UPDATE diva_billing_transactions SET status = 'COMPLETED' WHERE transaction_id = ?").bind(txId).run().catch(() => {});
     }
+    if (customerEmail && !tenantId) { await env.DB.prepare("UPDATE diva_customers SET plan = ? WHERE email = ?").bind(plan, customerEmail).run().catch(() => {}); }
     if (tenantId) {
       await env.DB.prepare("UPDATE diva_customers SET plan = ?, quota_limit = ?, status = 'ACTIVE' WHERE CAST(tenant_id AS INTEGER) = CAST(? AS INTEGER)").bind(plan, quota, tenantId).run();
     }

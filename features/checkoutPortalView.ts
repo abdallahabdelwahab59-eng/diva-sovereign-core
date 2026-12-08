@@ -8,6 +8,8 @@ export function renderUnifiedCheckoutHtml(params: {
   lang: string;
 }): string {
   const isAr = params.lang === "ar";
+  const currentPlan = String(params.cust?.plan || "FREE").toUpperCase();
+  const isAlreadyActive = currentPlan !== "FREE" && currentPlan !== "" && (currentPlan === plan || !params.planRaw || params.planRaw === "GROWTH");
   const plan = String(params.planRaw || "GROWTH").toUpperCase();
   const product = String(params.productRaw || "").trim();
   const cycle = String(params.cycleRaw || "monthly").toLowerCase();
@@ -66,7 +68,7 @@ export function renderUnifiedCheckoutHtml(params: {
       <div class="row"><span class="lbl">${isAr ? "دورة الفوترة" : "Billing Cycle"}</span><span class="val">${cycleLabel}</span></div>
       <div class="row"><span class="lbl">${isAr ? "الإجمالي المستحق" : "Total Due"}</span><span dir="ltr" class="val" style="color:#10b981;font-size:15px;">${priceDisplay}</span></div>
     </div>
-    <button id="pay-btn" type="button" class="btn" onclick="startPaddleCheckout()">${amount > 0 ? (isAr ? "المتابعة إلى بوابة الدفع الآمنة (Paddle)" : "Proceed to Secure Checkout (Paddle)") : (isAr ? "طلب عرض سعر وتفعيل مخصص" : "Request Custom Enterprise Quote")}</button>
+    ${isAlreadyActive ? `<div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#10b981;padding:12px;border-radius:9px;font-size:13px;font-weight:700;text-align:center;margin-top:8px;">${isAr ? "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:middle;margin-inline-end:6px;\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/><path d=\"m9 12 2 2 4-4\"/></svg>" + "اشتراكك مفعّل ونشط حالياً على باقة " + currentPlan : "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:middle;margin-inline-end:6px;\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/><path d=\"m9 12 2 2 4-4\"/></svg>" + "Active Subscription: " + currentPlan + " Plan"}</div><a href="/workspace?lang=${params.lang}" class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">${isAr ? "الدخول إلى لوحة التحكم والاستهلاك ←" : "Go to Workspace & Usage →"}</a>` : `<button id="pay-btn" type="button" class="btn" onclick="startPaddleCheckout()">${amount > 0 ? (isAr ? "المتابعة إلى بوابة الدفع الآمنة (Paddle)" : "Proceed to Secure Checkout (Paddle)") : (isAr ? "طلب عرض سعر وتفعيل مخصص" : "Request Custom Enterprise Quote")}</button>`}
     <div id="status-msg" class="msg"></div>
     <a class="back" href="/workspace?lang=${params.lang}&tab=pl">${isAr ? "← العودة إلى لوحة التحكم والباقات" : "← Back to Workspace & Plans"}</a>
   </div>
