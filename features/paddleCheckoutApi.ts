@@ -25,33 +25,17 @@ export async function handlePaddleCheckoutSession(request: Request, env: any, cu
     BUSINESS: String(env.PADDLE_PRICE_BUSINESS || "")
   };
   const priceId = priceMap[plan] || "";
-  const apiKey = String(env.PADDLE_API_KEY || "");
   const clientToken = String(env.PADDLE_CLIENT_TOKEN || "");
-  const paddleEnv = String(env.PADDLE_ENV || "production");
 
-  if (!apiKey || !priceId) {
-    return Response.json({ success: false, message: `Missing secret for [${plan}] (apiKey=${Boolean(apiKey)}, priceId=${Boolean(priceId)})` });
+  if (!clientToken || !priceId) {
+    return Response.json({ success: false, message: `Missing config for [${plan}] (token=${Boolean(clientToken)}, priceId=${Boolean(priceId)})` });
   }
 
-  const payload: any = {
-    items: [{ price_id: priceId, quantity: 1 }],
-    custom_data: { tenant_id: String(cust?.tenant_id || "1010"), plan, product, tx_id: txId }
-  };
-  if (cust?.email) payload.customer = { email: cust.email };
-
-  const base = paddleEnv === "sandbox" ? "https://paddle.com" : "https://paddle.com";
-  const pRes = await fetch(`${base}/transactions`, {
-    method: "POST",
-    headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+  return Response.json({
+    success: true,
+    priceId,
+    paddleToken: clientToken,
+    customerEmail: cust?.email || "",
+    customData: { tenant_id: String(cust?.tenant_id || "1010"), plan, product, tx_id: txId }
   });
-  const pData: any = await pRes.json().catch(() => ({}));
-  const paddleTxnId = pData?.data?.id || "";
-
-  if (!pRes.ok || !paddleTxnId) {
-    const errDetail = pData?.error?.detail || JSON.stringify(pData?.error || pData);
-    return Response.json({ success: false, message: `Paddle API (${pRes.status}): ${errDetail}` });
-  }
-
-  return Response.json({ success: true, transactionId: paddleTxnId, paddleToken: clientToken, paddleEnv });
 }

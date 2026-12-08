@@ -86,10 +86,11 @@ export function renderUnifiedCheckoutHtml(params: {
           body: JSON.stringify({ plan: ${JSON.stringify(plan)}, product: ${JSON.stringify(product)}, amount: ${amount}, cycle: ${JSON.stringify(cycle)} })
         });
         var data = await res.json();
-        if (data.transactionId && data.paddleToken && window.Paddle) {
-          if (data.paddleEnv === "sandbox") Paddle.Environment.set("sandbox");
+        if (data.priceId && data.paddleToken && window.Paddle) {
           Paddle.Initialize({ token: data.paddleToken });
-          Paddle.Checkout.open({ transactionId: data.transactionId });
+          var opts = { items: [{ priceId: data.priceId, quantity: 1 }], customData: data.customData || {} };
+          if (data.customerEmail) opts.customer = { email: data.customerEmail };
+          Paddle.Checkout.open(opts);
           btn.disabled = false;
           msg.style.display = "none";
           return;
