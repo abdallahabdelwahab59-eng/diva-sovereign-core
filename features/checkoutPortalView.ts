@@ -39,7 +39,7 @@ export function renderUnifiedCheckoutHtml(params: {
   const email = params.cust?.email || "";
 
   return `<!doctype html><html lang="${isAr ? "ar" : "en"}" dir="${isAr ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${isAr ? "إتمام الاشتراك والفوترة — DIVA Core" : "Checkout & Billing — DIVA Core"}</title>
-  <script src="/api/billing/paddle-sdk.js"></script>
+  
   <style>
     *{box-sizing:border-box}
     body{margin:0;background:#050507;color:#f4f4f5;font-family:system-ui,-apple-system,sans-serif;padding:20px}
@@ -90,29 +90,8 @@ export function renderUnifiedCheckoutHtml(params: {
           body: JSON.stringify({ plan: ${JSON.stringify(plan)}, product: ${JSON.stringify(product)}, amount: ${amount}, cycle: ${JSON.stringify(cycle)} })
         });
         var data = await res.json();
-        if (!data.success || !data.priceId || !data.paddleToken) {
-          showBox(data.message || "Missing Paddle session config", true);
-          btn.disabled = false;
-          return;
-        }
-        if (!window.Paddle) {
-          showBox(${JSON.stringify(isAr ? "تعذّر تحميل مكتبة Paddle.js؛ تأكد من السماح بنطاق https://paddle.com." : "Paddle.js library blocked by network or CSP.")}, true);
-          btn.disabled = false;
-          return;
-        }
-        Paddle.Initialize({
-          token: data.paddleToken,
-          eventCallback: function(ev) {
-            if (ev && ev.name) { showBox("Paddle Event: " + ev.name + (ev.error ? " — " + JSON.stringify(ev.error) : ""), ev.name === "checkout.error"); }
-            if (ev && ev.name === "checkout.error") {
-              showBox("Paddle Checkout Error: " + JSON.stringify(ev.data || ev), true);
-            }
-          }
-        });
-        var opts = { items: [{ priceId: data.priceId, quantity: 1 }], customData: data.customData || {} };
-        if (data.customerEmail) opts.customer = { email: data.customerEmail };
-        showBox("Paddle SDK Ready — Opening checkout window...", false);
-        Paddle.Checkout.open(opts);
+        if (data.checkoutUrl) { window.location.href = data.checkoutUrl; return; }
+        showBox(data.message || "Ready", !data.success);
       } catch (e) {
         showBox("Error: " + (e && e.message ? e.message : String(e)), true);
       }
