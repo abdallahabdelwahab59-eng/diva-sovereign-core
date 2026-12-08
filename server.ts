@@ -1,3 +1,4 @@
+import { handlePaddleCheckoutSession } from "./features/paddleCheckoutApi";
 import { handlePaddleWebhook } from "./features/paddleWebhookHandler";
 import { renderUnifiedCheckoutHtml } from "./features/checkoutPortalView";
 import { handleLifecycleApi, getSessionCustomer, renderAuthPortal, renderCheckoutPortal, renderCustomerWorkspace } from "./features/customerLifecycleProtocol";
@@ -287,7 +288,8 @@ const app = {
     const lcRes = await handleLifecycleApi(request, env, pathname);
     if (lcRes) return lcRes;
   }
-  if (pathname === "/api/billing/paddle-webhook" || pathname === "/api/billing/checkout-session") { return handlePaddleWebhook(request, env); }
+  if (pathname === "/api/billing/paddle-webhook") { return handlePaddleWebhook(request, env); }
+    if (pathname === "/api/billing/checkout-session") { return handlePaddleCheckoutSession(request, env, null); }
     if (pathname === "/checkout") {
     const cust = await getSessionCustomer(request, env);
     const country = request.headers.get("cf-ipcountry") || "US";
