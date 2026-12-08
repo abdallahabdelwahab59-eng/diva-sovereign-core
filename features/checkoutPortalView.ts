@@ -95,6 +95,26 @@ export function renderUnifiedCheckoutHtml(params: {
           msg.style.display = "none";
           return;
         }
+        msg.style.background = "rgba(56,189,248,0.08)";
+      msg.style.border = "1px solid rgba(56,189,248,0.25)";
+      msg.style.color = "#38bdf8";
+      msg.textContent = ${JSON.stringify(isAr ? "جارٍ تجهيز جلسة الدفع الآمنة..." : "Initializing secure checkout session...")};
+      try {
+        var res = await fetch("/api/billing/checkout-session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plan: ${JSON.stringify(plan)}, product: ${JSON.stringify(product)}, amount: ${amount}, cycle: ${JSON.stringify(cycle)} })
+        });
+        var data = await res.json();
+        if (data.priceId && data.paddleToken && window.Paddle) {
+          Paddle.Initialize({ token: data.paddleToken });
+          var opts = { items: [{ priceId: data.priceId, quantity: 1 }], customData: data.customData || {} };
+          if (data.customerEmail) opts.customer = { email: data.customerEmail };
+          Paddle.Checkout.open(opts);
+          btn.disabled = false;
+          msg.style.display = "none";
+          return;
+        }
         msg.style.background = "rgba(245,158,11,0.08)";
         msg.style.border = "1px solid rgba(245,158,11,0.28)";
         msg.style.color = "#fbbf24";
