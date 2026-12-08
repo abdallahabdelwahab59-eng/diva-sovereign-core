@@ -289,7 +289,7 @@ const app = {
     if (lcRes) return lcRes;
   }
   if (pathname === "/api/billing/paddle-webhook") { return handlePaddleWebhook(request, env); }
-    if (pathname === "/api/billing/checkout-session") { return handlePaddleCheckoutSession(request, env, null); }
+    if (pathname === "/api/billing/checkout-session" || pathname === "/api/billing/paddle-sdk.js") { return handlePaddleCheckoutSession(request, env, null); }
     if (pathname === "/checkout") {
     const cust = await getSessionCustomer(request, env);
     const country = request.headers.get("cf-ipcountry") || "US";
