@@ -80,7 +80,7 @@ export function renderUnifiedCheckoutHtml(params: {
       msg.style.color = "#38bdf8";
       msg.textContent = ${JSON.stringify(isAr ? "جارٍ تجهيز جلسة الدفع الآمنة..." : "Initializing secure checkout session...")};
       try {
-        var res = await fetch("/api/lifecycle/checkout-session", {
+        var res = await fetch("/api/billing/checkout-session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ plan: ${JSON.stringify(plan)}, product: ${JSON.stringify(product)}, amount: ${amount}, cycle: ${JSON.stringify(cycle)} })
