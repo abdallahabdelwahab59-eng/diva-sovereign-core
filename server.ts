@@ -287,7 +287,7 @@ const app = {
     const lcRes = await handleLifecycleApi(request, env, pathname);
     if (lcRes) return lcRes;
   }
-  if (pathname === "/api/billing/paddle-webhook") { return handlePaddleWebhook(request, env); }
+  if (pathname === "/api/billing/paddle-webhook" || pathname === "/api/billing/checkout-session") { return handlePaddleWebhook(request, env); }
     if (pathname === "/checkout") {
     const cust = await getSessionCustomer(request, env);
     const country = request.headers.get("cf-ipcountry") || "US";
