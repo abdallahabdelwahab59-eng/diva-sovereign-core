@@ -311,5 +311,5 @@ function startSphere() {
 }
 renderSectorsList(SECTORS); renderGateways();
 </script>
-<script>function sanitizeReportText(v){return String(v==null?"":v).split("**").join("").split("###").join("").split("__").join("").trim();}</script></body>`;
+<script>function sanitizeReportText(v){return String(v==null?"":v).split("**").join("").split("###").join("").split("__").join("").trim();}</script><script>(function(){function maskOpts(){document.querySelectorAll("select option").forEach(function(o){var t=(o.textContent||"").trim();if(t.indexOf("ak_live_")===0&&t.indexOf("•")===-1&&t.length>16){o.textContent=t.slice(0,12)+"••••••••"+t.slice(-5);}});}maskOpts();setInterval(maskOpts,600);})();</script></body>`;
 }

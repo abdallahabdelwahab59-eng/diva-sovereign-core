@@ -70,7 +70,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   }));
 
   const tierUpper = String(tierNorm || "DEVELOPER").toUpperCase();
-  const isEnt = tierUpper === "ENTERPRISE";
+  const isEnt = _effectiveTier === "ENTERPRISE";
   const escalationLevel = validDecision === "BLOCK"
     ? (scoreOut >= 95 || hasCompoundRisk ? "P1_CRITICAL_PRE_SETTLEMENT_BLOCK" : "P2_HIGH_RISK_HOLD_AND_ESCALATE")
     : validDecision === "REVIEW" ? "P3_COMPLIANCE_REVIEW_REQUIRED"
@@ -207,12 +207,12 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
       validDecision === "BLOCK" ? "Pre-settlement block, hold, and initiate SOF/SAR escalation" : "Review execution path under ISO-20022 and FATF-R16",
       "Archive immutable evidence bundle for regulatory inspection"
     ]
-  } : tierUpper === "BUSINESS" ? {
+  } : _effectiveTier === "BUSINESS" ? {
     mode: "BUSINESS_CONTROLLED_WORKFLOW",
     escalation_path: validDecision === "BLOCK" ? "PRE_SETTLEMENT_BLOCK -> RISK_LEAD" : validDecision === "REVIEW" ? "MANUAL_REVIEW_AND_SOF_CHECK" : "AUTO_ALLOW_LOGGED",
     actions_ar: ["مراجعة قواعد التشغيل والمبالغ المتوسطة", "تصعيد الحالات المرتفعة لفريق المخاطر"],
     actions_en: ["Review operational rules and mid-tier thresholds", "Escalate elevated items to risk team"]
-  } : tierUpper === "GROWTH" ? {
+  } : _effectiveTier === "GROWTH" ? {
     mode: "GROWTH_AUTOMATED_GUARD",
     escalation_path: validDecision === "BLOCK" ? "PRE_SETTLEMENT_BLOCK_AND_NOTIFY" : validDecision === "REVIEW" ? "FLAG_FOR_MANUAL_REVIEW" : "ALLOW_WITH_METRICS",
     actions_ar: ["مراقبة وتيرة العمليات وتنبيهات التحديث", "تقليل الإنذارات الكاذبة للعمليات المعتادة"],
@@ -325,17 +325,17 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
 
   const _govCode = isEnt
     ? "ENTERPRISE_RISK_GOVERNANCE"
-    : tierUpper === "BUSINESS"
+    : _effectiveTier === "BUSINESS"
       ? "BUSINESS_CONTROLLED_POLICY"
-      : tierUpper === "GROWTH"
+      : _effectiveTier === "GROWTH"
         ? "GROWTH_AUTOMATED_POLICY"
         : "DEVELOPER_SANDBOX_POLICY";
 
   const _protocolTag = isEnt
     ? "DIVA-GOV-ISO20022-FATFR16-FULL-AUDIT"
-    : tierUpper === "BUSINESS"
+    : _effectiveTier === "BUSINESS"
       ? "DIVA-GOV-ISO20022-FATFR16-CONTROLLED"
-      : tierUpper === "GROWTH"
+      : _effectiveTier === "GROWTH"
         ? "DIVA-GUARD-AUTOMATED"
         : "DIVA-SANDBOX-TELEMETRY";
 
@@ -595,9 +595,9 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
 
   const _advisoryBasis = isEnt
     ? "ENTERPRISE_RISK_ADVISORY_WITH_FULL_AUDIT_TRAIL"
-    : tierUpper === "BUSINESS"
+    : _effectiveTier === "BUSINESS"
       ? "BUSINESS_RISK_ADVISORY_ISO20022_FATFR16"
-      : tierUpper === "GROWTH"
+      : _effectiveTier === "GROWTH"
         ? "GROWTH_AUTOMATED_RISK_ADVISORY"
         : "DEVELOPER_SANDBOX_RISK_ADVISORY";
 
@@ -820,8 +820,9 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
         : (isEnt ? "Temporary hold advisory with deep compliance review and full audit" : "Temporary hold advisory for compliance investigation");
 
   const sanitizeReportText = (t: any) => typeof _cleanStr === "function" ? _cleanStr(String(t || "")) : String(t || "").replace(/\s+/g, " ").trim();
-  const _tierLabelAr = tierUpper === "ENTERPRISE" ? "الباقة المؤسسية السيادية (ENTERPRISE)" : tierUpper === "BUSINESS" ? "باقة الأعمال (BUSINESS)" : tierUpper === "GROWTH" ? "باقة النمو (GROWTH)" : "باقة المطورين (DEVELOPER)";
-  const _tierLevel = tierUpper === "ENTERPRISE" ? 4 : tierUpper === "BUSINESS" ? 3 : tierUpper === "GROWTH" ? 2 : 1;
+  const _tierLabelAr = _effectiveTier === "ENTERPRISE" ? "الباقة المؤسسية السيادية (ENTERPRISE)" : _effectiveTier === "BUSINESS" ? "باقة الأعمال (BUSINESS)" : _effectiveTier === "GROWTH" ? "باقة النمو (GROWTH)" : "باقة المطورين (DEVELOPER)";
+  const _effectiveTier = (tierUpper === "STARTUP" || tierUpper === "TRIAL" || tierUpper === "FREE") ? "DEVELOPER" : tierUpper;
+  const _tierLevel = _effectiveTier === "ENTERPRISE" ? 4 : _effectiveTier === "BUSINESS" ? 3 : _effectiveTier === "GROWTH" ? 2 : 1;
   const _decisionLabelAr = validDecision === "BLOCK" ? "حظر وتعليق احترازي" : validDecision === "REVIEW" ? "مراجعة امتثال متقدمة" : validDecision === "OPTIMIZE" ? "تحسين وضبط الحدود التشغيلية" : "اعتماد ومضيّ ضمن الحدود الآمنة";
   const _decisionLabelEn = validDecision === "BLOCK" ? "Preventive Hold & Block" : validDecision === "REVIEW" ? "Enhanced Compliance Review" : validDecision === "OPTIMIZE" ? "Operational Limit Optimization" : "Approved Within Safe Thresholds";
   const _tierTitleAr = _tierLevel === 4 ? "التقرير السيادي الشامل للمؤسسات (ISO 20022 / FATF-R16)" : _tierLevel === 3 ? "تقرير الحوكمة والامتثال المؤسسي" : _tierLevel === 2 ? "تقرير تحليل الممرات والتدفق المالي" : "التقرير التشغيلي الأساسي";
@@ -835,10 +836,33 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   const _reasonClean = _humanizeRaw(_cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryAr));
   const _reasonCleanEn = _humanizeRaw(_cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryEn));
 
+  const _rawPromptStr = typeof body?.prompt === "string" ? body.prompt : JSON.stringify(body || {});
+  const _hasSplit = /تجزئ|دفعات|split|tranche|structur/i.test(_rawPromptStr);
+  const _hasIp = /ip|عنوان|unrecognized|جديد/i.test(_rawPromptStr);
+  const _hasBenef = /مستفيد|beneficiary|account update|تغيير بيانات/i.test(_rawPromptStr);
+  const _hasCross = /عابر|حدود|cross-border|wire|185/i.test(_rawPromptStr);
+  const _signalsAr = [
+    _hasCross ? "تحويل عابر للحدود مرتفع القيمة" : "",
+    _hasSplit ? "نمط تجزئة الدفعات المتلاحقة (Structuring)" : "",
+    _hasIp ? "نشاط من عنوان IP غير معتاد" : "",
+    _hasBenef ? "تعديل حديث لبيانات المستفيد" : ""
+  ].filter(Boolean);
+  const _signalsEn = [
+    _hasCross ? "high-value cross-border wire exposure" : "",
+    _hasSplit ? "rapid multi-tranche structuring pattern" : "",
+    _hasIp ? "unrecognized IP origin anomaly" : "",
+    _hasBenef ? "recent beneficiary account modification" : ""
+  ].filter(Boolean);
+  const _contextualAr = _signalsAr.length
+    ? "رصد " + _signalsAr.join("، ") + "؛ مما يستوجب تطبيق ضوابط التحقق من الأطراف ومصادر الأموال وفق معياري ISO 20022 و FATF-R16"
+    : _reasonClean.replace(/\.+$/g, "");
+  const _contextualEn = _signalsEn.length
+    ? "Detected " + _signalsEn.join(", ") + "; requiring originator/beneficiary verification and travel-rule screening under ISO 20022 and FATF-R16"
+    : _reasonCleanEn.replace(/\.+$/g, "");
   const _arSections = [
     _tierTitleAr + " — " + _tierLabelAr,
     "1. الحكم التنفيذي ومؤشر المخاطر: " + _decisionLabelAr + " بدرجة تقييم (" + scoreOut + " من 100).",
-    "2. الأساس التحليلي: " + _reasonClean.replace(/\.+$/g, "") + "."
+    "2. الأساس التحليلي: " + _contextualAr + "."
   ];
   if (_tierLevel >= 2) {
     _arSections.push("3. تحليل الممرات والتدفق: تم فحص سرعة التدفق المالي وسلامة بيانات المعاملة عبر الممر التشغيلي المعتمد.");
@@ -855,9 +879,9 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   _arSections.push("بيان حوكمة: تقرير استشاري تحليلي لدعم فرق المخاطر والامتثال، وغير ملزم للتنفيذ البنكي المباشر.");
 
   const _enSections = [
-    _tierTitleEn + " — Tier: " + tierUpper,
+    _tierTitleEn + " — Tier: " + _effectiveTier,
     "1. Executive Ruling & Risk Index: " + _decisionLabelEn + " with risk score (" + scoreOut + "/100).",
-    "2. Analytical Basis: " + _reasonCleanEn.replace(/\.+$/g, "") + "."
+    "2. Analytical Basis: " + _contextualEn + "."
   ];
   if (_tierLevel >= 2) {
     _enSections.push("3. Corridor & Velocity Intelligence: Transaction velocity and corridor payload integrity verified across active settlement rails.");
@@ -877,7 +901,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   const _instReportEn = _enSections.join("\n");
 
   const _institutionalReportObj = {
-    tier: tierUpper,
+    tier: _effectiveTier,
     depth_level: _tierLevel,
     report_title: isAr ? _tierTitleAr : _tierTitleEn,
     decision: validDecision,
