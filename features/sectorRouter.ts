@@ -70,6 +70,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   }));
 
   const tierUpper = String(tierNorm || "DEVELOPER").toUpperCase();
+  const _effectiveTier = (tierUpper === "STARTUP" || tierUpper === "TRIAL" || tierUpper === "FREE") ? "DEVELOPER" : tierUpper;
   const isEnt = _effectiveTier === "ENTERPRISE";
   const escalationLevel = validDecision === "BLOCK"
     ? (scoreOut >= 95 || hasCompoundRisk ? "P1_CRITICAL_PRE_SETTLEMENT_BLOCK" : "P2_HIGH_RISK_HOLD_AND_ESCALATE")
@@ -826,8 +827,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
     if (scoreOut < 92) scoreOut = 94;
     validDecision = "BLOCK";
   }
-  const _effectiveTier = (tierUpper === "STARTUP" || tierUpper === "TRIAL" || tierUpper === "FREE") ? "DEVELOPER" : tierUpper;
-  const _tierLevel = _effectiveTier === "ENTERPRISE" ? 4 : _effectiveTier === "BUSINESS" ? 3 : _effectiveTier === "GROWTH" ? 2 : 1;
+    const _tierLevel = _effectiveTier === "ENTERPRISE" ? 4 : _effectiveTier === "BUSINESS" ? 3 : _effectiveTier === "GROWTH" ? 2 : 1;
   const _decisionLabelAr = validDecision === "BLOCK" ? "حظر وتعليق احترازي" : validDecision === "REVIEW" ? "مراجعة امتثال متقدمة" : validDecision === "OPTIMIZE" ? "تحسين وضبط الحدود التشغيلية" : "اعتماد ومضيّ ضمن الحدود الآمنة";
   const _decisionLabelEn = validDecision === "BLOCK" ? "Preventive Hold & Block" : validDecision === "REVIEW" ? "Enhanced Compliance Review" : validDecision === "OPTIMIZE" ? "Operational Limit Optimization" : "Approved Within Safe Thresholds";
   const _tierTitleAr = _tierLevel === 4 ? "التقرير السيادي الشامل للمؤسسات (ISO 20022 / FATF-R16)" : _tierLevel === 3 ? "تقرير الحوكمة والامتثال المؤسسي" : _tierLevel === 2 ? "تقرير تحليل الممرات والتدفق المالي" : "التقرير التشغيلي الأساسي";
