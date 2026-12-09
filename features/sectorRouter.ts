@@ -1,7 +1,7 @@
 
 function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision: string, tierNorm: string, tieredIntel: any, isAr: boolean, sectorName: string) {
   let scoreOut = Number(validScore || 0);
-  const _spRawText = String(sp ? JSON.stringify(sp) : "");
+  const _spRawText = String((sp ? JSON.stringify(sp) : "") + " " + (tieredIntel ? JSON.stringify(tieredIntel) : ""));
   const _isCriticalBlock = /مقيدة|كيانات مقيدة|محظورة|sanction|تجاوز حدود|threshold|تضارب ملكية|beneficial ownership|فشل mfa|failed mfa|490,?000|560,?000/i.test(_spRawText);
   if (_isCriticalBlock) {
     scoreOut = 96;
