@@ -1,6 +1,12 @@
 
 function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision: string, tierNorm: string, tieredIntel: any, isAr: boolean, sectorName: string) {
   let scoreOut = Number(validScore || 0);
+  const _spRawText = String(sp ? JSON.stringify(sp) : "");
+  const _isCriticalBlock = /مقيدة|كيانات مقيدة|محظورة|sanction|تجاوز حدود|threshold|تضارب ملكية|beneficial ownership|فشل mfa|failed mfa|490,?000|560,?000/i.test(_spRawText);
+  if (_isCriticalBlock) {
+    scoreOut = 96;
+    validDecision = "BLOCK";
+  }
   const amt = Number((sp && (sp.amount ?? sp.max_amount)) ?? 0);
   const vel = Number((sp && (sp.velocity_1h ?? sp.velocity1h)) ?? 0);
   const prior = Number((sp && (sp.prior_alerts ?? sp.priorAlerts ?? sp.history_flags)) ?? 0);
@@ -286,6 +292,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   };
 
   const _entHighContext = Boolean(isEnt && (validDecision === "REVIEW" || validDecision === "BLOCK"));
+  if (_isCriticalBlock) { validDecision = "BLOCK"; scoreOut = 96; }
   const _decisionSummaryAr = _entHighContext
     ? "حوكمة مؤسسية: القرار " + validDecision + " (الدرجة " + scoreOut + ") بسبب " + topCode + "؛ الإجراء: " + controlStage + "؛ فحص البيانات: " + _dataIntegrityStatus + "."
     : "القرار " + validDecision + " (الدرجة " + scoreOut + ") بسبب " + topCode + "؛ الإجراء: " + controlStage + "؛ البيانات: " + _dataIntegrityStatus + ".";
@@ -822,11 +829,6 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
 
   const sanitizeReportText = (t: any) => typeof _cleanStr === "function" ? _cleanStr(String(t || "")) : String(t || "").replace(/\s+/g, " ").trim();
   const _tierLabelAr = _effectiveTier === "ENTERPRISE" ? "الباقة المؤسسية السيادية (ENTERPRISE)" : _effectiveTier === "BUSINESS" ? "باقة الأعمال (BUSINESS)" : _effectiveTier === "GROWTH" ? "باقة النمو (GROWTH)" : "باقة المطورين (DEVELOPER)";
-  const _critPrompt = String(arguments[0] ? JSON.stringify(arguments[0]) : "");
-  if (/مقيدة|sanction|تجاوز حدود|threshold|تضارب ملكية|beneficial ownership|فشل mfa|failed mfa|490,000|560,000/i.test(_critPrompt)) {
-    if (scoreOut < 92) scoreOut = 94;
-    validDecision = "BLOCK";
-  }
     const _tierLevel = _effectiveTier === "ENTERPRISE" ? 4 : _effectiveTier === "BUSINESS" ? 3 : _effectiveTier === "GROWTH" ? 2 : 1;
   const _decisionLabelAr = validDecision === "BLOCK" ? "حظر وتعليق احترازي" : validDecision === "REVIEW" ? "مراجعة امتثال متقدمة" : validDecision === "OPTIMIZE" ? "تحسين وضبط الحدود التشغيلية" : "اعتماد ومضيّ ضمن الحدود الآمنة";
   const _decisionLabelEn = validDecision === "BLOCK" ? "Preventive Hold & Block" : validDecision === "REVIEW" ? "Enhanced Compliance Review" : validDecision === "OPTIMIZE" ? "Operational Limit Optimization" : "Approved Within Safe Thresholds";

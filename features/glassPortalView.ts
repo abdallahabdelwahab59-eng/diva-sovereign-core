@@ -318,5 +318,39 @@ function startSphere() {
 }
 renderSectorsList(SECTORS); renderGateways();
 </script>
-<script>function sanitizeReportText(v){return String(v==null?"":v).split("**").join("").split("###").join("").split("__").join("").trim();}</script><script>(function(){function maskOpts(){document.querySelectorAll("select option").forEach(function(o){var t=(o.textContent||"").trim();if(t.indexOf("ak_live_")===0&&t.indexOf("•")===-1&&t.length>16){o.textContent=t.slice(0,12)+"••••••••"+t.slice(-5);}});}maskOpts();setInterval(maskOpts,600);})();</script></body>`;
+<script>function sanitizeReportText(v){return String(v==null?"":v).split("**").join("").split("###").join("").split("__").join("").trim();}</script><script>(function(){
+  function polishInputs(){
+    document.querySelectorAll("input").forEach(function(inp){
+      var v = String(inp.value || "").trim();
+      if (v.indexOf("ak_live_") === 0 && v.indexOf("•") === -1 && v.length > 16) {
+        inp.dataset.fullKey = v;
+        inp.value = v.slice(0, 12) + "••••••••" + v.slice(-5);
+      }
+    });
+    document.querySelectorAll("textarea").forEach(function(ta){
+      var t = String(ta.value || "");
+      var cleaned = t.replace(/^[\s"\x27“”‘’]+|[\s"\x27“”‘’]+$/g, "");
+      if (cleaned !== t && t.trim().length > 0) ta.value = cleaned;
+    });
+  }
+  polishInputs();
+  setInterval(polishInputs, 500);
+  var origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    if (opts && opts.headers) {
+      var full = "";
+      document.querySelectorAll("input").forEach(function(i){ if (i.dataset && i.dataset.fullKey) full = i.dataset.fullKey; });
+      if (full) {
+        if (opts.headers["x-api-key"] && String(opts.headers["x-api-key"]).indexOf("•") !== -1) opts.headers["x-api-key"] = full;
+        if (opts.headers["Authorization"] && String(opts.headers["Authorization"]).indexOf("•") !== -1) opts.headers["Authorization"] = "Bearer " + full;
+      }
+    }
+    if (opts && typeof opts.body === "string" && opts.body.indexOf("•") !== -1) {
+      var full2 = "";
+      document.querySelectorAll("input").forEach(function(i){ if (i.dataset && i.dataset.fullKey) full2 = i.dataset.fullKey; });
+      if (full2) opts.body = opts.body.replace(/ak_live_[a-zA-Z0-9]+•+[a-zA-Z0-9]+/g, full2);
+    }
+    return origFetch.apply(this, arguments);
+  };
+})();</script></body>`;
 }
