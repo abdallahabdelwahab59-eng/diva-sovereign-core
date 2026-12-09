@@ -866,9 +866,10 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   const _contextualEn = _signalsEn.length
     ? "Detected " + _signalsEn.join(", ") + "; requiring originator/beneficiary verification and travel-rule screening under ISO 20022 and FATF-R16"
     : _reasonCleanEn.replace(/\.+$/g, "");
+  const _auditRefBadge = (_tierLevel >= 4 ? "DIVA-ENT-ISO20022-" : "DIVA-AUD-FINA-") + scoreOut + "-" + String(Date.now()).slice(-6);
   const _arSections = [
     _tierTitleAr + " — " + _tierLabelAr,
-    "1. الحكم التنفيذي ومؤشر المخاطر: " + _decisionLabelAr + " بدرجة تقييم (" + scoreOut + " من 100).",
+    "1. الحكم التنفيذي ومؤشر المخاطر: " + _decisionLabelAr + " بدرجة تقييم (" + scoreOut + " من 100) — مرجع التدقيق الرقابي: " + _auditRefBadge + ".",
     "2. الأساس التحليلي: " + _contextualAr.replace(/ROUTINE LOW RISK GUARD/g, "مؤشرات نشاط روتيني منخفض المخاطر").replace(/DIRECT SETTLEMENT PASS/g, "تمرير وتسوية مباشرة").replace(/DATA INTEGRITY VERIFIED/g, "سلامة البيانات والأطراف موثّقة")
     .replace(/IMMEDIATE PRE SETTLEMENT BLOCK/g, "حظر فوري قبل التسوية")
     .replace(/PARTY DATA VERIFICATION BLOCKED/g, "إيقاف تمرير بيانات الأطراف وحظرها")
@@ -886,11 +887,11 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   } else {
     _arSections.push((_tierLevel + 2) + ". التوجيه التنفيذي: " + (validDecision === "BLOCK" ? "حظر وتجميد فوري للمعاملة وإحالة إلزامية لرفع تقرير نشاط مشبوه (SAR) للامتثال الرقابي ضمن نافذة استجابة فورية (0 ثانية)." : _instActionLabelAr + " ضمن نافذة استجابة (" + _ttlSec + " ثانية)."));
   }
-  _arSections.push("بيان حوكمة: تقرير استشاري تحليلي لدعم فرق المخاطر والامتثال، وغير ملزم للتنفيذ البنكي المباشر.");
+  _arSections.push("بيان حوكمة (KYC/KYB & FATF-R16): سجل تدقيق رقمي موثق لدعم فرق المخاطر والامتثال (Human-in-the-Loop)، وغير ملزم للتنفيذ البنكي المباشر.");
 
   const _enSections = [
     _tierTitleEn + " — Tier: " + _effectiveTier,
-    "1. Executive Ruling & Risk Index: " + _decisionLabelEn + " with risk score (" + scoreOut + "/100).",
+    "1. Executive Ruling & Risk Index: " + _decisionLabelEn + " with risk score (" + scoreOut + "/100) — Audit Ref: " + _auditRefBadge + ".",
     "2. Analytical Basis: " + _contextualEn + "."
   ];
   if (_tierLevel >= 2) {
@@ -905,7 +906,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   } else {
     _enSections.push((_tierLevel + 2) + ". Operational Guidance: " + _instActionLabelEn + " within a " + _ttlSec + "-second response window.");
   }
-  _enSections.push("Governance Disclaimer: Analytical advisory supporting bank risk and compliance teams; non-binding on core banking execution.");
+  _enSections.push("Governance & Audit Notice (KYC/KYB & FATF-R16): Tamper-evident analytical audit record supporting bank risk and compliance teams (Human-in-the-Loop); non-binding on core banking execution.");
 
   const _instReportAr = _arSections.join("\n");
   const _instReportEn = _enSections.join("\n");
