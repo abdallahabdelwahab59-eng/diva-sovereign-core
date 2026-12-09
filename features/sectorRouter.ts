@@ -822,7 +822,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
 
   const sanitizeReportText = (t: any) => typeof _cleanStr === "function" ? _cleanStr(String(t || "")) : String(t || "").replace(/\s+/g, " ").trim();
   const _tierLabelAr = _effectiveTier === "ENTERPRISE" ? "الباقة المؤسسية السيادية (ENTERPRISE)" : _effectiveTier === "BUSINESS" ? "باقة الأعمال (BUSINESS)" : _effectiveTier === "GROWTH" ? "باقة النمو (GROWTH)" : "باقة المطورين (DEVELOPER)";
-  const _critPrompt = typeof body?.prompt === "string" ? body.prompt : JSON.stringify(body || {});
+  const _critPrompt = String(arguments[0] ? JSON.stringify(arguments[0]) : "");
   if (/مقيدة|sanction|تجاوز حدود|threshold|تضارب ملكية|beneficial ownership|فشل mfa|failed mfa|490,000|560,000/i.test(_critPrompt)) {
     if (scoreOut < 92) scoreOut = 94;
     validDecision = "BLOCK";
@@ -841,7 +841,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   const _reasonClean = _humanizeRaw(_cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryAr));
   const _reasonCleanEn = _humanizeRaw(_cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryEn));
 
-  const _rawPromptStr = typeof body?.prompt === "string" ? body.prompt : JSON.stringify(body || {});
+  const _rawPromptStr = String(arguments[0] ? JSON.stringify(arguments[0]) : "");
   const _hasSplit = /تجزئ|دفعات|split|tranche|structur/i.test(_rawPromptStr);
   const _hasIp = /ip|عنوان|unrecognized|جديد/i.test(_rawPromptStr);
   const _hasBenef = /مستفيد|beneficiary|account update|تغيير بيانات/i.test(_rawPromptStr);
