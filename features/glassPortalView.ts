@@ -281,7 +281,7 @@ async function runModel() {
         (rep ? (
           '<div style="margin-top:14px;padding-top:14px;border-top:1px solid #262626;direction:' + (IS_AR?"rtl":"ltr") + ';text-align:' + (IS_AR?"right":"left") + ';">' +
             '<div style="font-size:12px;font-weight:700;color:#a1a1aa;margin-bottom:6px;">' + (IS_AR ? "التقرير التحليلي المفصل:" : "Detailed Audit Report:") + '</div>' +
-            '<div style="font-size:13.5px;line-height:1.85;color:#d4d4d8;white-space:pre-line;">' + (function(r){ try { if (r && r.trim().startsWith("{")) { var o = JSON.parse(r); return (o.institutional_report && (IS_AR ? o.institutional_report.text_ar : o.institutional_report.text_en)) || o.report_text || o.formatted_report || r; } } catch(e){} return r; })(rep).replace(/\\n/g, "\n").replace(/[{}"\\]/g, "") + '</div>' +
+            '<div style="font-size:13.5px;line-height:1.85;color:#d4d4d8;white-space:pre-wrap;">' + rep + '</div>' +
           '</div>'
         ) : "");
     } else {
