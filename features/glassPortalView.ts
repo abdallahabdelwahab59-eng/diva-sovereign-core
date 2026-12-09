@@ -246,16 +246,14 @@ async function runModel() {
     };
     const scRaw = grab("score");
     const scM = scRaw ? [scRaw, parseInt(scRaw, 10) || 85] : null;
-    const repTag = '"detailed_report"';
-    const repP = txt.indexOf(repTag);
     let repText = "";
-    if (repP !== -1) {
-      const rc = txt.indexOf(":", repP + repTag.length);
-      if (rc !== -1) {
-        repText = txt.slice(rc + 1).trim().replace(/^"+/, "").replace(/"\s*\}?\s*$/, "").trim();
+      if (isObj && raw.institutional_report) {
+        repText = (IS_AR ? raw.institutional_report.text_ar : raw.institutional_report.text_en) || raw.institutional_report.text || "";
       }
-    }
-    const repM = repText ? [repText, repText] : null;
+      if (!repText && isObj) {
+        repText = raw.detailed_report || raw.report_text || raw.formatted_report || "";
+      }
+      const repM = repText ? [repText, repText] : null;
     out.style.display = "block";
     if (scM || grab("decision") || grab("summary")) {
       const sc = scM ? Number(scM[1]) : 85;
