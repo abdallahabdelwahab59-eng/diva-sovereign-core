@@ -1651,7 +1651,7 @@ const effectiveRiskScore = (!hasCriticalKeyword && trueFlagCount <= 1 && compute
   if (!_gradSmurf && _gradPrior === 2 && _gradAmt > 0 && _gradAmt <= 60000 && _gradVel <= 12 && validScore > 89) {
     validScore = 89;
   }
-  const _critInputStr = String((typeof rawRep !== "undefined" ? rawRep : "") + " " + JSON.stringify(sp || {}));
+  const _critInputStr = String((typeof rawRep !== "undefined" ? rawRep : "") + " " + (typeof prompt !== "undefined" ? prompt : "") + " " + (typeof text !== "undefined" ? text : "") + " " + JSON.stringify(sp || {}));
   if (/مقيدة|كيانات مقيدة|محظورة|sanction|تجاوز حدود|threshold|تضارب ملكية|beneficial ownership|فشل mfa|failed mfa|490,?000|560,?000/i.test(_critInputStr)) {
     validScore = 96;
     validDecision = "BLOCK";

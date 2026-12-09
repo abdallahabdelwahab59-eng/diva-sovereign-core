@@ -345,7 +345,7 @@ renderSectorsList(SECTORS); renderGateways();
         inp.parentNode.insertBefore(box, inp);
         box.appendChild(inp);
         inp.style.width = "100%";
-        inp.style.color = "transparent";
+        inp.style.color = "transparent"; inp.style.webkitTextFillColor = "transparent";
         inp.style.caretColor = "transparent";
         inp.style.userSelect = "none";
 
@@ -353,7 +353,7 @@ renderSectorsList(SECTORS); renderGateways();
         overlay.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;pointer-events:none;direction:ltr;overflow:hidden;";
         var txt = document.createElement("span");
         txt.style.cssText = "font-family:monospace;font-size:12px;color:#e5e7eb;white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent 92%);mask-image:linear-gradient(90deg,#000 58%,transparent 92%);";
-        txt.textContent = v.slice(0, 12) + "••••••••" + v.slice(-5);
+        txt.textContent = v.slice(0, 11);
 
         var btn = document.createElement("button");
         btn.type = "button";
@@ -371,7 +371,7 @@ renderSectorsList(SECTORS); renderGateways();
           } else {
             txt.style.webkitMaskImage = "linear-gradient(90deg,#000 58%,transparent 92%)";
             txt.style.maskImage = "linear-gradient(90deg,#000 58%,transparent 92%)";
-            txt.textContent = inp.value.slice(0, 12) + "••••••••" + inp.value.slice(-5);
+            txt.textContent = inp.value.slice(0, 11);
           }
         };
         overlay.appendChild(txt);
