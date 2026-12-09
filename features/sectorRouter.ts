@@ -76,6 +76,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   }));
 
   const tierUpper = String(tierNorm || "DEVELOPER").toUpperCase();
+  const _ttlSec = validDecision === "BLOCK" ? 0 : validDecision === "REVIEW" ? 180 : 900;
   const _effectiveTier = (tierUpper === "STARTUP" || tierUpper === "TRIAL" || tierUpper === "FREE") ? "DEVELOPER" : tierUpper;
   const _tierLevel = _effectiveTier === "ENTERPRISE" ? 4 : _effectiveTier === "BUSINESS" ? 3 : _effectiveTier === "GROWTH" ? 2 : 1;
   const _tierLabelAr = _tierLevel === 4 ? "الباقة المؤسسية السيادية (ENTERPRISE)" : _tierLevel === 3 ? "باقة الأعمال (BUSINESS)" : _tierLevel === 2 ? "باقة النمو (GROWTH)" : "باقة المطورين (DEVELOPER)";
