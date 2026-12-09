@@ -247,11 +247,12 @@ async function runModel() {
     const scRaw = grab("score");
     const scM = scRaw ? [scRaw, parseInt(scRaw, 10) || 85] : null;
     let repText = "";
-      if (isObj && raw.institutional_report) {
-        repText = (IS_AR ? raw.institutional_report.text_ar : raw.institutional_report.text_en) || raw.institutional_report.text || "";
+      const payload = (isObj && raw.data && typeof raw.data === "object") ? raw.data : raw;
+      if (payload && typeof payload === "object" && payload.institutional_report) {
+        repText = (IS_AR ? payload.institutional_report.text_ar : payload.institutional_report.text_en) || payload.institutional_report.text || "";
       }
-      if (!repText && isObj) {
-        repText = raw.detailed_report || raw.report_text || raw.formatted_report || "";
+      if (!repText && payload && typeof payload === "object") {
+        repText = payload.detailed_report || payload.report_text || payload.formatted_report || "";
       }
       const repM = repText ? [repText, repText] : null;
     out.style.display = "block";
