@@ -6,7 +6,7 @@ export function buildGlassPortalHtml(params: { isAr: boolean; lang: string; othe
   const sectorsJson = JSON.stringify(SECTORS_DATA);
   const gatewaysJson = JSON.stringify(GATEWAYS_BY_REGION);
 
-  return `<body dir="${isAr ? "rtl" : "ltr"}">
+  return `<body style="min-height:100vh;display:flex;flex-direction:column;" dir="${isAr ? "rtl" : "ltr"}">
 <style>${GLASS_CSS}</style>
 
 <header class="v-header">
@@ -318,48 +318,7 @@ function startSphere() {
 }
 renderSectorsList(SECTORS); renderGateways();
 </script>
-<script>function sanitizeReportText(v){return String(v==null?"":v).split("**").join("").split("###").join("").split("__").join("").trim();}</script><script>(function(){
-  function polishInputs(){
-    document.querySelectorAll("input").forEach(function(inp){
-      var v = String(inp.value || "").trim();
-      if (v.indexOf("ak_live_") === 0 && v.indexOf("*") === -1 && v.length > 16) {
-        inp.dataset.fullKey = v;
-        inp.value = v.slice(0, 12) + "********" + v.slice(-5);
-      }
-    });
-    document.querySelectorAll("textarea").forEach(function(ta){
-      var t = String(ta.value || "");
-      var cleaned = t.replace(/^[\s"\x27“”‘’]+|[\s"\x27“”‘’]+$/g, "");
-      if (cleaned !== t && t.trim().length > 0) ta.value = cleaned;
-    });
-  }
-  polishInputs();
-  setInterval(polishInputs, 500);
-  var origFetch = window.fetch;
-  window.fetch = function(url, opts) {
-    if (opts && opts.headers) {
-      var h = opts.headers;
-      var full = "";
-      document.querySelectorAll("input").forEach(function(i){ if (i.dataset && i.dataset.fullKey) full = i.dataset.fullKey; });
-      if (full) {
-        if (h instanceof Headers) { h.set("x-api-key", full); if (h.has("Authorization")) h.set("Authorization", "Bearer " + full); }
-        else { h["x-api-key"] = full; if (h["Authorization"]) h["Authorization"] = "Bearer " + full; }
-      }
-      var full = "";
-      document.querySelectorAll("input").forEach(function(i){ if (i.dataset && i.dataset.fullKey) full = i.dataset.fullKey; });
-      if (full) {
-        if (opts.headers["x-api-key"] && String(opts.headers["x-api-key"]).indexOf("*") !== -1) opts.headers["x-api-key"] = full;
-        if (opts.headers["Authorization"] && String(opts.headers["Authorization"]).indexOf("*") !== -1) opts.headers["Authorization"] = "Bearer " + full;
-      }
-    }
-    if (opts && typeof opts.body === "string" && opts.body.indexOf("*") !== -1) {
-      var full2 = "";
-      document.querySelectorAll("input").forEach(function(i){ if (i.dataset && i.dataset.fullKey) full2 = i.dataset.fullKey; });
-      if (full2) document.querySelectorAll("input").forEach(function(i){ if (i.dataset && i.dataset.fullKey && i.value) { opts.body = opts.body.split(i.value).join(i.dataset.fullKey); } });
-    }
-    return origFetch.apply(this, arguments);
-  };
-})();</script><footer style="max-width:1100px;margin:32px auto 18px;padding:18px 16px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#9ca3af;">
+<script>function sanitizeReportText(v){return String(v==null?"":v).split("**").join("").split("###").join("").split("__").join("").trim();}</script><footer style="width:100%;max-width:1100px;margin:auto auto 18px;padding:18px 16px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#9ca3af;">
   <div style="display:flex;align-items:center;gap:8px;">
     <span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span>
     <span>© 2026 DIVA CORE • ${isAr ? "جميع الأنظمة تعمل بكفاءة" : "All Sovereign Systems Operational"}</span>
@@ -372,5 +331,30 @@ renderSectorsList(SECTORS); renderGateways();
     <a href="/terms?lang=${lang}" style="color:#9ca3af;text-decoration:none;">${isAr ? "الشروط والخصوصية" : "Terms & Privacy"}</a>
   </div>
 </footer>
+<script>(function(){
+  function polishInputs(){
+    document.querySelectorAll("input").forEach(function(inp){
+      var v = String(inp.value || "").trim();
+      if (v.indexOf("ak_live_") === 0 && v.indexOf("*") === -1 && v.length > 16) {
+        var realKey = v;
+        var masked = v.slice(0, 12) + "********" + v.slice(-5);
+        inp.dataset.fullKey = realKey;
+        inp.value = masked;
+        Object.defineProperty(inp, "value", {
+          configurable: true,
+          get: function(){ return realKey; },
+          set: function(nv){ realKey = String(nv || ""); }
+        });
+      }
+    });
+    document.querySelectorAll("textarea").forEach(function(ta){
+      var t = String(ta.value || "");
+      var cleaned = t.replace(/^[\s"\x27“”‘’]+|[\s"\x27“”‘’]+$/g, "");
+      if (cleaned !== t && t.trim().length > 0) ta.value = cleaned;
+    });
+  }
+  polishInputs();
+  setInterval(polishInputs, 500);
+})();</script>
 </body>`;
 }
