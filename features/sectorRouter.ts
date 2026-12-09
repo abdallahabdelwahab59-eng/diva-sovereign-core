@@ -825,8 +825,14 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   const _decisionLabelEn = validDecision === "BLOCK" ? "Preventive Hold & Block" : validDecision === "REVIEW" ? "Enhanced Compliance Review" : validDecision === "OPTIMIZE" ? "Operational Limit Optimization" : "Approved Within Safe Thresholds";
   const _tierTitleAr = _tierLevel === 4 ? "التقرير السيادي الشامل للمؤسسات (ISO 20022 / FATF-R16)" : _tierLevel === 3 ? "تقرير الحوكمة والامتثال المؤسسي" : _tierLevel === 2 ? "تقرير تحليل الممرات والتدفق المالي" : "التقرير التشغيلي الأساسي";
   const _tierTitleEn = _tierLevel === 4 ? "Sovereign Enterprise Audit Report (ISO 20022 / FATF-R16)" : _tierLevel === 3 ? "Institutional Governance & Compliance Report" : _tierLevel === 2 ? "Corridor & Velocity Intelligence Report" : "Core Operational Assessment Report";
-  const _reasonClean = _cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryAr);
-  const _reasonCleanEn = _cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryEn);
+  const _humanizeRaw = (s: string) => String(s || "")
+    .replace(/BASELINE_TELEMETRY/g, isAr ? "مؤشرات القياس والتدفق الأساسية" : "baseline transaction telemetry")
+    .replace(/HOLD_FOR_MANUAL_COMPLIANCE_REVIEW/g, isAr ? "تعليق مؤقت للمراجعة الرقابية والامتثال" : "hold for manual compliance review")
+    .replace(/SENDER_BENEFICIARY_DATA_CHECK_REQUIRED/g, isAr ? "التحقق الإلزامي من بيانات المرسل والمستفيد" : "sender and beneficiary identity verification")
+    .replace(/STARTUP/g, "DEVELOPER")
+    .replace(/_/g, " ");
+  const _reasonClean = _humanizeRaw(_cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryAr));
+  const _reasonCleanEn = _humanizeRaw(_cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryEn));
 
   const _arSections = [
     _tierTitleAr + " — مستوى الباقة: " + tierUpper,
