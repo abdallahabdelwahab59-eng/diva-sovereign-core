@@ -359,5 +359,18 @@ renderSectorsList(SECTORS); renderGateways();
     }
     return origFetch.apply(this, arguments);
   };
-})();</script></body>`;
+})();</script><footer style="max-width:1100px;margin:32px auto 18px;padding:18px 16px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#9ca3af;">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span>
+    <span>© 2026 DIVA CORE • ${isAr ? "جميع الأنظمة تعمل بكفاءة" : "All Sovereign Systems Operational"}</span>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;">
+    <a href="/workspace?lang=${lang}&tab=pl" style="color:#e5e7eb;text-decoration:none;font-weight:600;">${isAr ? "الباقات والربط" : "Plans & Billing"}</a>
+    <a href="/trust-center?lang=${lang}" style="color:#9ca3af;text-decoration:none;">${isAr ? "مركز الثقة" : "Trust Center"}</a>
+    <a href="/sovereign-charter?lang=${lang}" style="color:#9ca3af;text-decoration:none;">${isAr ? "الميثاق السيادي" : "Sovereign Charter"}</a>
+    <a href="/developers?lang=${lang}" style="color:#9ca3af;text-decoration:none;">${isAr ? "مركز المساعدة والمطورين" : "Help & Developers"}</a>
+    <a href="/terms?lang=${lang}" style="color:#9ca3af;text-decoration:none;">${isAr ? "الشروط والخصوصية" : "Terms & Privacy"}</a>
+  </div>
+</footer>
+</body>`;
 }
