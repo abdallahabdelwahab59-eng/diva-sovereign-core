@@ -247,12 +247,14 @@ async function runModel() {
     const scRaw = grab("score");
     const scM = scRaw ? [scRaw, parseInt(scRaw, 10) || 85] : null;
     let repText = "";
-      const payload = (isObj && raw.data && typeof raw.data === "object") ? raw.data : raw;
-      if (payload && typeof payload === "object" && payload.institutional_report) {
-        repText = (IS_AR ? payload.institutional_report.text_ar : payload.institutional_report.text_en) || payload.institutional_report.text || "";
-      }
-      if (!repText && payload && typeof payload === "object") {
-        repText = payload.detailed_report || payload.report_text || payload.formatted_report || "";
+      const candidates = [raw, raw && raw.data, raw && raw.result, raw && raw.audit, raw && raw.output].filter(x => x && typeof x === "object");
+      for (const obj of candidates) {
+        if (obj.institutional_report && typeof obj.institutional_report === "object") {
+          repText = (IS_AR ? obj.institutional_report.text_ar : obj.institutional_report.text_en) || obj.institutional_report.text || "";
+          if (repText) break;
+        }
+        repText = obj.detailed_report || obj.report_text || obj.formatted_report || obj.executive_report || "";
+        if (repText) break;
       }
       const repM = repText ? [repText, repText] : null;
     out.style.display = "block";
@@ -261,7 +263,7 @@ async function runModel() {
       const col = sc >= 75 ? "#ef4444" : (sc >= 45 ? "#f59e0b" : "#10b981");
       const dec = grab("decision") || "ESCALATE";
       const sum = grab("summary");
-      const act = grab("action_code").replace(/_/g, " ");
+      let act = grab("action_code").replace(/_/g, " "); if (IS_AR && act.includes("ESCALATE COMPLIANCE REVIEW")) act = "تصعيد لمراجعة الامتثال والرقابة الفورية";
       const rep = repM ? repM[1].replace(/"\s*\}?\s*$/, "").trim() : "";
       out.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
