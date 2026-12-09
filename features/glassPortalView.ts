@@ -331,30 +331,15 @@ renderSectorsList(SECTORS); renderGateways();
     <a href="/terms?lang=${lang}" style="color:#9ca3af;text-decoration:none;">${isAr ? "الشروط والخصوصية" : "Terms & Privacy"}</a>
   </div>
 </footer>
+
 <script>(function(){
-  function polishInputs(){
-    document.querySelectorAll("input").forEach(function(inp){
-      var v = String(inp.value || "").trim();
-      if (v.indexOf("ak_live_") === 0 && v.indexOf("*") === -1 && v.length > 16) {
-        var realKey = v;
-        var masked = v.slice(0, 12) + "********" + v.slice(-5);
-        inp.dataset.fullKey = realKey;
-        inp.value = masked;
-        Object.defineProperty(inp, "value", {
-          configurable: true,
-          get: function(){ return realKey; },
-          set: function(nv){ realKey = String(nv || ""); }
-        });
-      }
-    });
+  setInterval(function(){
     document.querySelectorAll("textarea").forEach(function(ta){
       var t = String(ta.value || "");
       var cleaned = t.replace(/^[\s"\x27“”‘’]+|[\s"\x27“”‘’]+$/g, "");
       if (cleaned !== t && t.trim().length > 0) ta.value = cleaned;
     });
-  }
-  polishInputs();
-  setInterval(polishInputs, 500);
+  }, 500);
 })();</script>
 </body>`;
 }
