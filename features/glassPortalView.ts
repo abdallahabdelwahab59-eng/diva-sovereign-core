@@ -332,14 +332,44 @@ renderSectorsList(SECTORS); renderGateways();
   </div>
 </footer>
 
+
 <script>(function(){
-  setInterval(function(){
+  function mountKeyScabbard(){
+    document.querySelectorAll("input").forEach(function(inp){
+      var v = String(inp.value || "").trim();
+      if (v.indexOf("ak_live_") === 0 && !inp.dataset.scabbardMounted && inp.parentElement) {
+        inp.dataset.scabbardMounted = "1";
+        var wrap = inp.parentElement;
+        if (getComputedStyle(wrap).position === "static") wrap.style.position = "relative";
+        inp.style.color = "transparent";
+        inp.style.caretColor = "transparent";
+        var badge = document.createElement("div");
+        badge.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none;font-family:monospace;font-size:12.5px;color:#e5e7eb;letter-spacing:0.4px;";
+        var txt = document.createElement("span");
+        txt.textContent = v.slice(0, 12) + "••••••••" + v.slice(-5);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "•••";
+        btn.style.cssText = "pointer-events:auto;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);color:#9ca3af;border-radius:5px;padding:1px 7px;font-size:11px;cursor:pointer;";
+        var shown = false;
+        btn.onclick = function(e){
+          e.preventDefault();
+          shown = !shown;
+          txt.textContent = shown ? inp.value : (inp.value.slice(0, 12) + "••••••••" + inp.value.slice(-5));
+        };
+        badge.appendChild(txt);
+        badge.appendChild(btn);
+        wrap.appendChild(badge);
+      }
+    });
     document.querySelectorAll("textarea").forEach(function(ta){
       var t = String(ta.value || "");
       var cleaned = t.replace(/^[\s"\x27“”‘’]+|[\s"\x27“”‘’]+$/g, "");
       if (cleaned !== t && t.trim().length > 0) ta.value = cleaned;
     });
-  }, 500);
+  }
+  mountKeyScabbard();
+  setInterval(mountKeyScabbard, 500);
 })();</script>
 </body>`;
 }

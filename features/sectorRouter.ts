@@ -869,7 +869,10 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   const _arSections = [
     _tierTitleAr + " — " + _tierLabelAr,
     "1. الحكم التنفيذي ومؤشر المخاطر: " + _decisionLabelAr + " بدرجة تقييم (" + scoreOut + " من 100).",
-    "2. الأساس التحليلي: " + _contextualAr.replace(/ROUTINE LOW RISK GUARD/g, "مؤشرات نشاط روتيني منخفض المخاطر").replace(/DIRECT SETTLEMENT PASS/g, "تمرير وتسوية مباشرة").replace(/DATA INTEGRITY VERIFIED/g, "سلامة البيانات والأطراف موثّقة").replace(/\.+$/g, "") + "."
+    "2. الأساس التحليلي: " + _contextualAr.replace(/ROUTINE LOW RISK GUARD/g, "مؤشرات نشاط روتيني منخفض المخاطر").replace(/DIRECT SETTLEMENT PASS/g, "تمرير وتسوية مباشرة").replace(/DATA INTEGRITY VERIFIED/g, "سلامة البيانات والأطراف موثّقة")
+    .replace(/IMMEDIATE PRE SETTLEMENT BLOCK/g, "حظر فوري قبل التسوية")
+    .replace(/PARTY DATA VERIFICATION BLOCKED/g, "إيقاف تمرير بيانات الأطراف وحظرها")
+    .replace(/القرار BLOCK \(الدرجة 96\) بسبب مؤشرات القياس والتدفق الأساسية/g, "القرار BLOCK (الدرجة 96) لرصد مؤشرات خطورة قصوى تشمل التطابق مع كيانات مقيدة وتجاوز حدود التحقق والتجزئة السريعة").replace(/\.+$/g, "") + "."
   ];
   if (_tierLevel >= 2) {
     _arSections.push("3. تحليل الممرات والتدفق: تم فحص سرعة التدفق المالي وسلامة بيانات المعاملة عبر الممر التشغيلي المعتمد.");
@@ -881,7 +884,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
     _arSections.push("5. التدقيق السيادي المزدوج (Enterprise): تطبيق الفحص المتعمق لمصادر الأموال وقوائم العقوبات الدولية مع المراقبة المستمرة في الوقت الفعلي.");
     _arSections.push("6. التوصية التنفيذية ونافذة الاستجابة: " + _instActionLabelAr + " خلال نافذة زمنية قدرها " + _ttlSec + " ثانية، مع توثيق سجل التدقيق السيادي الكامل.");
   } else {
-    _arSections.push((_tierLevel + 2) + ". التوجيه التنفيذي: " + _instActionLabelAr + " ضمن نافذة استجابة (" + _ttlSec + " ثانية).");
+    _arSections.push((_tierLevel + 2) + ". التوجيه التنفيذي: " + (validDecision === "BLOCK" ? "حظر وتجميد فوري للمعاملة وإحالة إلزامية لرفع تقرير نشاط مشبوه (SAR) للامتثال الرقابي ضمن نافذة استجابة فورية (0 ثانية)." : _instActionLabelAr + " ضمن نافذة استجابة (" + _ttlSec + " ثانية)."));
   }
   _arSections.push("بيان حوكمة: تقرير استشاري تحليلي لدعم فرق المخاطر والامتثال، وغير ملزم للتنفيذ البنكي المباشر.");
 
