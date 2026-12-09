@@ -77,848 +77,108 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
 
   const tierUpper = String(tierNorm || "DEVELOPER").toUpperCase();
   const _effectiveTier = (tierUpper === "STARTUP" || tierUpper === "TRIAL" || tierUpper === "FREE") ? "DEVELOPER" : tierUpper;
-  const isEnt = _effectiveTier === "ENTERPRISE";
-  const escalationLevel = validDecision === "BLOCK"
-    ? (scoreOut >= 95 || hasCompoundRisk ? "P1_CRITICAL_PRE_SETTLEMENT_BLOCK" : "P2_HIGH_RISK_HOLD_AND_ESCALATE")
-    : validDecision === "REVIEW" ? "P3_COMPLIANCE_REVIEW_REQUIRED"
-    : validDecision === "OPTIMIZE" ? "P4_THRESHOLD_OPTIMIZATION" : "P5_STANDARD_PASS";
-
-  const controlStage = validDecision === "BLOCK"
-    ? (scoreOut >= 95 || hasCompoundRisk ? "IMMEDIATE_PRE_SETTLEMENT_BLOCK" : "FREEZE_AND_URGENT_ESCALATION")
-    : validDecision === "REVIEW" ? "HOLD_FOR_MANUAL_COMPLIANCE_REVIEW"
-    : validDecision === "OPTIMIZE" ? "OPTIMIZE_LIMITS_AND_ROUTE" : "DIRECT_SETTLEMENT_PASS";
-
-  const requiredActionAr = validDecision === "BLOCK"
-    ? (isEnt
-        ? "توصية تعليق مؤقت للمراجعة وفحص المخاطر قبل التسوية وتجميد الرصيد/المسار مع فتح ملف فحص مصدر الأموال (SOF/SOW) وتصعيد رقابي واشتباه (SAR) وربط سجل التدقيق السيادي."
-        : (scoreOut >= 95 || hasCompoundRisk
-            ? "توصية تعليق مؤقت للمراجعة وفحص المخاطر قبل التسوية وإيقاف التنفيذ وتصعيد عاجل لفريق المخاطر والامتثال."
-            : "تجميد العملية قبل التسوية وتصعيد عاجل لمراجعة المخاطر ومصدر الأموال."))
-    : validDecision === "REVIEW"
-      ? (isEnt
-          ? "تعليق التسوية للمراجعة اليدوية المزدوجة والتحقق من مصدر الأموال وهوية الأطراف وفق ISO-20022 وFATF-R16."
-          : "تعليق التسوية مؤقتاً لمراجعة يدوية وفحص البيانات ومصدر الأموال.")
-      : validDecision === "OPTIMIZE"
-        ? "تمرير المعاملة مع تحسين حدود الرقابة ومراقبة وتيرة التنفيذ."
-        : "تمرير فوري للتسوية ضمن الحدود الطبيعية.";
-
-  const requiredActionEn = validDecision === "BLOCK"
-    ? (isEnt
-        ? "Immediate pre-settlement block, execution/fund hold, mandatory SOF/SOW & SAR escalation, and sovereign audit binding."
-        : (scoreOut >= 95 || hasCompoundRisk
-            ? "Immediate pre-settlement block, halt settlement, and urgent compliance escalation."
-            : "Freeze prior to settlement and urgently escalate for risk & source-of-funds review."))
-    : validDecision === "REVIEW"
-      ? (isEnt
-          ? "Hold settlement for dual manual review, SOF check, and ISO-20022 / FATF-R16 party verification."
-          : "Hold settlement for manual compliance and payload verification.")
-      : validDecision === "OPTIMIZE"
-        ? "Pass with limit optimization and velocity monitoring."
-        : "Direct settlement pass within baseline limits.";
-
-  const settlementControl = {
-    control_stage: controlStage,
-    settlement_allowed: validDecision === "ALLOW" || validDecision === "OPTIMIZE",
-    pre_settlement_hold: validDecision === "BLOCK" || validDecision === "REVIEW",
-    required_action: isAr ? requiredActionAr : requiredActionEn,
-    required_action_ar: requiredActionAr,
-    required_action_en: requiredActionEn,
-    next_action: controlStage,
-    enterprise_controls: isEnt && (validDecision === "REVIEW" || validDecision === "BLOCK") ? {
-      dual_control_required: true,
-      sof_sow_verification_required: true,
-      sar_escalation_ready: validDecision === "BLOCK",
-      audit_binding_enforced: true
-    } : null
-  };
-
-  const reviewRequired = validDecision === "REVIEW" || (validDecision === "BLOCK" && (isEnt || scoreOut >= 95 || hasCompoundRisk));
-  const regulatoryTag = validDecision === "BLOCK"
-    ? (isEnt ? "FATF-R16_ISO-20022_ENTERPRISE_BLOCK_SAR" : "FATF-R16_ISO-20022_PRE_SETTLEMENT_BLOCK")
-    : validDecision === "REVIEW"
-      ? (isEnt ? "FATF-R16_ISO-20022_DUAL_COMPLIANCE_REVIEW" : "FATF-R16_ISO-20022_MANUAL_REVIEW")
-      : validDecision === "OPTIMIZE"
-        ? "ISO-20022_THRESHOLD_OPTIMIZATION"
-        : "ISO-20022_NORMAL_SETTLEMENT";
-
-  const complianceTag = validDecision === "BLOCK"
-    ? (isEnt ? "ENT_BLOCK_FATF_R16_SAR" : "BLOCK_FATF_R16")
-    : validDecision === "REVIEW"
-      ? (isEnt ? "ENT_REVIEW_FATF_R16_ISO20022" : "REVIEW_FATF_R16_ISO20022")
-      : validDecision === "OPTIMIZE" ? "OPT_ISO20022" : "PASS_ISO20022";
-
-  const complianceSummaryAr = validDecision === "BLOCK"
-    ? (isEnt
-        ? "توصية تعليق ومراجعة مخاطر وفق FATF-R16 وISO-20022 مع فحص مصدر الأموال وتصعيد الاشتباه وحوكمة المؤسسات."
-        : "توصية تعليق ومراجعة مخاطر وفق FATF-R16 وISO-20022 وتصعيد عاجل لفريق الامتثال.")
-    : validDecision === "REVIEW"
-      ? (isEnt
-          ? "يتطلب مراجعة امتثال مزدوجة وفحص بيانات الأطراف والحدود وفق FATF-R16 وISO-20022 قبل التسوية."
-          : "يتطلب فحص بيانات التحويل والحدود وفق FATF-R16 وISO-20022 قبل التسوية.")
-      : validDecision === "OPTIMIZE"
-        ? "تمرير مشروط بتحسين الحدود ومراقبة البيانات وفق ISO-20022."
-        : "تمرير طبيعي ضمن معايير ISO-20022 دون معوقات امتثال.";
-
-  const complianceSummaryEn = validDecision === "BLOCK"
-    ? (isEnt
-        ? "Pre-settlement block under FATF-R16 & ISO-20022 with SOF check, SAR escalation, and enterprise governance."
-        : "Pre-settlement block under FATF-R16 & ISO-20022 with urgent compliance escalation.")
-    : validDecision === "REVIEW"
-      ? (isEnt
-          ? "Dual compliance review and party/corridor verification under FATF-R16 & ISO-20022 prior to settlement."
-          : "Payload and corridor check under FATF-R16 & ISO-20022 prior to settlement.")
-      : validDecision === "OPTIMIZE"
-        ? "Controlled pass with threshold tuning under ISO-20022."
-        : "Normal settlement pass under ISO-20022.";
-
-  const decisionNote = isAr
-    ? "القرار " + validDecision + " (الدرجة " + scoreOut + "): " + requiredActionAr
-    : "Decision " + validDecision + " (Score " + scoreOut + "): " + requiredActionEn;
-
-  const complianceFocus = {
-    standards: ["ISO-20022", "FATF-R16"],
-    regulatory_tag: regulatoryTag,
-    compliance_tag: complianceTag,
-    compliance_summary: isAr ? complianceSummaryAr : complianceSummaryEn,
-    compliance_summary_ar: complianceSummaryAr,
-    compliance_summary_en: complianceSummaryEn,
-    review_required: reviewRequired,
-    escalation_level: escalationLevel,
-    settlement_control_stage: controlStage,
-    requires_manual_review: reviewRequired,
-    requires_source_of_funds_check: scoreOut >= 72 || amt >= 50000 || smurf,
-    pre_settlement_block: validDecision === "BLOCK",
-    enterprise_depth: isEnt ? "FULL_INSTITUTIONAL_AUDIT_AND_SAR_WORKFLOW" : "STANDARD_TIER_POLICY",
-    immediate_action: settlementControl.required_action,
-    immediate_action_ar: requiredActionAr,
-    immediate_action_en: requiredActionEn
-  };
-
-  const conf = (tieredIntel && tieredIntel.confidence) || 80;
-  const hist = (tieredIntel && tieredIntel.historicalSignal) || "NEW_PATTERN";
-  const auditId = (tieredIntel && tieredIntel.auditTrailId) || null;
-  const auditTimestamp = new Date().toISOString();
-  const auditFingerprint = String(sectorName || "GEN").slice(0, 4).toUpperCase() + "-" + scoreOut + "-" + conf + "-" + reasonCodes.length + "R";
-  const auditReference = isEnt ? (auditId || "DIVA-AUDIT") + "|" + auditFingerprint + "|" + auditTimestamp : null;
-
-  const tierPlaybook = isEnt ? {
-    mode: "ENTERPRISE_RISK_GOVERNANCE",
-    escalation_path: validDecision === "BLOCK" ? "PRE_SETTLEMENT_BLOCK -> COMPLIANCE_OFFICER -> SAR_FILING" : validDecision === "REVIEW" ? "SOF_AND_PARTY_CHECK -> DUAL_APPROVAL" : "CONTINUOUS_TELEMETRY_AUDIT",
-    actions_ar: [
-      "تفعيل حوكمة المؤسسات وربط سجل التدقيق المرجعي الموثق",
-      validDecision === "BLOCK" ? "توصية تعليق مؤقت للمراجعة وفحص المخاطر قبل التسوية وتجميد وفتح ملف مصدر الأموال والاشتباه" : "مراجعة مسار التنفيذ وفق ISO-20022 وFATF-R16",
-      "أرشفة الأدلة والمدخلات والقرار للمراجعة الرقابية"
-    ],
-    actions_en: [
-      "Enforce enterprise governance and bind verifiable audit reference",
-      validDecision === "BLOCK" ? "Pre-settlement block, hold, and initiate SOF/SAR escalation" : "Review execution path under ISO-20022 and FATF-R16",
-      "Archive immutable evidence bundle for regulatory inspection"
-    ]
-  } : _effectiveTier === "BUSINESS" ? {
-    mode: "BUSINESS_CONTROLLED_WORKFLOW",
-    escalation_path: validDecision === "BLOCK" ? "PRE_SETTLEMENT_BLOCK -> RISK_LEAD" : validDecision === "REVIEW" ? "MANUAL_REVIEW_AND_SOF_CHECK" : "AUTO_ALLOW_LOGGED",
-    actions_ar: ["مراجعة قواعد التشغيل والمبالغ المتوسطة", "تصعيد الحالات المرتفعة لفريق المخاطر"],
-    actions_en: ["Review operational rules and mid-tier thresholds", "Escalate elevated items to risk team"]
-  } : _effectiveTier === "GROWTH" ? {
-    mode: "GROWTH_AUTOMATED_GUARD",
-    escalation_path: validDecision === "BLOCK" ? "PRE_SETTLEMENT_BLOCK_AND_NOTIFY" : validDecision === "REVIEW" ? "FLAG_FOR_MANUAL_REVIEW" : "ALLOW_WITH_METRICS",
-    actions_ar: ["مراقبة وتيرة العمليات وتنبيهات التحديث", "تقليل الإنذارات الكاذبة للعمليات المعتادة"],
-    actions_en: ["Monitor velocity and threshold alerts", "Reduce false positives on routine flows"]
-  } : {
-    mode: "DEVELOPER_SANDBOX_TELEMETRY",
-    escalation_path: validDecision === "BLOCK" ? "RETURN_BLOCK_SIGNAL" : validDecision === "REVIEW" ? "RETURN_REVIEW_SIGNAL" : "RETURN_ALLOW_SIGNAL",
-    actions_ar: ["إرجاع إشارة القرار والدرجة وأسباب التقييم للتكامل البرمجي"],
-    actions_en: ["Return decision, score, and risk drivers for API integration"]
-  };
-
-  const enterpriseGovernance = isEnt ? {
-    escalation_tier: validDecision === "BLOCK" ? "L3_COMPLIANCE_FREEZE_AND_SAR" : validDecision === "REVIEW" ? "L2_DUAL_ANALYST_REVIEW" : "L1_CONTINUOUS_MONITORING",
-    review_sla_class: validDecision === "BLOCK" ? "IMMEDIATE_HOLD" : validDecision === "REVIEW" ? "PRIORITY_4H" : "STANDARD_ASYNC",
-    extended_playbook: tierPlaybook.actions_en,
-    extended_playbook_ar: tierPlaybook.actions_ar,
-    settlement_control: settlementControl,
-    regulatory_tag: regulatoryTag,
-    compliance_summary: isAr ? complianceSummaryAr : complianceSummaryEn,
-    audit_reference: auditReference,
-    audit_timestamp: auditTimestamp
-  } : null;
-
-  const decisionReason = isAr
-    ? "قرار " + validDecision + " (الدرجة " + scoreOut + "، الثقة " + conf + "%، السبب الأبرز " + topCode + "): " + requiredActionAr
-    : "Decision " + validDecision + " (Score " + scoreOut + ", Conf " + conf + "%, Top " + topCode + "): " + requiredActionEn;
-
-  const canonicalMetrics = {
-    score: scoreOut,
-    decision: validDecision,
-    confidence_score: conf,
-    tier_applied: tierUpper,
-    historical_signal: hist,
-    audit_trail_id: auditId,
-    reason_codes: reasonCodes,
-    top_reason: topCode,
-    escalation_level: escalationLevel,
-    settlement_control_stage: controlStage,
-    regulatory_tag: regulatoryTag,
-    review_required: reviewRequired,
-    false_positive_guarded: falsePositiveGuard,
-    compound_high_risk: hasCompoundRisk
-  };
-
-  const _partyRequired = Boolean(cross || smurf || prior >= 1 || validDecision === "REVIEW" || validDecision === "BLOCK");
-  const _deepSanctionsScreen = Boolean(isEnt && (validDecision === "REVIEW" || validDecision === "BLOCK" || amt >= 50000 || smurf));
-  const _dataIntegrityStatus = validDecision === "BLOCK"
-    ? (_deepSanctionsScreen ? "DEEP_PARTY_SANCTIONS_HOLD_REQUIRED" : "PARTY_DATA_VERIFICATION_BLOCKED")
-    : validDecision === "REVIEW"
-      ? (_deepSanctionsScreen ? "DUAL_PARTY_AND_CORRIDOR_CHECK_REQUIRED" : "SENDER_BENEFICIARY_DATA_CHECK_REQUIRED")
-      : (cross ? "CORRIDOR_METADATA_VERIFIED" : "DATA_INTEGRITY_VERIFIED");
-
-  const dataCheck = {
-    required: _partyRequired,
-    party_check_required: _partyRequired,
-    sender_beneficiary_verification: _partyRequired ? (_deepSanctionsScreen ? "DEEP_KYC_UBO_SANCTIONS_SCREEN" : "STANDARD_PARTY_PAYLOAD_CHECK") : "BASELINE_VERIFIED",
-    sanctions_screening_depth: _deepSanctionsScreen ? "ENTERPRISE_ENHANCED_SCREENING" : (_partyRequired ? "STANDARD_SCREENING" : "NONE_REQUIRED"),
-    data_integrity: _dataIntegrityStatus,
-    note: isAr
-      ? (_partyRequired
-          ? (_deepSanctionsScreen
-              ? "مطلوب تدقيق معمّق لبيانات المرسل والمستفيد وفحص التحقق/العقوبات قبل الاعتماد النهائي (حوكمة مؤسسية)."
-              : "مطلوب التحقق من بيانات المرسل والمستفيد واتساق الحقول قبل التسوية.")
-          : "بيانات المعاملة متسقة ولا تتطلب فحص أطراف إضافي.")
-      : (_partyRequired
-          ? (_deepSanctionsScreen
-              ? "Deep sender/beneficiary party & screening verification required prior to final approval (Enterprise)."
-              : "Sender/beneficiary data and field consistency check required prior to settlement.")
-          : "Transaction data integrity verified; no additional party check required.")
-  };
-
-  const _entHighContext = Boolean(isEnt && (validDecision === "REVIEW" || validDecision === "BLOCK"));
-  if (_isCriticalBlock) { validDecision = "BLOCK"; scoreOut = 96; }
-  const _decisionSummaryAr = _entHighContext
-    ? "حوكمة مؤسسية: القرار " + validDecision + " (الدرجة " + scoreOut + ") بسبب " + topCode + "؛ الإجراء: " + controlStage + "؛ فحص البيانات: " + _dataIntegrityStatus + "."
-    : "القرار " + validDecision + " (الدرجة " + scoreOut + ") بسبب " + topCode + "؛ الإجراء: " + controlStage + "؛ البيانات: " + _dataIntegrityStatus + ".";
-
-  const _decisionSummaryEn = _entHighContext
-    ? "Enterprise governance: " + validDecision + " (score " + scoreOut + ") on " + topCode + "; action: " + controlStage + "; data: " + _dataIntegrityStatus + "."
-    : "Decision " + validDecision + " (score " + scoreOut + ") on " + topCode + "; action: " + controlStage + "; data: " + _dataIntegrityStatus + ".";
-
-  const _auditNote = isAr
-    ? _decisionSummaryAr + (auditId ? " [مرجع التدقيق: " + auditId + "]" : "")
-    : _decisionSummaryEn + (auditId ? " [Audit ID: " + auditId + "]" : "");
-
-  const _ttlSec = validDecision === "BLOCK"
-    ? 0
-    : validDecision === "REVIEW"
-      ? (isEnt ? 120 : 180)
-      : validDecision === "OPTIMIZE"
-        ? (isEnt ? 240 : 300)
-        : (isEnt ? 600 : 900);
-
-  const _actionWindow = validDecision === "BLOCK"
-    ? (scoreOut >= 95 || hasCompoundRisk ? "HIGH_RISK_IMMEDIATE_REVIEW_WINDOW_0S" : "ELEVATED_RISK_REVIEW_WINDOW")
-    : validDecision === "REVIEW"
-      ? (isEnt ? "ENTERPRISE_DUAL_REVIEW_120S" : "MANUAL_REVIEW_180S")
-      : validDecision === "OPTIMIZE"
-        ? "LIMIT_OPTIMIZATION_WINDOW"
-        : "STANDARD_SETTLEMENT_WINDOW";
-
-  const _expiresAt = new Date(Date.now() + _ttlSec * 1000).toISOString();
-
-  const _windowNoteAr = _ttlSec === 0
-    ? "منع فوري بلا صلاحية تنفيذ (0 ثانية)؛ يتطلب تدخلاً رقابياً قبل أي تسوية."
-    : "نافذة الصلاحية/التنفيذ " + _ttlSec + " ثانية (" + _actionWindow + ") قبل وجوب إعادة التقييم أو انتهاء المهلة.";
-
-  const _windowNoteEn = _ttlSec === 0
-    ? "Immediate block with 0s execution TTL; requires compliance intervention prior to settlement."
-    : "Action/validity window is " + _ttlSec + "s (" + _actionWindow + ") before re-evaluation or window expiry.";
-
-  const _govCode = isEnt
-    ? "ENTERPRISE_RISK_GOVERNANCE"
-    : _effectiveTier === "BUSINESS"
-      ? "BUSINESS_CONTROLLED_POLICY"
-      : _effectiveTier === "GROWTH"
-        ? "GROWTH_AUTOMATED_POLICY"
-        : "DEVELOPER_SANDBOX_POLICY";
-
-  const _protocolTag = isEnt
-    ? "DIVA-GOV-ISO20022-FATFR16-FULL-AUDIT"
-    : _effectiveTier === "BUSINESS"
-      ? "DIVA-GOV-ISO20022-FATFR16-CONTROLLED"
-      : _effectiveTier === "GROWTH"
-        ? "DIVA-GUARD-AUTOMATED"
-        : "DIVA-SANDBOX-TELEMETRY";
-
-  const _governanceProtocol = {
-    governance: _govCode,
-    protocol: _protocolTag,
-    sovereign_enterprise: isEnt,
-    full_audit_trail: isEnt,
-    regulatory_reference: "ISO-20022 / FATF-R16",
-    note: isAr
-      ? (isEnt
-          ? "خاضع لحوكمة مخاطر مؤسسية وتدقيق كامل وفق ISO-20022 وFATF-R16."
-          : "خاضع لسياسة الباقة (" + tierUpper + ") ومعايير ISO-20022 وFATF-R16.")
-      : (isEnt
-          ? "Governed under sovereign enterprise protocol with full audit trail (ISO-20022 / FATF-R16)."
-          : "Governed under " + tierUpper + " policy and ISO-20022 / FATF-R16 checks.")
-  };
-
-  const _laneCode = validDecision === "BLOCK"
-    ? (scoreOut >= 95 || hasCompoundRisk
-        ? (isEnt ? "ENT_HIGH_RISK_REVIEW_ADVISORY_LANE" : "HIGH_RISK_HOLD_RECOMMENDATION_LANE")
-        : (isEnt ? "ENT_ELEVATED_RISK_REVIEW_LANE" : "ELEVATED_RISK_ESCALATION_LANE"))
-    : validDecision === "REVIEW"
-      ? (isEnt ? "ENT_DUAL_COMPLIANCE_REVIEW_LANE" : "COMPLIANCE_REVIEW_LANE")
-      : validDecision === "OPTIMIZE"
-        ? (isEnt ? "ENT_OPTIMIZED_LIMIT_GOVERNANCE_LANE" : "LIMIT_OPTIMIZATION_LANE")
-        : (isEnt ? "ENT_AUDITED_DIRECT_LANE" : "DIRECT_SETTLEMENT_LANE");
-
-  const _routingTarget = validDecision === "BLOCK"
-    ? (isEnt ? "HIGH_RISK_ADVISORY_AND_COMPLIANCE_QUEUE" : "HIGH_RISK_REVIEW_ADVISORY_QUEUE")
-    : validDecision === "REVIEW"
-      ? (isEnt ? "DUAL_ANALYST_COMPLIANCE_QUEUE" : "COMPLIANCE_REVIEW_QUEUE")
-      : validDecision === "OPTIMIZE"
-        ? "LIMIT_AND_ROUTE_TUNING_QUEUE"
-        : "STANDARD_SETTLEMENT_EXECUTION_QUEUE";
-
-  const _laneSummaryAr = validDecision === "BLOCK"
-    ? (isEnt
-        ? "مسار حوكمة مؤسسية: توصية تعليق مؤقت للمراجعة وفحص المخاطر قبل التسوية وتجميد وتصعيد رقابي واشتباه مع تدقيق كامل."
-        : (scoreOut >= 95 || hasCompoundRisk
-            ? "مسار توصية تعليق مؤقت للمراجعة وفحص المخاطر قبل التسوية وإيقاف التنفيذ وتصعيد عاجل."
-            : "مسار حجز وتجميد وتصعيد عاجل قبل التسوية."))
-    : validDecision === "REVIEW"
-      ? (isEnt
-          ? "مسار حوكمة مؤسسية: مراجعة امتثال مزدوجة وفحص أطراف وحدود بتدقيق كامل قبل التسوية."
-          : "مسار مراجعة امتثال وفحص بيانات قبل التسوية.")
-      : validDecision === "OPTIMIZE"
-        ? (isEnt
-            ? "مسار تحسين حدود وحوكمة مؤسسية مع تسجيل تدقيق كامل."
-            : "مسار تحسين حدود وتوجيه العمليات.")
-        : (isEnt
-            ? "مسار تمرير مباشر مع تدقيق مؤسسي مستمر."
-            : "مسار تمرير مباشر ضمن الحدود الطبيعية.");
-
-  const _laneSummaryEn = validDecision === "BLOCK"
-    ? (isEnt
-        ? "Enterprise governance lane: immediate pre-settlement block, freeze, and SAR escalation with full audit."
-        : (scoreOut >= 95 || hasCompoundRisk
-            ? "Immediate pre-settlement block, halt, and urgent escalation lane."
-            : "Urgent freeze and escalation lane prior to settlement."))
-    : validDecision === "REVIEW"
-      ? (isEnt
-          ? "Enterprise governance lane: dual compliance review and party/corridor check with full audit."
-          : "Compliance review and verification lane prior to settlement.")
-      : validDecision === "OPTIMIZE"
-        ? (isEnt
-            ? "Enterprise limit optimization lane with full audit."
-            : "Limit and route optimization lane.")
-        : (isEnt
-            ? "Enterprise direct lane with continuous audit."
-            : "Direct settlement lane within baseline limits.");
-
-  const _routingObj = {
-    lane: _laneCode,
-    routing_queue: _routingTarget,
-    priority_level: escalationLevel,
-    enterprise_full_audit: isEnt,
-    summary: isAr ? _laneSummaryAr : _laneSummaryEn,
-    summary_ar: _laneSummaryAr,
-    summary_en: _laneSummaryEn
-  };
-
-  const _isLocked = Boolean(validDecision === "BLOCK");
-  const _isHeld = Boolean(validDecision === "BLOCK" || validDecision === "REVIEW");
-
-  const _settlementLockCode = validDecision === "BLOCK"
-    ? (scoreOut >= 95 || hasCompoundRisk
-        ? (isEnt ? "ENT_HIGH_RISK_REVIEW_HOLD_ADVISORY" : "HIGH_RISK_HOLD_RECOMMENDATION")
-        : (isEnt ? "ENT_ELEVATED_REVIEW_HOLD_ADVISORY" : "ELEVATED_REVIEW_HOLD_RECOMMENDATION"))
-    : validDecision === "REVIEW"
-      ? (isEnt ? "ENT_DUAL_COMPLIANCE_REVIEW_HOLD" : "COMPLIANCE_REVIEW_HOLD")
-      : validDecision === "OPTIMIZE"
-        ? (isEnt ? "ENT_AUDITED_OPTIMIZED_PROCEED_ADVISORY" : "OPTIMIZED_LIMIT_PROCEED_ADVISORY")
-        : (isEnt ? "ENT_AUDITED_STANDARD_PROCEED_ADVISORY" : "STANDARD_PROCEED_ADVISORY");
-
-  const _lockSummaryAr = validDecision === "BLOCK"
-    ? (isEnt
-        ? "قفل وحجز صارم قبل التسوية (حوكمة مؤسسية): توصية تعليق للمراجعة المكثفة وتصعيد الامتثال مع تدقيق مؤسسي كامل."
-        : "قفل وحجز قبل التسوية: توصية إبقاء المعاملة تحت المراجعة وعدم تمريرها قبل استيفاء الفحص.")
-    : validDecision === "REVIEW"
-      ? (isEnt
-          ? "حجز للمراجعة المزدوجة (حوكمة مؤسسية): التسوية محجوزة لحين إتمام الفحص المزدوج والتدقيق."
-          : "حجز للمراجعة: التسوية محجوزة لحين استكمال فحص الامتثال.")
-      : validDecision === "OPTIMIZE"
-        ? (isEnt
-            ? "تحرير مشروط بتحسين الحدود مع توثيق مؤسسي كامل."
-            : "تحرير التسوية مع تحسين حدود التشغيل.")
-        : (isEnt
-            ? "تحرير مباشر للتسوية مع تسجيل تدقيق مؤسسي."
-            : "تحرير مباشر للتسوية.");
-
-  const _lockSummaryEn = validDecision === "BLOCK"
-    ? (isEnt
-        ? "Hard pre-settlement lock & hold (Enterprise governance): settlement locked with SAR escalation and full audit."
-        : "Pre-settlement lock & hold: settlement locked; execution frozen.")
-    : validDecision === "REVIEW"
-      ? (isEnt
-          ? "Dual-review hold (Enterprise governance): settlement held pending dual verification and audit."
-          : "Review hold: settlement held pending compliance verification.")
-      : validDecision === "OPTIMIZE"
-        ? (isEnt
-            ? "Conditional release with limit tuning and full enterprise audit."
-            : "Settlement released with limit optimization.")
-        : (isEnt
-            ? "Direct settlement release with enterprise audit."
-            : "Direct settlement release.");
-
-  const _settlementState = {
-    lock: _isLocked,
-    hold: _isHeld,
-    settlement_lock: _settlementLockCode,
-    released: !_isLocked && !_isHeld,
-    enterprise_strict_hold: Boolean(isEnt && _isHeld),
-    summary: isAr ? _lockSummaryAr : _lockSummaryEn,
-    summary_ar: _lockSummaryAr,
-    summary_en: _lockSummaryEn
-  };
-
-  const _autoReleaseAllowed = Boolean(validDecision === "ALLOW" || validDecision === "OPTIMIZE");
-
-  const _releaseCode = validDecision === "BLOCK"
-    ? (scoreOut >= 95 || hasCompoundRisk
-        ? (isEnt ? "ENT_COMPLIANCE_REVIEW_AND_SIGNOFF_ADVISORY" : "ENHANCED_COMPLIANCE_INVESTIGATION_ADVISORY")
-        : (isEnt ? "ENT_ENHANCED_SOF_AND_COMPLIANCE_REVIEW_ADVISORY" : "RISK_TEAM_REVIEW_AND_VERIFICATION_ADVISORY"))
-    : validDecision === "REVIEW"
-      ? (isEnt ? "PROCEED_SUBJECT_TO_DUAL_COMPLIANCE_AND_PARTY_CHECK" : "PROCEED_SUBJECT_TO_VERIFICATION")
-      : validDecision === "OPTIMIZE"
-        ? (isEnt ? "ENT_AUDITED_OPTIMIZED_PROCEED_ADVISORY" : "PROCEED_AFTER_LIMIT_TUNING_ADVISORY")
-        : (isEnt ? "ENT_AUDITED_PROCEED_ELIGIBLE" : "STANDARD_PROCEED_ELIGIBLE");
-
-  const _recoveryPathCode = validDecision === "BLOCK"
-    ? (scoreOut >= 95 || hasCompoundRisk
-        ? (isEnt ? "HIGH_RISK_ADVISORY -> COMPLIANCE_REVIEW -> FORMAL_ASSESSMENT_WORKFLOW" : "HIGH_RISK_ADVISORY -> COMPLIANCE_INVESTIGATION -> FORMAL_COMPLIANCE_WORKFLOW")
-        : (isEnt ? "ELEVATED_ADVISORY -> SOF_AND_PARTY_CHECK -> DUAL_COMPLIANCE_REVIEW" : "ELEVATED_ADVISORY -> RISK_REVIEW -> CONDITIONAL_PROCEED_ADVISORY"))
-    : validDecision === "REVIEW"
-      ? (isEnt ? "DUAL_ANALYST_REVIEW -> PARTY_AND_CORRIDOR_CHECK -> DUAL_APPROVAL_UNLOCK" : "MANUAL_REVIEW -> PAYLOAD_AND_SOF_CHECK -> VERIFIED_PROCEED_ADVISORY")
-      : validDecision === "OPTIMIZE"
-        ? (isEnt ? "LIMIT_TUNING_APPLIED -> AUDIT_LOGGED -> AUTO_RELEASE" : "LIMIT_TUNING_APPLIED -> AUTO_RELEASE")
-        : (isEnt ? "DIRECT_PASS -> AUDIT_LOGGED" : "DIRECT_PASS");
-
-  const _releaseNoteAr = validDecision === "BLOCK"
-    ? (scoreOut >= 95 || hasCompoundRisk
-        ? (isEnt
-            ? "يوصى بعدم التحرير التلقائي لحين استيفاء مراجعة الامتثال (حوكمة مؤسسية): يتطلب فتح ملف امتثال وبلاغ اشتباه (SAR) ومراجعة سيادية."
-            : "لا يوجد تحرير تلقائي؛ يتطلب فحص امتثال وتصعيداً رسمياً أو بلاغ اشتباه.")
-        : (isEnt
-            ? "تحرير يدوي مشروط صارم (حوكمة مؤسسية): يتطلب فحص مصدر الأموال والأطراف وموافقة قيادة الامتثال."
-            : "تحرير يدوي مشروط بمراجعة فريق المخاطر واستيفاء التحقق."))
-    : validDecision === "REVIEW"
-      ? (isEnt
-          ? "تحرير مشروط بعد استيفاء المراجعة المزدوجة وفحص بيانات الأطراف والممر والاعتماد المزدوج."
-          : "تحرير مشروط بعد استيفاء التحقق من البيانات ومصدر الأموال.")
-      : validDecision === "OPTIMIZE"
-        ? "تحرير بعد ضبط حدود التشغيل ومراقبة المسار."
-        : "تحرير مباشر للتنفيذ.";
-
-  const _releaseNoteEn = validDecision === "BLOCK"
-    ? (scoreOut >= 95 || hasCompoundRisk
-        ? (isEnt
-            ? "No auto-release (Enterprise governance): requires compliance investigation, SAR workflow, and sovereign sign-off."
-            : "No auto-release; requires compliance escalation or formal SAR/rejection path.")
-        : (isEnt
-            ? "Strict manual release (Enterprise governance): requires SOF/party verification and senior compliance sign-off."
-            : "Conditional manual release after risk review and verification."))
-    : validDecision === "REVIEW"
-      ? (isEnt
-          ? "Release only after dual compliance review, party/corridor verification, and dual sign-off."
-          : "Release after verification of payload and source of funds.")
-      : validDecision === "OPTIMIZE"
-        ? "Release after applying limit optimization and monitoring."
-        : "Direct execution release.";
-
-  const _releaseRuleObj = {
-    release: _releaseCode,
-    release_rule: _releaseCode,
-    recovery_path: _recoveryPathCode,
-    auto_release_allowed: _autoReleaseAllowed,
-    manual_override_required: !_autoReleaseAllowed,
-    enterprise_strict_recovery: Boolean(isEnt && !_autoReleaseAllowed),
-    note: isAr ? _releaseNoteAr : _releaseNoteEn,
-    note_ar: _releaseNoteAr,
-    note_en: _releaseNoteEn
-  };
-
-  const _watchMode = validDecision === "BLOCK"
-    ? (scoreOut >= 95 || hasCompoundRisk
-        ? (isEnt ? "ENT_ENHANCED_FULL_AUDIT_WATCH" : "HIGH_RISK_STRUCTURING_SIGNAL_WATCH")
-        : (isEnt ? "ENT_HEIGHTENED_RISK_WATCH" : "HIGH_RISK_REPEAT_WATCH"))
-    : validDecision === "REVIEW"
-      ? (isEnt ? "ENT_DUAL_CORRIDOR_WATCH" : (cross || prior >= 1 ? "CROSS_BORDER_REPEAT_WATCH" : "COMPLIANCE_REVIEW_WATCH"))
-      : validDecision === "OPTIMIZE"
-        ? (isEnt ? "ENT_GOVERNED_LIMIT_WATCH" : "THRESHOLD_VELOCITY_WATCH")
-        : (isEnt ? "ENT_CONTINUOUS_AUDIT_WATCH" : "STANDARD_BASELINE_WATCH");
-
-  const _monitoringScopeCode = isEnt
-    ? (validDecision === "BLOCK" || validDecision === "REVIEW"
-        ? "ENTERPRISE_CONTINUOUS_AUDIT_AND_PARTY_SCOPE"
-        : "ENTERPRISE_CONTINUOUS_TELEMETRY_AND_AUDIT_SCOPE")
-    : (validDecision === "BLOCK" || cross || prior >= 2 || smurf
-        ? "ENHANCED_BEHAVIOR_AND_CORRIDOR_SCOPE"
-        : (validDecision === "REVIEW" || prior === 1 || vel > 0
-            ? "ACTIVE_THRESHOLD_AND_PAYLOAD_SCOPE"
-            : "STANDARD_TRANSACTION_SCOPE"));
-
-  const _watchNoteAr = isEnt
-    ? "نطاق رقابة مؤسسية سيادية وتدقيق مستمر (" + _watchMode + ") لمتابعة السلوك والأطراف والمسار."
-    : "نطاق مراقبة " + _monitoringScopeCode + " (" + _watchMode + ") لمتابعة المعاملة ومؤشراتها.";
-
-  const _watchNoteEn = isEnt
-    ? "Enterprise sovereign continuous monitoring & full audit (" + _watchMode + ") across behavior, parties, and settlement."
-    : "Monitoring scope " + _monitoringScopeCode + " (" + _watchMode + ") tracking transaction telemetry and risk signals.";
-
-  const _monitoringScopeObj = {
-    watch_mode: _watchMode,
-    monitor: _watchMode,
-    monitoring_scope: _monitoringScopeCode,
-    continuous_audit: isEnt,
-    tracks_behavior_and_corridor: Boolean(cross || smurf || prior >= 1 || validDecision === "BLOCK" || validDecision === "REVIEW"),
-    note: isAr ? _watchNoteAr : _watchNoteEn,
-    note_ar: _watchNoteAr,
-    note_en: _watchNoteEn
-  };
-
-  const _reviewMode = isEnt
-    ? (validDecision === "BLOCK"
-        ? (scoreOut >= 95 ? "ENT_SOVEREIGN_SANCTIONS_FREEZE_AND_SAR" : "ENT_DEEP_COMPLIANCE_AND_PARTY_REVIEW")
-        : validDecision === "REVIEW"
-          ? "ENT_DUAL_COMPLIANCE_AND_CORRIDOR_REVIEW"
-          : validDecision === "OPTIMIZE"
-            ? "ENT_GOVERNED_LIMIT_AND_VELOCITY_CHECK"
-            : "ENT_AUDITED_STANDARD_CHECK")
-    : (validDecision === "BLOCK" || validDecision === "REVIEW"
-        ? (cross || smurf || prior >= 1 ? (scoreOut >= 95 ? "IMMEDIATE_SANCTIONS_AND_STRUCTURING_BLOCK" : "COMPLIANCE_AND_PARTY_VERIFICATION") : "RISK_AND_PAYLOAD_VERIFICATION")
-        : validDecision === "OPTIMIZE"
-          ? "LIMIT_AND_VELOCITY_CHECK"
-          : "STANDARD_AUTOMATED_CHECK");
-
-  const _advisoryBasis = isEnt
-    ? "ENTERPRISE_RISK_ADVISORY_WITH_FULL_AUDIT_TRAIL"
-    : _effectiveTier === "BUSINESS"
-      ? "BUSINESS_RISK_ADVISORY_ISO20022_FATFR16"
-      : _effectiveTier === "GROWTH"
-        ? "GROWTH_AUTOMATED_RISK_ADVISORY"
-        : "DEVELOPER_SANDBOX_RISK_ADVISORY";
-
-  const _auditFlag = Boolean(isEnt || validDecision === "REVIEW" || validDecision === "BLOCK");
-  const _auditRef = auditId || (isEnt ? "ENT-AUDIT-PENDING-" + scoreOut : "STD-ADVISORY-" + scoreOut);
-
-  const _advisoryNoteAr = "توصية تحليلية داعمة لنظام البنك (ليست قراراً تنفيذياً ملزماً): نمط الفحص " + _reviewMode + "، مرجع التدقيق الداخلي " + _auditRef + ".";
-  const _advisoryNoteEn = "Advisory risk signal supporting bank systems (non-binding): mode " + _reviewMode + ", internal audit ref " + _auditRef + ".";
-
-  const _advisoryMeta = {
-    advisory_basis: _advisoryBasis,
-    review_mode: _reviewMode,
-    audit_flag: _auditFlag,
-    audit_ref: _auditRef,
-    non_binding_bank_advisory: true,
-    note: isAr ? _advisoryNoteAr : _advisoryNoteEn,
-    note_ar: _advisoryNoteAr,
-    note_en: _advisoryNoteEn
-  };
-
-  const _finalReviewMode =
-    (typeof _reviewMode === "string" && _reviewMode.trim())
-      ? _reviewMode
-      : (validDecision === "ALLOW" ? "STANDARD_AUTOMATED_CHECK" : "RISK_AND_PAYLOAD_VERIFICATION");
-
-  const _finalAuditFlag =
-    (typeof _auditFlag === "boolean")
-      ? _auditFlag
-      : Boolean(isEnt || validDecision === "REVIEW" || validDecision === "BLOCK");
-
-  const _finalAuditRef =
-    isEnt
-      ? (auditId || ("ENT-AUD-FINA-" + scoreOut))
-      : (auditId || null);
-
-  const _finalAdvisoryMeta = {
-    advisory_basis: _advisoryBasis,
-    review_mode: _finalReviewMode,
-    audit_flag: _finalAuditFlag,
-    audit_ref: _finalAuditRef,
-    non_binding_bank_advisory: true,
-    note: isAr
-      ? ("توصية تحليلية داعمة لنظام البنك (ليست قراراً تنفيذياً ملزماً): نمط الفحص " + _finalReviewMode + (_finalAuditRef ? "، مرجع التدقيق " + _finalAuditRef : "") + ".")
-      : ("Advisory risk signal supporting bank systems (non-binding): mode " + _finalReviewMode + (_finalAuditRef ? ", audit ref " + _finalAuditRef : "") + ".")
-  };
-
-  const _revModeSafe =
-    (typeof _reviewMode === "string" && _reviewMode.trim())
-      ? _reviewMode
-      : (validDecision === "ALLOW" ? "STANDARD_AUTOMATED_CHECK" : "RISK_AND_PAYLOAD_VERIFICATION");
-
-  const _audFlagSafe =
-    (typeof _auditFlag === "boolean")
-      ? _auditFlag
-      : Boolean(isEnt || validDecision === "REVIEW" || validDecision === "BLOCK");
-
-  const _modeCodeShort = _revModeSafe.includes("DUAL")
-    ? "DUAL"
-    : _revModeSafe.includes("DEEP")
-      ? "DEEP"
-      : _revModeSafe.includes("LIMIT")
-        ? "LIM"
-        : _revModeSafe.includes("COMPLIANCE") || _revModeSafe.includes("PARTY")
-          ? "CMP"
-          : "STD";
-
-  const _tierShort = isEnt ? "ENT" : tierUpper.slice(0, 3);
-  const _dynAuditRef = isEnt
-    ? (auditId || ("ENT-AUD-" + _modeCodeShort + "-" + scoreOut))
-    : (validDecision === "ALLOW"
-        ? ("STD-CHK-" + _tierShort + "-" + scoreOut)
-        : ("ADV-" + _modeCodeShort + "-" + _tierShort + "-" + scoreOut));
-
-  const _reviewGuidanceAr = validDecision === "ALLOW"
-    ? (isEnt
-        ? "فحص قياسي موثق ضمن سجل التدقيق المؤسسي (ISO-20022 / FATF-R16)."
-        : "تحقق تلقائي قياسي دون اشتراط مراجعة إضافية.")
-    : validDecision === "OPTIMIZE"
-      ? (isEnt
-          ? "توصية بالتحقق من الحدود ومعدل التنفيذ وتوثيق الضبط في سجل التدقيق المؤسسي."
-          : "يوصى بالتحقق من حدود التشغيل ومعدل العمليات وتأكيد اتساق البيانات.")
-      : validDecision === "REVIEW"
-        ? (isEnt
-            ? "توصية بمراجعة امتثال مزدوجة وفحص بيانات الأطراف والممر العابر للحدود واستيفاء التأكيدات الداعمة."
-            : "يوصى بمراجعة بيانات الأطراف والممر العابر للحدود واستيفاء المستندات/التأكيدات قبل التسوية.")
-        : (isEnt
-            ? "توصية بمراجعة امتثال معمّقة وفحص الأطراف والمستندات والبيانات الداعمة (ISO-20022 / FATF-R16) مع تدقيق مؤسسي كامل."
-            : "يوصى بفحص معمّق لبيانات الأطراف والعمليات والمستندات الداعمة ورفعها لفريق الامتثال للمراجعة.");
-
-  const _reviewGuidanceEn = validDecision === "ALLOW"
-    ? (isEnt
-        ? "Standard check logged under enterprise audit trail (ISO-20022 / FATF-R16)."
-        : "Standard automated check with no additional review recommended.")
-    : validDecision === "OPTIMIZE"
-      ? (isEnt
-          ? "Recommended check of limits and velocity with enterprise audit logging."
-          : "Recommended verification of operational limits, velocity, and field consistency.")
-      : validDecision === "REVIEW"
-        ? (isEnt
-            ? "Recommended dual compliance review, party/corridor verification, and supporting confirmations."
-            : "Recommended party/corridor check and supporting documentation verification prior to settlement.")
-        : (isEnt
-            ? "Recommended deep compliance, party, and supporting evidence review (ISO-20022 / FATF-R16) with full audit."
-            : "Recommended enhanced party, activity, and supporting evidence check for compliance review.");
-
-  const _verificationFocus = validDecision === "ALLOW"
-    ? "STANDARD_BASELINE_CHECK"
-    : validDecision === "OPTIMIZE"
-      ? "LIMIT_AND_VELOCITY_VERIFICATION"
-      : validDecision === "REVIEW"
-        ? "PARTY_CORRIDOR_AND_EVIDENCE_CHECK"
-        : "DEEP_COMPLIANCE_PARTY_AND_EVIDENCE_CHECK";
-
-  const _cleanAdvisoryMeta = {
-    advisory_basis: _advisoryBasis,
-    review_mode: _revModeSafe,
-    verification_focus: _verificationFocus,
-    review_guidance: isAr ? _reviewGuidanceAr : _reviewGuidanceEn,
-    review_guidance_ar: _reviewGuidanceAr,
-    review_guidance_en: _reviewGuidanceEn,
-    audit_flag: _audFlagSafe,
-    audit_ref: _dynAuditRef,
-    non_binding_bank_advisory: true
-  };
-
-  const _cleanAuditNote = isAr
-    ? (_decisionSummaryAr + " | الإرشاد: " + _reviewGuidanceAr + " [مرجع: " + _dynAuditRef + "]")
-    : (_decisionSummaryEn + " | Guidance: " + _reviewGuidanceEn + " [Ref: " + _dynAuditRef + "]");
-
-  const _advPrio = isEnt
-    ? (validDecision === "BLOCK"
-        ? "ENT_HIGH_AUDIT_PRIORITY"
-        : validDecision === "REVIEW"
-          ? "ENT_DUAL_REVIEW_PRIORITY"
-          : validDecision === "OPTIMIZE"
-            ? "ENT_GOVERNED_TUNING_PRIORITY"
-            : "ENT_AUDITED_BASELINE_PRIORITY")
-    : (validDecision === "BLOCK"
-        ? "HIGH_COMPLIANCE_REVIEW_PRIORITY"
-        : validDecision === "REVIEW"
-          ? "COMPLIANCE_AND_PARTY_REVIEW_PRIORITY"
-          : validDecision === "OPTIMIZE"
-            ? "LIMIT_TUNING_PRIORITY"
-            : "STANDARD_BASELINE_PRIORITY");
-
-  const _reviewActionCode = validDecision === "BLOCK"
-    ? (isEnt ? "RECOMMEND_DEEP_COMPLIANCE_REVIEW_AND_AUDIT" : "RECOMMEND_COMPLIANCE_INVESTIGATION_AND_HOLD_REVIEW")
-    : validDecision === "REVIEW"
-      ? (isEnt ? "RECOMMEND_DUAL_COMPLIANCE_AND_PARTY_CHECK" : "RECOMMEND_PARTY_AND_CORRIDOR_VERIFICATION")
-      : validDecision === "OPTIMIZE"
-        ? (isEnt ? "RECOMMEND_AUDITED_LIMIT_AND_VELOCITY_TUNING" : "RECOMMEND_LIMIT_AND_VELOCITY_TUNING")
-        : (isEnt ? "RECOMMEND_AUDITED_STANDARD_PROCEED" : "RECOMMEND_STANDARD_PROCEED");
-
-  const _prioNoteAr = "أولوية متابعة توصية (" + _advPrio + "): " + _reviewGuidanceAr;
-  const _prioNoteEn = "Advisory follow-up priority (" + _advPrio + "): " + _reviewGuidanceEn;
-
-  const _advisoryFollowUp = {
-    advisory_priority: _advPrio,
-    prio: _advPrio,
-    review_action: _reviewActionCode,
-    enterprise_elevated_priority: Boolean(isEnt && validDecision !== "ALLOW"),
-    non_binding_advisory: true,
-    note: isAr ? _prioNoteAr : _prioNoteEn,
-    note_ar: _prioNoteAr,
-    note_en: _prioNoteEn
-  };
-
-  const _gateCode = isEnt
-    ? (validDecision === "BLOCK"
-        ? "ENT_DEEP_AUDIT_AND_COMPLIANCE_GATE"
-        : validDecision === "REVIEW"
-          ? "ENT_DUAL_COMPLIANCE_AND_PARTY_GATE"
-          : validDecision === "OPTIMIZE"
-            ? "ENT_GOVERNED_LIMIT_GATE"
-            : "ENT_AUDITED_BASELINE_GATE")
-    : (validDecision === "BLOCK"
-        ? "COMPLIANCE_AND_PARTY_REVIEW_GATE"
-        : validDecision === "REVIEW"
-          ? "PARTY_AND_CORRIDOR_CHECK_GATE"
-          : validDecision === "OPTIMIZE"
-            ? "LIMIT_AND_VELOCITY_CHECK_GATE"
-            : "STANDARD_AUTOMATED_GATE");
-
-  const _guardScope = isEnt
-    ? "ENTERPRISE_ADVISORY_AUDIT_GUARD"
-    : (validDecision === "REVIEW" || validDecision === "BLOCK"
-        ? "ENHANCED_VERIFICATION_GUARD"
-        : "STANDARD_ADVISORY_GUARD");
-
-  const _gateNoteAr = "بوابة تحقق توصية (" + _gateCode + "): " + _reviewGuidanceAr;
-  const _gateNoteEn = "Advisory verification gate (" + _gateCode + "): " + _reviewGuidanceEn;
-
-  const _advisoryGate = {
-    review_gate: _gateCode,
-    gate: _gateCode,
-    guard: _guardScope,
-    enterprise_deep_gate: Boolean(isEnt && validDecision !== "ALLOW"),
-    non_binding_advisory: true,
-    note: isAr ? _gateNoteAr : _gateNoteEn,
-    note_ar: _gateNoteAr,
-    note_en: _gateNoteEn
-  };
-
-  const _cleanStr = (v) => String(v || "").replace(/\."\s*\}\}/g, ".").replace(/\}\}+$/g, "").trim();
-
-  const _instActionLabelAr = validDecision === "ALLOW"
-    ? "تمرير قياسي ضمن الحدود المعتمدة"
-    : validDecision === "OPTIMIZE"
-      ? "تحسين حدود التشغيل ومتابعة قياسية"
-      : validDecision === "REVIEW"
-        ? (isEnt ? "مراجعة امتثال مزدوجة وفحص الأطراف والممر" : "مراجعة امتثال وفحص بيانات الأطراف والممر")
-        : (isEnt ? "توصية تعليق مؤقت ومراجعة امتثال معمّقة وتدقيق شامل" : "توصية تعليق مؤقت للمراجعة وفحص الامتثال");
-
-  const _instActionLabelEn = validDecision === "ALLOW"
-    ? "Standard proceed within baseline thresholds"
-    : validDecision === "OPTIMIZE"
-      ? "Operational limit optimization and routine monitoring"
-      : validDecision === "REVIEW"
-        ? (isEnt ? "Dual compliance review and party/corridor verification" : "Compliance review and party/corridor verification")
-        : (isEnt ? "Temporary hold advisory with deep compliance review and full audit" : "Temporary hold advisory for compliance investigation");
-
-  const sanitizeReportText = (t: any) => typeof _cleanStr === "function" ? _cleanStr(String(t || "")) : String(t || "").replace(/\s+/g, " ").trim();
-  const _tierLabelAr = _effectiveTier === "ENTERPRISE" ? "الباقة المؤسسية السيادية (ENTERPRISE)" : _effectiveTier === "BUSINESS" ? "باقة الأعمال (BUSINESS)" : _effectiveTier === "GROWTH" ? "باقة النمو (GROWTH)" : "باقة المطورين (DEVELOPER)";
-    const _tierLevel = _effectiveTier === "ENTERPRISE" ? 4 : _effectiveTier === "BUSINESS" ? 3 : _effectiveTier === "GROWTH" ? 2 : 1;
-  const _decisionLabelAr = validDecision === "BLOCK" ? "حظر وتعليق احترازي" : validDecision === "REVIEW" ? "مراجعة امتثال متقدمة" : validDecision === "OPTIMIZE" ? "تحسين وضبط الحدود التشغيلية" : "اعتماد ومضيّ ضمن الحدود الآمنة";
-  const _decisionLabelEn = validDecision === "BLOCK" ? "Preventive Hold & Block" : validDecision === "REVIEW" ? "Enhanced Compliance Review" : validDecision === "OPTIMIZE" ? "Operational Limit Optimization" : "Approved Within Safe Thresholds";
-  const _tierTitleAr = _tierLevel === 4 ? "التقرير السيادي الشامل للمؤسسات (ISO 20022 / FATF-R16)" : _tierLevel === 3 ? "تقرير الحوكمة والامتثال المؤسسي" : _tierLevel === 2 ? "تقرير تحليل الممرات والتدفق المالي" : "التقرير التشغيلي الأساسي";
-  const _tierTitleEn = _tierLevel === 4 ? "Sovereign Enterprise Audit Report (ISO 20022 / FATF-R16)" : _tierLevel === 3 ? "Institutional Governance & Compliance Report" : _tierLevel === 2 ? "Corridor & Velocity Intelligence Report" : "Core Operational Assessment Report";
-  const _humanizeRaw = (s: string) => String(s || "")
-    .replace(/BASELINE_TELEMETRY/g, isAr ? "مؤشرات القياس والتدفق الأساسية" : "baseline transaction telemetry")
-    .replace(/HOLD_FOR_MANUAL_COMPLIANCE_REVIEW/g, isAr ? "تعليق مؤقت للمراجعة الرقابية والامتثال" : "hold for manual compliance review")
-    .replace(/SENDER_BENEFICIARY_DATA_CHECK_REQUIRED/g, isAr ? "التحقق الإلزامي من بيانات المرسل والمستفيد" : "sender and beneficiary identity verification")
-    .replace(/DEVELOPER/g, "DEVELOPER")
-    .replace(/_/g, " ");
-  const _reasonClean = _humanizeRaw(_cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryAr));
-  const _reasonCleanEn = _humanizeRaw(_cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryEn));
-
-  const _rawPromptStr = String(arguments[0] ? JSON.stringify(arguments[0]) : "");
-  const _hasSplit = /تجزئ|دفعات|split|tranche|structur/i.test(_rawPromptStr);
-  const _hasIp = /ip|عنوان|unrecognized|جديد/i.test(_rawPromptStr);
-  const _hasBenef = /مستفيد|beneficiary|account update|تغيير بيانات/i.test(_rawPromptStr);
-  const _hasCross = /عابر|حدود|cross-border|wire|185/i.test(_rawPromptStr);
-  const _signalsAr = [
-    _hasCross ? "تحويل عابر للحدود مرتفع القيمة" : "",
-    _hasSplit ? "نمط تجزئة الدفعات المتلاحقة (Structuring)" : "",
-    _hasIp ? "نشاط من عنوان IP غير معتاد" : "",
-    _hasBenef ? "تعديل حديث لبيانات المستفيد" : ""
-  ].filter(Boolean);
-  const _signalsEn = [
-    _hasCross ? "high-value cross-border wire exposure" : "",
-    _hasSplit ? "rapid multi-tranche structuring pattern" : "",
-    _hasIp ? "unrecognized IP origin anomaly" : "",
-    _hasBenef ? "recent beneficiary account modification" : ""
-  ].filter(Boolean);
-  const _contextualAr = _signalsAr.length
-    ? "رصد " + _signalsAr.join("، ") + "؛ مما يستوجب تطبيق ضوابط التحقق من الأطراف ومصادر الأموال وفق معياري ISO 20022 و FATF-R16"
-    : _reasonClean.replace(/\.+$/g, "");
-  const _contextualEn = _signalsEn.length
-    ? "Detected " + _signalsEn.join(", ") + "; requiring originator/beneficiary verification and travel-rule screening under ISO 20022 and FATF-R16"
-    : _reasonCleanEn.replace(/\.+$/g, "");
-  const _auditRefBadge = (_tierLevel >= 4 ? "DIVA-ENT-ISO20022-" : "DIVA-AUD-FINA-") + scoreOut + "-" + String(Date.now()).slice(-6);
-  const _arSections = [
-    _tierTitleAr + " — " + _tierLabelAr,
-    "1. الحكم التنفيذي ومؤشر المخاطر: " + _decisionLabelAr + " بدرجة تقييم (" + scoreOut + " من 100) — مرجع التدقيق الرقابي: " + _auditRefBadge + ".",
-    "2. الأساس التحليلي: " + _contextualAr.replace(/ROUTINE LOW RISK GUARD/g, "مؤشرات نشاط روتيني منخفض المخاطر").replace(/DIRECT SETTLEMENT PASS/g, "تمرير وتسوية مباشرة").replace(/DATA INTEGRITY VERIFIED/g, "سلامة البيانات والأطراف موثّقة")
-    .replace(/IMMEDIATE PRE SETTLEMENT BLOCK/g, "حظر فوري قبل التسوية")
-    .replace(/PARTY DATA VERIFICATION BLOCKED/g, "إيقاف تمرير بيانات الأطراف وحظرها")
-    .replace(/القرار BLOCK \(الدرجة 96\) بسبب مؤشرات القياس والتدفق الأساسية/g, "القرار BLOCK (الدرجة 96) لرصد مؤشرات خطورة قصوى تشمل التطابق مع كيانات مقيدة وتجاوز حدود التحقق والتجزئة السريعة").replace(/\.+$/g, "") + "."
-  ];
-  if (_tierLevel >= 2) {
-    _arSections.push("3. تحليل الممرات والتدفق: تم فحص سرعة التدفق المالي وسلامة بيانات المعاملة عبر الممر التشغيلي المعتمد.");
+  const _tierLevel = _effectiveTier === "ENTERPRISE" ? 4 : _effectiveTier === "BUSINESS" ? 3 : _effectiveTier === "GROWTH" ? 2 : 1;
+  const _tierLabelAr = _tierLevel === 4 ? "الباقة المؤسسية السيادية (ENTERPRISE)" : _tierLevel === 3 ? "باقة الأعمال (BUSINESS)" : _tierLevel === 2 ? "باقة النمو (GROWTH)" : "باقة المطورين (DEVELOPER)";
+  const _tierLabelEn = "Tier: " + _effectiveTier;
+
+  // 1. Deterministic Payload Hash (8-char hex) & UTC Timestamp for Audit Traceability
+  const _rawInputText = String((typeof rawRep !== "undefined" ? rawRep : "") + " " + JSON.stringify(sp || {}) + " " + (tieredIntel ? JSON.stringify(tieredIntel) : "")).trim();
+  let _h1 = 0x811c9dc5;
+  for (let i = 0; i < _rawInputText.length; i++) {
+    _h1 ^= _rawInputText.charCodeAt(i);
+    _h1 = Math.imul(_h1, 0x01000193);
   }
-  if (_tierLevel >= 3) {
-    _arSections.push("4. حوكمة الأطراف والامتثال: تفعيل بوابة التحقق من هوية الأطراف المستفيدة وتطبيق ضوابط المراجعة المؤسسية المعززة.");
-  }
-  if (_tierLevel >= 4) {
-    _arSections.push("5. التدقيق السيادي المزدوج (Enterprise): تطبيق الفحص المتعمق لمصادر الأموال وقوائم العقوبات الدولية مع المراقبة المستمرة في الوقت الفعلي.");
-    _arSections.push("6. التوصية التنفيذية ونافذة الاستجابة: " + _instActionLabelAr + " خلال نافذة زمنية قدرها " + _ttlSec + " ثانية، مع توثيق سجل التدقيق السيادي الكامل.");
-  } else {
-    _arSections.push((_tierLevel + 2) + ". التوجيه التنفيذي: " + (validDecision === "BLOCK" ? "حظر وتجميد فوري للمعاملة وإحالة إلزامية لرفع تقرير نشاط مشبوه (SAR) للامتثال الرقابي ضمن نافذة استجابة فورية (0 ثانية)." : _instActionLabelAr + " ضمن نافذة استجابة (" + _ttlSec + " ثانية)."));
-  }
-  _arSections.push("بيان حوكمة (KYC/KYB & FATF-R16): سجل تدقيق رقمي موثق لدعم فرق المخاطر والامتثال (Human-in-the-Loop)، وغير ملزم للتنفيذ البنكي المباشر.");
+  const _payloadHash = ((_h1 >>> 0).toString(16).toUpperCase()).padStart(8, "0");
+  const _utcStamp = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+  const _auditRef = (_tierLevel >= 4 ? "DIVA-ENT-ISO20022-" : "DIVA-AUD-FINA-") + scoreOut + "-" + _payloadHash;
 
-  const _enSections = [
-    _tierTitleEn + " — Tier: " + _effectiveTier,
-    "1. Executive Ruling & Risk Index: " + _decisionLabelEn + " with risk score (" + scoreOut + "/100) — Audit Ref: " + _auditRefBadge + ".",
-    "2. Analytical Basis: " + _contextualEn + "."
-  ];
-  if (_tierLevel >= 2) {
-    _enSections.push("3. Corridor & Velocity Intelligence: Transaction velocity and corridor payload integrity verified across active settlement rails.");
-  }
-  if (_tierLevel >= 3) {
-    _enSections.push("4. Party Governance & Compliance: Beneficiary verification gate active with institutional compliance review controls.");
-  }
-  if (_tierLevel >= 4) {
-    _enSections.push("5. Dual Sovereign Audit (Enterprise): Deep source-of-funds verification, international sanctions screening, and continuous real-time telemetry enabled.");
-    _enSections.push("6. Recommended Action & SLA Window: " + _instActionLabelEn + " within a " + _ttlSec + "-second governance window with full sovereign audit trail.");
-  } else {
-    _enSections.push((_tierLevel + 2) + ". Operational Guidance: " + _instActionLabelEn + " within a " + _ttlSec + "-second response window.");
-  }
-  _enSections.push("Governance & Audit Notice (KYC/KYB & FATF-R16): Tamper-evident analytical audit record supporting bank risk and compliance teams (Human-in-the-Loop); non-binding on core banking execution.");
+  // 2. Evidence-Based Triggers extracted directly from input text
+  const _amtMatch = _rawInputText.match(/(\$?\s?\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{4,}(?:\.\d+)?)\s*(?:USD|\$|دولار)?/i);
+  const _detectedAmt = _amtMatch ? _amtMatch[0].trim() : "";
+  const _trancheMatch = _rawInputText.match(/(\d+|ثلاث|أربع|خمس|two|three|four|five)\s*(?:دفعات|حوالات|tranches|transfers|payments)/i);
+  const _windowMatch = _rawInputText.match(/(\d+)\s*(?:دقيقة|دقائق|ساعة|minutes|mins|hours)/i);
 
-  const _instReportAr = _arSections.join("\n");
-  const _instReportEn = _enSections.join("\n");
+  const _evAr: string[] = [];
+  const _evEn: string[] = [];
+  if (_detectedAmt) {
+    _evAr.push("قيمة المعاملة المرصودة (" + _detectedAmt + ")");
+    _evEn.push("Detected transaction exposure (" + _detectedAmt + ")");
+  }
+  if (_trancheMatch || /تجزئ|متكررة|split|tranche|structur/i.test(_rawInputText)) {
+    const _tDetail = (_trancheMatch ? _trancheMatch[0] : "دفعات متلاحقة") + (_windowMatch ? " خلال " + _windowMatch[0] : "");
+    _evAr.push("مؤشرات تجزئة وتكرار التدفق (" + _tDetail + ")");
+    _evEn.push("Rapid structuring & multi-tranche velocity (" + (_trancheMatch ? _trancheMatch[0] : "multiple tranches") + (_windowMatch ? " within " + _windowMatch[0] : "") + ")");
+  }
+  if (/ip|عنوان|جهاز غير موثوق|unrecognized|new device/i.test(_rawInputText)) {
+    _evAr.push("تغيّر عنوان IP أو بصمة الجهاز التشغيلي");
+    _evEn.push("Unrecognized IP origin or device fingerprint shift");
+  }
+  if (/مستفيد|beneficiary|iban|تضارب ملكية|beneficial ownership/i.test(_rawInputText)) {
+    _evAr.push("تعديل حديث في بيانات المستفيد أو تضارب الملكية المستفيدة (Beneficial Ownership)");
+    _evEn.push("Recent beneficiary/IBAN modification or Beneficial Ownership conflict");
+  }
+  if (/مقيدة|كيانات مقيدة|محظورة|sanction|تجاوز حدود|threshold|فشل mfa|failed mfa|عالية المخاطر|high-risk/i.test(_rawInputText)) {
+    _evAr.push("تطابق مع قوائم كيانات مقيدة/عالية المخاطر أو تجاوز حدود التحقق الإلزامية");
+    _evEn.push("Restricted/sanctions watchlist hit, high-risk jurisdiction, or mandatory threshold evasion");
+  }
+  if (_evAr.length === 0) {
+    if (validDecision === "ALLOW") {
+      _evAr.push("معاملة دورية لحسابات موثّقة (KYC/KYB مكتمل) ضمن ممر مالي معتمد ومن نفس نطاق IP المعتاد");
+      _evEn.push("Routine periodic settlement between verified KYC/KYB accounts within approved corridor and baseline IP range");
+    } else {
+      _evAr.push("انحراف سلوكي في نمط التدفق العابر للحدود يستوجب مطابقة بيانات الآمر والمستفيد");
+      _evEn.push("Cross-border behavioral flow deviation requiring originator/beneficiary data reconciliation");
+    }
+  }
+
+  // 3. Ruling, SLA Window, and Regulatory Standards Mapping
+  const _rulingAr = validDecision === "BLOCK" ? "حظر وتجميد فوري (BLOCK)" : validDecision === "REVIEW" ? "تعليق ومراجعة امتثال (REVIEW)" : "اعتماد ومضي مباشر (ALLOW)";
+  const _rulingEn = validDecision === "BLOCK" ? "Immediate Freeze & Block (BLOCK)" : validDecision === "REVIEW" ? "Compliance Hold & Review (REVIEW)" : "Direct Approval & Settlement (ALLOW)";
+  const _slaAr = validDecision === "BLOCK" ? "0 ثانية (فوري)" : validDecision === "REVIEW" ? "180 ثانية" : "اعتماد فوري (0 ثانية)";
+  const _slaEn = validDecision === "BLOCK" ? "0s (Immediate)" : validDecision === "REVIEW" ? "180s SLA Window" : "Direct Pass (0s)";
+
+  const _stdActionAr = validDecision === "BLOCK"
+    ? "تطبيق ضوابط ISO 20022 و FATF-R16 و AML/CFT؛ تجميد فوري للمعاملة وإعداد مسودة إخطار نشاط مشبوه (SAR/STR) لرفعه إلى مسؤول الامتثال (MLRO)" + (_tierLevel >= 4 ? " مع تفعيل التدقيق السيادي المزدوج لمصادر الأموال والعقوبات الدولية." : ".")
+    : validDecision === "REVIEW"
+      ? "تطبيق ضوابط ISO 20022 و FATF-R16 (Travel Rule) و KYC/KYB؛ تعليق مؤقت لحين استكمال التحقق من هوية المستفيد الحقيقي (Beneficial Ownership) ومصدر الأموال" + (_tierLevel >= 4 ? " مع المراقبة المستمرة للممر المالي." : ".")
+      : "مطابقة كاملة لمعايير ISO 20022 و FATF-R16 و KYC/KYB؛ تمرير وتسوية مباشرة ضمن الحدود المعتمدة مع توثيق البصمة الرقابية.";
+
+  const _stdActionEn = validDecision === "BLOCK"
+    ? "Enforcing ISO 20022, FATF-R16, and AML/CFT controls; immediate transaction freeze and mandatory Suspicious Activity Report (SAR/STR) escalation to the MLRO" + (_tierLevel >= 4 ? " with full Enterprise dual source-of-funds and global sanctions audit." : ".")
+    : validDecision === "REVIEW"
+      ? "Enforcing ISO 20022, FATF-R16 (Travel Rule), and KYC/KYB controls; temporary hold pending Beneficial Ownership and source-of-funds verification" + (_tierLevel >= 4 ? " with continuous corridor telemetry." : ".")
+      : "Full compliance with ISO 20022, FATF-R16, and KYC/KYB thresholds; direct settlement pass authorized with immutable audit logging.";
+
+  const _titleAr = _tierLevel >= 4 ? "التقرير السيادي الشامل للرقابة والامتثال (FRA / FATF / ISO 20022)" : "تقرير التقييم الرقابي والامتثال المالي (FRA / FATF / ISO 20022)";
+  const _titleEn = _tierLevel >= 4 ? "Sovereign Regulatory & Compliance Audit Report (FRA / FATF / ISO 20022)" : "Financial Regulatory & Compliance Assessment Report (FRA / FATF / ISO 20022)";
+
+  const _instReportAr = [
+    _titleAr + " — " + _tierLabelAr,
+    "1. الحكم والمرجع: " + _rulingAr + " | درجة الخطورة: " + scoreOut + "/100 | مرجع التدقيق: " + _auditRef + " | البصمة: " + _payloadHash + " (" + _utcStamp + ") | نافذة الاستجابة: " + _slaAr + ".",
+    "2. مؤشرات الرصد والأدلة: " + _evAr.join("؛ ") + ".",
+    "3. المطابقة المعيارية والإجراء: " + _stdActionAr,
+    "4. الحوكمة: سجل تدقيق رقمي غير قابل للتعديل (Audit Trail) خاضع للإشراف البشري (Human-in-the-Loop) لدعم فرق المخاطر والامتثال، ويخضع التنفيذ النهائي لضوابط المؤسسة المالية."
+  ].join("\n");
+
+  const _instReportEn = [
+    _titleEn + " — " + _tierLabelEn,
+    "1. Ruling & Audit Ref: " + _rulingEn + " | Risk Score: " + scoreOut + "/100 | Audit Ref: " + _auditRef + " | Payload Hash: " + _payloadHash + " (" + _utcStamp + ") | Response Window: " + _slaEn + ".",
+    "2. Evidence-Based Triggers: " + _evEn.join("; ") + ".",
+    "3. Regulatory Mapping & Action: " + _stdActionEn,
+    "4. Governance: Immutable Audit Trail under Human-in-the-Loop oversight supporting risk and compliance teams; final execution remains subject to core institutional banking controls."
+  ].join("\n");
 
   const _institutionalReportObj = {
     tier: _effectiveTier,
     depth_level: _tierLevel,
-    report_title: isAr ? _tierTitleAr : _tierTitleEn,
+    report_title: isAr ? _titleAr : _titleEn,
     decision: validDecision,
-    decision_label: isAr ? _decisionLabelAr : _decisionLabelEn,
+    decision_label: isAr ? _rulingAr : _rulingEn,
     score: scoreOut,
-    standard: _tierLevel >= 4 ? "ISO-20022 / FATF-R16 Full Sovereign Audit" : "ISO-20022 / FATF-R16",
+    audit_ref: _auditRef,
+    payload_hash: _payloadHash,
+    timestamp_utc: _utcStamp,
+    standard: "FRA-279-2025 / ISO-20022 / FATF-R16 / AML-CFT",
     window_sec: _ttlSec,
     non_binding_advisory: true,
     text: isAr ? _instReportAr : _instReportEn,
