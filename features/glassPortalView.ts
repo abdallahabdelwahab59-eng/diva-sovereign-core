@@ -298,5 +298,5 @@ function startSphere() {
 }
 renderSectorsList(SECTORS); renderGateways();
 </script>
-<script>function sanitizeReportText(v){return String(v==null?"":v).replace(/\*\*|###|__/g,"").trim();}</script></body>`;
+<script>function sanitizeReportText(v){return String(v==null?"":v).split("**").join("").split("###").join("").split("__").join("").trim();}</script></body>`;
 }
