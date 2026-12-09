@@ -54,7 +54,7 @@ export function buildGlassPortalHtml(params: { isAr: boolean; lang: string; othe
         </div>
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
           <span id="u-tier">TIER: TRIAL_72H</span>
-          <span>SLA 99.998% • ${liveLatencyMs}ms</span>
+          <span>SLA 99.998% * ${liveLatencyMs}ms</span>
         </div>
       </div>
 
@@ -229,7 +229,7 @@ async function runModel() {
   try {
     const r = await fetch("/api/v1/sector-run", { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key}, body:JSON.stringify({sector:curSec.id,modelId:curMod.id,input:structuredPayload,nodeRegion:node,tier:"STARTUP",lang:IS_AR?"ar":"en"}) });
     const d = await r.json();
-    st.textContent = r.ok ? ((d.node||node)+" • "+(d.latency_ms||0)+"ms") : "ERROR";
+    st.textContent = r.ok ? ((d.node||node)+" * "+(d.latency_ms||0)+"ms") : "ERROR";
     const raw = (d.output && (d.output.response || d.output.result)) ? (d.output.response || d.output.result) : d;
     const isObj = raw && typeof raw === "object";
     const txt = isObj ? JSON.stringify(raw) : String(raw).trim();
@@ -322,9 +322,9 @@ renderSectorsList(SECTORS); renderGateways();
   function polishInputs(){
     document.querySelectorAll("input").forEach(function(inp){
       var v = String(inp.value || "").trim();
-      if (v.indexOf("ak_live_") === 0 && v.indexOf("•") === -1 && v.length > 16) {
+      if (v.indexOf("ak_live_") === 0 && v.indexOf("*") === -1 && v.length > 16) {
         inp.dataset.fullKey = v;
-        inp.value = v.slice(0, 12) + "••••••••" + v.slice(-5);
+        inp.value = v.slice(0, 12) + "********" + v.slice(-5);
       }
     });
     document.querySelectorAll("textarea").forEach(function(ta){
@@ -338,17 +338,24 @@ renderSectorsList(SECTORS); renderGateways();
   var origFetch = window.fetch;
   window.fetch = function(url, opts) {
     if (opts && opts.headers) {
+      var h = opts.headers;
       var full = "";
       document.querySelectorAll("input").forEach(function(i){ if (i.dataset && i.dataset.fullKey) full = i.dataset.fullKey; });
       if (full) {
-        if (opts.headers["x-api-key"] && String(opts.headers["x-api-key"]).indexOf("•") !== -1) opts.headers["x-api-key"] = full;
-        if (opts.headers["Authorization"] && String(opts.headers["Authorization"]).indexOf("•") !== -1) opts.headers["Authorization"] = "Bearer " + full;
+        if (h instanceof Headers) { h.set("x-api-key", full); if (h.has("Authorization")) h.set("Authorization", "Bearer " + full); }
+        else { h["x-api-key"] = full; if (h["Authorization"]) h["Authorization"] = "Bearer " + full; }
+      }
+      var full = "";
+      document.querySelectorAll("input").forEach(function(i){ if (i.dataset && i.dataset.fullKey) full = i.dataset.fullKey; });
+      if (full) {
+        if (opts.headers["x-api-key"] && String(opts.headers["x-api-key"]).indexOf("*") !== -1) opts.headers["x-api-key"] = full;
+        if (opts.headers["Authorization"] && String(opts.headers["Authorization"]).indexOf("*") !== -1) opts.headers["Authorization"] = "Bearer " + full;
       }
     }
-    if (opts && typeof opts.body === "string" && opts.body.indexOf("•") !== -1) {
+    if (opts && typeof opts.body === "string" && opts.body.indexOf("*") !== -1) {
       var full2 = "";
       document.querySelectorAll("input").forEach(function(i){ if (i.dataset && i.dataset.fullKey) full2 = i.dataset.fullKey; });
-      if (full2) opts.body = opts.body.replace(/ak_live_[a-zA-Z0-9]+•+[a-zA-Z0-9]+/g, full2);
+      if (full2) document.querySelectorAll("input").forEach(function(i){ if (i.dataset && i.dataset.fullKey && i.value) { opts.body = opts.body.split(i.value).join(i.dataset.fullKey); } });
     }
     return origFetch.apply(this, arguments);
   };
