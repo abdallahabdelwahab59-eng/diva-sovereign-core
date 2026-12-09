@@ -610,10 +610,10 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
         : "DEVELOPER_SANDBOX_RISK_ADVISORY";
 
   const _auditFlag = Boolean(isEnt || validDecision === "REVIEW" || validDecision === "BLOCK");
-  const _auditRef7P = auditId || (isEnt ? "ENT-AUDIT-PENDING-" + scoreOut : "STD-ADVISORY-" + scoreOut);
+  const _auditRef = auditId || (isEnt ? "ENT-AUDIT-PENDING-" + scoreOut : "STD-ADVISORY-" + scoreOut);
 
-  const _advisoryNoteAr = "توصية تحليلية داعمة لنظام البنك (ليست قراراً تنفيذياً ملزماً): نمط الفحص " + _reviewMode + "، مرجع التدقيق الداخلي " + _auditRef7P + ".";
-  const _advisoryNoteEn = "Advisory risk signal supporting bank systems (non-binding): mode " + _reviewMode + ", internal audit ref " + _auditRef7P + ".";
+  const _advisoryNoteAr = "توصية تحليلية داعمة لنظام البنك (ليست قراراً تنفيذياً ملزماً): نمط الفحص " + _reviewMode + "، مرجع التدقيق الداخلي " + _auditRef + ".";
+  const _advisoryNoteEn = "Advisory risk signal supporting bank systems (non-binding): mode " + _reviewMode + ", internal audit ref " + _auditRef + ".";
 
   const _advisoryMeta = {
     advisory_basis: _advisoryBasis,
@@ -866,13 +866,12 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   const _contextualEn = _signalsEn.length
     ? "Detected " + _signalsEn.join(", ") + "; requiring originator/beneficiary verification and travel-rule screening under ISO 20022 and FATF-R16"
     : _reasonCleanEn.replace(/\.+$/g, "");
-  const _auditRefBadge = (_tierLevel >= 4 ? "DIVA-ENT-ISO20022-" : "DIVA-AUD-FINA-") + scoreOut + "-" + String(Date.now()).slice(-6);
   const _rawInputText = String((typeof rawRep !== "undefined" ? rawRep : "") + " " + JSON.stringify(sp || {}) + " " + (tieredIntel ? JSON.stringify(tieredIntel) : "")).trim();
   let _h1 = 0x811c9dc5;
   for (let i = 0; i < _rawInputText.length; i++) { _h1 ^= _rawInputText.charCodeAt(i); _h1 = Math.imul(_h1, 0x01000193); }
   const _payloadHash = ((_h1 >>> 0).toString(16).toUpperCase()).padStart(8, "0");
   const _utcStamp = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
-  const _auditRef = (_tierLevel >= 4 ? "DIVA-ENT-ISO20022-" : "DIVA-AUD-FINA-") + scoreOut + "-" + _payloadHash;
+  const _auditRef7P = (_tierLevel >= 4 ? "DIVA-ENT-ISO20022-" : "DIVA-AUD-FINA-") + scoreOut + "-" + _payloadHash;
 
   const _amtMatch = _rawInputText.match(/(\$?\s?\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{4,}(?:\.\d+)?)\s*(?:USD|\$|دولار)?/i);
   const _detectedAmt = _amtMatch ? _amtMatch[0].trim() : "";
