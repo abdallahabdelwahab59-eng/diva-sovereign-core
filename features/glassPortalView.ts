@@ -247,7 +247,11 @@ async function runModel() {
     const scRaw = grab("score");
     const scM = scRaw ? [scRaw, parseInt(scRaw, 10) || 85] : null;
     let repText = "";
-      const candidates = [raw, raw && raw.data, raw && raw.result, raw && raw.audit, raw && raw.output].filter(x => x && typeof x === "object");
+      let parsedRoot = isObj ? raw : null;
+      if (!parsedRoot && typeof txt === "string" && txt.trim().startsWith("{")) {
+        try { parsedRoot = JSON.parse(txt); } catch (e) {}
+      }
+      const candidates = [parsedRoot, parsedRoot && parsedRoot.data, parsedRoot && parsedRoot.result, parsedRoot && parsedRoot.audit].filter(x => x && typeof x === "object");
       for (const obj of candidates) {
         if (obj.institutional_report && typeof obj.institutional_report === "object") {
           repText = (IS_AR ? obj.institutional_report.text_ar : obj.institutional_report.text_en) || obj.institutional_report.text || "";
