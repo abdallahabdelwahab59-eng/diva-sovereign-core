@@ -146,6 +146,8 @@ export function buildGlassPortalHtml(params: { isAr: boolean; lang: string; othe
 </div>
 
 <script>
+function sanitizeReportText(rawVal, isAr) { return String(rawVal == null ? "" : rawVal).replace(/\*\*|###|__/g, "").replace(/[ \t]+/g, " ").trim(); }
+
 const IS_AR = ${isAr ? "true" : "false"};
 const SECTORS = ${sectorsJson};
 const REGIONS = ${gatewaysJson};
@@ -406,7 +408,6 @@ async function runModel() {
   } catch(e) { st.textContent = e.message; }
 }
 
-function sanitizeReportText(rawVal, isAr) { return String(rawVal == null ? "" : rawVal).replace(/\*\*|###|__/g, "").replace(/[ \t]+/g, " ").trim(); }
 function buildSectorSpecialtyCard(secId, sc, dec, isAr) {
   const hash = "0x" + Math.abs((secId + sc + dec).split("").reduce((a,b)=>((a<<5)-a)+b.charCodeAt(0),0)).toString(16).padStart(8,"0") + "9f4e";
   const map = {
