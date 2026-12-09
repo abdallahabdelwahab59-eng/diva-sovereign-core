@@ -581,14 +581,14 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
 
   const _reviewMode = isEnt
     ? (validDecision === "BLOCK"
-        ? "ENT_DEEP_COMPLIANCE_AND_PARTY_REVIEW"
+        ? (scoreOut >= 95 ? "ENT_SOVEREIGN_SANCTIONS_FREEZE_AND_SAR" : "ENT_DEEP_COMPLIANCE_AND_PARTY_REVIEW")
         : validDecision === "REVIEW"
           ? "ENT_DUAL_COMPLIANCE_AND_CORRIDOR_REVIEW"
           : validDecision === "OPTIMIZE"
             ? "ENT_GOVERNED_LIMIT_AND_VELOCITY_CHECK"
             : "ENT_AUDITED_STANDARD_CHECK")
     : (validDecision === "BLOCK" || validDecision === "REVIEW"
-        ? (cross || smurf || prior >= 1 ? "COMPLIANCE_AND_PARTY_VERIFICATION" : "RISK_AND_PAYLOAD_VERIFICATION")
+        ? (cross || smurf || prior >= 1 ? (scoreOut >= 95 ? "IMMEDIATE_SANCTIONS_AND_STRUCTURING_BLOCK" : "COMPLIANCE_AND_PARTY_VERIFICATION") : "RISK_AND_PAYLOAD_VERIFICATION")
         : validDecision === "OPTIMIZE"
           ? "LIMIT_AND_VELOCITY_CHECK"
           : "STANDARD_AUTOMATED_CHECK");
@@ -820,6 +820,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
         : (isEnt ? "Temporary hold advisory with deep compliance review and full audit" : "Temporary hold advisory for compliance investigation");
 
   const sanitizeReportText = (t: any) => typeof _cleanStr === "function" ? _cleanStr(String(t || "")) : String(t || "").replace(/\s+/g, " ").trim();
+  const _tierLabelAr = tierUpper === "ENTERPRISE" ? "الباقة المؤسسية السيادية (ENTERPRISE)" : tierUpper === "BUSINESS" ? "باقة الأعمال (BUSINESS)" : tierUpper === "GROWTH" ? "باقة النمو (GROWTH)" : "باقة المطورين (DEVELOPER)";
   const _tierLevel = tierUpper === "ENTERPRISE" ? 4 : tierUpper === "BUSINESS" ? 3 : tierUpper === "GROWTH" ? 2 : 1;
   const _decisionLabelAr = validDecision === "BLOCK" ? "حظر وتعليق احترازي" : validDecision === "REVIEW" ? "مراجعة امتثال متقدمة" : validDecision === "OPTIMIZE" ? "تحسين وضبط الحدود التشغيلية" : "اعتماد ومضيّ ضمن الحدود الآمنة";
   const _decisionLabelEn = validDecision === "BLOCK" ? "Preventive Hold & Block" : validDecision === "REVIEW" ? "Enhanced Compliance Review" : validDecision === "OPTIMIZE" ? "Operational Limit Optimization" : "Approved Within Safe Thresholds";
@@ -829,15 +830,15 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
     .replace(/BASELINE_TELEMETRY/g, isAr ? "مؤشرات القياس والتدفق الأساسية" : "baseline transaction telemetry")
     .replace(/HOLD_FOR_MANUAL_COMPLIANCE_REVIEW/g, isAr ? "تعليق مؤقت للمراجعة الرقابية والامتثال" : "hold for manual compliance review")
     .replace(/SENDER_BENEFICIARY_DATA_CHECK_REQUIRED/g, isAr ? "التحقق الإلزامي من بيانات المرسل والمستفيد" : "sender and beneficiary identity verification")
-    .replace(/STARTUP/g, "DEVELOPER")
+    .replace(/DEVELOPER/g, "DEVELOPER")
     .replace(/_/g, " ");
   const _reasonClean = _humanizeRaw(_cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryAr));
   const _reasonCleanEn = _humanizeRaw(_cleanStr(typeof primaryReason === "string" ? primaryReason : _decisionSummaryEn));
 
   const _arSections = [
-    _tierTitleAr + " — مستوى الباقة: " + tierUpper,
+    _tierTitleAr + " — " + _tierLabelAr,
     "1. الحكم التنفيذي ومؤشر المخاطر: " + _decisionLabelAr + " بدرجة تقييم (" + scoreOut + " من 100).",
-    "2. الأساس التحليلي: " + _reasonClean + "."
+    "2. الأساس التحليلي: " + _reasonClean.replace(/\.+$/g, "") + "."
   ];
   if (_tierLevel >= 2) {
     _arSections.push("3. تحليل الممرات والتدفق: تم فحص سرعة التدفق المالي وسلامة بيانات المعاملة عبر الممر التشغيلي المعتمد.");
@@ -856,7 +857,7 @@ function buildFraudSentinelEnrichment(sp: any, validScore: number, validDecision
   const _enSections = [
     _tierTitleEn + " — Tier: " + tierUpper,
     "1. Executive Ruling & Risk Index: " + _decisionLabelEn + " with risk score (" + scoreOut + "/100).",
-    "2. Analytical Basis: " + _reasonCleanEn + "."
+    "2. Analytical Basis: " + _reasonCleanEn.replace(/\.+$/g, "") + "."
   ];
   if (_tierLevel >= 2) {
     _enSections.push("3. Corridor & Velocity Intelligence: Transaction velocity and corridor payload integrity verified across active settlement rails.");
