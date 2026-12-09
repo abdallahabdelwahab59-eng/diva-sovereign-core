@@ -251,22 +251,30 @@ async function runModel() {
       if (!parsedRoot && typeof txt === "string" && txt.trim().startsWith("{")) {
         try { parsedRoot = JSON.parse(txt); } catch (e) {}
       }
-      const candidates = [parsedRoot, parsedRoot && parsedRoot.data, parsedRoot && parsedRoot.result, parsedRoot && parsedRoot.audit].filter(x => x && typeof x === "object");
-      for (const obj of candidates) {
+      function findReportDeep(obj, depth) {
+        if (!obj || typeof obj !== "object" || depth > 4) return "";
         if (obj.institutional_report && typeof obj.institutional_report === "object") {
-          repText = (IS_AR ? obj.institutional_report.text_ar : obj.institutional_report.text_en) || obj.institutional_report.text || "";
-          if (repText) break;
+          const t = (IS_AR ? obj.institutional_report.text_ar : obj.institutional_report.text_en) || obj.institutional_report.text || "";
+          if (t) return t;
         }
-        repText = obj.detailed_report || obj.report_text || obj.formatted_report || obj.executive_report || "";
-        if (repText) break;
+        const direct = obj.detailed_report || obj.report_text || obj.formatted_report || obj.executive_report || "";
+        if (typeof direct === "string" && direct.trim()) return direct;
+        for (const k of Object.keys(obj)) {
+          if (obj[k] && typeof obj[k] === "object") {
+            const found = findReportDeep(obj[k], depth + 1);
+            if (found) return found;
+          }
+        }
+        return "";
       }
+      repText = findReportDeep(parsedRoot, 0);
       const repM = repText ? [repText, repText] : null;
     out.style.display = "block";
     if (scM || grab("decision") || grab("summary")) {
       const sc = scM ? Number(scM[1]) : 85;
       const col = sc >= 75 ? "#ef4444" : (sc >= 45 ? "#f59e0b" : "#10b981");
       const dec = grab("decision") || "ESCALATE";
-      const sum = grab("summary");
+      let sum = grab("summary"); if (IS_AR && sc >= 65 && sum.includes("الحدود الطبيعية")) sum = "رصد مؤشرات مخاطر مرتفعة تستوجب المراجعة الرقابية والامتثال";
       let act = grab("action_code").replace(/_/g, " "); if (IS_AR && act.includes("ESCALATE COMPLIANCE REVIEW")) act = "تصعيد لمراجعة الامتثال والرقابة الفورية";
       const rep = repM ? repM[1].replace(/"\s*\}?\s*$/, "").trim() : "";
       out.innerHTML =
