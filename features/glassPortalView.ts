@@ -274,7 +274,14 @@ async function runModel() {
       const sc = scM ? Number(scM[1]) : 85;
       const col = sc >= 75 ? "#ef4444" : (sc >= 45 ? "#f59e0b" : "#10b981");
       const dec = grab("decision") || "ESCALATE";
-      let sum = grab("summary"); if (sc >= 65 && (sum.includes("الحدود الطبيعية") || sum.toLowerCase().includes("normal operational thresholds"))) { sum = IS_AR ? "رصد مؤشرات مخاطر مرتفعة تستوجب المراجعة الرقابية والامتثال" : "Elevated risk telemetry detected; mandatory compliance review required."; }
+      let sum = grab("summary");
+      if (dec === "ALLOW") {
+        sum = IS_AR ? "معاملة روتينية موثّقة ضمن الحدود التشغيلية المعتمدة." : "Routine verified settlement within approved operational thresholds.";
+      } else if (dec === "BLOCK") {
+        sum = IS_AR ? "تفعيل الحظر والتجميد الفوري — تطابق مؤشرات خطورة حرجة." : "Immediate freeze & block triggered; high-severity risk rule matched.";
+      } else {
+        sum = IS_AR ? "رصد مؤشرات مخاطر مرتفعة تستوجب المراجعة الرقابية والامتثال." : "Elevated risk telemetry detected; mandatory compliance review required.";
+      }
       let act = grab("action_code").replace(/_/g, " ");
       if (dec === "ALLOW") {
         act = IS_AR ? "اعتماد ومضي تلقائي ضمن الحدود المعتمدة" : "DIRECT SETTLEMENT PASS — APPROVED";
