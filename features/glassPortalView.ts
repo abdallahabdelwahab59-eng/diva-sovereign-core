@@ -388,5 +388,91 @@ renderSectorsList(SECTORS); renderGateways();
   mountKeyScabbard();
   setInterval(mountKeyScabbard, 500);
 })();</script>
+<script>(function(){
+  // 1. Persist active sector across page reloads via URL ?sector= & sessionStorage
+  function syncSectorState(){
+    var url = new URL(window.location.href);
+    var savedSector = url.searchParams.get("sector") || sessionStorage.getItem("diva_active_sector") || "";
+    var cards = document.querySelectorAll("[data-sector], [data-code]");
+    // Save whenever user clicks a sector button
+    document.addEventListener("click", function(e){
+      var el = e.target && e.target.closest ? e.target.closest("button, a, [data-sector], [data-code]") : null;
+      if (!el) return;
+      var txt = (el.textContent || "").trim();
+      if (txt === "رجوع" || txt === "← رجوع" || txt === "Back" || txt === "← Back") {
+        sessionStorage.removeItem("diva_active_sector");
+        var u = new URL(window.location.href);
+        u.searchParams.delete("sector");
+        history.replaceState(null, "", u.toString());
+        return;
+      }
+      var card = el.closest("[data-sector], [data-code]");
+      var sec = (card && (card.getAttribute("data-sector") || card.getAttribute("data-code"))) || "";
+      if (!sec) {
+        var whole = card ? card.textContent : "";
+        if (whole.indexOf("FINANCE_BANKING") !== -1) sec = "FINANCE_BANKING";
+        else if (whole.indexOf("CYBER") !== -1) sec = "CYBERSECURITY";
+        else if (whole.indexOf("INDUSTRIAL") !== -1) sec = "INDUSTRIAL";
+        else if (whole.indexOf("TELECOM") !== -1) sec = "TELECOM";
+        else if (whole.indexOf("GOV") !== -1) sec = "GOVERNMENT";
+        else if (whole.indexOf("COMMERCE") !== -1) sec = "COMMERCE";
+        else if (whole.indexOf("HEALTH") !== -1) sec = "HEALTHCARE";
+        else if (whole.indexOf("LEGAL") !== -1) sec = "LEGAL";
+      }
+      if (sec) {
+        sessionStorage.setItem("diva_active_sector", sec);
+        var u2 = new URL(window.location.href);
+        u2.searchParams.set("sector", sec);
+        history.replaceState(null, "", u2.toString());
+      }
+    }, true);
+
+    // Restore active sector on reload if currently on grid view
+    if (savedSector && !window.__divaRestoredSector) {
+      window.__divaRestoredSector = true;
+      setTimeout(function(){
+        var ta = document.querySelector("textarea");
+        if (ta && ta.offsetParent !== null) return; // Already open
+        var allCards = document.querySelectorAll("div, article, section");
+        for (var i = 0; i < allCards.length; i++) {
+          var c = allCards[i];
+          if (c.textContent && c.textContent.indexOf(savedSector) !== -1 && c.querySelector("button")) {
+            var btn = c.querySelector("button");
+            if (btn) { btn.click(); break; }
+          }
+        }
+      }, 150);
+    }
+  }
+
+  // 2. Inject crisp "Clear" button next to "تشغيل النموذج / Run Model"
+  function mountClearButton(){
+    document.querySelectorAll("button").forEach(function(runBtn){
+      var label = (runBtn.textContent || "").trim();
+      if ((label === "تشغيل النموذج" || label === "Run Model") && !runBtn.dataset.clearMounted && runBtn.parentElement) {
+        runBtn.dataset.clearMounted = "1";
+        var isArPage = document.documentElement.lang === "ar" || label === "تشغيل النموذج";
+        var clr = document.createElement("button");
+        clr.type = "button";
+        clr.textContent = isArPage ? "مسح النص" : "Clear";
+        clr.style.cssText = "background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);color:#d1d5db;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;margin-inline-start:8px;";
+        clr.onclick = function(e){
+          e.preventDefault();
+          var ta = document.querySelector("textarea");
+          if (ta) {
+            ta.value = "";
+            ta.dispatchEvent(new Event("input", { bubbles: true }));
+            ta.focus();
+          }
+        };
+        runBtn.insertAdjacentElement("afterend", clr);
+      }
+    });
+  }
+
+  syncSectorState();
+  mountClearButton();
+  setInterval(mountClearButton, 500);
+})();</script>
 </body>`;
 }
