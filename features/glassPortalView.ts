@@ -333,33 +333,50 @@ renderSectorsList(SECTORS); renderGateways();
 </footer>
 
 
+
 <script>(function(){
   function mountKeyScabbard(){
     document.querySelectorAll("input").forEach(function(inp){
       var v = String(inp.value || "").trim();
-      if (v.indexOf("ak_live_") === 0 && !inp.dataset.scabbardMounted && inp.parentElement) {
+      if (v.indexOf("ak_live_") === 0 && !inp.dataset.scabbardMounted && inp.parentNode) {
         inp.dataset.scabbardMounted = "1";
-        var wrap = inp.parentElement;
-        if (getComputedStyle(wrap).position === "static") wrap.style.position = "relative";
+        var box = document.createElement("div");
+        box.style.cssText = "position:relative;display:flex;align-items:center;flex:1;min-width:0;";
+        inp.parentNode.insertBefore(box, inp);
+        box.appendChild(inp);
+        inp.style.width = "100%";
         inp.style.color = "transparent";
         inp.style.caretColor = "transparent";
-        var badge = document.createElement("div");
-        badge.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none;font-family:monospace;font-size:12.5px;color:#e5e7eb;letter-spacing:0.4px;";
+        inp.style.userSelect = "none";
+
+        var overlay = document.createElement("div");
+        overlay.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;pointer-events:none;direction:ltr;overflow:hidden;";
         var txt = document.createElement("span");
+        txt.style.cssText = "font-family:monospace;font-size:12px;color:#e5e7eb;white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent 92%);mask-image:linear-gradient(90deg,#000 58%,transparent 92%);";
         txt.textContent = v.slice(0, 12) + "••••••••" + v.slice(-5);
+
         var btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = "•••";
-        btn.style.cssText = "pointer-events:auto;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);color:#9ca3af;border-radius:5px;padding:1px 7px;font-size:11px;cursor:pointer;";
+        btn.title = "Show / Hide Key";
+        btn.style.cssText = "pointer-events:auto;flex-shrink:0;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.16);color:#d1d5db;border-radius:999px;padding:2px 8px;font-size:11px;line-height:1.2;cursor:pointer;margin-left:6px;";
         var shown = false;
         btn.onclick = function(e){
           e.preventDefault();
           shown = !shown;
-          txt.textContent = shown ? inp.value : (inp.value.slice(0, 12) + "••••••••" + inp.value.slice(-5));
+          if (shown) {
+            txt.style.webkitMaskImage = "none";
+            txt.style.maskImage = "none";
+            txt.textContent = inp.value;
+          } else {
+            txt.style.webkitMaskImage = "linear-gradient(90deg,#000 58%,transparent 92%)";
+            txt.style.maskImage = "linear-gradient(90deg,#000 58%,transparent 92%)";
+            txt.textContent = inp.value.slice(0, 12) + "••••••••" + inp.value.slice(-5);
+          }
         };
-        badge.appendChild(txt);
-        badge.appendChild(btn);
-        wrap.appendChild(badge);
+        overlay.appendChild(txt);
+        overlay.appendChild(btn);
+        box.appendChild(overlay);
       }
     });
     document.querySelectorAll("textarea").forEach(function(ta){
