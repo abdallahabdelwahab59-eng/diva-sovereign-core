@@ -275,7 +275,14 @@ async function runModel() {
       const col = sc >= 75 ? "#ef4444" : (sc >= 45 ? "#f59e0b" : "#10b981");
       const dec = grab("decision") || "ESCALATE";
       let sum = grab("summary"); if (sc >= 65 && (sum.includes("الحدود الطبيعية") || sum.toLowerCase().includes("normal operational thresholds"))) { sum = IS_AR ? "رصد مؤشرات مخاطر مرتفعة تستوجب المراجعة الرقابية والامتثال" : "Elevated risk telemetry detected; mandatory compliance review required."; }
-      let act = grab("action_code").replace(/_/g, " "); if (IS_AR && act.includes("ESCALATE COMPLIANCE REVIEW")) act = "تصعيد لمراجعة الامتثال والرقابة الفورية";
+      let act = grab("action_code").replace(/_/g, " ");
+      if (dec === "ALLOW") {
+        act = IS_AR ? "اعتماد ومضي تلقائي ضمن الحدود المعتمدة" : "DIRECT SETTLEMENT PASS — APPROVED";
+      } else if (dec === "BLOCK") {
+        act = IS_AR ? "تجميد فوري وحظر المعاملة — إشعار الامتثال" : "IMMEDIATE TRANSACTION FREEZE & BLOCK";
+      } else {
+        act = IS_AR ? "تصعيد لمراجعة الامتثال والرقابة الفورية" : "ESCALATE COMPLIANCE REVIEW";
+      }
       const rep = repM ? repM[1].replace(/"\s*\}?\s*$/, "").trim() : "";
       out.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
