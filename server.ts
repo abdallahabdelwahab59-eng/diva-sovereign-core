@@ -1,4 +1,5 @@
 import { renderCatalogPage } from "./features/catalogView";
+import { renderCatalogPage } from "./features/catalogView";
 const TRUSTED_ORIGIN_SUFFIXES = [".diva-core.com"];
 const TRUSTED_EXACT_ORIGINS = new Set([
   "https://diva-core.com",
@@ -472,7 +473,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
         pathname === '/api/factory/generate' ||
         pathname === '/api/factory/components' ||
         pathname === '/api/sovereign/license/verify' ||
-        pathname === '/catalog' || pathname === '/trust-center' || pathname === '/privacy' || pathname === '/terms' || pathname === '/trust' ||
+        pathname === '/catalog' || (pathname === '/catalog' || pathname.startsWith('/catalog/')) || pathname === '/trust-center' || pathname === '/privacy' || pathname === '/terms' || pathname === '/trust' ||
         pathname.startsWith('/trust-center/') ||
         pathname === '/sovereign-charter' ||
         pathname.startsWith('/sovereign-charter/') ||
@@ -1436,6 +1437,7 @@ const hasAccess = allowedScopes.some((s: string) => s === "*" || s.includes("*")
     if (pathname === "/terms") return enforceRadarEgress(request, new Response(renderTermsView(url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
     if (pathname === "/trust") return Response.redirect(new URL("/trust-center" + new URL(request.url).search, request.url).toString(), 302);
     if (pathname === "/catalog") return new Response(renderCatalogPage({ lang: url.searchParams.get("lang") || "ar" }), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    if (pathname === "/catalog" || pathname.startsWith("/catalog/")) return new Response(renderCatalogPage({ lang: url.searchParams.get("lang") || "ar", scope: pathname.replace(/^\/catalog\/?/, "").split("/")[0] || "overview" }), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     if (pathname === "/trust-center" || pathname === "/invoice-shield" || pathname === "/api/invoice-shield/audit" || pathname.startsWith("/trust-center/")) {
       return await handleTrustCenter(request, env);
     }
