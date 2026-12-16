@@ -95,6 +95,10 @@ export function renderPublicGatewayPage(request: Request): Response {
   s8: isAr ? "فصل واضح بين الفحوص الموثقة والاختبارات أو التحققات قيد الإنجاز." : "Clear separation between documented checks and tests or verifications still in progress.",
   d8: isAr ? "يميّز السجل بدقة بين الفحوص الموثقة والبنود التي ما زالت قيد الإنجاز، مثل أن تقرير اختبار الحمل المنشور قيد الإنجاز، واختبار الانقطاع الممتد قيد الإنجاز، والتحقق من سجل النشر فعلي فقط ولا يوجد تحقق مسجل من النشر حتى الآن، إلى جانب قيود GDPR وHIPAA وPCI." : "Distinguishes documented checks from items still in progress, such as the published load-test report being in progress, extended outage testing being in progress, deployment-log verification being manual/actual only with no recorded deployment verification yet, alongside GDPR, HIPAA, and PCI scope notes.",
   e8: isAr ? "مراجعة وسوم الحالة والنتائج في السجل للتحقق من الجاهز مقابل ما هو قيد الإنجاز." : "Review status tags and outcomes in the registry to verify what is ready versus what is in progress.",
+  t9: isAr ? "09. تشفير البيانات الحساسة والنقل العابر للقارات (TLS 1.3 + AES-256-GCM)" : "09. Sensitive Data & Cross-Border Encryption (TLS 1.3 + AES-256-GCM)",
+  s9: isAr ? "حماية البيانات الحساسة أثناء العبور القاري بتشفير مزدوج وسجل بصمات خالٍ من البيانات الشخصية." : "End-to-end cross-border payload protection with dual-layer encryption and Zero-PII receipt ledger.",
+  d9: isAr ? "تشفير إلزامي لطبقة النقل عبر القارات ببروتوكول TLSv1.3 مع HSTS Preload، وتشفير متقدم للحمولة الحساسة بخوارزمية AES-256-GCM عند تفعيل مستوى SOVEREIGN-MAX، مع حفظ بصمة التحقق والتوقيع الرقمي Ed25519 فقط (Zero-PII Ledger) دون تخزين بيانات العميل الخام." : "Mandatory TLSv1.3 + HSTS Preload transport security across global edge PoPs, paired with AES-256-GCM payload encryption under SOVEREIGN-MAX tier and Zero-PII Ed25519 + SHA-256 receipt logging.",
+  e9: isAr ? "إرسال طلب مع هيدر X-DIVA-Security-Tier: SOVEREIGN-MAX و X-DIVA-Encrypt-Key للتحقق من تفعيل تشفير AES-256-GCM وتوقيع Ed25519 في الاستجابة." : "Send a request with X-DIVA-Security-Tier: SOVEREIGN-MAX and X-DIVA-Encrypt-Key headers to verify AES-256-GCM encryption and Ed25519 seal in the response.",
   tryLbl: isAr ? "خطوة التجربة:" : "Try step:",
   compTitle: isAr ? "نطاق الضوابط والتحقق" : "Controls & Attestation Scope",
     bannerH: isAr ? "جرّب الاختبارات الحية وأوامر curl بنفسك" : "Run Live Probes & curl Commands Yourself",
@@ -323,7 +327,7 @@ export function renderPublicGatewayPage(request: Request): Response {
         <span>GET /api/health • EDGE</span>
         <div class="th-r">
           <span id="lb" style="color:#34d399;font-weight:700">● LIVE</span>
-          <button type="button" class="bt bt-sm" onclick="copyJson('hc',this)">${copyIcon}<span>${t.copyTxt}</span></button>
+          <button type="button" class="bt bt-sm" title="${t.copyTxt}" aria-label="${t.copyTxt}" onclick="copyJson('hc',this)">${copyIcon}</button>
         </div>
       </div>
       <pre class="tb" id="hc"><span class="jk">"system"</span>: <span class="js">"diva-core"</span>,
@@ -369,14 +373,15 @@ export function renderPublicGatewayPage(request: Request): Response {
 <button type="button" class="tab" onclick="sel(5,this)"><div class="g-head"><strong>${t.t6}</strong><span class="g-sum">${t.s6}</span></div><div class="g-body"><p class="g-det">${t.d6}</p><div class="g-try"><span class="g-try-lbl">${t.tryLbl}</span> <span>${t.e6}</span></div></div></button>
 <button type="button" class="tab" onclick="sel(6,this)"><div class="g-head"><strong>${t.t7}</strong><span class="g-sum">${t.s7}</span></div><div class="g-body"><p class="g-det">${t.d7}</p><div class="g-try"><span class="g-try-lbl">${t.tryLbl}</span> <span>${t.e7}</span></div></div></button>
 <button type="button" class="tab" onclick="sel(7,this)"><div class="g-head"><strong>${t.t8}</strong><span class="g-sum">${t.s8}</span></div><div class="g-body"><p class="g-det">${t.d8}</p><div class="g-try"><span class="g-try-lbl">${t.tryLbl}</span> <span>${t.e8}</span></div></div></button>
+<button type="button" class="tab" onclick="sel(8,this)"><div class="g-head"><strong>${t.t9}</strong><span class="g-sum">${t.s9}</span></div><div class="g-body"><p class="g-det">${t.d9}</p><div class="g-try"><span class="g-try-lbl">${t.tryLbl}</span> <span>${t.e9}</span></div></div></button>
 </div>
 <div class="pane-wrap">
         <div class="pane-bar">
           <span>RUNTIME_AND_QUICKSTART.JSON</span>
-          <button type="button" class="bt bt-sm" onclick="copyJson('pv',this)">${copyIcon}<span>${t.copyTxt}</span></button>
+          <button type="button" class="bt bt-sm" title="${t.copyTxt}" aria-label="${t.copyTxt}" onclick="copyJson('pv',this)">${copyIcon}</button>
         </div>
         <pre class="pane" id="pv"></pre>
-          <div class="pane-foot" id="pmeta">1 / 8 · Edge Gate & 14 Controls</div>
+          <div class="pane-foot" id="pmeta">1 / 9 · Edge Gate & 14 Controls</div>
       </div>
     </div>
   </section>
@@ -515,37 +520,39 @@ const LAYERS = [
 ];
 const LAYER_META = [
   {
-    "ar": "1 / 8 · البوابة والضوابط الـ 14",
-    "en": "1 / 8 · Edge Gate & 14 Controls"
+    "ar": "1 / 9 · البوابة والضوابط الـ 14",
+    "en": "1 / 9 · Edge Gate & 14 Controls"
   },
   {
-    "ar": "2 / 8 · البداية السريعة والساندبوكس",
-    "en": "2 / 8 · Quickstart & Sandbox"
+    "ar": "2 / 9 · البداية السريعة والساندبوكس",
+    "en": "2 / 9 · Quickstart & Sandbox"
   },
   {
-    "ar": "3 / 8 · الفحوص وأكواد الاستجابة",
-    "en": "3 / 8 · Probes & Status Codes"
+    "ar": "3 / 9 · الفحوص وأكواد الاستجابة",
+    "en": "3 / 9 · Probes & Status Codes"
   },
   {
-    "ar": "4 / 8 · حدود الإثبات والشفافية",
-    "en": "4 / 8 · Proof Scope & Limits"
+    "ar": "4 / 9 · حدود الإثبات والشفافية",
+    "en": "4 / 9 · Proof Scope & Limits"
   },
   {
-    "ar": "5 / 8 · العزل وضبط الوصول",
-    "en": "5 / 8 · Isolation & Access"
+    "ar": "5 / 9 · العزل وضبط الوصول",
+    "en": "5 / 9 · Isolation & Access"
   },
   {
-    "ar": "6 / 8 · عدم الاحتفاظ وسلسلة التدقيق",
-    "en": "6 / 8 · Zero Retention & Audit"
+    "ar": "6 / 9 · عدم الاحتفاظ وسلسلة التدقيق",
+    "en": "6 / 9 · Zero Retention & Audit"
   },
   {
-    "ar": "7 / 8 · الفحوص المتخصصة والامتثال",
-    "en": "7 / 8 · Specialized & Compliance"
+    "ar": "7 / 9 · الفحوص المتخصصة والامتثال",
+    "en": "7 / 9 · Specialized & Compliance"
   },
   {
-    "ar": "8 / 8 · الجاهزية وما هو قيد الإنجاز",
-    "en": "8 / 8 · Readiness & In Progress"
+    "ar": "8 / 9 · الجاهزية وما هو قيد الإنجاز",
+    "en": "8 / 9 · Readiness & In Progress"
   }
+,
+  { "ar": "9 / 9 • التشفير العابر للقارات والحمولة الحساسة", "en": "9 / 9 • Cross-Border & Payload Encryption" }
 ];
 function sel(i, btn){
   const idx = (typeof i === "number" && i >= 0 && i < LAYERS.length) ? i : 0;
