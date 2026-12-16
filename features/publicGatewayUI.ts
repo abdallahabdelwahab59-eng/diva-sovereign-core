@@ -286,7 +286,7 @@ export function renderPublicGatewayPage(request: Request): Response {
   <div class="ct nv">
     <a href="/?lang=${lang}" class="br ltr"><span class="tr"></span><span class="sl">/</span><span>diva-core</span></a>
     <nav class="nl">
-      <a href="/trust-center?lang=${lang}">${t.navTrust}</a>
+      <a href="/catalog?lang=${lang}">${isAr ? "الكتالوج" : "Catalog"}</a><a class="nav-link" href="/trust-center?lang=${lang}">${t.navTrust}</a>
       <a href="/sovereign-charter?lang=${lang}">${t.navGov}</a>
       <a href="/developers?lang=${lang}">${t.navDocs}</a>
     </nav>

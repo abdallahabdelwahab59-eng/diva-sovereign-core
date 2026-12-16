@@ -1,3 +1,29 @@
+import { renderCatalogPage } from "./features/catalogView";
+const TRUSTED_ORIGIN_SUFFIXES = [".diva-core.com"];
+const TRUSTED_EXACT_ORIGINS = new Set([
+  "https://diva-core.com",
+  "https://www.diva-core.com",
+  "http://localhost:8787",
+  "http://127.0.0.1:8787",
+  "http://localhost:3000"
+]);
+
+function resolveAllowedOrigin(request: Request): string {
+  const origin = (request.headers.get("Origin") || "").trim();
+  if (!origin) return "https://diva-core.com";
+  if (TRUSTED_EXACT_ORIGINS.has(origin)) return origin;
+  try {
+    const u = new URL(origin);
+    const host = u.hostname.toLowerCase();
+    if (host === "diva-core.com" || TRUSTED_ORIGIN_SUFFIXES.some((sfx) => host.endsWith(sfx))) {
+      return origin;
+    }
+  } catch {
+    // ignore invalid origin
+  }
+  return "https://diva-core.com";
+}
+
 import { handlePaddleCheckoutSession } from "./features/paddleCheckoutApi";
 import { handlePaddleWebhook } from "./features/paddleWebhookHandler";
 import { renderUnifiedCheckoutHtml } from "./features/checkoutPortalView";
@@ -57,6 +83,8 @@ import { extractEdgeGeo } from './features/edgeHelper';
 
 // 2. Specialized Feature Routers & Handlers
 import { handleProductManufacturer } from './features/productManufacturer';
+import { handleUnifiedRuntime } from './features/runtimeEngine';
+import { handleEnterpriseLicenseRequest } from './features/enterpriseLicenseRequest';
 import { renderProductOverviewPage } from './features/productOverviewUI';
 import { handlePricingEngine } from './features/pricingEngine';
 import { handleContainerTracker } from './features/containerTracker';
@@ -229,7 +257,7 @@ const app = {
       return new Response(null, {
         status: 204,
         headers: {
-          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Origin': resolveAllowedOrigin(request),
           'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
           'Access-Control-Allow-Headers': '*',
           'Access-Control-Max-Age': '86400',
@@ -246,20 +274,24 @@ const app = {
       return Response.redirect(url.toString(), 301);
     }
       const pathname = url.pathname;
+    if (pathname === '/api/v1/licenses/verify') {
+      const { handleLicenseVerify } = await import('./features/contractsEngine');
+      return handleLicenseVerify(request, env);
+    }
     if (pathname.startsWith("/api/v1/execute/") && request.method === "POST") {
       const execSec = pathname.replace("/api/v1/execute/", "").trim();
       const rawK = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
       if (rawK.startsWith("ak_live_") || rawK.startsWith("ak_trial_")) {
         const kInfo = await env.DB.prepare("SELECT tenant_id FROM api_keys WHERE key_value = ? AND status = 'ACTIVE'").bind(rawK).first().catch(() => null);
         if (kInfo?.tenant_id) {
-          const sAct = await env.DB.prepare("SELECT is_active FROM diva_sector_activations WHERE tenant_id = ? AND sector = ?").bind(Number(kInfo.tenant_id), execSec).first().catch(() => null);
+          const sAct = await env.DB.prepare("SELECT is_active FROM diva_sector_activations WHERE tenant_id = ? AND sector = ?").bind(String(kInfo.tenant_id).trim(), execSec).first().catch(() => null);
           if (sAct && Number(sAct.is_active) === 0) {
             return Response.json({ success: false, error: "SECTOR_NOT_ACTIVATED", sector: execSec, message: "Activate this sector in /workspace first." }, { status: 403 });
           }
           const bData: any = {};
-          await env.DB.prepare("UPDATE diva_customers SET quota_used = COALESCE(quota_used, 0) + 1 WHERE tenant_id = ?").bind(Number(kInfo.tenant_id)).run().catch(() => {});
-          await env.DB.prepare("INSERT INTO diva_telemetry_logs (tenant_id, sector, model_id, status_code, latency_ms, created_at) VALUES (CAST(? AS INTEGER), ?, ?, 200, 29, ?)")
-            .bind(Number(kInfo.tenant_id), execSec, String(bData.modelId || execSec + "-v2"), Math.floor(Date.now() / 1000)).run().catch(() => {});
+          await env.DB.prepare("UPDATE diva_customers SET quota_used = COALESCE(quota_used, 0) + 1 WHERE tenant_id = ?").bind(String(kInfo.tenant_id).trim()).run().catch(() => {}); if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(logPromise); else await logPromise;
+          const logPromise = env.DB.prepare("INSERT INTO diva_telemetry_logs (tenant_id, sector, model_id, status_code, latency_ms, created_at) VALUES (?, ?, ?, 200, 29, ?)")
+            .bind(String(kInfo.tenant_id).trim(), execSec, String(bData.modelId || execSec + "-v2"), Math.floor(Date.now() / 1000)).run().catch(() => {}); if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(logPromise); else await logPromise;
         }
       }
     }
@@ -276,6 +308,71 @@ const app = {
     }
     // LINE_01: IDENTITY & AUTH PRODUCTION LINE (ISOLATED)
 
+    if (pathname === "/" && request.method === "POST" && !(request.headers.get("authorization") || "").startsWith("Bearer ")) {
+      try {
+        const ct = request.headers.get("content-type") || "";
+        let company = "";
+        let email = "";
+        let scope = "all:*";
+        if (ct.includes("application/json")) {
+          const j: any = await request.json().catch(() => ({}));
+          company = String(j?.company_name || "").trim();
+          email = String(j?.work_email || "").trim().toLowerCase();
+          scope = String(j?.sector_scope || "all:*").trim();
+        } else {
+          const fd = await request.formData().catch(() => null);
+          if (fd) {
+            company = String(fd.get("company_name") || "").trim();
+            email = String(fd.get("work_email") || "").trim().toLowerCase();
+            scope = String(fd.get("sector_scope") || "all:*").trim();
+          }
+        }
+        const qLang = (url.searchParams.get("lang") || "ar").toLowerCase() === "en" ? "en" : "ar";
+        if (company && email.includes("@")) {
+          const trialKey = "ak_trial_" + crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+          const tenId = "ten_" + crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+          const nowSec = Math.floor(Date.now() / 1000);
+          const expSec = nowSec + 86400 * 7;
+          const digestBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(trialKey));
+          const keyHash = Array.from(new Uint8Array(digestBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          if ((env as any)?.DB) {
+                try {
+              const safeDomain = (email.split("@")[1] || "diva-core.com") + "_" + tenId;
+              const tenRes: any = await (env as any).DB.prepare(
+                "INSERT INTO tenants (company_name, domain, status) VALUES (?, ?, 'active')"
+              ).bind(company, safeDomain).run();
+              const fkTenantId = String(tenRes?.meta?.last_row_id || tenId);
+              await (env as any).DB.batch([
+                (env as any).DB.prepare(
+                  "INSERT OR REPLACE INTO api_keys (id, tenant_id, key_hash, name, label, scopes, expires_at, key_value, client_name, tier, status, created_at, quota_limit, requests_used) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, 50, 0)"
+                ).bind(
+                  "key_" + nowSec + "_" + tenId,
+                  fkTenantId,
+                  keyHash,
+                  company + " Trial",
+                  "Sandbox Trial (7d / 50 Req)",
+                  scope || "all:*",
+                  expSec,
+                  trialKey,
+                  company,
+                  "TRIAL_7D",
+                  nowSec
+                ),
+                (env as any).DB.prepare(
+                  "INSERT OR REPLACE INTO diva_customers (tenant_id, email, org_name, password_hash, plan, quota_limit, quota_used, created_at) VALUES (?, ?, ?, ?, 'TRIAL', 50, 0, ?)"
+                ).bind(fkTenantId, email, company, "trial_hash:" + keyHash, nowSec)
+              ]);
+                } catch (dbErr) {
+                  console.error("TRIAL_PROVISION_DB_ERROR:", dbErr);
+                }
+              }
+              return Response.redirect(
+            `${url.origin}/?lang=${qLang}&provisioned=${encodeURIComponent(trialKey)}&exp=${expSec}`,
+            303
+          );
+        }
+      } catch (_) {}
+    }
     if (pathname === "/" && request.method === "POST" && (request.headers.get("authorization") || "").startsWith("Bearer ")) {
     return new Response(JSON.stringify({
       success: false,
@@ -283,7 +380,7 @@ const app = {
       message: "Root path '/' serves UI only. Send POST requests to '/api/v1/sector-run' with Authorization: Bearer YOUR_API_KEY."
     }), { status: 400, headers: { "Content-Type": "application/json" } });
   }
-  if (pathname === "/developers") return enforceRadarEgress(request, new Response(renderDevelopersView(url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  if (pathname === "/developers") return enforceRadarEgress(request, new Response(renderDevelopersView(url.searchParams.get("lang") || "ar", { country: (request as any).cf?.country, city: (request as any).cf?.city, region: (request as any).cf?.region, continent: (request as any).cf?.continent, colo: (request as any).cf?.colo }), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
   if (pathname.startsWith("/api/lifecycle/")) {
     const lcRes = await handleLifecycleApi(request, env, pathname);
     if (lcRes) return lcRes;
@@ -295,16 +392,16 @@ const app = {
     const country = request.headers.get("cf-ipcountry") || "US";
     return enforceRadarEgress(request, new Response(renderUnifiedCheckoutHtml({ planRaw: url.searchParams.get("plan") || "GROWTH", productRaw: url.searchParams.get("product") || "", customPriceRaw: url.searchParams.get("price") || "", cycleRaw: url.searchParams.get("cycle") || "monthly", cust, country, lang: url.searchParams.get("lang") || "ar" }), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
   }
-  if (pathname === "/signup") return enforceRadarEgress(request, new Response(renderAuthPortal("signup", url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
-  if (pathname === "/login") return enforceRadarEgress(request, new Response(renderAuthPortal("login", url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  if (pathname === "/signup") return enforceRadarEgress(request, new Response(renderAuthPortal("signup", url.searchParams.get("lang") || "ar", url.searchParams.get("redirectTo") || ""), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  if (pathname === "/login") return enforceRadarEgress(request, new Response(renderAuthPortal("login", url.searchParams.get("lang") || "ar", url.searchParams.get("redirectTo") || ""), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
   // legacy replaced:  return enforceRadarEgress(request, renderSwissOnboardingPage(request));
     
     if (pathname.startsWith("/api/onboarding/")) {
-      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
-      const r = await handleOnboardingApi(request, env); const h = new Headers(r.headers); h.set("Access-Control-Allow-Origin", "*"); return new Response(r.body, { status: r.status, headers: h });
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': resolveAllowedOrigin(request), "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
+      const r = await handleOnboardingApi(request, env); const h = new Headers(r.headers); h.set("Access-Control-Allow-Origin", resolveAllowedOrigin(request)); return new Response(r.body, { status: r.status, headers: h });
     }
     if (pathname === "/api/auth/swiss-login" || pathname.startsWith("/api/auth/recover-")) {
-      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': resolveAllowedOrigin(request), "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
       return await handleSwissLoginApi(request, env);
     }
       const hostHeader = request.headers.get("host") || "";
@@ -323,6 +420,7 @@ const radarBlock = await enforceRadarIngress(request, env, ctx);
   '/api/factory',
   '/api/keys/generate',
   '/api/ai/manufacturer',
+  '/api/runtime/run',
   '/api/sovereign/master-map',
   '/api/admin'
 ];
@@ -356,9 +454,6 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
         pathname === '/api/v1/pricing' ||
         pathname === '/' || 
         pathname === '/console' || 
-        pathname === '/console/analytics' ||
-        pathname === '/workspace' ||
-        pathname.startsWith('/workspace/') ||
         pathname === '/api/health' ||
         pathname === '/api/v1/health' ||
         pathname === '/api/analytics/live' ||
@@ -371,6 +466,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
         pathname.startsWith('/api/v1/contracts') ||
         pathname.startsWith('/api/v1/compliance') ||
         pathname.startsWith('/api/ai/manufacturer') ||
+      pathname.startsWith('/api/runtime/run') ||
         pathname === '/api/ai/self-evolve' ||
         pathname === '/api/factory/build' ||
         pathname === '/api/factory/generate' ||
@@ -387,7 +483,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
     pathname === '/sign' ||
     pathname.startsWith('/sign/') ||
     pathname === '/verify' ||
-    pathname.startsWith('/verify/') || pathname === '/owner' || pathname === '/gate' || pathname === '/developers' || pathname === '/signup' || pathname === '/login' || pathname === '/checkout' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/') || pathname.startsWith('/api/auth/') || pathname === '/api/v1/security/tenant-policy' || pathname.startsWith('/api/v1/billing/');
+    pathname.startsWith('/verify/') || pathname === '/owner' || pathname === '/gate' || pathname === '/developers' || pathname === '/signup' || pathname === '/login' || pathname === '/checkout' || pathname === '/api/auth/swiss-login' || pathname.startsWith('/api/auth/recover-') || pathname.startsWith('/api/onboarding/') || pathname.startsWith('/api/auth/') || pathname === '/api/v1/security/tenant-policy' || pathname.startsWith('/api/v1/billing/') || pathname.startsWith('/api/v1/licenses/request');
       
 let isValidClientKey = false;
 // البوابة التلقائية للتحقق من مفاتيح العملاء وصلاحيات القطاعات (Dynamic Scope Gate)
@@ -398,7 +494,7 @@ const _sessKey = _sessPart ? decodeURIComponent(_sessPart.slice(13)).split('|')[
 const clientApiKey = (clientAuthHeader.replace(/^Bearer\s+/i, '').trim() || request.headers.get('x-api-key') || _sessKey || '').trim();
 
 const _sec = (env.RADAR_SECRET_TOKEN || "").trim(); const _prov = (request.headers.get("x-master-token") || "").trim(); const hasMasterHeaders = _sec.length >= 24 && secureTokenMatch(_prov, _sec);
-if (cleanPath.startsWith("/api/") && cleanPath !== "/api/v1/owner/sectors-memory" && !isPublicRoute && !hasMasterHeaders && (!clientApiKey.startsWith("ak_live_") && !clientApiKey.startsWith("ak_trial_"))) {
+if (cleanPath.startsWith("/api/") && cleanPath !== "/api/v1/owner/sectors-memory" && cleanPath !== "/api/lifecycle/payment-webhook" && !isPublicRoute && !hasMasterHeaders && (!clientApiKey.startsWith("ak_live_") && !clientApiKey.startsWith("ak_trial_"))) {
   return new Response(JSON.stringify({
     success: false,
     error: "API_KEY_REQUIRED",
@@ -433,7 +529,7 @@ if (cleanPath.startsWith('/api/') && (clientApiKey.startsWith('ak_live_') || cli
   // المطابقة التلقائية بالعلامات (scopes)
   const rawScopes = keyRecord.scopes || (String(keyRecord.tier || '').toUpperCase().includes('TRIAL') ? '*' : (keyRecord.tier || ''));
   const allowedScopes = rawScopes.split(',').map((s: string) => s.trim().toLowerCase()).filter(Boolean);
-const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string) => cleanPath.includes(tag)) || (cleanPath === "/api/v1/sector-run" && allowedScopes.some((t: string) => ["finance_banking","cybersecurity","manufacturing_forecast","telecom_network","gov_sovereign","retail_pricing","healthcare_biotech","legal_compliance"].includes(t)));
+const hasAccess = allowedScopes.some((s: string) => s === "*" || s.includes("*")) || allowedScopes.some((tag: string) => cleanPath.includes(tag)) || (cleanPath === "/api/v1/sector-run" && allowedScopes.some((t: string) => ["finance_banking","cybersecurity","manufacturing_forecast","telecom_network","gov_sovereign","retail_pricing","healthcare_biotech","legal_compliance"].includes(t)));
 
   if (!hasAccess) {
     return new Response(JSON.stringify({
@@ -491,7 +587,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
                 targetAct,
                 String(complianceControl?.status || (complianceControl?.verified ? "VERIFIED" : "EXECUTED")),
                 new Date().toISOString()
-              ).run().catch(() => {});
+              ).run().catch(() => {}); if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(logPromise); else await logPromise;
             }
           }
         } catch {}
@@ -630,7 +726,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
             status: 200,
             headers: {
               "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
+              'Access-Control-Allow-Origin': resolveAllowedOrigin(request),
               "X-Diva-Military-Guard": "ACTIVE"
             }
           });
@@ -653,12 +749,12 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
             logs: results || [] 
           }, null, 2), {
             status: 200,
-            headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+            headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
         } catch (error: any) {
           return new Response(JSON.stringify({ success: false, error: error.message }), {
             status: 500,
-            headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+            headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
         }
       }
@@ -673,7 +769,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
 
           if (!alertEmail && !webhookUrl) {
             return new Response(JSON.stringify({ success: false, error: "Please provide alertEmail or webhookUrl" }), {
-              status: 400, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+              status: 400, headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
             });
           }
 
@@ -710,11 +806,11 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
             activationStatus,
             timestamp: Date.now()
           }, null, 2), {
-            status: 200, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+            status: 200, headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
         } catch (err: any) {
           return new Response(JSON.stringify({ success: false, error: err.message }), {
-            status: 500, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+            status: 500, headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
         }
       }
@@ -733,7 +829,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
 
           if (!merchantName || !cargoDesc || weightTons <= 0 || budgetUsd <= 0 || isNaN(pickupLat) || isNaN(pickupLon)) {
             return new Response(JSON.stringify({ success: false, error: "Invalid cargo parameters: merchantName, cargoDesc, weightTons (>0), budgetUsd (>0), pickupLat, pickupLon are required." }), {
-              status: 400, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+              status: 400, headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
             });
           }
 
@@ -754,11 +850,11 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
             status: "OPEN_FOR_VESSEL_MATCH",
             listing: { merchantName, cargoDesc, weightTons, budgetUsd, pickupCoords: `${pickupLat}, ${pickupLon}` }
           }, null, 2), {
-            status: 200, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+            status: 200, headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
         } catch (err: any) {
           return new Response(JSON.stringify({ success: false, error: err.message }), {
-            status: 500, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+            status: 500, headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
         }
       }
@@ -818,18 +914,42 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
       if (rawK.startsWith("ak_live_") || rawK.startsWith("ak_trial_")) {
         const kInfo = await env.DB.prepare("SELECT tenant_id FROM api_keys WHERE key_value = ? AND status = 'ACTIVE'").bind(rawK).first().catch(() => null);
         if (kInfo?.tenant_id) {
-          const sAct = await env.DB.prepare("SELECT is_active FROM diva_sector_activations WHERE tenant_id = ? AND sector = ?").bind(Number(kInfo.tenant_id), execSec).first().catch(() => null);
+          const sAct = await env.DB.prepare("SELECT is_active FROM diva_sector_activations WHERE tenant_id = ? AND sector = ?").bind(String(kInfo.tenant_id).trim(), execSec).first().catch(() => null);
           if (sAct && Number(sAct.is_active) === 0) return Response.json({ success: false, error: "SECTOR_NOT_ACTIVATED", sector: execSec }, { status: 403 });
           const bData: any = {};
-          await env.DB.prepare("UPDATE diva_customers SET quota_used = COALESCE(quota_used, 0) + 1 WHERE tenant_id = ?").bind(Number(kInfo.tenant_id)).run().catch(() => {});
-          await env.DB.prepare("INSERT INTO diva_telemetry_logs (tenant_id, sector, model_id, status_code, latency_ms, created_at) VALUES (CAST(? AS INTEGER), ?, ?, 200, 29, ?)").bind(Number(kInfo.tenant_id), execSec, String(bData.modelId || execSec + "-v2"), Math.floor(Date.now() / 1000)).run().catch(() => {});
+          await env.DB.prepare("UPDATE diva_customers SET quota_used = COALESCE(quota_used, 0) + 1 WHERE tenant_id = ?").bind(String(kInfo.tenant_id).trim()).run().catch(() => {}); if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(logPromise); else await logPromise;
+          const logPromise = env.DB.prepare("INSERT INTO diva_telemetry_logs (tenant_id, sector, model_id, status_code, latency_ms, created_at) VALUES (?, ?, ?, 200, 29, ?)").bind(String(kInfo.tenant_id).trim(), execSec, String(bData.modelId || execSec + "-v2"), Math.floor(Date.now() / 1000)).run().catch(() => {}); if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(logPromise); else await logPromise;
         }
       }
     }
     if (pathname === "/ws-runtime.js") { return new Response("(function(){\n  var el = document.getElementById(\"ws-cfg\"); if(!el) return;\n  var cfg = JSON.parse(el.textContent), IS_AR = cfg.isAr, SECTORS = cfg.sectors, ACT = cfg.actMap;\n  var CUR_SEC = cfg.curSec, SEL = cfg.curSec, SRV_L = \"node\", REV = \"\";\n  function updTxt(id, on, nm){\n    var st = document.getElementById(id); if(!st) return;\n    st.style.color = on ? \"#ffffff\" : \"#e4e4e7\";\n    st.textContent = on ? (IS_AR ? \"نشط • تم التفعيل (\"+nm+\")\" : \"Active • Enabled (\"+nm+\")\") : (IS_AR ? \"غير مُفعّل (\"+nm+\")\" : \"Inactive (\"+nm+\")\");\n  }\n  var sObj = SECTORS.find(function(x){return x.id===CUR_SEC;}) || SECTORS[0];\n  updTxt(\"sd-status-txt\", ACT[CUR_SEC]===1, IS_AR?sObj.nameAr:sObj.nameEn);\n  var tog = document.getElementById(\"sd-toggle\");\n  if(tog) tog.addEventListener(\"change\", function(){\n    var c = tog.checked; ACT[CUR_SEC] = c?1:0; updTxt(\"sd-status-txt\", c, IS_AR?sObj.nameAr:sObj.nameEn);\n    fetch(\"/api/lifecycle/sector-toggle\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({sector:CUR_SEC,active:c})});\n  });\n  var kyTog = document.getElementById(\"ky-toggle\");\n  function syncKy(){\n    var s = SECTORS.find(function(x){return x.id===SEL;}) || SECTORS[0];\n    if(kyTog) kyTog.checked = ACT[SEL]===1;\n    updTxt(\"ky-sw-txt\", ACT[SEL]===1, IS_AR?s.nameAr:s.nameEn);\n  }\n  syncKy();\n  if(kyTog) kyTog.addEventListener(\"change\", function(){\n    var c = kyTog.checked; ACT[SEL] = c?1:0; syncKy();\n    fetch(\"/api/lifecycle/sector-toggle\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({sector:SEL,active:c})});\n  });\n  function renderCode(){\n    var s = SECTORS.find(function(x){return x.id===SEL;}) || SECTORS[0], b = document.getElementById(\"srv-code-box\"); if(!b) return;\n    if(SRV_L===\"py\") b.textContent = 'import os, requests\\n\\nres = requests.post(\\n    \"https://diva-core.com\",\\n    headers={\"Authorization\": f\"Bearer {os.environ.get(\\'DIVA_API_KEY\\')}\"},\\n    json={\"sector\": \"'+s.id+'\", \"modelId\": \"'+s.modelId+'\", \"input\": payload}\\n).json()';\n    else if(SRV_L===\"curl\") b.textContent = 'curl -X POST https://diva-core.com \\\\\\n  -H \"Authorization: Bearer $DIVA_API_KEY\" \\\\\\n  -H \"Content-Type: application/json\" \\\\\\n  -d \\'{\"sector\":\"'+s.id+'\",\"modelId\":\"'+s.modelId+'\",\"input\":\"sample_payload\"}\\'';\n    else b.textContent = '// .env -> DIVA_API_KEY=\"ak_live_your_secret_key\"\\nconst guard = await fetch(\"https://diva-core.com\", {\\n  method: \"POST\",\\n  headers: { \"Authorization\": \"Bearer \" + process.env.DIVA_API_KEY, \"Content-Type\": \"application/json\" },\\n  body: JSON.stringify({ sector: \"'+s.id+'\", modelId: \"'+s.modelId+'\", input: payload })\\n});';\n  }\n  renderCode();\n  document.querySelectorAll(\"[data-sec]\").forEach(function(b){\n    b.addEventListener(\"click\", function(){\n      document.querySelectorAll(\"[data-sec]\").forEach(function(x){x.classList.remove(\"on\");});\n      b.classList.add(\"on\"); SEL = b.getAttribute(\"data-sec\"); renderCode(); syncKy();\n    });\n  });\n  document.querySelectorAll(\"[data-srvl]\").forEach(function(b){\n    b.addEventListener(\"click\", function(){\n      document.querySelectorAll(\"[data-srvl]\").forEach(function(x){x.classList.remove(\"on\");});\n      b.classList.add(\"on\"); SRV_L = b.getAttribute(\"data-srvl\"); renderCode();\n    });\n  });\n  var cpSrv = document.getElementById(\"cp-srv-code\");\n  if(cpSrv) cpSrv.addEventListener(\"click\", function(){\n    var box = document.getElementById(\"srv-code-box\"); if(!box) return;\n    var ta=document.createElement(\"textarea\");ta.value=box.textContent;ta.style.position=\"fixed\";ta.style.opacity=\"0\";document.body.appendChild(ta);ta.select();try{document.execCommand(\"copy\");}catch(e){}document.body.removeChild(ta);\n    var sp = cpSrv.querySelector(\"span\"), old = sp ? sp.innerHTML : cpSrv.innerHTML;\n    var okHtml = '<span style=\"color:#34d399;font-weight:700;\">✓</span> ' + (IS_AR ? \"تم النسخ\" : \"Copied\");\n    if(sp) sp.innerHTML = okHtml; else cpSrv.innerHTML = okHtml;\n    if(typeof showDivaToast === \"function\") showDivaToast(IS_AR ? \"تم النسخ إلى الحافظة\" : \"Copied to clipboard\", null);\n    setTimeout(function(){ if(sp) sp.innerHTML = old; else cpSrv.innerHTML = old; }, 2000);\n  });\n  document.querySelectorAll(\".cp-btn\").forEach(function(b){\n    b.addEventListener(\"click\", function(){\n      if(navigator.clipboard) navigator.clipboard.writeText(b.getAttribute(\"data-val\"));\n      var o = b.innerHTML;\n      b.innerHTML = '<span style=\"font-size:11px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;\"><span style=\"color:#34d399;font-weight:700;\">✓</span><span style=\"color:#f4f4f5;\">' + (IS_AR ? \"تم النسخ\" : \"Copied\") + '</span></span>';\n      if(typeof showDivaToast === \"function\") showDivaToast(IS_AR ? \"تم النسخ إلى الحافظة\" : \"Copied to clipboard\", null);\n      var km = document.getElementById(\"k-msg\");\n      if(km){\n        km.style.display = \"block\";\n        km.style.borderColor = \"rgba(245,158,11,0.4)\";\n        km.style.color = \"#fbbf24\";\n        km.style.fontSize = \"10.5px\"; km.style.padding = \"6px 10px\"; km.textContent = IS_AR ? \"• تنبيه أمني: احفظ المفتاح الحي في ملف .env على السيرفر فقط ولا تكشفه في كود المتصفح.\" : \"• Security notice: Store your live key in your backend .env file only — never expose it in client-side code.\";\n        clearTimeout(window._kmT);\n        window._kmT = setTimeout(function(){ km.style.display = \"none\"; }, 5500);\n      }\n      setTimeout(function(){ b.innerHTML = o; }, 2000);\n    });\n  });\n  var gen = document.getElementById(\"btn-gen-key\");\n  if(gen) gen.addEventListener(\"click\", function(){\n    fetch(\"/api/lifecycle/keys/create\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({sector:SEL})})\n    .then(function(r){return r.json();}).then(function(d){\n      if(!d.success){ var m=document.getElementById(\"k-msg\"); m.style.display=\"block\"; m.textContent=IS_AR?\"بلغت الحد الأقصى (\"+d.maxKeys+\").\":\"Limit (\"+d.maxKeys+\") reached.\"; return; }\n      location.reload();\n    });\n  });\n  document.querySelectorAll(\"[data-rv]\").forEach(function(b){\n    b.addEventListener(\"click\", function(){\n      var k = b.getAttribute(\"data-rv\");\n      if(REV !== k){ REV = k; b.textContent = IS_AR?\"تأكيد؟\":\"Confirm?\"; b.style.color=\"#ef4444\"; setTimeout(function(){ if(REV===k){REV=\"\"; b.textContent=IS_AR?\"إيقاف\":\"Revoke\"; b.style.color=\"#f59e0b\";} }, 3000); return; }\n      fetch(\"/api/lifecycle/keys/revoke\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({key:k})}).then(function(){location.reload();});\n    });\n  });\n  document.querySelectorAll(\"[data-swplan]\").forEach(function(b){\n    b.addEventListener(\"click\", function(){\n      var pl = b.getAttribute(\"data-swplan\");\n      fetch(\"/api/lifecycle/activate-plan\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({plan:pl,sector:SEL})})\n      .then(function(r){return r.json();}).then(function(d){\n        if(d.success){ location.href=\"/workspace?lang=\"+(IS_AR?\"ar\":\"en\"); }\n        else { var m=document.getElementById(\"upg-m\"); m.style.display=\"block\"; m.textContent=d.error===\"DOWNGRADE_REVOKE_REQUIRED\"?(IS_AR?\"لديك (\"+d.activeCount+\") مفاتيح نشطة، بينما باقة \"+pl+\" تسمح بـ (\"+d.maxAllowed+\") فقط. أوقف الزائد أولاً.\":\"Revoke excess keys (\"+d.activeCount+\") before switching to \"+pl+\" (\"+d.maxAllowed+\").\"):d.error; }\n      });\n    });\n  });\n\n  \n  var dbBtn = document.getElementById(\"mob-drawer-btn\"), sideEl = document.querySelector(\".side\");\n  if (dbBtn && sideEl) {\n    dbBtn.onclick = function() { sideEl.classList.toggle(\"open\"); };\n  }\n  var lastUndo = null, tTimer = null;\n  function showDivaToast(msg, undoFn, isWarn) {\n    var tb = document.getElementById(\"diva-toast\"), tm = document.getElementById(\"diva-toast-msg\");\n    if (!tb || !tm) return;\n    tm.textContent = msg;\n    lastUndo = undoFn;\n    tb.style.borderColor = \"rgba(56,189,248,0.38)\"; tm.style.color = \"#f4f4f5\"; tb.classList.add(\"show\");\n    clearTimeout(tTimer);\n    tTimer = setTimeout(function() { tb.classList.remove(\"show\"); }, 4500);\n  }\n  var uBtn = document.getElementById(\"diva-toast-undo\");\n  if (uBtn) {\n    uBtn.onclick = function() {\n      if (lastUndo) { lastUndo(); lastUndo = null; document.getElementById(\"diva-toast\").classList.remove(\"show\"); }\n    };\n  }\n  function updateScrUI(sw) {\n    var c = sw.checked;\n    var st = document.getElementById(sw.getAttribute(\"data-txtid\"));\n    if (st) {\n      st.style.color = c ? \"#34d399\" : \"#71717a\";\n      st.textContent = c ? (IS_AR ? \"مفعّلة\" : \"Active\") : (IS_AR ? \"معطّلة\" : \"Inactive\");\n    }\n    var card = sw.closest(\".card\");\n    if (card) {\n      card.style.opacity = c ? \"1\" : \"0.72\";\n      card.style.borderColor = c ? \"rgba(56,189,248,0.35)\" : \"#1e1e26\";\n      var btn = card.querySelector(\"a.btn\");\n      if (btn) { btn.style.opacity = c ? \"1\" : \"0.35\"; btn.style.pointerEvents = c ? \"auto\" : \"none\"; }\n    }\n    var cntEl = document.getElementById(\"scr-active-count\");\n    if (cntEl) {\n      var n = document.querySelectorAll(\".scr-sw:checked\").length;\n      cntEl.textContent = n + \" / 3 \" + (IS_AR ? \"مفعّلة\" : \"Active\");\n    }\n  }\n  document.querySelectorAll(\".scr-sw\").forEach(function(sw) {\n    updateScrUI(sw);\n    sw.onchange = function() {\n      updateScrUI(sw);\n      var c = sw.checked, sid = sw.getAttribute(\"data-scrid\");\n      fetch(\"/api/lifecycle/sector-toggle\", {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ sector: sid, active: c })\n      });\n      showDivaToast(IS_AR ? \"تم حفظ التغيير في قاعدة البيانات\" : \"Saved to database\", function() {\n        sw.checked = !c;\n        sw.onchange();\n      });\n    };\n  });\n\n  document.addEventListener(\"click\", function(e){\n    var cp = e.target.closest(\".cp-btn\");\n    if(cp){\n      var val = cp.getAttribute(\"data-val\") || \"\";\n      var ta = document.createElement(\"textarea\");\n      ta.value = val; ta.style.position = \"fixed\"; ta.style.opacity = \"0\";\n      document.body.appendChild(ta); ta.select();\n      try{ document.execCommand(\"copy\"); }catch(err){}\n      document.body.removeChild(ta);\n      var oldH = cp.innerHTML;\n      cp.innerHTML = '<span style=\"font-size:11px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;\"><span style=\"color:#34d399;font-weight:700;\">✓</span><span style=\"color:#f4f4f5;\">' + (IS_AR ? \"تم النسخ\" : \"Copied\") + '</span></span>';\n      if(typeof showDivaToast === \"function\") showDivaToast(IS_AR ? \"تم النسخ إلى الحافظة\" : \"Copied to clipboard\", null);\n      var km = document.getElementById(\"k-msg\");\n      if(km){\n        km.style.display = \"block\"; km.style.fontSize = \"11px\"; km.style.padding = \"7px 10px\";\n        km.style.borderColor = \"rgba(245,158,11,0.4)\"; km.style.color = \"#fbbf24\";\n        km.textContent = IS_AR ? \"• تنبيه أمني: احفظ المفتاح الحي في ملف .env على السيرفر فقط ولا تكشفه في كود المتصفح.\" : \"• Security notice: Store your live key in your backend .env file only — never expose it in client-side code.\";\n        clearTimeout(window._kmT);\n        window._kmT = setTimeout(function(){ km.style.display = \"none\"; }, 5500);\n      }\n      setTimeout(function(){ cp.innerHTML = oldH; }, 2000);\n    }\n  });\n\n  var urlParams = new URLSearchParams(window.location.search);\n  var activeUrlSec = urlParams.get(\"sec\");\n  if (activeUrlSec && activeUrlSec.indexOf(\"scr_\") !== 0) {\n    try { localStorage.setItem(\"diva_last_sec\", activeUrlSec); } catch(e) {}\n  }\n  document.addEventListener(\"change\", function(e) {\n    var t = e.target;\n    if (t && t.id === \"sd-toggle\" && t.checked && activeUrlSec) {\n      try { localStorage.setItem(\"diva_last_sec\", activeUrlSec); } catch(err) {}\n    }\n  });\n  var qtBtn = document.getElementById(\"quick-test-btn\");\n  if (qtBtn) {\n    var savedSec = \"\";\n    try { savedSec = localStorage.getItem(\"diva_last_sec\") || \"\"; } catch(e) {}\n    if (savedSec) {\n      var curLang = urlParams.get(\"lang\") || (IS_AR ? \"ar\" : \"en\");\n      qtBtn.href = \"/?lang=\" + curLang + \"&sec=\" + encodeURIComponent(savedSec) + \"#sandbox\";\n    }\n  }\n})();", { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store" } }); }
-    if (pathname === "/workspace") { const cust = await getSessionCustomer(request, env); if (cust) return enforceRadarEgress(request, new Response(await renderCustomerWorkspace(cust, env.DB, url.searchParams.get("lang") || "ar", url.searchParams.get("tab") || "ov", url.searchParams.get("sec") || "finance_banking", url.searchParams.get("tf") || "24h"), { headers: { "Content-Type": "text/html; charset=utf-8" } })); }
+    if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
+      const ck = request.headers.get("cookie") || "";
+      const authH = request.headers.get("authorization") || "";
+      const hasSessCookie = ck.split(";").some(p => p.trim().startsWith("diva_session=") && p.trim().length > "diva_session=".length);
+      const hasBearer = /^Bearer\s+\S+/i.test(authH);
+      if (!hasSessCookie && !hasBearer && request.method === "GET") {
+        return Response.redirect(new URL("/login", request.url).toString(), 302);
+      }
+    }
+    if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
+  const cust = await getSessionCustomer(request, env);
+  if (!cust) {
+    return Response.redirect(new URL("/login", request.url).toString(), 302);
+  }
+  if (pathname === "/workspace") {
+    return enforceRadarEgress(request, new Response(await renderCustomerWorkspace(cust, env.DB, url.searchParams.get("lang") || "ar", url.searchParams.get("tab") || "ov", url.searchParams.get("sec") || "finance_banking", url.searchParams.get("tf") || "24h"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  }
+}
   if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
-      const r = await renderSovereignRooms(request, env); const h = new Headers(r.headers); h.set("Content-Security-Policy", "default-src 'self' https://*.paddle.com https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://paddle.com https://paddle.com 'unsafe-inline' https://paddle.com https://paddle.com; connect-src 'self' https://*.paddle.com;"); return new Response(r.body, { status: r.status, headers: h });
+      const ck = request.headers.get("cookie") || "";
+    const authH = request.headers.get("authorization") || "";
+    const hasSessCookie = ck.split(";").some(p => p.trim().startsWith("diva_session=") && p.trim().length > "diva_session=".length);
+    const hasBearer = /^Bearer\s+\S+/i.test(authH);
+    if (!hasSessCookie && !hasBearer && request.method === "GET") {
+      return Response.redirect(new URL("/login", request.url).toString(), 302);
+    }
+    const r = await renderSovereignRooms(request, env); const h = new Headers(r.headers); h.set("Content-Security-Policy", "default-src 'self' https://*.paddle.com https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://paddle.com https://paddle.com 'unsafe-inline' https://paddle.com https://paddle.com; connect-src 'self' https://*.paddle.com;"); return new Response(r.body, { status: r.status, headers: h });
     }
     if (pathname === "/product" || pathname.startsWith("/product/")) {
       return await renderProductOverviewPage(request, env);
@@ -855,7 +975,8 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
           isDynamicSessionToken || 
           isRadarToken;
 
-        if (!isValidTokenAuth && !isValidClientKey) {
+        const isPaymentWebhook = pathname === "/api/lifecycle/payment-webhook" && request.method === "POST";
+    if (!isPaymentWebhook && !isValidTokenAuth && !isValidClientKey) {
             await recordAuditEvent(env, {
     category: "security",
     action: "MASTER_AUTH_REJECTED",
@@ -871,7 +992,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
           return new Response(JSON.stringify({
             success: false,
             error: "Unauthorized: Missing, malformed or invalid master token"
-          }), { status: 401, headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': '*' } });
+          }), { status: 401, headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) } });
         }
       }
 
@@ -889,9 +1010,9 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
             targetEngine: engineName,
             analysis: analysis,
             timestamp: Date.now()
-          }), { status: 200, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
+          }), { status: 200, headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) } });
         } catch (err: any) {
-          return new Response(JSON.stringify({ success: false, error: "Invalid JSON payload" }), { status: 400, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
+          return new Response(JSON.stringify({ success: false, error: "Invalid JSON payload" }), { status: 400, headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) } });
         }
       }
 
@@ -928,12 +1049,12 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
             timestamp: Date.now()
           }), {
             status: 200,
-            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
         } catch (err: any) {
           return new Response(JSON.stringify({ success: false, error: err.message }), {
             status: 500,
-            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
         }
       }
@@ -966,7 +1087,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
             timestamp: Date.now()
           }), { 
             status: 200, 
-            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } 
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) } 
           });
         } catch (dbErr: any) {
           return new Response(JSON.stringify({ success: false, error: dbErr.message }), { status: 500 });
@@ -985,7 +1106,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
           timestamp: Date.now()
         }), {
           status: 202,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
         });
       }
 
@@ -997,6 +1118,9 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
         pathname === '/api/v1/ui/manufacture'
       ) {
         return await handleProductManufacturer(request, env);
+    }
+    if (pathname === '/api/runtime/run') {
+      return await handleUnifiedRuntime(request, env);
       }
 
       // 🏭 6.1 مسارات المصنع البرمجي الذكي
@@ -1034,7 +1158,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
         const healthReport = await verifyServerLicenseAndHealth(payload, env);
         return new Response(JSON.stringify(healthReport), {
           status: healthReport.isLicenseValid ? 200 : 403,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+          headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
         });
       }
       if (pathname === "/api/sovereign/license/verify" && request.method === "POST") {
@@ -1042,7 +1166,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
         const healthReport = await verifyServerLicenseAndHealth(payload, env);
         return new Response(JSON.stringify(healthReport), {
           status: healthReport.isLicenseValid ? 200 : 403,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+          headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
         });
       }
       
@@ -1143,14 +1267,14 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
 
           return new Response(JSON.stringify(ultimateMasterBlueprint, null, 2), {
             status: 200,
-            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
 
         } catch (mapErr: any) {
           return new Response(JSON.stringify({
             success: false,
             error: "Failed to generate live self-discovering master map: " + mapErr.message
-          }), { status: 500, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
+          }), { status: 500, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) } });
         }
       }
 
@@ -1218,14 +1342,9 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
       // 📡 مسار الصفحة الرئيسية ومتتبع الحاويات
       if (pathname === '/' || pathname === '/track' || pathname === '/api/track') {
       if (pathname === '/') {
-        const ck = request.headers.get("cookie") || "";
-        const m = ck.match(/diva_session=(sess_[a-f0-9]+)/);
-        if (m && env?.DB) {
-          const valid = await env.DB.prepare("SELECT sess_id FROM diva_active_sessions WHERE sess_id = ? AND expires_at > ?").bind(String(m.at(1)), Math.floor(Date.now()/1000)).first().catch(() => null);
-          if (valid) return await renderMainEnterprisePortal(request, env);
-        }
-        return renderPublicGatewayPage(request);
-      }
+      if (pathname === "/sandbox") return await renderMainEnterprisePortal(request, env);
+  return renderPublicGatewayPage(request);
+    }
       return await handleContainerTracker(request, env);
       }
 
@@ -1239,7 +1358,7 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
           timestamp: Date.now() 
         }, null, 2), { 
           status: 200,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
         });
       }
 
@@ -1253,6 +1372,9 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
       if (pathname.startsWith('/sandbox/')) return await handleSandboxSuite(request, env);
       if (pathname === '/api/engine/registry' || pathname === '/api/registry') return handleFeaturesRegistry(request, env);
       if (pathname.startsWith('/api/v1/auth') || pathname.startsWith('/api/auth')) return await handleAuthEndpoint(request, env);
+      if (pathname.startsWith('/api/v1/licenses/request')) {
+        return await handleEnterpriseLicenseRequest(request, env);
+      }
       if (pathname.startsWith('/api/v1/contracts') || pathname.startsWith('/api/contracts') || pathname === '/portal' || pathname.startsWith('/portal/') || pathname === '/sign' || pathname.startsWith('/sign/') || pathname === '/verify' || pathname.startsWith('/verify/')) {
         await DatabaseMasterEngine.recordImmutableAudit(env, 'api-router', 'ACCESS_CONTRACTS', 'contracts');
         return await handleContractsEndpoint(request, env);
@@ -1295,12 +1417,12 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
             logs: results || [] 
           }, null, 2), {
             status: 200,
-            headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+            headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
         } catch (error: any) {
           return new Response(JSON.stringify({ success: false, error: error.message }), {
             status: 500,
-            headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+            headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': resolveAllowedOrigin(request) }
           });
         }
       }
@@ -1364,9 +1486,9 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
       }
 
       if (env?.DB && zeroRetention === false) {
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS security_audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT, actor_name TEXT, actor_role TEXT, action_type TEXT, details TEXT, created_at TEXT)").run().catch(() => {});
-        await env.DB.prepare("ALTER TABLE security_audit_log ADD COLUMN tenant_id TEXT").run().catch(() => {});
-        await env.DB.prepare("INSERT INTO security_audit_log (tenant_id, actor_name, actor_role, action_type, details, created_at) VALUES (?, ?, ?, ?, ?, datetime('now'))").bind(activeKey, sEmp || 'Admin', roleUp, act, eType || 'COMMAND').run().catch(() => {});
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS security_audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT, actor_name TEXT, actor_role TEXT, action_type TEXT, details TEXT, created_at TEXT)").run().catch(() => {}); if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(logPromise); else await logPromise;
+        await env.DB.prepare("ALTER TABLE security_audit_log ADD COLUMN tenant_id TEXT").run().catch(() => {}); if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(logPromise); else await logPromise;
+        await env.DB.prepare("INSERT INTO security_audit_log (tenant_id, actor_name, actor_role, action_type, details, created_at) VALUES (?, ?, ?, ?, ?, datetime('now'))").bind(activeKey, sEmp || 'Admin', roleUp, act, eType || 'COMMAND').run().catch(() => {}); if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(logPromise); else await logPromise;
       }
 
       const modRes = await handleErpModuleAction(act, body, env, roleUp);
@@ -1576,14 +1698,167 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
         safeCount("SELECT COUNT(*) AS cnt FROM diva_subscriptions"),
         safeCount("SELECT COUNT(*) AS cnt FROM tickets"),
       ]);
-      const summaryCounts = {
+      
+          let contractsRows: any[] = [];
+          try {
+            const cRes = await db
+              .prepare(
+                "SELECT contract_id, tenant_id, company_name, tier, status, contract_payload, crypto_seal, signed_at, expires_at FROM diva_sovereign_contracts ORDER BY rowid DESC LIMIT 50"
+              )
+              .all();
+            contractsRows = Array.isArray(cRes?.results) ? cRes.results : [];
+          } catch {
+            contractsRows = [];
+          }
+
+          let signedActiveCount = 0;
+          let expiredCount = 0;
+          let monthlyUsdTotal = 0;
+          let annualUsdTotal = 0;
+          let monthlyPendingUsdTotal = 0;
+          let annualPendingUsdTotal = 0;
+          const trackCounts: Record<string, number> = {};
+          const nowMs = Date.now();
+
+          const contractsList = contractsRows.map((cr: any) => {
+            let p: any = {};
+            try {
+              p = typeof cr.contract_payload === "string" ? JSON.parse(cr.contract_payload) : (cr.contract_payload || {});
+            } catch {
+              p = {};
+            }
+            const statusStr = String(cr.status || p.status || "PENDING");
+            const statusUpper = statusStr.toUpperCase();
+            const tierStr = String(cr.tier || p.tier || p.deploymentMode || "ENTERPRISE_SAAS_MSA");
+            trackCounts[tierStr] = (trackCounts[tierStr] || 0) + 1;
+
+            const expRaw = cr.expires_at || p.expiresAt || p.validUntilUtc || null;
+            const expMs = expRaw ? Date.parse(String(expRaw)) : NaN;
+            const isExpired = statusUpper === "EXPIRED" || (!Number.isNaN(expMs) && expMs < nowMs);
+            if (isExpired) expiredCount += 1;
+
+            const isSignedActive = (statusUpper === "SIGNED_EXECUTED_ACTIVE" || statusUpper === "ACTIVE") && !isExpired;
+            if (statusUpper === "SIGNED_EXECUTED_ACTIVE" && !isExpired) signedActiveCount += 1;
+
+            const cycleRaw = String(p.commercialTerms?.billingCycle || p.billingCycle || "ANNUAL").toUpperCase();
+            const cycle = cycleRaw === "MONTHLY" ? "MONTHLY" : "ANNUAL";
+            const amtRaw = Number(p.amountUsd ?? p.commercialTerms?.valueUsd ?? 0);
+            const amt = Number.isFinite(amtRaw) && amtRaw > 0 ? amtRaw : 0;
+
+            if (isSignedActive) {
+              if (cycle === "MONTHLY") monthlyUsdTotal += amt;
+              else annualUsdTotal += amt;
+            } else if (!isExpired) {
+              if (cycle === "MONTHLY") monthlyPendingUsdTotal += amt;
+              else annualPendingUsdTotal += amt;
+            }
+
+            const capProfile = String(p.capacityProfile || p.intakeProfile?.capacityProfile || "-");
+            const cid = String(cr.contract_id || "");
+            return {
+              contractId: cid,
+              companyName: String(cr.company_name || p.companyName || "-"),
+              tier: tierStr,
+              capacityProfile: capProfile,
+              status: isExpired && statusStr.toUpperCase() !== "EXPIRED" ? "EXPIRED" : statusStr,
+              billingCycle: cycle,
+              amountUsd: amt,
+              signedAt: cr.signed_at || p.signedAt || null,
+              expiresAt: expRaw,
+              portalUrl: cid ? `/api/v1/contracts/portal?id=${encodeURIComponent(cid)}` : ""
+            };
+          });
+
+          
+          let customersRows: any[] = [];
+          try {
+            const custRes = await db
+              .prepare("SELECT * FROM diva_customers ORDER BY rowid DESC LIMIT 50")
+              .all();
+            customersRows = Array.isArray(custRes?.results) ? custRes.results : [];
+          } catch {
+            customersRows = [];
+          }
+
+          let subscriptionsRows: any[] = [];
+          try {
+            const subRes = await db
+              .prepare("SELECT * FROM diva_subscriptions ORDER BY rowid DESC LIMIT 50")
+              .all();
+            subscriptionsRows = Array.isArray(subRes?.results) ? subRes.results : [];
+          } catch {
+            subscriptionsRows = [];
+          }
+
+          const planBreakdown: Record<string, number> = {};
+          let quotaUsedSum = 0;
+          let quotaLimitSum = 0;
+
+          const customersList = customersRows.map((row: any) => {
+            const planStr = String(row?.plan || row?.tier || row?.plan_name || "TRIAL").toUpperCase();
+            planBreakdown[planStr] = (planBreakdown[planStr] || 0) + 1;
+            const qUsed = Number(row?.quota_used ?? 0) || 0;
+            const qLimit = Number(row?.quota_limit ?? 0) || 0;
+            quotaUsedSum += qUsed;
+            quotaLimitSum += qLimit;
+            return {
+              tenantId: String(row?.tenant_id || "-"),
+              orgName: String(row?.org_name || row?.company_name || row?.email || "-"),
+              email: String(row?.email || row?.customer_email || "-"),
+              plan: planStr,
+              billingCycle: String(row?.billing_cycle || "MONTHLY").toUpperCase(),
+              quotaUsed: qUsed,
+              quotaLimit: qLimit,
+              rolloverQuota: Number(row?.rollover_quota ?? 0) || 0,
+              status: String(row?.status || "ACTIVE").toUpperCase(),
+              planExpiresAt: row?.plan_expires_at || row?.expires_at || null,
+              graceUntil: row?.grace_until || null
+            };
+          });
+
+          const subscriptionsList = subscriptionsRows.map((sub: any) => {
+            const pName = String(sub?.plan || sub?.plan_name || sub?.tier || sub?.plan_id || "STANDARD").toUpperCase();
+            if (!customersList.length) {
+              planBreakdown[pName] = (planBreakdown[pName] || 0) + 1;
+            }
+            return {
+              id: String(sub?.id || sub?.subscription_id || sub?.tenant_id || "-"),
+              customer: String(sub?.org_name || sub?.customer_email || sub?.email || sub?.tenant_id || "-"),
+              plan: pName,
+              status: String(sub?.status || "ACTIVE").toUpperCase(),
+              cycle: String(sub?.billing_cycle || sub?.interval || "-").toUpperCase(),
+              expiresAt: sub?.plan_expires_at || sub?.current_period_end || sub?.expires_at || null
+            };
+          });
+
+          const plansSummary = {
+            customersCount: customersList.length,
+            subscriptionsCount: subscriptionsList.length,
+            quotaUsedSum,
+            quotaLimitSum,
+            planBreakdown
+          };
+
+          const contractsSummary = {
+            totalContracts: contractsList.length,
+            signedActiveCount,
+            expiredCount,
+            monthlyUsdTotal: Number(monthlyUsdTotal.toFixed(2)),
+            annualUsdTotal: Number(annualUsdTotal.toFixed(2)),
+            monthlyPendingUsdTotal: Number(monthlyPendingUsdTotal.toFixed(2)),
+            annualPendingUsdTotal: Number(annualPendingUsdTotal.toFixed(2)),
+            combinedUsdTotal: Number((monthlyUsdTotal + annualUsdTotal).toFixed(2)),
+            trackCounts
+          };
+
+          const summaryCounts = {
         tenantsCount,
         customersCount,
         usersCount,
         subscriptionsCount,
         ticketsCount,
       };
-      return new Response(JSON.stringify({ success: true, count: sectors.length, liveCount: liveSectors.length, sectors, liveSectors, summaryCounts }), {
+      return new Response(JSON.stringify({ success: true, count: sectors.length, liveCount: liveSectors.length, sectors, liveSectors, summaryCounts, contractsSummary, contractsList, plansSummary, customersList, subscriptionsList }), {
         status: 200,
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
       });
@@ -1601,19 +1876,36 @@ const hasAccess = allowedScopes.includes("*") || allowedScopes.some((tag: string
   }
 
   if (url.pathname === "/api/v1/sector-run" && request.method === "POST") {
-        try {
-          const payload = await request.json();
-          const result = await executeSectorModel(payload, env);
-      const authH2 = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
-      if (authH2.startsWith("ak_live_") || authH2.startsWith("ak_trial_")) {
-        const kRow = await env.DB.prepare("SELECT tenant_id FROM api_keys WHERE key_value = ?").bind(authH2).first().catch(() => null);
-        if (kRow?.tenant_id) {
-          await env.DB.prepare("INSERT INTO diva_telemetry_logs (tenant_id, sector, model_id, status_code, latency_ms, created_at) VALUES (CAST(? AS INTEGER), ?, ?, 200, 29, ?)")
-            .bind(kRow.tenant_id, String(payload.sector || "finance_banking"), String(payload.modelId || "sovereign-guard-v2"), Math.floor(Date.now() / 1000)).run().catch(() => {});
-        }
+    try {
+      const payload = await request.json().catch(() => ({} as any));
+      const ckRaw = request.headers.get("cookie") || "";
+      const sessMatch = ckRaw.split(";").map((x) => x.trim()).find((x) => x.startsWith("diva_session="));
+      const sessVal = sessMatch ? decodeURIComponent(sessMatch.slice(13)).split("|")[0] : "";
+      const bearerKey = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+      const xApiKey = (request.headers.get("x-api-key") || "").trim();
+      const bodyKey = String((payload && (payload.apiKey || payload.key || payload.clientKey)) || "").trim();
+      const resolvedKey = (bearerKey || xApiKey || bodyKey || sessVal || "").trim();
+
+      let kRow: any = null;
+      if (resolvedKey && (resolvedKey.startsWith("ak_live_") || resolvedKey.startsWith("ak_trial_"))) {
+        kRow = await env.DB.prepare("SELECT id, tenant_id, status, expires_at, key_value FROM api_keys WHERE key_value = ? LIMIT 1")
+          .bind(resolvedKey).first().catch(() => null);
       }
-          return Response.json(result, { status: 200 });
-        } catch (err: any) {
+      if (!kRow || String(kRow.status || "").toUpperCase() !== "ACTIVE") {
+        return Response.json({ success: false, error: "INVALID_OR_EXPIRED_CLIENT_KEY" }, { status: 401 });
+      }
+      if (kRow.expires_at && Number(kRow.expires_at) < Math.floor(Date.now() / 1000)) {
+        return Response.json({ success: false, error: "INVALID_OR_EXPIRED_CLIENT_KEY" }, { status: 401 });
+      }
+
+      const result = await executeSectorModel(payload, env);
+      if (kRow.tenant_id) {
+        const logPromise = env.DB.prepare("INSERT INTO diva_telemetry_logs (tenant_id, sector, model_id, status_code, latency_ms, created_at) VALUES (?, ?, ?, 200, 29, ?)")
+          .bind(String(kRow.tenant_id).trim(), String(payload.sector || "finance_banking"), String(payload.modelId || "sovereign-guard-v2"), Math.floor(Date.now() / 1000)).run().catch(() => {});
+        if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(logPromise); else await logPromise;
+      }
+      return Response.json(result, { status: 200 });
+    } catch (err: any) {
           return Response.json(
             { status: "ERROR", message: err?.message || "Sector execution failed" },
             { status: 400 }
@@ -2163,5 +2455,126 @@ function computeSectorWeights(
   return computed;
 }
 
-export default app;
+
+async function applyGlobalSovereignAutoSeal(request: Request, res: Response, env: any): Promise<Response> {
+  const url = new URL(request.url);
+  const headers = new Headers(res.headers);
+  const cf: any = (request as any).cf || {};
+  const edgeColo = String(cf.colo || "GLOBAL-EDGE");
+  const edgeCountry = String(cf.country || "XX");
+  const tlsVersion = String(cf.tlsVersion || "TLSv1.3");
+  const timestampUtc = new Date().toISOString();
+
+  headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
+  headers.set("X-DIVA-Edge-Jurisdiction", `${edgeColo}/${edgeCountry}`);
+  headers.set("X-DIVA-Transport-Cipher", tlsVersion);
+
+  const ctype = headers.get("Content-Type") || "";
+  if (!url.pathname.startsWith("/api/") || !ctype.includes("application/json")) {
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  }
+
+  try {
+    const rawText = await res.text();
+    const parsed = JSON.parse(rawText);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && !parsed.sovereignSeal) {
+      // Auto-detect high-sensitivity financial payloads or explicit client encryption request
+      const clientEncKeyB64 = String(request.headers.get("X-DIVA-Encrypt-Key") || "").trim();
+      const lowerJson = rawText.toLowerCase();
+      const hasSensitiveFields = /"(iban|swift|bic|accountnumber|cardnumber|pan|routingnumber|wireamount)"\s*:/.test(lowerJson);
+      const amountMatch = lowerJson.match(/"amount"\s*:\s*([0-9]+(?:\.[0-9]+)?)/);
+      const isHighValue = amountMatch ? Number(amountMatch[1]) >= 10000 : false;
+      const shouldEncrypt = Boolean(clientEncKeyB64) && (hasSensitiveFields || isHighValue || request.headers.get("X-DIVA-Security-Tier") === "SOVEREIGN-MAX");
+
+      let finalEnvelope: any = parsed;
+      let sealAlgorithm = "Ed25519 + SHA-256";
+
+      if (shouldEncrypt) {
+        const rawKeyBytes = Uint8Array.from(atob(clientEncKeyB64), c => c.charCodeAt(0));
+        if (rawKeyBytes.length === 32) {
+          const aesKey = await crypto.subtle.importKey("raw", rawKeyBytes, { name: "AES-GCM" }, false, ["encrypt"]);
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, new TextEncoder().encode(rawText));
+          const ivHex = Array.from(iv).map(b => b.toString(16).padStart(2, "0")).join("");
+          const cipherB64 = btoa(String.fromCharCode(...new Uint8Array(cipherBuf)));
+          sealAlgorithm = "Ed25519 + SHA-256 + AES-256-GCM";
+          finalEnvelope = {
+            encrypted: true,
+            cipher: "AES-256-GCM",
+            sensitivityTier: (hasSensitiveFields || isHighValue) ? "FINANCIAL-CRITICAL-AUTO" : "SOVEREIGN-MAX",
+            iv: ivHex,
+            ciphertext: cipherB64
+          };
+          headers.set("X-DIVA-Payload-Encrypted", "AES-256-GCM");
+        }
+      }
+
+      const canonicalPayload = JSON.stringify({
+        path: url.pathname,
+        method: request.method,
+        status: res.status,
+        edgeColo,
+        edgeCountry,
+        timestampUtc,
+        body: finalEnvelope
+      });
+      const digestBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalPayload));
+      const receiptHash = Array.from(new Uint8Array(digestBuf)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+      let sigB64 = "UNSIGNED_NO_KEY";
+      if (env?.ATTESTATION_ED25519_PRIVATE_KEY) {
+        const cleanPem = String(env.ATTESTATION_ED25519_PRIVATE_KEY).replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+        const bin = Uint8Array.from(atob(cleanPem), c => c.charCodeAt(0));
+        const key = await crypto.subtle.importKey("pkcs8", bin.buffer, { name: "Ed25519" }, false, ["sign"]);
+        const sigBuf = await crypto.subtle.sign("Ed25519", key, new TextEncoder().encode(receiptHash));
+        sigB64 = btoa(String.fromCharCode(...new Uint8Array(sigBuf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      finalEnvelope.sovereignSeal = {
+        algorithm: sealAlgorithm,
+        keyId: "diva-v5-root-2026",
+        edgeColo,
+        edgeCountry,
+        tlsVersion,
+        timestampUtc,
+        receiptHash,
+        signature: sigB64,
+        verifyEndpoint: "https://diva-core.com"
+      };
+
+      headers.set("X-DIVA-Seal-Hash", receiptHash);
+      headers.set("X-DIVA-Ed25519-Signature", sigB64);
+      headers.delete("Content-Length");
+      return new Response(JSON.stringify(finalEnvelope), { status: res.status, statusText: res.statusText, headers });
+    }
+    return new Response(rawText, { status: res.status, statusText: res.statusText, headers });
+  } catch {
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  }
+}
+
+const __baseApp = app;
+export default {
+  fetch: async (request: Request, env: any, ctx: any) => {
+    const rawRes = await __baseApp.fetch(request, env, ctx);
+    const res = await applyGlobalSovereignAutoSeal(request, rawRes, env);
+    const headers = new Headers(res.headers);
+    if (!headers.has("X-Content-Type-Options")) {
+      headers.set("X-Content-Type-Options", "nosniff");
+    }
+    if (!headers.has("Referrer-Policy")) {
+      headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    }
+    if (!headers.has("X-Frame-Options")) {
+      headers.set("X-Frame-Options", "SAMEORIGIN");
+    }
+    return new Response(res.body, {
+      status: res.status,
+      statusText: res.statusText,
+      headers,
+    });
+  },
+  scheduled: (__baseApp as any).scheduled,
+};
+
 
