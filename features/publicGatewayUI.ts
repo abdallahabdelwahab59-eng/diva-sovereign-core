@@ -516,6 +516,13 @@ const LAYERS = [
       "extendedOutageTest",
       "deploymentLogCheck"
     ]
+  },
+  {
+    "role": "CROSS_BORDER_ENCRYPTION",
+    "transportCipher": "TLSv1.3 + HSTS Preload",
+    "payloadEncryption": "AES-256-GCM (SOVEREIGN-MAX)",
+    "receiptIntegrity": "Ed25519 + SHA-256",
+    "ledgerMode": "Zero-PII Receipt Only"
   }
 ];
 const LAYER_META = [
