@@ -1,3 +1,20 @@
+export function renderCatalogPage(opts: { lang?: string } = {}): string {
+  const isAr = (opts.lang || "ar").toLowerCase() === "ar";
+  const dir = isAr ? "rtl" : "ltr";
+  const toggleLang = isAr ? "en" : "ar";
+  const models = [
+    { id: "EDGE-GATE-V1", cat: "infra", status: "LIVE", icon: "shield",
+      titleAr: "بوابة الحافة والتشفير السيادي", titleEn: "Sovereign Edge & Encryption Gate",
+      probAr: "حماية واجهات البرمجة ومنع تسرب البيانات وإصدار إيصال رقمي لكل طلب.",
+      probEn: "Protects APIs on the edge, prevents data leakage, and issues cryptographic receipts.",
+      flowAr: "الطلب ← 14 ضابط حوكمة + AES-256-GCM ← توقيع Ed25519 (Zero-PII)",
+      flowEn: "Ingress → 14 Controls + AES-256-GCM → Ed25519 Seal (Zero-PII)", href: "#ready" },
+    { id: "FIN-COMPLY-V1", cat: "fintech", status: "LIVE", icon: "dollar",
+      titleAr: "محرك الامتثال المالي ومكافحة الاحتيال", titleEn: "Financial Compliance & Fraud Sentinel",
+      probAr: "فحص التحويلات العابرة للحدود وكشف التجزئة ومطابقة ISO 20022 وFATF-R16.",
+      probEn: "Screens cross-border wires, structuring velocity, and ISO 20022 / FATF-R16.",
+      flowAr: "بيانات التحويل ← تقييم خطورة (0-100) ← قرار ALLOW/REVIEW/BLOCK + Audit Ref",
+      flowEn: "Wire Telemetry → Risk Score (0-100) → ALLOW/REVIEW/BLOCK + Audit Ref", href: "#ready" },
     { id: "AI-FIREWALL-V1", cat: "ai", status: "IN_PROGRESS", icon: "cpu",
       titleAr: "جدار حماية الذكاء الاصطناعي ومنع تسرب الأسرار", titleEn: "Enterprise AI Firewall & PII Redactor",
       probAr: "منع تسرب بيانات العملاء والأسرار المؤسسية لنماذج الذكاء الاصطناعي وحظر حقن الأوامر.",
@@ -134,7 +151,7 @@
         </div>
         <div>
           <div class="flow-box"><span class="flow-lbl">${isAr ? "آلية العمل الهندسية" : "ARCHITECTURE FLOW"}</span>${isAr ? m.flowAr : m.flowEn}</div>
-          ${isLive ? `<a class="act-btn" href="${m.href}">${isAr ? "تشغيل واختبار المحرك ←" : "Launch & Test Engine →"}</a>` : `<span class="act-btn dev">${isAr ? "قيد التنفيذ والاختبار الهندسي" : "Under Engineering & Validation"}</span>`}
+          ${isLive ? `<span class="act-btn" style="cursor:default;">${isAr ? "● جاهز ومعتمد هندسياً" : "● Verified & Ready"}</span>` : `<span class="act-btn dev">${isAr ? "قيد التنفيذ والاختبار الهندسي" : "Under Engineering & Validation"}</span>`}
         </div>
       </article>`;
     }).join("")}

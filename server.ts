@@ -472,7 +472,7 @@ if (FOUNDER_ONLY_ROUTES.some(route => cleanPath === route || cleanPath.startsWit
         pathname === '/api/factory/generate' ||
         pathname === '/api/factory/components' ||
         pathname === '/api/sovereign/license/verify' ||
-        pathname === '/trust-center' || pathname === '/privacy' || pathname === '/terms' || pathname === '/trust' ||
+        pathname === '/catalog' || pathname === '/trust-center' || pathname === '/privacy' || pathname === '/terms' || pathname === '/trust' ||
         pathname.startsWith('/trust-center/') ||
         pathname === '/sovereign-charter' ||
         pathname.startsWith('/sovereign-charter/') ||
@@ -1435,6 +1435,7 @@ const hasAccess = allowedScopes.some((s: string) => s === "*" || s.includes("*")
     if (pathname === "/privacy") return renderSovereignLegalPage(request, "privacy");
     if (pathname === "/terms") return enforceRadarEgress(request, new Response(renderTermsView(url.searchParams.get("lang") || "ar"), { headers: { "Content-Type": "text/html; charset=utf-8" } }));
     if (pathname === "/trust") return Response.redirect(new URL("/trust-center" + new URL(request.url).search, request.url).toString(), 302);
+    if (pathname === "/catalog") return new Response(renderCatalogPage({ lang: url.searchParams.get("lang") || "ar" }), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     if (pathname === "/trust-center" || pathname === "/invoice-shield" || pathname === "/api/invoice-shield/audit" || pathname.startsWith("/trust-center/")) {
       return await handleTrustCenter(request, env);
     }
