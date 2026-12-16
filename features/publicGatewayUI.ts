@@ -391,7 +391,7 @@ export function renderPublicGatewayPage(request: Request): Response {
       <span class="bdg ltr">14 Controls (CTRL-SEC-01..14)</span>
       <span class="bdg ltr">60m Sandbox Token + curl</span>
       <span class="bdg ltr">200 vs 400/401/403/429 Probes</span>
-      <span class="bdg ltr">Ed25519 + SHA-256 Self-Attested</span>
+      <span class="bdg ltr">Ed25519 + SHA-256 Self-Attested</span><span class="pill">TLSv1.3 + AES-256-GCM • Zero-PII</span>
     </div>
   </section>
 
