@@ -93,7 +93,7 @@ export function renderCatalogPage(opts: { lang?: string; scope?: string } = {}):
   };
 
   const currentScopeObj = scopes.find(s => s.key === activeScope) || scopes[0];
-  const visibleModels = activeScope === "overview" ? models : models.filter(m => m.scope === activeScope);
+  const visibleModels = activeScope === "overview" ? models.filter(m => m.status === "LIVE") : models.filter(m => m.scope === activeScope);
 
   return `<!DOCTYPE html><html lang="${isAr ? "ar" : "en"}" dir="${dir}"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />
 <title>${(isAr ? currentScopeObj.ar : currentScopeObj.en) + " | diva-core"}</title>
