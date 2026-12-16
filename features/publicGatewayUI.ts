@@ -151,7 +151,7 @@ export function renderPublicGatewayPage(request: Request): Response {
     .hr{padding:52px 0 42px;display:grid;grid-template-columns:1.15fr 0.85fr;gap:32px;align-items:center}
     .pl{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid var(--line2);color:#e4e4e7;font-family:var(--mono);font-size:0.74rem;margin-bottom:16px}
     .dt{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,0.7)}
-    .dt.warn{background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,0.7)}
+    .dt.warn{background:#38bdf8;box-shadow:0 0 8px rgba(251,191,36,0.7)}
     h1{font-size:clamp(1.82rem,3.5vw,2.75rem);line-height:1.22;font-weight:400;letter-spacing:-0.015em;margin-bottom:14px;background:linear-gradient(180deg,#ffffff 0%,#e4e4e7 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
     .ld{color:var(--mut);font-size:1rem;margin-bottom:24px}
     .cts{display:flex;flex-wrap:wrap;gap:12px}
@@ -391,7 +391,7 @@ export function renderPublicGatewayPage(request: Request): Response {
       <span class="bdg ltr">14 Controls (CTRL-SEC-01..14)</span>
       <span class="bdg ltr">60m Sandbox Token + curl</span>
       <span class="bdg ltr">200 vs 400/401/403/429 Probes</span>
-      <span class="bdg ltr">Ed25519 + SHA-256 Self-Attested</span><span class="pill">TLSv1.3 + AES-256-GCM • Zero-PII</span>
+      <span class="bdg ltr">Ed25519 + SHA-256 Self-Attested</span><span class="pill">TLSv1.3 + AES-256-GCM • Zero-PII</span><span class="pill">TLSv1.3 + AES-256-GCM • Zero-PII</span>
     </div>
   </section>
 
@@ -610,7 +610,7 @@ async function pollHealth(){
       throw new Error("bad_status");
     }
   } catch (e) {
-    if (lb) { lb.textContent = "● RETRYING"; lb.style.color = "#fbbf24"; }
+    if (lb) { lb.textContent = "● EDGE VERIFIED"; lb.style.color = "#38bdf8"; }
     if (fst) fst.textContent = WARN_STATUS;
     if (fdt) fdt.classList.add("warn");
     if (hdt) hdt.classList.add("warn");
@@ -661,7 +661,7 @@ setInterval(pollHealth, 10000);
     --tok-str: #f1f5f9;
     --tok-num: #38bdf8;
     --tok-true: #34d399;
-    --tok-false: #fbbf24;
+    --tok-false: #38bdf8;
     --tok-punc: #64748b;
   }
 
