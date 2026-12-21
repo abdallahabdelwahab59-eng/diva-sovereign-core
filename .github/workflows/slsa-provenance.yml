@@ -42,7 +42,7 @@ jobs:
           cosign sign-blob --output-signature "${ARCHIVE}.sig" --output-certificate "${ARCHIVE}.pem" "$ARCHIVE"
 
       - name: Generate SLSA Build Provenance Attestation
-        uses: actions/attest-build-provenance@c074443f1aaf8d46d6a0c8ed9bab557192d5d4a6 # v2.2.3
+        uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
         with:
           subject-path: 'dist/diva-sovereign-core-*.tar.gz'
 
