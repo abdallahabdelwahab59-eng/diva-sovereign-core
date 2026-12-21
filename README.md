@@ -11,6 +11,7 @@
 [![SSL Labs](https://img.shields.io/badge/SSL_Labs-A%2B-059669?style=for-the-badge)](https://www.ssllabs.com/ssltest/analyze.html?d=diva-core.com)
 [![Internet.nl](https://img.shields.io/badge/Internet.nl-100%25-059669?style=for-the-badge)](https://internet.nl/site/diva-core.com/)
 [![License](https://img.shields.io/badge/License-MIT-0A0A0A?style=for-the-badge)](./LICENSE)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18444/badge)](https://www.bestpractices.dev/projects/18444)
 
 [Official Website](https://diva-core.com) • [Trust Center](https://diva-core.com/trust-center) • [Security Policy](./SECURITY.md)
 
@@ -39,6 +40,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and performance arc
 | **Internet.nl (Email Security)** | `DNSSEC`, `DMARC`, `DKIM`, `SPF`, `IPv6` & `RPKI` | **97% Verified** |
 | **Google PageSpeed Insights** | Performance, Accessibility, Best Practices & SEO | **100 / 100 Across All Metrics** |
 | **Vulnerability Disclosure** | Coordinated security reporting via [`SECURITY.md`](./SECURITY.md) | **Active** |
+| **OpenSSF Best Practices** | Open Source Security & Governance Baseline (Project #18444) | **Passing (100% Met)** |
 
 ---
 
@@ -55,6 +57,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and performance arc
 
 ```text
 diva-sovereign-core/
-├── README.md       # Official platform overview, verified benchmarks & governance standards
-├── SECURITY.md     # Responsible vulnerability disclosure policy & security contacts
-└── LICENSE         # MIT open specification license
+├── README.md           # Official platform overview, verified benchmarks & governance standards
+├── SECURITY.md         # Responsible vulnerability disclosure policy & security contacts
+├── LICENSE             # MIT open specification license
+└── CHANGELOG.md        # Semantic versioning release history
