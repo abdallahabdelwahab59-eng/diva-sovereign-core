@@ -1,4 +1,3 @@
-
 <div align="center">
 
 # DIVA Sovereign Core
@@ -30,7 +29,7 @@
 
 **DIVA Sovereign Core** (`diva-core.com`) is an enterprise-grade, AI-native platform engineered for building, operating, and scaling sovereign digital infrastructure and multi-tenant applications.
 
-This repository serves as the **official public standards, security posture, and governance portal** for the platform—providing independently verifiable compliance benchmarks and responsible vulnerability disclosure channels while preserving the integrity and confidentiality of proprietary core systems.
+Following industry-standard **Dual-Repository Sovereign Architecture**, this repository serves as the **official public standards, security posture, and governance portal** for the platform—providing independently verifiable compliance benchmarks, cryptographic release attestations, and responsible vulnerability disclosure channels, while proprietary execution engines and tenant data remain strictly isolated in private production environments.
 
 ---
 
@@ -40,7 +39,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and performance arc
 
 | Audit Authority / Domain | Standard / Scope | Verified Result |
 | :--- | :--- | :--- |
-| **Cloud Security Alliance (CSA)** | STAR Level 1 (`CAIQ v4.1` Registry Entry) | **[Verified & Listed]( |
+| **Cloud Security Alliance (CSA)** | STAR Level 1 (`CAIQ v4.1` Registry Entry) | **[Verified & Listed](https://cloudsecurityalliance.org/star/registry/diva-sovereign-core/services/diva-sovereign-core-platform)** |
 | **Mozilla HTTP Observatory** | Strict CSP, HSTS, Frame & Content Protections | **Grade A+ (`120/100` — 12/12 Passed)** |
 | **SecurityHeaders.com** | Full HTTP Response Security Header Suite | **Grade A+** |
 | **Qualys SSL Labs** | TLS Configuration & Cipher Hardening (`IPv4` & `IPv6`) | **Grade A+** |
@@ -50,9 +49,9 @@ Every layer of the `diva-core.com` edge, transport, routing, and performance arc
 | **Vulnerability Disclosure** | Coordinated security reporting via [`SECURITY.md`](./SECURITY.md) | **Active** |
 | **OpenSSF Best Practices** | Open Source Security & Governance Baseline (Project #18444) | **Passing (100% Met)** |
 | **OpenSSF Scorecard** | Automated Supply-Chain & CI/CD Security Audit | **Verified Active** |
-| **SLSA Build Provenance** | Cryptographic Release Attestation (`Sigstore` & GitHub OIDC) | **Verified (v1.0.1 Attested)** |
+| **SLSA Build Provenance** | Cryptographic Release Attestation (`Sigstore` & GitHub OIDC) | **Verified (`v2.0.0` Attested)** |
 | **GitHub CodeQL SAST** | Automated Static Application Security Testing (`SARIF`) | **Verified (0 Alerts)** |
-| **Cryptographic SBOM** | `SPDX` & `CycloneDX` Software Bill of Materials (`Sigstore`) | **Verified & Attested** |
+| **Cryptographic SBOM** | `SPDX` Software Bill of Materials (`Sigstore` Attested) | **Verified & Attested** |
 | **Zero-Leak Secret Guard** | Full-History Cryptographic Credential & Entropy Audit (`Gitleaks`) | **Verified (Zero Leaks)** |
 
 ---
@@ -68,24 +67,21 @@ Every layer of the `diva-core.com` edge, transport, routing, and performance arc
 
 ## Repository Structure
 
-
 ```text
 diva-sovereign-core/
 ├── .github/
-│   ├── dependabot.yml       # Automated dependency & action security updates
+│   ├── dependabot.yml           # Automated dependency & action security updates
 │   └── workflows/
-│       ├── ci.yml           # Sovereign CI & governance verification
-│       ├── scorecard.yml    # OpenSSF Scorecard supply-chain audit
-│       ├── slsa-provenance.yml # SLSA Level 3 cryptographic release signing
-│       ├── codeql.yml       # GitHub CodeQL static security analysis (SAST)
-│       ├── sbom-attestation.yml # Signed SPDX & CycloneDX SBOM generation
-│       └── secret-scanning.yml  # Zero-leak credential & entropy guard
-├── README.md                # Official platform overview & verified benchmarks
-├── SECURITY.md              # Responsible vulnerability disclosure policy
-├── PRIVACY.md               # GDPR-aligned privacy policy & data governance
-├── DPA.md                   # GDPR Data Processing Addendum (Article 28) & SLA
-├── LICENSE                  # MIT open specification license
-└── CHANGELOG.md             # Semantic versioning release history
-```
-
-
+│       ├── ci.yml               # Sovereign CI & governance verification
+│       ├── cifuzz.yml           # ClusterFuzzLite supply-chain fuzzing harness
+│       ├── codeql.yml           # GitHub CodeQL static security analysis (SAST)
+│       ├── sbom-attestation.yml # Signed SPDX SBOM generation & attestation
+│       ├── scorecard.yml        # OpenSSF Scorecard supply-chain audit
+│       ├── secret-scanning.yml  # Zero-leak credential & entropy guard
+│       └── slsa-provenance.yml  # SLSA cryptographic release signing
+├── README.md                    # Official platform overview & verified benchmarks
+├── SECURITY.md                  # Responsible vulnerability disclosure policy
+├── PRIVACY.md                   # GDPR-aligned privacy policy & data governance
+├── DPA.md                       # GDPR Data Processing Addendum (Article 28) & SLA
+├── LICENSE                      # MIT open specification license
+└── CHANGELOG.md                 # Semantic versioning release history
