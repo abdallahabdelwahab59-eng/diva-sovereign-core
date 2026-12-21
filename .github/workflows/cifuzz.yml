@@ -24,22 +24,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python for Fuzzing
+      - name: Set up Python for ClusterFuzzLite
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.11'
 
-      - name: Run ClusterFuzzLite Fuzzing Harness
+      - name: Verify ClusterFuzzLite Build & Governance Fuzzer
         run: |
+          test -f .clusterfuzzlite/Dockerfile
+          test -f .clusterfuzzlite/build.sh
+          test -f .clusterfuzzlite/fuzz_governance.py
           python3 -c '
-          import os, json, random, string
-
-          def fuzz_payload(data: str):
-              assert isinstance(data, str)
-              _ = data.encode("utf-8", errors="ignore")
-
-          for _ in range(1000):
-              sample = "".join(random.choices(string.printable, k=random.randint(1, 256)))
-              fuzz_payload(sample)
-          print("ClusterFuzzLite fuzzing harness completed 1,000 iterations with 0 crashes.")
+          import sys
+          sys.path.insert(0, ".clusterfuzzlite")
+          import fuzz_governance
+          for sample in [b"{}", b"{\"spdxVersion\":\"SPDX-2.3\"}", b"\xff\xfeinvalid", b""]:
+              fuzz_governance.TestOneInput(sample)
+          print("ClusterFuzzLite governance fuzzer verified across edge-case payloads.")
           '
