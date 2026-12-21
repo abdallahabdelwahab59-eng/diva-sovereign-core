@@ -3,6 +3,8 @@ name: SBOM & Supply-Chain Dependency Attestation
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
   release:
     types: [published]
   workflow_dispatch:
@@ -11,27 +13,26 @@ permissions:
   contents: read
 
 jobs:
-  generate-sbom:
+  sbom-attestation:
     name: Generate & Attest Cryptographic SBOM
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
       attestations: write
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@d3dc42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Generate SPDX SBOM
-        uses: anchore/sbom-action@78fc58e266e87a38d4194b2137a3d4e9bcaf7ca1 # v0.17.8
-        with:
-          path: .
-          format: spdx-json
-          output-file: diva-sovereign-core.spdx.json
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          syft scan dir:. -o spdx-json=diva-sovereign-core.spdx.json
 
       - name: Attest Cryptographic SBOM (Sigstore & OIDC)
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.2.3
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d929409be # v2.2.3
         with:
           subject-path: "diva-sovereign-core.spdx.json"
