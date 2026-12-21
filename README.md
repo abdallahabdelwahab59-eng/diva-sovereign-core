@@ -12,7 +12,8 @@
 [![Internet.nl](https://img.shields.io/badge/Internet.nl-100%25-059669?style=for-the-badge)](https://internet.nl/site/diva-core.com/)
 [![License](https://img.shields.io/badge/License-MIT-0A0A0A?style=for-the-badge)](./LICENSE)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18444/badge)](https://www.bestpractices.dev/projects/18444)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/abdallahabdelwahab59-eng/diva-sovereign-core/badge)](https://securityscorecards.dev/viewer/?uri=github.com/abdallahabdelwahab59-eng/diva-sovereign-core)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/abdallahabdelwahab59-eng/diva-sovereign-core/badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/scorecard.yml)
+
 [![SLSA Provenance](https://img.shields.io/badge/SLSA%20Provenance-Level%203%20(Sigstore)-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![CodeQL SAST](https://img.shields.io/badge/CodeQL%20SAST-Verified%20Passing-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/security/code-scanning)
 [![SBOM Attestation](https://img.shields.io/badge/SBOM-SPDX%20%26%20CycloneDX%20Attested-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
@@ -68,9 +69,21 @@ Every layer of the `diva-core.com` edge, transport, routing, and performance arc
 
 ```text
 diva-sovereign-core/
-├── README.md        # Official platform overview & verified benchmarks
-├── SECURITY.md      # Responsible vulnerability disclosure policy
-├── PRIVACY.md       # GDPR-aligned privacy policy & data governance
-├── DPA.md           # GDPR Data Processing Addendum (Article 28) & SLA
-├── LICENSE          # MIT open specification license
-└── CHANGELOG.md     # Semantic versioning release history
+├── .github/
+│   ├── dependabot.yml       # Automated dependency & action security updates
+│   └── workflows/
+│       ├── ci.yml           # Sovereign CI & governance verification
+│       ├── scorecard.yml    # OpenSSF Scorecard supply-chain audit
+│       ├── slsa-provenance.yml # SLSA Level 3 cryptographic release signing
+│       ├── codeql.yml       # GitHub CodeQL static security analysis (SAST)
+│       ├── sbom-attestation.yml # Signed SPDX & CycloneDX SBOM generation
+│       └── secret-scanning.yml  # Zero-leak credential & entropy guard
+├── README.md                # Official platform overview & verified benchmarks
+├── SECURITY.md              # Responsible vulnerability disclosure policy
+├── PRIVACY.md               # GDPR-aligned privacy policy & data governance
+├── DPA.md                   # GDPR Data Processing Addendum (Article 28) & SLA
+├── LICENSE                  # MIT open specification license
+└── CHANGELOG.md             # Semantic versioning release history
+```
+
+
