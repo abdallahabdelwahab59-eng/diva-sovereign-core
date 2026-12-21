@@ -12,6 +12,7 @@
 [![Internet.nl](https://img.shields.io/badge/Internet.nl-100%25-059669?style=for-the-badge)](https://internet.nl/site/diva-core.com/)
 [![License](https://img.shields.io/badge/License-MIT-0A0A0A?style=for-the-badge)](./LICENSE)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18444/badge)](https://www.bestpractices.dev/projects/18444)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/abdallahabdelwahab59-eng/diva-sovereign-core/badge)](https://securityscorecards.dev/viewer/?uri=github.com/abdallahabdelwahab59-eng/diva-sovereign-core)
 
 [Official Website](https://diva-core.com) • [Trust Center](https://diva-core.com/trust-center) • [Security Policy](./SECURITY.md)
 
@@ -41,6 +42,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and performance arc
 | **Google PageSpeed Insights** | Performance, Accessibility, Best Practices & SEO | **100 / 100 Across All Metrics** |
 | **Vulnerability Disclosure** | Coordinated security reporting via [`SECURITY.md`](./SECURITY.md) | **Active** |
 | **OpenSSF Best Practices** | Open Source Security & Governance Baseline (Project #18444) | **Passing (100% Met)** |
+| **OpenSSF Scorecard** | Automated Supply-Chain & CI/CD Security Audit | **Verified Active** |
 
 ---
 
