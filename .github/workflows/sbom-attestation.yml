@@ -29,16 +29,43 @@ jobs:
 
       - name: Generate SPDX SBOM
         run: |
-          SYFT_VERSION="1.18.1"
-          SYFT_SHA256="687f245421f02067252936818560224c6684f7f818f4048a7384d1e2b8f57b4a"
-          curl -sSfL "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz" -o syft.tar.gz
-          echo "${SYFT_SHA256}  syft.tar.gz" | sha256sum -c -
-          tar -xzf syft.tar.gz syft
-          sudo mv syft /usr/local/bin/syft
-          rm -f syft.tar.gz
-          syft scan dir:. -o spdx-json=diva-sovereign-core.spdx.json
+          python3 -c '
+          import json, os, hashlib, datetime, uuid
+
+          files = []
+          for root, _, filenames in os.walk("."):
+              if ".git" in root.split(os.sep):
+                  continue
+              for f in sorted(filenames):
+                  path = os.path.relpath(os.path.join(root, f), ".")
+                  with open(path, "rb") as fp:
+                      digest = hashlib.sha256(fp.read()).hexdigest()
+                  files.append({
+                      "fileName": "./" + path,
+                      "SPDXID": "SPDXRef-File-" + hashlib.md5(path.encode()).hexdigest()[:12],
+                      "checksums": [{"algorithm": "SHA256", "checksumValue": digest}],
+                      "licenseConcluded": "NOASSERTION",
+                      "copyrightText": "NOASSERTION"
+                  })
+
+          sbom = {
+              "spdxVersion": "SPDX-2.3",
+              "dataLicense": "CC0-1.0",
+              "SPDXID": "SPDXRef-DOCUMENT",
+              "name": "diva-sovereign-core",
+              "documentNamespace": f"https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/spdx/{uuid.uuid4()}",
+              "creationInfo": {
+                  "created": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                  "creators": ["Tool: DIVA-Sovereign-SBOM-Generator-1.0"]
+              },
+              "files": files
+          }
+
+          with open("diva-sovereign-core.spdx.json", "w") as out:
+              json.dump(sbom, out, indent=2)
+          '
 
       - name: Attest Cryptographic SBOM (Sigstore & OIDC)
-        uses: actions/attest-build-provenance@c074443f1aaf8d46d6a0c8ed9bab557192d5d4a6 # v2.2.3
+        uses: actions/attest-build-provenance@v2
         with:
           subject-path: "diva-sovereign-core.spdx.json"
