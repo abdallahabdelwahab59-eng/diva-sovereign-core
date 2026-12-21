@@ -13,6 +13,7 @@
 [![License](https://img.shields.io/badge/License-MIT-0A0A0A?style=for-the-badge)](./LICENSE)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18444/badge)](https://www.bestpractices.dev/projects/18444)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/abdallahabdelwahab59-eng/diva-sovereign-core/badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/scorecard.yml)
+[![CSA STAR Level 1](https://img.shields.io/badge/CSA%20STAR-Level%201%20(CAIQ%20v4.1)-059669?style=for-the-badge)](https://cloudsecurityalliance.org/star/registry/diva-sovereign-core/services/diva-sovereign-core-platform)
 
 [![SLSA Provenance](https://img.shields.io/badge/SLSA%20Provenance-Level%203%20(Sigstore)-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![CodeQL SAST](https://img.shields.io/badge/CodeQL%20SAST-Verified%20Passing-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/security/code-scanning)
@@ -39,6 +40,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and performance arc
 
 | Audit Authority / Domain | Standard / Scope | Verified Result |
 | :--- | :--- | :--- |
+| **Cloud Security Alliance (CSA)** | STAR Level 1 (`CAIQ v4.1` Registry Entry) | **[Verified & Listed]( |
 | **Mozilla HTTP Observatory** | Strict CSP, HSTS, Frame & Content Protections | **Grade A+ (`120/100` — 12/12 Passed)** |
 | **SecurityHeaders.com** | Full HTTP Response Security Header Suite | **Grade A+** |
 | **Qualys SSL Labs** | TLS Configuration & Cipher Hardening (`IPv4` & `IPv6`) | **Grade A+** |
