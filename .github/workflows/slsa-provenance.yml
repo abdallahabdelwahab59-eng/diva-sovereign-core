@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Sigstore Cosign
-        uses: sigstore/cosign-installer@v3.7.0
+        uses: sigstore/cosign-installer@dc72c7d5c4d10cd6bcb8cf6e3fd625a9e5e537da # v3.7.0
 
       - name: Package & Sign Sovereign Core Release
         env:
@@ -42,7 +42,7 @@ jobs:
           cosign sign-blob --output-signature "${ARCHIVE}.sig" --output-certificate "${ARCHIVE}.pem" "$ARCHIVE"
 
       - name: Generate SLSA Build Provenance Attestation
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@c074443f1aaf8d46d6a0c8ed9bab557192d5d4a6 # v2.2.3
         with:
           subject-path: 'dist/diva-sovereign-core-*.tar.gz'
 
