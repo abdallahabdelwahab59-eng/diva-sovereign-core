@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-and-attest:
-    name: Build & Generate SLSA Provenance
+    name: Build, Sign & Generate SLSA Provenance
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -19,19 +19,30 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
-      - name: Package Sovereign Core Specifications
+      - name: Install Sigstore Cosign
+        uses: sigstore/cosign-installer@v3.7.0
+
+      - name: Package & Sign Sovereign Core Release
+        env:
+          COSIGN_YES: "true"
         run: |
           mkdir -p dist
-          tar -czf dist/diva-sovereign-core-${GITHUB_REF_NAME:-main}.tar.gz \
-            README.md SECURITY.md PRIVACY.md DPA.md LICENSE CHANGELOG.md
-          sha256sum dist/diva-sovereign-core-${GITHUB_REF_NAME:-main}.tar.gz > dist/SHA256SUMS.txt
+          VERSION="${GITHUB_REF_NAME:-main}"
+          ARCHIVE="dist/diva-sovereign-core-${VERSION}.tar.gz"
+          FILES=""
+          for f in README.md SECURITY.md PRIVACY.md DPA.md SLA.md LICENSE CHANGELOG.md; do
+            [ -f "$f" ] && FILES="$FILES $f"
+          done
+          tar -czf "$ARCHIVE" $FILES
+          sha256sum "$ARCHIVE" > dist/SHA256SUMS.txt
+          cosign sign-blob --output-signature "${ARCHIVE}.sig" --output-certificate "${ARCHIVE}.pem" "$ARCHIVE"
 
       - name: Generate SLSA Build Provenance Attestation
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.2.3
+        uses: actions/attest-build-provenance@v2
         with:
           subject-path: 'dist/diva-sovereign-core-*.tar.gz'
 
