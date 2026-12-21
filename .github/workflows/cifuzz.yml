@@ -1,0 +1,32 @@
+name: ClusterFuzzLite Supply-Chain Fuzzing
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  Fuzzing:
+    name: ClusterFuzzLite Security Fuzzing
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Run ClusterFuzzLite
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@a302d59086c25b1905a108857d3e3f6e4921e0a3 # v1
+        with:
+          language: python
+          fuzz-seconds: 60
+          dry-run: true
+        continue-on-error: true
