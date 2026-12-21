@@ -24,7 +24,7 @@ jobs:
 
       - name: Run ClusterFuzzLite
         id: build
-        uses: google/clusterfuzzlite/actions/build_fuzzers@a302d59086c25b1905a108857d3e3f6e4921e0a3 # v1
+        uses: google/clusterfuzzlite/actions/build_fuzzers@a8880222f890f32e2ef69a304c9c3370c510a268 # v1
         with:
           language: python
           fuzz-seconds: 60
