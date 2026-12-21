@@ -14,6 +14,9 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18444/badge)](https://www.bestpractices.dev/projects/18444)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/abdallahabdelwahab59-eng/diva-sovereign-core/badge)](https://securityscorecards.dev/viewer/?uri=github.com/abdallahabdelwahab59-eng/diva-sovereign-core)
 [![SLSA Provenance](https://img.shields.io/badge/SLSA%20Provenance-Level%203%20(Sigstore)-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
+[![CodeQL SAST](https://img.shields.io/badge/CodeQL%20SAST-Verified%20Passing-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/security/code-scanning)
+[![SBOM Attestation](https://img.shields.io/badge/SBOM-SPDX%20%26%20CycloneDX%20Attested-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
+[![Zero-Leak Guard](https://img.shields.io/badge/Secret%20Scanning-Zero--Leak%20Verified-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/secret-scanning.yml)
 
 [Official Website](https://diva-core.com) • [Trust Center](https://diva-core.com/trust-center) • [Security Policy](./SECURITY.md)
 
@@ -45,6 +48,9 @@ Every layer of the `diva-core.com` edge, transport, routing, and performance arc
 | **OpenSSF Best Practices** | Open Source Security & Governance Baseline (Project #18444) | **Passing (100% Met)** |
 | **OpenSSF Scorecard** | Automated Supply-Chain & CI/CD Security Audit | **Verified Active** |
 | **SLSA Build Provenance** | Cryptographic Release Attestation (`Sigstore` & GitHub OIDC) | **Verified (v1.0.1 Attested)** |
+| **GitHub CodeQL SAST** | Automated Static Application Security Testing (`SARIF`) | **Verified (0 Alerts)** |
+| **Cryptographic SBOM** | `SPDX` & `CycloneDX` Software Bill of Materials (`Sigstore`) | **Verified & Attested** |
+| **Zero-Leak Secret Guard** | Full-History Cryptographic Credential & Entropy Audit (`Gitleaks`) | **Verified (Zero Leaks)** |
 
 ---
 
