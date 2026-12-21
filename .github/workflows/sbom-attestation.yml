@@ -39,6 +39,6 @@ jobs:
           syft scan dir:. -o spdx-json=diva-sovereign-core.spdx.json
 
       - name: Attest Cryptographic SBOM (Sigstore & OIDC)
-        uses: actions/attest-build-provenance@c074443f1aaf8d46d6a0c8ed9bab557192d5d4a6 # v2.2.3
+        uses: actions/attest-build-provenance@v2
         with:
           subject-path: "diva-sovereign-core.spdx.json"
