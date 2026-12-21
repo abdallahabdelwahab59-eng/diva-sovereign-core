@@ -26,20 +26,19 @@ jobs:
           persist-credentials: false
 
       - name: Generate SPDX & CycloneDX SBOMs
-        uses: anchore/sbom-action@78fc58e266e87a38d4194b2137a3d4e9bcaf7ca1 # v0.17.8
-        with:
-          format: spdx-json
-          output-file: diva-sovereign-core.spdx.json
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          syft scan dir:. -o spdx-json=diva-sovereign-core.spdx.json
+          syft scan dir:. -o cyclonedx-json=diva-sovereign-core.cdx.json
 
-      - name: Attest SBOM with GitHub OIDC & Sigstore
-        uses: actions/attest-sbom@4a9763150e4d82e3f5b102483749d8586974b8f1 # v2.1.0
+      - name: Attest Cryptographic SBOM (Sigstore & OIDC)
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.2.3
         with:
-          subject-path: 'README.md'
-          sbom-path: 'diva-sovereign-core.spdx.json'
+          subject-path: 'diva-sovereign-core.*.json'
 
-      - name: Upload SBOM Artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: sovereign-core-sbom-spdx
-          path: diva-sovereign-core.spdx.json
-          retention-days: 90
+      - name: Upload SBOM Assets to Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" diva-sovereign-core.*.json --clobber
