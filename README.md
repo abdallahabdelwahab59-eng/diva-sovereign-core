@@ -55,9 +55,12 @@ Every layer of the `diva-core.com` edge, transport, routing, and performance arc
 
 ## Repository Structure
 
+
 ```text
 diva-sovereign-core/
-├── README.md           # Official platform overview, verified benchmarks & governance standards
-├── SECURITY.md         # Responsible vulnerability disclosure policy & security contacts
-├── LICENSE             # MIT open specification license
-└── CHANGELOG.md        # Semantic versioning release history
+├── README.md        # Official platform overview & verified benchmarks
+├── SECURITY.md      # Responsible vulnerability disclosure policy
+├── PRIVACY.md       # GDPR-aligned privacy policy & data governance
+├── DPA.md           # GDPR Data Processing Addendum (Article 28) & SLA
+├── LICENSE          # MIT open specification license
+└── CHANGELOG.md     # Semantic versioning release history
