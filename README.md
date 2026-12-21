@@ -1,2 +1,60 @@
-# diva-sovereign-core
-Official Security Standards, Trust Policy, and Open Specifications for DIVA Sovereign Core (diva-core.com)
+
+<div align="center">
+
+# DIVA Sovereign Core
+
+**Sovereign Infrastructure, Security Standards & Public Trust Specifications**
+
+[![Platform](https://img.shields.io/badge/Platform-diva--core.com-0A0A0A?style=for-the-badge)](https://diva-core.com)
+[![Security Headers](https://img.shields.io/badge/Security_Headers-A%2B-059669?style=for-the-badge)](https://securityheaders.com/?q=https://diva-core.com)
+[![Mozilla Observatory](https://img.shields.io/badge/MDN_Observatory-A%2B_(120%2F100)-059669?style=for-the-badge)](https://developer.mozilla.org/en-US/observatory/analyze?host=diva-core.com)
+[![SSL Labs](https://img.shields.io/badge/SSL_Labs-A%2B-059669?style=for-the-badge)](https://www.ssllabs.com/ssltest/analyze.html?d=diva-core.com)
+[![Internet.nl](https://img.shields.io/badge/Internet.nl-100%25-059669?style=for-the-badge)](https://internet.nl/site/diva-core.com/)
+[![License](https://img.shields.io/badge/License-MIT-0A0A0A?style=for-the-badge)](./LICENSE)
+
+[Official Website](https://diva-core.com) • [Trust Center](https://diva-core.com/trust-center) • [Security Policy](./SECURITY.md)
+
+</div>
+
+---
+
+## Overview
+
+**DIVA Sovereign Core** (`diva-core.com`) is an enterprise-grade, AI-native platform engineered for building, operating, and scaling sovereign digital infrastructure and multi-tenant applications.
+
+This repository serves as the **official public standards, security posture, and governance portal** for the platform—providing independently verifiable compliance benchmarks and responsible vulnerability disclosure channels while preserving the integrity and confidentiality of proprietary core systems.
+
+---
+
+## Independently Verified Security & Infrastructure Benchmarks
+
+Every layer of the `diva-core.com` edge, transport, routing, and performance architecture is hardened and publicly verifiable through independent global auditing authorities:
+
+| Audit Authority / Domain | Standard / Scope | Verified Result |
+| :--- | :--- | :--- |
+| **Mozilla HTTP Observatory** | Strict CSP, HSTS, Frame & Content Protections | **Grade A+ (`120/100` — 12/12 Passed)** |
+| **SecurityHeaders.com** | Full HTTP Response Security Header Suite | **Grade A+** |
+| **Qualys SSL Labs** | TLS Configuration & Cipher Hardening (`IPv4` & `IPv6`) | **Grade A+** |
+| **Internet.nl (Web & Routing)** | `IPv6`, `DNSSEC`, `HTTPS`, Security Options & `RPKI` | **100% (Hall of Fame Eligible)** |
+| **Internet.nl (Email Security)** | `DNSSEC`, `DMARC`, `DKIM`, `SPF`, `IPv6` & `RPKI` | **97% Verified** |
+| **Google PageSpeed Insights** | Performance, Accessibility, Best Practices & SEO | **100 / 100 Across All Metrics** |
+| **Vulnerability Disclosure** | Coordinated security reporting via [`SECURITY.md`](./SECURITY.md) | **Active** |
+
+---
+
+## Core Architectural Principles
+
+- **Sovereign Data Isolation:** Strict logical separation across tenants, environments, and execution boundaries.
+- **Zero-Trust Edge Security:** Hardened transport policies, strict origin validation, and continuous posture auditing.
+- **Verifiable Compliance:** Publicly auditable security benchmarks anchored in the [DIVA Trust Center](https://diva-core.com/trust-center).
+- **AI-Native Governance:** Structured, machine-verifiable metadata and transparent operational standards for modern AI ecosystems.
+
+---
+
+## Repository Structure
+
+```text
+diva-sovereign-core/
+├── README.md       # Official platform overview, verified benchmarks & governance standards
+├── SECURITY.md     # Responsible vulnerability disclosure policy & security contacts
+└── LICENSE         # MIT open specification license
