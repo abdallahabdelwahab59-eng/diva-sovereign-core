@@ -19,7 +19,7 @@
 [![SBOM Attestation](https://img.shields.io/badge/SBOM-SPDX%20%26%20CycloneDX%20Attested-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![Zero-Leak Guard](https://img.shields.io/badge/Secret%20Scanning-Zero--Leak%20Verified-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/secret-scanning.yml)
 
-[Official Website](https://diva-core.com) • [Trust Center](https://diva-core.com/trust-center) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md)
+[Official Website](https://diva-core.com) • [Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions) • [Architecture](./ARCHITECTURE.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
 
 </div>
 
@@ -66,12 +66,12 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **Internet.nl (Web & Routing)** | `IPv6`, `DNSSEC`, `HTTPS`, Security Options & `RPKI` | **100% (Hall of Fame Eligible)** |
 | **Internet.nl (Email Security)** | `DNSSEC`, `DMARC`, `DKIM`, `SPF`, `IPv6` & `RPKI` | **97% Verified** |
 | **Google PageSpeed Insights** | Performance, Accessibility, Best Practices & SEO | **100 / 100 Across All Metrics** |
-| **OpenSSF Best Practices** | Open Source Security & Governance Baseline (Project #18444) | **Passing (100% Met)** |
+| **OpenSSF Best Practices** | Open Source Security & Governance Baseline (Project #18444) | **Silver Level Passing (100% Met)** |
 | **OpenSSF Scorecard** | Automated Supply-Chain & CI/CD Security Audit | **Verified Active (`main`)** |
-| **SLSA Build Provenance** | Cryptographic Release Attestation (`Sigstore` & GitHub OIDC) | **Level 3 Verified (`V2.1.1` Attested)** |
+| **SLSA Build Provenance** | Cryptographic Release Attestation (`Sigstore` & GitHub OIDC) | **Level 3 Verified (`V2.1.4` Attested)** |
 | **GitHub CodeQL SAST** | Automated Static Application Security Testing (`SARIF`) | **Verified (0 Alerts)** |
 | **ClusterFuzzLite Fuzzing** | Continuous Supply-Chain & Governance Fuzz Testing | **Verified Passing** |
-| **Cryptographic SBOM** | `SPDX` Software Bill of Materials (`Sigstore` Attested) | **Verified & Attested** |
+| **Cryptographic SBOM** | `SPDX` & `CycloneDX` Software Bill of Materials (`Sigstore` Attested) | **Verified & Attested** |
 | **Zero-Leak Secret Guard** | Full-History Cryptographic Credential & Entropy Audit (`Gitleaks`) | **Verified (Zero Leaks)** |
 | **Vulnerability Disclosure** | Coordinated security reporting via [`SECURITY.md`](./SECURITY.md) | **Active** |
 
@@ -81,8 +81,8 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 
 - **Sovereign Data Isolation:** Strict logical separation across tenants, environments, and execution boundaries.
 - **Zero-Trust Edge Security:** Hardened transport policies, strict origin validation, and continuous posture auditing.
-- **Cryptographic Supply-Chain Integrity:** Immutable SHA-pinned CI/CD workflows, keyless `Sigstore Cosign` artifact signatures, `SLSA Level 3` provenance attestations, and signed `SPDX` SBOMs.
-- **Verifiable Regulatory Alignment:** Publicly auditable security benchmarks, EU GDPR-aligned data governance ([`PRIVACY.md`](./PRIVACY.md)), Data Processing Addendum ([`DPA.md`](./DPA.md)), and enterprise SLA commitments anchored in the [DIVA Trust Center](https://diva-core.com/trust-center).
+- **Cryptographic Supply-Chain Integrity:** Immutable SHA-pinned CI/CD workflows, keyless `Sigstore Cosign` artifact signatures, `SLSA Level 3` provenance attestations, and signed `SPDX` & `CycloneDX` SBOMs.
+- **Verifiable Regulatory Alignment:** Publicly auditable security benchmarks, EU GDPR-aligned data governance ([`PRIVACY.md`](./PRIVACY.md)), Data Processing Addendum ([`DPA.md`](./DPA.md)), and enterprise SLA commitments anchored in the [DIVA Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions).
 
 ---
 
@@ -93,11 +93,11 @@ All official releases published in this repository include keyless `Sigstore` ce
 ~~~bash
 # Verify artifact signature using Sigstore Cosign
 cosign verify-blob \
-  --certificate diva-sovereign-core-V2.1.1.tar.gz.pem \
-  --signature diva-sovereign-core-V2.1.1.tar.gz.sig \
+  --certificate diva-sovereign-core-V2.1.4.tar.gz.pem \
+  --signature diva-sovereign-core-V2.1.4.tar.gz.sig \
   --certificate-identity-regexp="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/.github/workflows/slsa-provenance.yml@refs/.*" \
   --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
-  diva-sovereign-core-V2.1.1.tar.gz
+  diva-sovereign-core-V2.1.4.tar.gz
 ~~~
 
 ---
@@ -115,7 +115,7 @@ diva-sovereign-core/
 │       ├── ci-verification.yml  # Sovereign CI & governance verification
 │       ├── cifuzz.yml           # ClusterFuzzLite supply-chain fuzzing harness
 │       ├── codeql.yml           # GitHub CodeQL static security analysis (SAST)
-│       ├── sbom-attestation.yml # Signed SPDX SBOM generation & attestation
+│       ├── sbom-attestation.yml # Signed SPDX & CycloneDX SBOM attestation
 │       ├── scorecard.yml        # OpenSSF Scorecard supply-chain audit
 │       ├── secret-scanning.yml  # Zero-leak credential & entropy guard
 │       └── slsa-provenance.yml  # SLSA Level 3 cryptographic release signing
@@ -144,5 +144,5 @@ We welcome coordinated security research and responsible disclosure across `diva
 
 ## License
 
-The public specifications, governance templates, and verification workflows in this repository are licensed under the **MIT License** — see [`LICENSE`](./LICENSE) for details[span_0](start_span)[span_0](end_span)[span_1](start_span)[span_1](end_span).
+The public specifications, governance templates, and verification workflows in this repository are licensed under the **MIT License** — see [`LICENSE`](./LICENSE) for details.
 
