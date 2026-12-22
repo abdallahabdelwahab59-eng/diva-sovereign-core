@@ -68,8 +68,7 @@ The Controller grants general authorization to engage the following core infrast
 * **Exclusions:** Scheduled maintenance windows, upstream global cloud/edge provider outages (`Cloudflare`), force majeure events, client-side misconfigurations, and traffic exceeding contracted rate limits (`HTTP 429`).
 
 ---
-
 ## 7. Execution & Acceptance
 
-For **Production Scale** plans, this DPA is incorporated by reference upon account activation. For **Sovereign Enterprise** customers requiring a countersigned PDF copy, submit a request via the official channels in [`SECURITY.md`](./SECURITY.md) or the [DIVA Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions).
+For **Production Scale** plans, this DPA is incorporated by reference upon account activation. For **Sovereign Enterprise** customers requiring a countersigned PDF copy or custom SLA schedule, submit a request to **`enterprise@diva-core.com`** or **`privacy@diva-core.com`**, or reach out via the official channels in [`SECURITY.md`](./SECURITY.md) and the [DIVA Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions).
 
