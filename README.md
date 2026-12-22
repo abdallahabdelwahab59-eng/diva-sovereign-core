@@ -33,6 +33,26 @@ Following industry-standard **Dual-Repository Sovereign Architecture**, this rep
 
 ---
 
+## Quick Start
+
+### 1. Live Edge Platform & Sandbox
+Access the production sovereign platform and interactive sandbox directly at **[https://diva-core.com](https://diva-core.com)** (supports UTF-8, English `LTR` & Arabic `RTL` localization, and `100/100` Lighthouse accessibility).
+
+### 2. Local Verification & Test Suite
+Clone the repository and run the automated verification and coverage suite (`>80%` statement coverage) using Node.js 20+:
+
+~~~bash
+git clone https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core.git
+cd diva-sovereign-core
+npm test
+~~~
+
+### 3. Deployment & Clean Removal
+- **Deploy to Cloudflare Edge:** `npx wrangler pages deploy . --project-name=diva-sovereign-core`
+- **Clean Removal:** `npx wrangler pages project delete diva-sovereign-core` (or remove local clone via `rm -rf diva-sovereign-core`).
+
+---
+
 ## Independently Verified Security & Infrastructure Benchmarks
 
 Every layer of the `diva-core.com` edge, transport, routing, and software supply-chain architecture is hardened and publicly verifiable through independent global auditing authorities:
@@ -99,10 +119,17 @@ diva-sovereign-core/
 │       ├── scorecard.yml        # OpenSSF Scorecard supply-chain audit
 │       ├── secret-scanning.yml  # Zero-leak credential & entropy guard
 │       └── slsa-provenance.yml  # SLSA Level 3 cryptographic release signing
-├── README.md                    # Official platform overview & verified benchmarks
-├── SECURITY.md                  # Responsible vulnerability disclosure policy
+├── tests/
+│   └── core.test.js             # Automated unit, allowlist & governance test suite
+├── package.json                 # Node.js ES module & test coverage configuration
+├── README.md                    # Official platform overview, Quick Start & benchmarks
+├── ARCHITECTURE.md              # System architecture, trust boundaries & data flow
+├── SECURITY.md                  # Vulnerability disclosure, SLAs & assurance case
 ├── PRIVACY.md                   # GDPR-aligned privacy policy & data governance
 ├── DPA.md                       # GDPR Data Processing Addendum (Article 28) & SLA
+├── CONTRIBUTING.md              # Solo-Maintainer governance, coding standards & DCO
+├── CODE_OF_CONDUCT.md           # Contributor Covenant v2.1
+├── ROADMAP.md                   # 2027 engineering & security roadmap
 ├── LICENSE                      # MIT open specification license
 └── CHANGELOG.md                 # Semantic versioning release history
 ~~~
@@ -117,6 +144,5 @@ We welcome coordinated security research and responsible disclosure across `diva
 
 ## License
 
-The public specifications, governance templates, and verification workflows in this repository are licensed under the **[MIT License](./LICENSE)**. Proprietary platform services and runtime infrastructure hosted at **[diva-core.com](https://diva-core.com)** remain the exclusive intellectual property of **DIVA Sovereign Core**.
-
+The public specifications, governance templates, and verification workflows in this repository are licensed under the **MIT License** — see [`LICENSE`](./LICENSE) for details[span_0](start_span)[span_0](end_span)[span_1](start_span)[span_1](end_span).
 
