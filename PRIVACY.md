@@ -42,14 +42,19 @@ While internal operational controls (`CTRL-SEC-01` through `CTRL-SEC-14`) repres
 
 Because DIVA Sovereign Core enforces a **`0 Bytes` PII storage** architecture by design (GDPR Article 25 — *Data Protection by Design and by Default*), no plaintext personal profiles are held. Nevertheless, in alignment with **GDPR Articles 12 and 15–21**, DIVA Sovereign Core provides verifiable lifecycle controls and responds to formal inquiries within **30 calendar days**:
 
-* **Right of Access & Portability (Articles 15 & 20):** Export your tenant configurations, API metadata, and workflows in standard machine-readable formats (`JSON` / `SQL`).
+* **Right of Access & Portability (Articles 15 & 20):** Export your tenant configurations, API metadata, and workflows in * standard machine-readable formats (`JSON` / `SQL`).
 * **Right to Rectification (Article 16):** Update or rotate tenant configuration metadata and scoped keys directly.
 * **Right to Erasure ("Right to be Forgotten" — Article 17 / `CTRL-SEC-11`):** Automated erasure workflows (`/api/v1/execute/gdpr-erasure-engine`) purge all tenant records and API key hashes from `Cloudflare D1` tables with verified zero remaining rows (`remainingRows=0`).
 * **Right to Restriction & Objection (Articles 18 & 21):** Revoke API credentials or terminate tenant metadata processing immediately at any time.
 
 ---
-
 ## 5. Legal Consistency & Contact
 
-This repository document mirrors the **`0 Bytes` PII Storage** commitment, **Legal & Privacy Framework (DEC 2026)**, and **[DIVA Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions)** published for **[https://diva-core.com](https://diva-core.com)**. For privacy inquiries, data deletion verification, or enterprise Data Processing Addendum ([`DPA.md`](./DPA.md)) execution, please reach out via the official channels documented in [`SECURITY.md`](./SECURITY.md).
+This repository document mirrors the **`0 Bytes` PII Storage** commitment, **Legal & Privacy Framework (DEC 2026)**, and **[DIVA Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions)** published for **[https://diva-core.com](https://diva-core.com)**.
+
+* **Privacy & Data Protection Inquiries (GDPR DSARs):** `privacy@diva-core.com`
+* **Security Vulnerability Reports:** `security@diva-core.com` (see [`SECURITY.md`](./SECURITY.md))
+* **Enterprise Data Processing Addendum (`DPA.md`):** `enterprise@diva-core.com`
+
+
 
