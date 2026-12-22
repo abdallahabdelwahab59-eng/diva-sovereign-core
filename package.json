@@ -1,0 +1,19 @@
+{
+  "name": "diva-sovereign-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DIVA Sovereign Core — Sovereign Edge Infrastructure, Dual-Layer Cryptographic Gate & Trust Center Specifications",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core.git"
+  },
+  "scripts": {
+    "test": "node --test --experimental-test-coverage tests/core.test.js",
+    "lint": "node --check tests/core.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
