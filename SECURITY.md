@@ -1,48 +1,65 @@
 # Security Policy
 
 ## Supported Versions
-Security updates and hardening policies are continuously maintained for the active production release of **DIVA Sovereign Core** (`https://diva-core.com`).
+
+Security updates, edge hardening policies, and cryptographic attestations are continuously maintained for the active production release of **DIVA Sovereign Core** (`https://diva-core.com`) and the latest tagged specification release (`V2.1.4+`) in this repository.
+
+---
 
 ## Reporting a Vulnerability
-We take the security of our infrastructure and users seriously. If you discover a security vulnerability, please report it responsibly:
 
+We take the security of our edge infrastructure and users seriously. If you discover a security vulnerability, please report it privately and responsibly via one of our official intake channels:
+
+- **GitHub Private Vulnerability Reporting:** [Report a Vulnerability](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/security/advisories/new) (Preferred)
 - **Security Contact:** `security@diva-core.com`
-- **Trust Center:** `https://diva-core.com/trust-center`
+- **Live & Governance Trust Centers:** [diva-core.com](https://diva-core.com) • [GitHub Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions)
 
-Please do not disclose security vulnerabilities publicly until we have investigated and resolved the issue. We aim to acknowledge all valid security reports within 48 hours.
+Please do **not** disclose security vulnerabilities publicly via GitHub Issues, Discussions, or external forums until we have investigated, patched, and coordinated disclosure.
+
 ---
 
 ## Security Requirements
 
 | Guarantee / Boundary | Specification |
 | :--- | :--- |
-| **What Users Can Expect** | End-to-end TLS 1.3 transport encryption (`HSTS Preload`), `Ed25519`/`AES-256-GCM` cryptographic gate validation, strict allowlist schema enforcement (`HTTP 400` on malformed input), isolated sandbox execution (`diva-edge-nonce`), zero customer PII retention, and coordinated vulnerability response. |
+| **What Users Can Expect** | End-to-end `TLS 1.3` transport encryption (`HSTS Preload`), `Ed25519` / `AES-256-GCM` cryptographic gate validation, strict allowlist schema enforcement (`HTTP 400` on malformed input), isolated sandbox execution (`diva-edge-nonce`), **`0 Bytes` customer PII retention** (`X-Zero-Retention: true`), and coordinated vulnerability response. |
 | **What Users Cannot Expect (User Responsibility)** | Protection of client-side API keys or ephemeral tokens if exposed publicly by the user, or the security posture of external third-party systems outside `diva-core.com`. |
 
 ---
 
 ## Vulnerability Response Process
 
-- **Private Intake Channels:** Security researchers must report vulnerabilities privately via GitHub Private Vulnerability Reporting or `security@diva-core.com` (never via public GitHub Issues prior to remediation).
+- **Private Intake Channels:** Security researchers must report vulnerabilities privately via GitHub Private Vulnerability Reporting or `security@diva-core.com`.
 - **Response & Remediation SLAs:**
-  - **Acknowledgment:** Within **24 hours** of report receipt.
-  - **Triage & CVSS v3.1 Assessment:** Within **48 hours**.
-  - **Critical Remediation (CVSS 9.0–10.0):** Edge patch deployed within **24–72 hours**.
-  - **High Remediation (CVSS 7.0–8.9):** Patch deployed within **7 days**.
-  - **Medium / Low Remediation:** Patch deployed within **14–30 days**.
-- **Coordinated Disclosure & Credit:** Upon patch deployment, a GitHub Security Advisory is published and `CHANGELOG.md` is updated with full credit to the reporting researcher (unless anonymity is requested).
+  - **Initial Acknowledgment:** Within **24–48 hours** of report receipt.
+  - **Triage & CVSS v3.1 Assessment:** Within **48 hours** of acknowledgment.
+  - **Critical Remediation (`CVSS 9.0–10.0`):** Edge patch deployed within **24–72 hours**.
+  - **High Remediation (`CVSS 7.0–8.9`):** Patch deployed within **7 days**.
+  - **Medium / Low Remediation (`CVSS 0.1–6.9`):** Patch deployed within **14–30 days**.
+- **Coordinated Disclosure & Credit:** Upon patch deployment, a GitHub Security Advisory is published and [`CHANGELOG.md`](./CHANGELOG.md) is updated with full credit to the reporting researcher (unless anonymity is requested).
+
+---
+
+## Safe Harbor for Good-Faith Security Research
+
+We authorize good-faith security research conducted in strict compliance with this policy:
+- Testing must be restricted to your own tenant scope or ephemeral **60-minute Sandbox tokens**.
+- Automated volumetric stress testing (`DDoS`), quota exhaustion (`HTTP 429` flooding), social engineering, or attempts to access cross-tenant boundaries are strictly prohibited.
+- Researchers acting in good faith will not face legal action from DIVA Sovereign Core for accidental, non-destructive boundary discovery reported privately prior to public disclosure.
 
 ---
 
 ## Dependency Monitoring
 
-DIVA Sovereign Core continuously monitors external dependencies using GitHub **Dependabot** automated security updates, GitHub Dependency Graph alerts, and scheduled `npm audit` / supply-chain verification workflows (`SBOM` & `CodeQL`) in GitHub Actions CI.
+DIVA Sovereign Core continuously monitors external dependencies using GitHub **Dependabot** automated security updates, GitHub Dependency Graph alerts, and scheduled `npm audit` / supply-chain verification workflows (`SPDX` & `CycloneDX` SBOMs and `CodeQL` SAST) in GitHub Actions CI.
 
 ---
 
 ## Assurance Case
 
-DIVA Sovereign Core maintains a formal **Security Assurance Case** grounded in defense-in-depth threat modeling:
-1. **Perimeter Defense:** Edge schema allowlisting (`CTRL-SEC-01`) blocks injection and malformed payloads before compute invocation.
-2. **Cryptographic Isolation:** Passwordless ephemeral tokens (60-minute TTL) and `Ed25519`/`AES-256-GCM` signatures eliminate credential stuffing and replay vectors.
-3. **Supply-Chain Integrity:** Pinned GitHub Actions SHAs, automated `CodeQL` SAST, `ClusterFuzzLite` fuzzing, signed `SPDX` SBOMs, and `SLSA Level 3` provenance prevent build and dependency tampering.
+DIVA Sovereign Core maintains a formal **Security Assurance Case** grounded in defense-in-depth threat modeling across all **14 automated controls (`CTRL-SEC-01` – `CTRL-SEC-14`)**:
+
+1. **Perimeter Defense:** Edge schema allowlisting (`CTRL-SEC-01` & `CTRL-SEC-14`) blocks prompt/SQL injection and malformed payloads (`HTTP 400`) before compute invocation.
+2. **Cryptographic & Tenant Isolation:** Passwordless ephemeral tokens (`60-minute TTL`), `Ed25519` / `AES-256-GCM` signatures (`CTRL-SEC-10`), query-level tenant isolation (`CTRL-SEC-07`), and `0 Bytes` PII memory execution (`CTRL-SEC-02`) eliminate credential stuffing, cross-tenant leakage, and data-at-rest exposure.
+3. **Supply-Chain Integrity:** SHA-pinned GitHub Actions, automated `CodeQL` SAST, `ClusterFuzzLite` fuzzing, `Zero-Leak` secret scanning (`Gitleaks`), signed `SPDX` & `CycloneDX` SBOMs, and `SLSA Level 3` provenance prevent build and dependency tampering.
+
