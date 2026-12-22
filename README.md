@@ -135,10 +135,15 @@ diva-sovereign-core/
 ~~~
 
 ---
+## Security, Governance & Official Contacts
 
-## Security & Responsible Disclosure
+We welcome coordinated security research and responsible disclosure across `diva-core.com` and this governance portal. Please review [`SECURITY.md`](./SECURITY.md) for reporting protocols, response SLAs, and safe-harbor terms.
 
-We welcome coordinated security research and responsible disclosure across `diva-core.com` and this governance portal. Please review [`SECURITY.md`](./SECURITY.md) for reporting channels, response SLAs, and safe-harbor terms.
+* **Security Advisories & Vulnerability Reports:** `security@diva-core.com`
+* **Privacy & Data Protection Inquiries (GDPR):** `privacy@diva-core.com`
+* **Enterprise Sales & Custom SLAs (`DPA.md`):** `enterprise@diva-core.com`
+* **Customer & Technical Support:** `support@diva-core.com`
+
 
 ---
 
