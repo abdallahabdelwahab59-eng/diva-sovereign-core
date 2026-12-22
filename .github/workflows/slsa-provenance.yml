@@ -42,9 +42,19 @@ jobs:
           cosign sign-blob --output-signature "${ARCHIVE}.sig" --output-certificate "${ARCHIVE}.pem" "$ARCHIVE"
 
       - name: Generate SLSA Build Provenance Attestation
+        id: attest
         uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
         with:
           subject-path: 'dist/diva-sovereign-core-*.tar.gz'
+
+      - name: Export in-toto Provenance Bundle to Release Dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME:-main}"
+          ARCHIVE="dist/diva-sovereign-core-${VERSION}.tar.gz"
+          DIGEST=$(sha256sum "$ARCHIVE" | awk '{print $1}')
+          gh api "repos/${GITHUB_REPOSITORY}/attestations/sha256:${DIGEST}" --jq '.attestations[0].bundle' > "${ARCHIVE}.intoto.jsonl"
 
       - name: Upload Signed Release Assets
         if: github.event_name == 'release'
