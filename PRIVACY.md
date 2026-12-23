@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdallah Abdelwahab)
+SPDX-License-Identifier: MIT
+-->
+
 # Privacy Policy & Data Governance (GDPR-Aligned)
 
 **Effective Date:** December 2026  
