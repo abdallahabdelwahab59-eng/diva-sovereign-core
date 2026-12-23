@@ -1,0 +1,25 @@
+name: OWASP ZAP Dynamic Analysis (DAST)
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zap_scan:
+    runs-on: ubuntu-latest
+    name: Run OWASP ZAP Baseline Scan
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run ZAP Baseline Scan on diva-core.com
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: 'https://diva-core.com'
+          allow_issue_writing: false
+          fail_action: false
+          cmd_options: '-a'
