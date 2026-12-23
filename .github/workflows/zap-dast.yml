@@ -2,24 +2,36 @@ name: OWASP ZAP Dynamic Analysis (DAST)
 
 on:
   schedule:
+    # يعمل تلقائياً كل يوم أحد الساعة 03:00 فجراً بتوقيت UTC
     - cron: '0 3 * * 0'
   workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'الرابط المستهدف للفحص (Target URL)'
+        required: true
+        default: 'https://diva-core.com'
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   zap_scan:
     runs-on: ubuntu-latest
     name: Run OWASP ZAP Baseline Scan
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Run ZAP Baseline Scan on diva-core.com
-        uses: zaproxy/action-baseline@v0.12.0
+        uses: zaproxy/action-baseline@v0.14.0
         with:
-          target: 'https://diva-core.com'
+          target: ${{ github.event.inputs.target_url || 'https://diva-core.com' }}
+          artifact_name: 'diva-core-zap-report'
           allow_issue_writing: false
           fail_action: false
-          cmd_options: '-a'
+          cmd_options: '-a -j'
