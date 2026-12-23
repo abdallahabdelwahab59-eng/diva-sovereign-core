@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdallah Abdelwahab)
+// SPDX-License-Identifier: MIT
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

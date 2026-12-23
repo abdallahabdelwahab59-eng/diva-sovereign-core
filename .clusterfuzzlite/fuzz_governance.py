@@ -1,4 +1,7 @@
 #!#!/usr/bin/python3
+# SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdallah Abdelwahab)
+# SPDX-License-Identifier: MIT
+
 import sys
 import json
 

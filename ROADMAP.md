@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdallah Abdelwahab)
+SPDX-License-Identifier: MIT
+-->
+
 # Product & Security Roadmap — DIVA Sovereign Core (2027)
 
 **Last Updated:** December 2026  
