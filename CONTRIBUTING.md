@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdallah Abdelwahab)
+SPDX-License-Identifier: MIT
+-->
+
 # Contributing to DIVA Sovereign Core
 
 Thank you for your interest in **DIVA Sovereign Core** (`diva-core.com`). This repository serves as the canonical public trust specification, security posture, and governance portal for the platform.

@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdallah Abdelwahab)
+SPDX-License-Identifier: MIT
+-->
+
 # Changelog
 
 All notable changes to the **DIVA Sovereign Core** (`diva-core.com`) public standards, security posture, and governance portal are documented in this file.
