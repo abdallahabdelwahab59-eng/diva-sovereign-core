@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdallah Abdelwahab)
+SPDX-License-Identifier: MIT
+-->
+
 # System Architecture — DIVA Sovereign Core
 
 ## Overview
