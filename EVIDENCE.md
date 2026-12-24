@@ -20,6 +20,7 @@ This register maps every operational, security, and compliance control claim to 
 | EV-009 | Live multi-tenant telemetry isolation verification (`CTRL-SEC-07`) | Articles 7 / 9 | VERIFIED | Rebuilt `diva_telemetry_logs` with `tenant_id TEXT NOT NULL` and `idx_telemetry_tenant_created`. Cross-tenant probe (`1010` vs `1018`) confirmed `0` leaked records; test record purged. Read-path audit confirmed all `SELECT` queries enforce `WHERE tenant_id = ?` with no ID-only lookup endpoint. | 2026-12-24 |
 | EV-010 | Autonomous retention lifecycle fix & production release provenance | Articles 9 / 10 | VERIFIED | Fixed `sovereignZeroWasteCleaner.ts` unit mismatch (ms → seconds, 30-day retention) triggered hourly via Cron (`0 * * * *`). Deployed via `buildAndProvenance.mjs production`; Version `99090681-a284-4557-b46d-eea37aa975b1` (SHA-256: `c771ee8e...09473519`). | 2026-12-24 |
 | EV-011 | RFC 9116 disclosure, `REUSE.toml` compliance, crawler governance & critical route auth + operator privilege lockdown (`/api/invoice-shield/audit`, `/api/v1/terminal/exec`) | Articles 7 / 9 | VERIFIED | `RD-2026-006`: Deployed `/.well-known/security.txt` (`HTTP/2 200`, expires `2027-12-31`), root `REUSE.toml` (`MIT`, `precedence = "closest"`), and `/robots.txt` blocking `/api/*` & auth routes. Enforced `401 API_KEY_REQUIRED` + `X-Robots-Tag: noindex, nofollow` on `/api/invoice-shield/audit` and `/api/v1/terminal/exec` (`server.ts:381`), and added `403 OPERATOR_ACCESS_REQUIRED` guard blocking non-operator `ak_live_` keys (Version `b0167fbf-7e1c-4aa6-830c-aa9fb6bfaa6b`). Verified `401`/`403` across all critical execution routes. | 2026-12-24 |
+| EV-012 | Treasury/ERP RBAC hardening, dead code removal & runtime fix (`/api/v1/treasury/execute`) | Articles 7 / 9 | VERIFIED | `RD-2026-007`: Removed orphaned `r.entry_type === 'JOURNAL'` block in `features/sovereignTreasuryEngine.ts` (eliminating `500 r is not defined`). Removed unreachable `PROCUREMENT` / `SALES` checks in `server.ts` (dead code since `roleUp` only resolves server-side to `EXECUTIVE` via `env.FOUNDER_KEY` or `CLIENT`). Enforced `EXECUTIVE`-only access on `/api/v1/treasury/execute`; live verified `401 API_KEY_REQUIRED` (no key), `403 FORBIDDEN_EXECUTIVE_ONLY` (active non-founder `ak_live_` key), and `200` with `sovereignSeal` (founder key). `server.ts` SHA-256: `2864c06956ebf68bb09a46b9bf9b6dd1cdbe6bf5f95101c0b94c65d0531bd64f`. | 2026-12-24 |
 
 ---
 
@@ -90,6 +91,22 @@ This register maps every operational, security, and compliance control claim to 
   4. **SPDX License Compliance:** Added root `REUSE.toml` (v1, `SPDX-License-Identifier: MIT`, `precedence = "closest"`) to harmonize repository-wide licensing without overriding existing file-level SPDX headers.
   5. **Crawler Governance & Transport Security:** Verified `/robots.txt` blocks crawling of `/api/auth/login`, `/api/auth/recovery/send`, and `/api/auth/recovery/confirm` via Google Search Console Live Test, and confirmed `strict-transport-security: max-age=31536000; includeSubDomains; preload` on edge responses.
 
+## RD-2026-007: Treasury/ERP Engine Hardening & RBAC Remediation (`EV-012`)
+
+- **Status:** REMEDIATED & VERIFIED (`BEHAVIOR_TESTED`)
+- **Verified At:** `2026-12-24T23:31:59.269Z`
+- **Source Hash (`server.ts`):** `2864c06956ebf68bb09a46b9bf9b6dd1cdbe6bf5f95101c0b94c65d0531bd64f`
+- **Assessor:** Internal operator (not an independent third-party audit)
+- **Findings & Remediation:**
+  1. **Runtime Exception Fix (`features/sovereignTreasuryEngine.ts`):** Removed duplicate/orphaned `else if (r.entry_type === 'JOURNAL')` block referencing out-of-scope variables (`r`, `grs`, `net`, `tenantId`), eliminating `500 r is not defined` exceptions.
+  2. **Role Source Verification (`server.ts:1707`):** Confirmed `roleUp` is strictly derived server-side (`activeKey === env.FOUNDER_KEY ? 'EXECUTIVE' : 'CLIENT'`) and cannot be forged via request body.
+  3. **Dead Code Removal & Access Lockdown (`server.ts:1712-1717`):** Removed unreachable `PROCUREMENT` and `SALES` scope checks and enforced strict `EXECUTIVE`-only authorization on `/api/v1/treasury/execute`, blocking all non-founder `CLIENT` keys from executing `INVOICE_OUT`, `VENDOR_PAY`, and ledger actions.
+- **Live Verification (`curl`):**
+  - **Anonymous / missing key:** `HTTP_CODE: 401` (`API_KEY_REQUIRED`).
+  - **Active non-founder `ak_live_` tenant key (`INVOICE_OUT`):** `HTTP_CODE: 403` (`FORBIDDEN_EXECUTIVE_ONLY`) with `Ed25519 + SHA-256` `sovereignSeal`.
+  - **Founder key (`APPROVE_ENTRY`, `TEST-NONEXISTENT-001`):** `HTTP_CODE: 200` (`ENTRY_NOT_FOUND_FOR_TENANT`) with `sovereignSeal`.
+  - **Founder key (`APPROVE_ENTRY`, valid execution):** `HTTP_CODE: 200` (`BALANCED_IFRS_COMPLIANT`, `VERIFIED_AND_POSTED`, `AI_CANNOT_DISBURSE_FUNDS_WITHOUT_HUMAN_KEY`).
+
 ## EV-009: Live Multi-Tenant Telemetry Isolation Verification (`CTRL-SEC-07`)
 
 - **Status:** VERIFIED (`PASS` — test record purged)
@@ -118,3 +135,4 @@ This register maps every operational, security, and compliance control claim to 
   - `CROSS_BORDER_AES_256_GCM_ENCRYPTION`
   - `UNAUTHORIZED_ADMIN_REJECTION`
   - `CSP_STRICT_HTML_COMPLIANCE`
+
