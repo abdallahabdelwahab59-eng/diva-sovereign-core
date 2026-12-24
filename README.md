@@ -112,7 +112,7 @@ cosign verify-blob \
 
 ## Repository Structure
 
-~~~text
+~~~bash
 diva-sovereign-core/
 ├── .clusterfuzzlite/
 │   ├── Dockerfile               # Fuzzing container specification
@@ -164,3 +164,4 @@ We welcome coordinated security research and responsible disclosure across `diva
 ## License
 
 The public specifications, governance templates, and verification workflows in this repository are licensed under the **MIT License** — see [`LICENSE`](./LICENSE) for details.
+
