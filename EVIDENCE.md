@@ -19,7 +19,7 @@ This register maps every operational, security, and compliance control claim to 
 | EV-008 | Payment gateway & webhook security probe | Articles 7 / 9 | VERIFIED | `RD-2026-005`: Internal operator probe (`2026-12-24`). Invalid plan `{"plan":"XYZ"}` → `HTTP 400 INVALID_PLAN`; empty body `{}` → `HTTP 400 MISSING_PLAN`; price/currency tampering (`0.01 EGP`) ignored (resolved server-side from `PADDLE_PRICE_<PLAN>`); 20 consecutive `POST`s → Cloudflare Edge WAF `HTTP 429`; unsigned/forged webhooks rejected (`401` Paddle/Stripe, `400` Lifecycle); `diva_billing_transactions` → `0` new records. Ref: `PRIVACY.md` v1.1.2, commit `7be00bf`. | 2026-12-24 |
 | EV-009 | Live multi-tenant telemetry isolation verification (`CTRL-SEC-07`) | Articles 7 / 9 | VERIFIED | Rebuilt `diva_telemetry_logs` with `tenant_id TEXT NOT NULL` and `idx_telemetry_tenant_created`. Cross-tenant probe (`1010` vs `1018`) confirmed `0` leaked records; test record purged. Read-path audit confirmed all `SELECT` queries enforce `WHERE tenant_id = ?` with no ID-only lookup endpoint. | 2026-12-24 |
 | EV-010 | Autonomous retention lifecycle fix & production release provenance | Articles 9 / 10 | VERIFIED | Fixed `sovereignZeroWasteCleaner.ts` unit mismatch (ms → seconds, 30-day retention) triggered hourly via Cron (`0 * * * *`). Deployed via `buildAndProvenance.mjs production`; Version `99090681-a284-4557-b46d-eea37aa975b1` (SHA-256: `c771ee8e...09473519`). | 2026-12-24 |
-| EV-011 | RFC 9116 disclosure, `REUSE.toml` compliance, crawler governance & `/api/invoice-shield/audit` lockdown | Articles 7 / 9 | VERIFIED | `RD-2026-006`: Deployed `/.well-known/security.txt` (`HTTP/2 200`, expires `2027-12-31`), root `REUSE.toml` (`MIT`, `precedence = "closest"`), and `/robots.txt` blocking `/api/*` & auth routes. Enforced `401 API_KEY_REQUIRED` + `X-Robots-Tag: noindex, nofollow` on `/api/invoice-shield/audit` and confirmed `HSTS` preload-ready header. | 2026-12-24 |
+| EV-011 | RFC 9116 disclosure, `REUSE.toml` compliance, crawler governance & critical route auth lockdown (`/api/invoice-shield/audit`, `/api/v1/terminal/exec`) | Articles 7 / 9 | VERIFIED | `RD-2026-006`: Deployed `/.well-known/security.txt` (`HTTP/2 200`, expires `2027-12-31`), root `REUSE.toml` (`MIT`, `precedence = "closest"`), and `/robots.txt` blocking `/api/*` & auth routes. Enforced `401 API_KEY_REQUIRED` + `X-Robots-Tag: noindex, nofollow` on `/api/invoice-shield/audit` and `/api/v1/terminal/exec` (`server.ts:381`), and verified `401`/`403` across all critical execution routes. | 2026-12-24 |
 
 ---
 
@@ -73,16 +73,17 @@ This register maps every operational, security, and compliance control claim to 
   - **Unsigned/forged webhooks:** Rejected with `HTTP 401` (Paddle/Stripe) and `HTTP 400` (Lifecycle)
   - **`diva_billing_transactions` inspection:** `0` new records written
 
-## RD-2026-006: Disclosure Standards, `REUSE.toml` Compliance & `/api/invoice-shield/audit` Remediation (`EV-011`)
+## RD-2026-006: Disclosure Standards, `REUSE.toml` Compliance & Critical Endpoint Remediation (`EV-011`)
 
 - **Status:** REMEDIATED & VERIFIED (`BEHAVIOR_TESTED`)
-- **Verified At:** `2026-12-24T22:07:56Z`
+- **Verified At:** `2026-12-24T22:35:46Z`
 - **Assessor:** Internal operator (not an independent third-party audit)
 - **Findings & Remediation:**
   1. **Unauthenticated Audit Endpoint:** Enforced mandatory `Authorization: Bearer ak_live_...` validation on `/api/invoice-shield/audit` (`server.ts:557`). Anonymous requests now return `HTTP/2 401` (`API_KEY_REQUIRED`) with `X-Robots-Tag: noindex, nofollow` and `Ed25519 + SHA-256` `sovereignSeal` (previously `200 OK`).
-  2. **RFC 9116 Security Disclosure:** Published live `/.well-known/security.txt` endpoint (`HTTP/2 200`, `text/plain; charset=utf-8`) with contact (`mailto:security@diva-core.com`), expiration (`2027-12-31T23:59:59.000Z`), preferred languages (`en, ar`), and canonical URL.
-  3. **SPDX License Compliance:** Added root `REUSE.toml` (v1, `SPDX-License-Identifier: MIT`, `precedence = "closest"`) to harmonize repository-wide licensing without overriding existing file-level SPDX headers.
-  4. **Crawler Governance & Transport Security:** Verified `/robots.txt` blocks crawling of `/api/auth/login`, `/api/auth/recovery/send`, and `/api/auth/recovery/confirm` via Google Search Console Live Test, and confirmed `strict-transport-security: max-age=31536000; includeSubDomains; preload` on edge responses.
+  2. **Unauthenticated Terminal Exec Route:** Discovered `/api/v1/terminal/exec` (`server.ts:381`) bypassed authentication when called via `POST` (`HTTP 200`). Enforced mandatory `Authorization: Bearer ak_live_...` validation returning `HTTP/2 401` (`API_KEY_REQUIRED`) with `X-Robots-Tag: noindex, nofollow` and `Ed25519 + SHA-256` `sovereignSeal`. Re-verified companion critical routes: `/api/runtime/run` (`403`), `/api/v1/treasury/execute` (`401`), `/api/ai/self-evolve` (`403`).
+  3. **RFC 9116 Security Disclosure:** Published live `/.well-known/security.txt` endpoint (`HTTP/2 200`, `text/plain; charset=utf-8`) with contact (`mailto:security@diva-core.com`), expiration (`2027-12-31T23:59:59.000Z`), preferred languages (`en, ar`), and canonical URL.
+  4. **SPDX License Compliance:** Added root `REUSE.toml` (v1, `SPDX-License-Identifier: MIT`, `precedence = "closest"`) to harmonize repository-wide licensing without overriding existing file-level SPDX headers.
+  5. **Crawler Governance & Transport Security:** Verified `/robots.txt` blocks crawling of `/api/auth/login`, `/api/auth/recovery/send`, and `/api/auth/recovery/confirm` via Google Search Console Live Test, and confirmed `strict-transport-security: max-age=31536000; includeSubDomains; preload` on edge responses.
 
 ## EV-009: Live Multi-Tenant Telemetry Isolation Verification (`CTRL-SEC-07`)
 
@@ -112,5 +113,4 @@ This register maps every operational, security, and compliance control claim to 
   - `CROSS_BORDER_AES_256_GCM_ENCRYPTION`
   - `UNAUTHORIZED_ADMIN_REJECTION`
   - `CSP_STRICT_HTML_COMPLIANCE`
-
 
