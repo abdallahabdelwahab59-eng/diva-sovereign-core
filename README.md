@@ -15,6 +15,7 @@ SPDX-License-Identifier: MIT
 [![SSL Labs](https://img.shields.io/badge/SSL_Labs-A%2B-059669?style=for-the-badge)](https://www.ssllabs.com/ssltest/analyze.html?d=diva-core.com)
 [![Internet.nl](https://img.shields.io/badge/Internet.nl-100%25-059669?style=for-the-badge)](https://internet.nl/site/diva-core.com/)
 [![License](https://img.shields.io/badge/License-MIT-0A0A0A?style=for-the-badge)](./LICENSE)
+[![REUSE Compliant](https://img.shields.io/badge/REUSE-Compliant_(MIT)-059669?style=for-the-badge)](./REUSE.toml)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18444/badge)](https://www.bestpractices.dev/projects/18444)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/abdallahabdelwahab59-eng/diva-sovereign-core/badge)](https://scorecard.dev/viewer/?uri=github.com/abdallahabdelwahab59-eng/diva-sovereign-core)
 [![CSA STAR Level 1](https://img.shields.io/badge/CSA%20STAR-Level%201%20(CAIQ%20v4.1)-059669?style=for-the-badge)](https://cloudsecurityalliance.org/star/registry/diva-sovereign-core/services/diva-sovereign-core-platform)
@@ -24,7 +25,7 @@ SPDX-License-Identifier: MIT
 [![SBOM Attestation](https://img.shields.io/badge/SBOM-SPDX%20%26%20CycloneDX%20Attested-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![Zero-Leak Guard](https://img.shields.io/badge/Secret%20Scanning-Zero--Leak%20Verified-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/secret-scanning.yml)
 
-[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [Evidence Register](./EVIDENCE.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
+[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [security.txt](https://diva-core.com/.well-known/security.txt) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [Evidence Register](./EVIDENCE.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
 
 </div>
 
@@ -43,6 +44,7 @@ Following industry-standard **Dual-Repository Sovereign Architecture**, this rep
 ### 1. Live Edge Platform & Cryptographic Trust Center
 - **Platform:** **[https://diva-core.com](https://diva-core.com)** (supports UTF-8, English `LTR` & Arabic `RTL` localization, and `100/100` Lighthouse accessibility).
 - **Trust Center:** **[https://diva-core.com/trust](https://diva-core.com/trust)** (live `Ed25519`-signed attestation engine and edge verification probes).
+- **Security Disclosure (RFC 9116):** **[https://diva-core.com/.well-known/security.txt](https://diva-core.com/.well-known/security.txt)** (live `200 OK`, expires `2027-12-31`).
 
 ### 2. Local Verification & Test Suite
 Clone the repository and run the automated verification and coverage suite (`>80%` statement coverage) using Node.js 20+:
@@ -79,9 +81,10 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **GitHub CodeQL SAST** | Automated Static Application Security Testing (`SARIF`) | **Verified (0 Alerts)** |
 | **ClusterFuzzLite Fuzzing** | Continuous Supply-Chain & Governance Fuzz Testing | **Verified Passing** |
 | **Cryptographic SBOM** | `SPDX` & `CycloneDX` Software Bill of Materials (`Sigstore` Attested) | **Verified & Attested** |
+| **SPDX / REUSE Compliance** | Machine-readable licensing via [`REUSE.toml`](./REUSE.toml) (`MIT`) | **Configured (`precedence = "closest"`)** |
 | **Zero-Leak Secret Guard** | Full-History Cryptographic Credential & Entropy Audit (`Gitleaks`) | **Verified (Zero Leaks)** |
 | **Resilience & Restore Drill** | Backup integrity, RPO & recovery testing via [`RESTORE-DRILL.md`](./RESTORE-DRILL.md) | **Documented & Tested** |
-| **Vulnerability Disclosure** | Coordinated security reporting via [`SECURITY.md`](./SECURITY.md) | **Active** |
+| **Vulnerability Disclosure** | Coordinated reporting via [`SECURITY.md`](./SECURITY.md) & [`/.well-known/security.txt`](https://diva-core.com/.well-known/security.txt) | **Active (RFC 9116)** |
 
 ---
 
@@ -131,11 +134,13 @@ diva-sovereign-core/
 │   └── trust.html               # Static Trust Center compliance snapshot
 ├── tests/
 │   └── core.test.js             # Automated unit, allowlist & governance test suite
+├── editorconfig                 # Consistent coding style rules
 ├── package.json                 # Node.js ES module & test coverage configuration
+├── REUSE.toml                   # SPDX/REUSE v1 license compliance configuration (MIT)
 ├── README.md                    # Official platform overview, Quick Start & benchmarks
 ├── ARCHITECTURE.md              # System architecture, trust boundaries & data flow
 ├── CONSTITUTION.md              # Operational constitution & governance articles
-├── EVIDENCE.md                  # Control evidence register (EV-001 to EV-007)
+├── EVIDENCE.md                  # Control evidence register (EV-001 to EV-011)
 ├── INCIDENT-RUNBOOK.md          # Incident response, GDPR roles & evidence preservation
 ├── RESTORE-DRILL.md             # Resilience testing, RPO verification & restore drill log
 ├── SECURITY.md                  # Vulnerability disclosure, SLAs & assurance case
@@ -152,7 +157,7 @@ diva-sovereign-core/
 
 ## Security, Governance & Official Contacts
 
-We welcome coordinated security research and responsible disclosure across `diva-core.com` and this governance portal. Please review [`SECURITY.md`](./SECURITY.md) for reporting protocols, response SLAs, and safe-harbor terms.
+We welcome coordinated security research and responsible disclosure across `diva-core.com` and this governance portal. Please review [`SECURITY.md`](./SECURITY.md) for reporting protocols, response SLAs, and safe-harbor terms, or access the live RFC 9116 file at [`https://diva-core.com/.well-known/security.txt`](https://diva-core.com/.well-known/security.txt).
 
 * **Security Advisories & Vulnerability Reports:** `security@diva-core.com`
 * **Privacy & Data Protection Inquiries (GDPR):** `privacy@diva-core.com`
@@ -163,5 +168,4 @@ We welcome coordinated security research and responsible disclosure across `diva
 
 ## License
 
-The public specifications, governance templates, and verification workflows in this repository are licensed under the **MIT License** — see [`LICENSE`](./LICENSE) for details.
-
+The public specifications, governance templates, and verification workflows in this repository are licensed under the **MIT License** — see [`LICENSE`](./LICENSE) and [`REUSE.toml`](./REUSE.toml) for details.
