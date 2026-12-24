@@ -24,19 +24,19 @@
 - **Restore Started (UTC):** 05:50:37
 - **Restore Completed (UTC):** 05:51:43
 - **Actual RTO:** ~1 minute 6 seconds (66 seconds)
-- **Data Loss Window (RPO):** 0 minutes (point-in-time live export)
+- **Data Loss Window (RPO):** 0 minutes (drill-specific point-in-time live export; not a contractual SLA commitment)
 - **Hash Match (Export Integrity):** PASS (`988d9482c894334a49a9b0174eb109c61289e594a85ad5da58b178c9af32854d`)
 - **Table Count Check:** PASS (`164` restored vs. `162` dashboard user tables)
-- **Tenant Isolation Check:** NOT EXECUTED (manual app-level check scheduled for RD-2026-002)
-- **Audit Log Check:** NOT EXECUTED (scheduled for RD-2026-002)
+- **Tenant Isolation Check:** NOT EXECUTED (scheduled for RD-2026-002 this week)
+- **Audit Log Check:** NOT EXECUTED (scheduled for RD-2026-002 this week)
 - **Overall Result:** PASS (Baseline Infrastructure Restore)
 
 ## Findings
 - **Issues found:** None during export, import, or teardown.
-- **Corrective actions:** Remove temporary `diva_restore_test` binding added by Wrangler CLI to local config; add automated tenant-isolation and audit-log row checks in `RD-2026-002`.
-- **Action owner and due date:** Founder, DIVA Sovereign Core — 2027-03-24.
+- **Corrective actions:** Temporary `diva_restore_test` binding removed from local `wrangler.toml`; execute tenant-isolation and audit-log checks in `RD-2026-002`.
+- **Action owner and due date:** Founder, DIVA Sovereign Core — 2026-12-31 (RD-2026-002).
 
 ## Sign-Off
 - **Performed by:** Abdallah Abdelwahab (Founder, DIVA Sovereign Core)
 - **Verified by:** CLI output & Cloudflare D1 telemetry
-- **Next scheduled drill:** 2027-03-24
+- **Next scheduled full restore drill:** 2027-03-24
