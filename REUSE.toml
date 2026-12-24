@@ -1,0 +1,10 @@
+version = 1
+SPDX-PackageName = "DIVA Sovereign Core"
+SPDX-PackageSupplier = "DIVA Sovereign Core <security@diva-core.com>"
+SPDX-PackageDownloadLocation = "https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core"
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 DIVA Sovereign Core"
+SPDX-License-Identifier = "MIT"
