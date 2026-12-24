@@ -65,3 +65,4 @@ This repository document mirrors the **`0 Bytes` PII Storage** commitment, **Leg
 * **Privacy & Data Protection Inquiries (GDPR DSARs):** `privacy@diva-core.com`
 * **Security Vulnerability Reports:** `security@diva-core.com` (see [`SECURITY.md`](./SECURITY.md))
 * **Enterprise Data Processing Addendum (`DPA.md`):** `enterprise@diva-core.com`
+
