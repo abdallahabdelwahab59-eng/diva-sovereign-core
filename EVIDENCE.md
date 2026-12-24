@@ -62,3 +62,13 @@ This file maps every operational, security, and compliance claim to verifiable r
   - **Rate limiting (20 consecutive `POST`s):** Cloudflare Edge WAF returned `HTTP 429`
   - **Unsigned/forged webhooks:** Rejected with `HTTP 401` (Paddle/Stripe) and `HTTP 400` (Lifecycle)
   - **`diva_billing_transactions` inspection:** `0` new records written
+
+### EV-009 — Live Multi-Tenant Telemetry Isolation Verification (`CTRL-SEC-07`)
+- **Date (UTC):** 2026-12-24
+- **Environment:** Production (`diva-core.com` / Cloudflare D1 `diva-db-new`)
+- **Finding & Remediation:** Detected schema drift on `diva_telemetry_logs` (missing `tenant_id` column). Confirmed table was empty (`cnt = 0`), recreated with strict `tenant_id TEXT NOT NULL` schema and composite index `idx_telemetry_tenant_created (tenant_id, created_at DESC)`.
+- **Probe:**
+  - Injected record via `POST /api/v1/sector-run` using active key for Tenant A (`1010`) with `modelId: "iso-probe-1010"` -> `HTTP 200`.
+  - Query scoped to `tenant_id = '1010'` returned `1` record (`id=1`, `sector=finance_banking`, `status_code=200`, `created_at=1798112604`).
+  - Query scoped to `tenant_id = '1018'` returned `0` records (`leakedRecords=0`).
+- **Status:** PASS (Verified & test record purged).
