@@ -11,6 +11,7 @@ This file maps every operational, security, and compliance claim to verifiable r
 | EV-005 | Audit log integrity check (`/api/v2/sentinel/logs` access control) | Article 9 | VERIFIED | `RD-2026-002`: Removed from `isPublicRoute` (`server.ts:561`); anonymous returns `401 Unauthorized`, sandbox returns `403 Forbidden`. Version `68aee817-1ddc-4f88-8837-391b69b2642b` | 2026-12-24 |
 | EV-006 | UUID & Authentication hardening | Articles 6-7 | DOCUMENTED | `docs/AUDIT_READINESS_SUMMARY.md` | 2026-12-24 |
 | EV-007 | Full `isPublicRoute` allowlist audit & critical route lockdown | Article 7 / 9 | VERIFIED | `RD-2026-003`: Removed 12 critical routes from `isPublicRoute` (`server.ts:558-600`); verified `401`/`403` via live `curl`. Version `93305f13-e92e-405e-bd91-68fffa9833a8` | 2026-12-24 |
+| EV-008 | Payment gateway & webhook security probe | Article 7 / 9 | VERIFIED | `RD-2026-005`: Internal operator probe (`2026-12-24`). Invalid plan `{"plan":"XYZ"}` -> `HTTP 400 INVALID_PLAN`; empty body `{}` -> `HTTP 400 MISSING_PLAN`; price/currency tampering (`0.01 EGP`) ignored (resolved server-side from `PADDLE_PRICE_<PLAN>`); 20 consecutive POSTs -> Cloudflare Edge WAF `HTTP 429`; unsigned/forged webhooks rejected (`401` Paddle/Stripe, `400` Lifecycle); `diva_billing_transactions` -> `0` new records. Ref: `PRIVACY.md` v1.1.2, commit `7be00bf`. | 2026-12-24 |
 
 ## RD-2026-002: `/api/v2/sentinel/logs` Authentication & Sandbox Isolation Remediation
 
@@ -47,4 +48,17 @@ This file maps every operational, security, and compliance claim to verifiable r
   - **Tenant B (`1018`, `ak_live_...5bf1`):** `HTTP 200` with strictly isolated tenant payload (`count: 0`, `logs: []`; `sovereignSeal`: `Ed25519 + SHA-256`, `keyId: diva-v5-root-2026`).
   - **Anonymous (No Key):** `HTTP 401 Unauthorized`.
 
+## RD-2026-005: Payment Gateway & Webhook Security Probe (`EV-008`)
 
+- **Status:** VERIFIED (`BEHAVIOR_TESTED`)
+- **Date:** `2026-12-24`
+- **Tester:** Operator (internal), not an independent third party
+- **Scope:** Checkout session creation, plan validation, price/currency tampering, rate limiting, unsigned/forged webhooks, and `diva_billing_transactions` table inspection.
+- **Reference:** `PRIVACY.md` v1.1.2, commit `7be00bf`
+- **Live Verification Results:**
+  - **Invalid plan (`{"plan":"XYZ"}`):** `HTTP 400 INVALID_PLAN`
+  - **Empty body (`{}`):** `HTTP 400 MISSING_PLAN`
+  - **Price/currency tampering (`0.01 EGP`):** Ignored; price resolved server-side from `PADDLE_PRICE_<PLAN>`
+  - **Rate limiting (20 consecutive `POST`s):** Cloudflare Edge WAF returned `HTTP 429`
+  - **Unsigned/forged webhooks:** Rejected with `HTTP 401` (Paddle/Stripe) and `HTTP 400` (Lifecycle)
+  - **`diva_billing_transactions` inspection:** `0` new records written
