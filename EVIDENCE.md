@@ -12,7 +12,7 @@ This file maps every operational, security, and compliance claim to verifiable r
 | EV-006 | UUID & Authentication hardening | Articles 6-7 | DOCUMENTED | `docs/AUDIT_READINESS_SUMMARY.md` | 2026-12-24 |
 | EV-007 | Full `isPublicRoute` allowlist audit & critical route lockdown | Article 7 / 9 | VERIFIED | `RD-2026-003`: Removed 12 critical routes from `isPublicRoute` (`server.ts:558-600`); verified `401`/`403` via live `curl`. Version `93305f13-e92e-405e-bd91-68fffa9833a8` | 2026-12-24 |
 | EV-008 | Payment gateway & webhook security probe | Article 7 / 9 | VERIFIED | `RD-2026-005`: Internal operator probe (`2026-12-24`). Invalid plan `{"plan":"XYZ"}` -> `HTTP 400 INVALID_PLAN`; empty body `{}` -> `HTTP 400 MISSING_PLAN`; price/currency tampering (`0.01 EGP`) ignored (resolved server-side from `PADDLE_PRICE_<PLAN>`); 20 consecutive POSTs -> Cloudflare Edge WAF `HTTP 429`; unsigned/forged webhooks rejected (`401` Paddle/Stripe, `400` Lifecycle); `diva_billing_transactions` -> `0` new records. Ref: `PRIVACY.md` v1.1.2, commit `7be00bf`. | 2026-12-24 |
-| EV-009 | Live Multi-Tenant Telemetry Isolation Verification (`CTRL-SEC-07`) | Article 7 / 9 | VERIFIED | Rebuilt `diva_telemetry_logs` with `tenant_id TEXT NOT NULL` and `idx_telemetry_tenant_created`. Cross-tenant probe (`1010` vs `1018`) confirmed `0` leaked records; test record purged. | 2026-12-24 |
+| EV-009 | Live Multi-Tenant Telemetry Isolation Verification (`CTRL-SEC-07`) | Article 7 / 9 | VERIFIED | Rebuilt `diva_telemetry_logs` with `tenant_id TEXT NOT NULL` and `idx_telemetry_tenant_created`. Cross-tenant probe (`1010` vs `1018`) confirmed `0` leaked records; test record purged. Read-path audit confirmed all `SELECT` queries enforce `WHERE tenant_id = ?` with no ID-only lookup endpoint. | 2026-12-24 |
 | EV-010 | Autonomous Retention Lifecycle Fix & Production Release Provenance | Article 9 / 10 | VERIFIED | Fixed `sovereignZeroWasteCleaner.ts` unit mismatch (ms -> seconds, 30-day retention) triggered hourly via Cron (`0 * * * *`). Deployed via `buildAndProvenance.mjs production`; Version `99090681-a284-4557-b46d-eea37aa975b1` (SHA-256: `c771ee8e...09473519`). | 2026-12-24 |
 
 ## RD-2026-002: `/api/v2/sentinel/logs` Authentication & Sandbox Isolation Remediation
@@ -74,6 +74,7 @@ This file maps every operational, security, and compliance claim to verifiable r
   - Injected record via `POST /api/v1/sector-run` using active key for Tenant A (`1010`) with `modelId: "iso-probe-1010"` -> `HTTP 200`.
   - Query scoped to `tenant_id = '1010'` returned `1` record (`id=1`, `sector=finance_banking`, `status_code=200`, `created_at=1798112604`).
   - Query scoped to `tenant_id = '1018'` returned `0` records (`leakedRecords=0`).
+- **Read-Path Isolation Audit:** No public read endpoint queries `diva_telemetry_logs` without `WHERE tenant_id = ?` (`iotCommandCenter.ts:142`, `customerLifecycleProtocol.ts:772`, `customerLifecycleProtocol.ts:805`, `sovereignAuditLedger.ts:11`), and no API endpoint exposes lookup by record `id` alone — preventing cross-tenant access even if an `id` is guessed.
 - **Status:** PASS (Verified & test record purged).
 
 ## EV-010: Autonomous Retention Lifecycle & Production Release Provenance
