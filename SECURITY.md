@@ -17,6 +17,7 @@ We take the security of our edge infrastructure and users seriously. If you disc
 
 - **GitHub Private Vulnerability Reporting:** [Report a Vulnerability](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/security/advisories/new) (Preferred)
 - **Security Contact:** `security@diva-core.com`
+- **RFC 9116 Security Disclosure (`security.txt`):** [`https://diva-core.com/.well-known/security.txt`](https://diva-core.com/.well-known/security.txt) (`200 OK`, expires `2027-12-31`)
 - **Live & Governance Trust Centers:** [diva-core.com](https://diva-core.com) • [GitHub Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions)
 
 Please do **not** disclose security vulnerabilities publicly via GitHub Issues, Discussions, or external forums until we have investigated, patched, and coordinated disclosure.
