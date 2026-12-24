@@ -7,7 +7,7 @@ SPDX-License-Identifier: MIT
 
 **Effective Date:** December 2026  
 **Project:** DIVA Sovereign Core (`diva-core.com`)  
-**Version:** 1.1.0  
+**Version:** 1.1.1  
 
 ---
 
@@ -26,7 +26,11 @@ While internal operational controls (`CTRL-SEC-01` through `CTRL-SEC-14`) repres
 
 * **Data Minimization & Zero-PII Execution (Article 5 — `CTRL-SEC-02`):** Transient payloads processed with `X-Zero-Retention: true` execute in ephemeral memory without writing rows to persistent storage (`persistedRows: 0`, `0 Bytes` PII stored). Only non-PII, pseudonymized technical metadata (cryptographic key hashes, rate-limit counters, and health telemetry) is retained.
 * **Lawful Basis & Strict Tenant Isolation (Article 6 — `CTRL-SEC-07`):** Pseudonymized operational metadata is processed strictly for contractual API authentication (`CTRL-SEC-04`) and quota enforcement (`CTRL-SEC-05`), with strict cross-tenant isolation enforced at query and execution boundaries (`leakedRecords=0`).
-* **Security of Processing (Article 32 — `CTRL-SEC-10`):** All data in transit is encrypted via **TLS 1.3 across global Cloudflare Edge gateways**, backed by signed **`SLSA Level 3`** production builds (`Sigstore` & GitHub OIDC) and independently verified by **CSA STAR Level 1 (`CAIQ v4.1`)**, **Qualys SSL Labs (`A+`)**, **Mozilla HTTP Observatory (`A+`, 120/100)**, **SecurityHeaders (`A+`)**, **Internet.nl (`100%`)**, and **OpenSSF Best Practices (`Silver Level`, #18444)**.
+* **Security of Processing (Article 32 — `CTRL-SEC-10`):** All data in transit is encrypted via **TLS 1.3 across global Cloudflare Edge gateways**, backed by signed **`SLSA Level 2`** production builds (`Sigstore` & GitHub OIDC) and independently verified by **CSA STAR Level 1 (`CAIQ v4.1`)**, **Qualys SSL Labs (`A+`)**, **Mozilla HTTP Observatory (`A+`, 120/100)**, **SecurityHeaders (`A+`)**, **Internet.nl (`100%`)**, and **OpenSSF Best Practices (`Silver Level`, #18444)**.
+* **Penetration Testing & Assurance Status:**
+  * **Independent Penetration Test:** `IN ROADMAP` (planned).
+  * **Internal Penetration Testing:** Performed internally by the operator; most recent cycle completed in **November 2026** (scope and findings logged in [`EVIDENCE.md`](./EVIDENCE.md)).
+  * **Assurance Note:** Operator self-attestation only — not an independent third-party certification.
 * **Infrastructure Sovereignty & Sub-Processors (Articles 28 & 44):** Edge routing and pseudonymized metadata storage (`Cloudflare Workers` and `Cloudflare D1`) operate under strict data-processing safeguards detailed in our Data Processing Addendum ([`DPA.md`](./DPA.md)), with zero plaintext PII persisted at rest.
 
 ---
@@ -47,19 +51,18 @@ While internal operational controls (`CTRL-SEC-01` through `CTRL-SEC-14`) repres
 
 Because DIVA Sovereign Core enforces a **`0 Bytes` PII storage** architecture by design (GDPR Article 25 — *Data Protection by Design and by Default*), no plaintext personal profiles are held. Nevertheless, in alignment with **GDPR Articles 12 and 15–21**, DIVA Sovereign Core provides verifiable lifecycle controls and responds to formal inquiries within **30 calendar days**:
 
-* **Right of Access & Portability (Articles 15 & 20):** Export your tenant configurations, API metadata, and workflows in * standard machine-readable formats (`JSON` / `SQL`).
+* **Right of Access & Portability (Articles 15 & 20):** Export your tenant configurations, API metadata, and workflows in standard machine-readable formats (`JSON` / `SQL`).
 * **Right to Rectification (Article 16):** Update or rotate tenant configuration metadata and scoped keys directly.
 * **Right to Erasure ("Right to be Forgotten" — Article 17 / `CTRL-SEC-11`):** Automated erasure workflows (`/api/v1/execute/gdpr-erasure-engine`) purge all tenant records and API key hashes from `Cloudflare D1` tables with verified zero remaining rows (`remainingRows=0`).
 * **Right to Restriction & Objection (Articles 18 & 21):** Revoke API credentials or terminate tenant metadata processing immediately at any time.
 
 ---
+
 ## 5. Legal Consistency & Contact
 
-This repository document mirrors the **`0 Bytes` PII Storage** commitment, **Legal & Privacy Framework (DEC 2026)**, and **[DIVA Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions)** published for **[https://diva-core.com](https://diva-core.com)**.
+This repository document mirrors the **`0 Bytes` PII Storage** commitment, **Legal & Privacy Framework (DEC 2026)**, and **[DIVA Trust Center](https://diva-core.com/trust)** published for **[https://diva-core.com](https://diva-core.com)**.
 
 * **Privacy & Data Protection Inquiries (GDPR DSARs):** `privacy@diva-core.com`
 * **Security Vulnerability Reports:** `security@diva-core.com` (see [`SECURITY.md`](./SECURITY.md))
 * **Enterprise Data Processing Addendum (`DPA.md`):** `enterprise@diva-core.com`
-
-
 
