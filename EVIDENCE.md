@@ -12,6 +12,8 @@ This file maps every operational, security, and compliance claim to verifiable r
 | EV-006 | UUID & Authentication hardening | Articles 6-7 | DOCUMENTED | `docs/AUDIT_READINESS_SUMMARY.md` | 2026-12-24 |
 | EV-007 | Full `isPublicRoute` allowlist audit & critical route lockdown | Article 7 / 9 | VERIFIED | `RD-2026-003`: Removed 12 critical routes from `isPublicRoute` (`server.ts:558-600`); verified `401`/`403` via live `curl`. Version `93305f13-e92e-405e-bd91-68fffa9833a8` | 2026-12-24 |
 | EV-008 | Payment gateway & webhook security probe | Article 7 / 9 | VERIFIED | `RD-2026-005`: Internal operator probe (`2026-12-24`). Invalid plan `{"plan":"XYZ"}` -> `HTTP 400 INVALID_PLAN`; empty body `{}` -> `HTTP 400 MISSING_PLAN`; price/currency tampering (`0.01 EGP`) ignored (resolved server-side from `PADDLE_PRICE_<PLAN>`); 20 consecutive POSTs -> Cloudflare Edge WAF `HTTP 429`; unsigned/forged webhooks rejected (`401` Paddle/Stripe, `400` Lifecycle); `diva_billing_transactions` -> `0` new records. Ref: `PRIVACY.md` v1.1.2, commit `7be00bf`. | 2026-12-24 |
+| EV-009 | Live Multi-Tenant Telemetry Isolation Verification (`CTRL-SEC-07`) | Article 7 / 9 | VERIFIED | Rebuilt `diva_telemetry_logs` with `tenant_id TEXT NOT NULL` and `idx_telemetry_tenant_created`. Cross-tenant probe (`1010` vs `1018`) confirmed `0` leaked records; test record purged. | 2026-12-24 |
+| EV-010 | Autonomous Retention Lifecycle Fix & Production Release Provenance | Article 9 / 10 | VERIFIED | Fixed `sovereignZeroWasteCleaner.ts` unit mismatch (ms -> seconds, 30-day retention) triggered hourly via Cron (`0 * * * *`). Deployed via `buildAndProvenance.mjs production`; Version `99090681-a284-4557-b46d-eea37aa975b1` (SHA-256: `c771ee8e...09473519`). | 2026-12-24 |
 
 ## RD-2026-002: `/api/v2/sentinel/logs` Authentication & Sandbox Isolation Remediation
 
@@ -63,7 +65,8 @@ This file maps every operational, security, and compliance claim to verifiable r
   - **Unsigned/forged webhooks:** Rejected with `HTTP 401` (Paddle/Stripe) and `HTTP 400` (Lifecycle)
   - **`diva_billing_transactions` inspection:** `0` new records written
 
-### EV-009 — Live Multi-Tenant Telemetry Isolation Verification (`CTRL-SEC-07`)
+## EV-009: Live Multi-Tenant Telemetry Isolation Verification (`CTRL-SEC-07`)
+
 - **Date (UTC):** 2026-12-24
 - **Environment:** Production (`diva-core.com` / Cloudflare D1 `diva-db-new`)
 - **Finding & Remediation:** Detected schema drift on `diva_telemetry_logs` (missing `tenant_id` column). Confirmed table was empty (`cnt = 0`), recreated with strict `tenant_id TEXT NOT NULL` schema and composite index `idx_telemetry_tenant_created (tenant_id, created_at DESC)`.
@@ -72,3 +75,21 @@ This file maps every operational, security, and compliance claim to verifiable r
   - Query scoped to `tenant_id = '1010'` returned `1` record (`id=1`, `sector=finance_banking`, `status_code=200`, `created_at=1798112604`).
   - Query scoped to `tenant_id = '1018'` returned `0` records (`leakedRecords=0`).
 - **Status:** PASS (Verified & test record purged).
+
+## EV-010: Autonomous Retention Lifecycle & Production Release Provenance
+
+- **Status:** VERIFIED (`BEHAVIOR_TESTED`)
+- **Verified At:** `2026-12-24T19:02:56.044Z`
+- **Production Version ID:** `99090681-a284-4557-b46d-eea37aa975b1`
+- **Bundle SHA-256:** `c771ee8e776ce3a30ef87054f87a4fdf1e442ed8784e24b89341ff0c09473519`
+- **Findings & Fixes:**
+  1. **Retention Unit Mismatch:** Fixed `features/sovereignZeroWasteCleaner.ts` (`DELETE FROM diva_telemetry_logs WHERE created_at < ?`) to bind Unix timestamp in seconds (`Math.floor(Date.now() / 1000) - (30 * 24 * 60 * 60)`), aligned with `diva_telemetry_logs.created_at`. Executed hourly via Cron trigger (`0 * * * *`).
+  2. **SSoT Roles Clarified (`diva-db-new`):** `tenants` (`177` records) is canonical entity identity SSoT; `diva_tenants` (`38` records) serves as billing/tier registry; `diva_users` (`11` records) is canonical user identity SSoT.
+- **Security Gate Checks (`buildAndProvenance.mjs production`):**
+  - `EDGE_RESPONSE_NON_NULL`
+  - `SECURITY_HEADERS_ENFORCED`
+  - `SOVEREIGN_SEAL_ACTIVE`
+  - `CROSS_BORDER_AES_256_GCM_ENCRYPTION`
+  - `UNAUTHORIZED_ADMIN_REJECTION`
+  - `CSP_STRICT_HTML_COMPLIANCE`
+
