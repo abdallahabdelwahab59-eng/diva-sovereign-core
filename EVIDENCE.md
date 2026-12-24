@@ -9,6 +9,8 @@ This file maps every operational, security, and compliance claim to verifiable r
 | EV-003 | Isolated test environment cleanup (`diva-restore-test` deleted, local SQL dump removed, `wrangler.toml` restored) | Article 10 | VERIFIED | `RESTORE-DRILL.md` (`RD-2026-001`) | 2026-12-24 |
 | EV-004 | Tenant isolation verification | Article 7 | PARTIAL | Sandbox isolation enforced on `/api/v2/sentinel/logs` (`403 Forbidden` via `SANDBOX_FORBIDDEN` guard in `server.ts:855`, `1527`); full two-tenant `ak_live_` check pending | 2026-12-24 |
 | EV-005 | Audit log integrity check (`/api/v2/sentinel/logs` access control) | Article 9 | VERIFIED | Removed from `isPublicRoute` (`server.ts:561`); anonymous returns `401 Unauthorized`, sandbox returns `403 Forbidden`. Version `68aee817-1ddc-4f88-8837-391b69b2642b` | 2026-12-24 |
+| EV-006 | UUID & Authentication hardening | Article 7 / 9 | PENDING | Placeholder row added; attach exact commit/evidence reference | - |
+| EV-007 | Full `isPublicRoute` allowlist audit & critical route lockdown | Article 7 / 9 | VERIFIED | `RD-2026-003`: Removed 12 critical routes from `isPublicRoute` (`server.ts:558-600`); verified `401`/`403` via live `curl`. Version `93305f13-e92e-405e-bd91-68fffa9833a8` | 2026-12-24 |
 
 ## RD-2026-002: `/api/v2/sentinel/logs` Authentication & Sandbox Isolation Remediation
 
@@ -33,3 +35,4 @@ This file maps every operational, security, and compliance claim to verifiable r
   - `/api/analytics/live` -> `HTTP 401`
   - `/api/v1/security/tenant-policy` -> `HTTP 401`
   - `/api/ai/self-evolve` -> `HTTP 403`
+
