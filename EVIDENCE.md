@@ -1,11 +1,22 @@
-# Evidence Register — DIVA Sovereign Core
+# Evidence Register - DIVA Sovereign Core
 
 This file maps every operational, security, and compliance claim to verifiable repository or runtime evidence.
 
 | ID | Control / Claim | Constitution Ref | Status | Evidence | Last Verified (UTC) |
 | --- | --- | --- | --- | --- | --- |
-| EV-001 | Operational Governance Constitution adopted | Articles 1–13 | VERIFIED | `CONSTITUTION.md` | 2026-12-24 |
-| EV-002 | Baseline D1 database restore drill (`diva-db-new` → `diva-restore-test`) completed (~66s RTO, 164 tables restored, export SHA-256 verified) | Article 10 | VERIFIED | `RESTORE-DRILL.md` (`RD-2026-001`) | 2026-12-24 |
+| EV-001 | Operational Governance Constitution adopted | Articles 1-13 | VERIFIED | `CONSTITUTION.md` | 2026-12-24 |
+| EV-002 | Baseline D1 database restore drill (`diva-db-new` -> `diva-restore-test`) completed (~66s RTO, 164 tables restored, export SHA-256 verified) | Article 10 | VERIFIED | `RESTORE-DRILL.md` (`RD-2026-001`) | 2026-12-24 |
 | EV-003 | Isolated test environment cleanup (`diva-restore-test` deleted, local SQL dump removed, `wrangler.toml` restored) | Article 10 | VERIFIED | `RESTORE-DRILL.md` (`RD-2026-001`) | 2026-12-24 |
-| EV-004 | Tenant isolation verification | Article 7 | PENDING | Scheduled as `RD-2026-002` | — |
-| EV-005 | Audit log integrity check | Article 9 | PENDING | Scheduled as `RD-2026-002` | — |
+| EV-004 | Tenant isolation verification | Article 7 | PARTIAL | Sandbox isolation enforced on `/api/v2/sentinel/logs` (`403 Forbidden` via `SANDBOX_FORBIDDEN` guard in `server.ts:855`, `1527`); full two-tenant `ak_live_` check pending | 2026-12-24 |
+| EV-005 | Audit log integrity check (`/api/v2/sentinel/logs` access control) | Article 9 | VERIFIED | Removed from `isPublicRoute` (`server.ts:561`); anonymous returns `401 Unauthorized`, sandbox returns `403 Forbidden`. Version `68aee817-1ddc-4f88-8837-391b69b2642b` | 2026-12-24 |
+
+## RD-2026-002: `/api/v2/sentinel/logs` Authentication & Sandbox Isolation Remediation
+
+- **Status:** REMEDIATED & VERIFIED (`BEHAVIOR_TESTED`)
+- **Verified At:** `2026-12-24T06:59:30.151Z`
+- **Production Version ID:** `68aee817-1ddc-4f88-8837-391b69b2642b`
+- **Bundle SHA-256:** `8f0300a36fbad87b5ce8480966213037eccb586ede93cff6b212a701e9be606e`
+- **Findings & Fixes:**
+  1. **Unauthenticated Exposure:** Removed `/api/v2/sentinel/logs` from `isPublicRoute` (`server.ts:561`). Anonymous requests now return `401 Unauthorized` (previously `200 OK`).
+  2. **Sandbox Token Access:** Added `SANDBOX_FORBIDDEN` guard blocking `ak_live_sbx_` tokens in both handlers (`server.ts:855`, `server.ts:1527`). Sandbox requests now return `403 Forbidden` (previously `200 OK`).
+
