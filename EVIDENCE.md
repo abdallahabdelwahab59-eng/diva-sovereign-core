@@ -20,3 +20,16 @@ This file maps every operational, security, and compliance claim to verifiable r
   1. **Unauthenticated Exposure:** Removed `/api/v2/sentinel/logs` from `isPublicRoute` (`server.ts:561`). Anonymous requests now return `401 Unauthorized` (previously `200 OK`).
   2. **Sandbox Token Access:** Added `SANDBOX_FORBIDDEN` guard blocking `ak_live_sbx_` tokens in both handlers (`server.ts:855`, `server.ts:1527`). Sandbox requests now return `403 Forbidden` (previously `200 OK`).
 
+## RD-2026-003: Full `isPublicRoute` Audit & Critical Route Lockdown
+
+- **Status:** REMEDIATED & VERIFIED (`BEHAVIOR_TESTED`)
+- **Verified At:** `2026-12-24T07:14:18.256Z`
+- **Production Version ID:** `93305f13-e92e-405e-bd91-68fffa9833a8`
+- **Bundle SHA-256:** `73f6ddbe96b958f418afa07cf2e91ac6b73c38c7fdfbabffb6490a7bc056ec2`
+- **Summary:** Audited the entire `isPublicRoute` allowlist (`server.ts:558-600`) and removed 12 critical/sensitive routes from public access: `/api/v1/terminal/exec`, `/api/analytics/live`, `/api/system/audit`, `/api/v1/contracts`, `/api/v1/compliance`, `/api/ai/manufacturer`, `/api/runtime/run`, `/api/ai/self-evolve`, `/api/factory/build`, `/api/factory/generate`, `/api/factory/components`, and `/api/v1/security/tenant-policy`.
+- **Live Verification (`curl`):**
+  - `/api/v1/terminal/exec` -> `HTTP 401`
+  - `/api/system/audit` -> `HTTP 401`
+  - `/api/analytics/live` -> `HTTP 401`
+  - `/api/v1/security/tenant-policy` -> `HTTP 401`
+  - `/api/ai/self-evolve` -> `HTTP 403`
