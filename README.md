@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT
 [![SBOM Attestation](https://img.shields.io/badge/SBOM-SPDX%20%26%20CycloneDX%20Attested-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![Zero-Leak Guard](https://img.shields.io/badge/Secret%20Scanning-Zero--Leak%20Verified-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/secret-scanning.yml)
 
-[Official Website](https://diva-core.com) • [Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions) • [Architecture](./ARCHITECTURE.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
+[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [Evidence Register](./EVIDENCE.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
 
 </div>
 
@@ -34,14 +34,15 @@ SPDX-License-Identifier: MIT
 
 **DIVA Sovereign Core** (`diva-core.com`) is an enterprise-grade, AI-native platform engineered for building, operating, and scaling sovereign digital infrastructure and multi-tenant applications.
 
-Following industry-standard **Dual-Repository Sovereign Architecture**, this repository serves as the **official public standards, security posture, and governance portal** for `diva-core.com`—providing independently verifiable compliance benchmarks, cryptographic release attestations, software bill of materials (`SBOM`), and responsible vulnerability disclosure channels, while proprietary execution engines, multi-tenant runtimes, and customer data remain strictly isolated in private production environments.
+Following industry-standard **Dual-Repository Sovereign Architecture**, this repository serves as the **official public standards, security posture, and governance portal** for `diva-core.com`—providing independently verifiable compliance benchmarks, cryptographic release attestations, operational resilience drills, software bill of materials (`SBOM`), and responsible vulnerability disclosure channels, while proprietary execution engines, multi-tenant runtimes, and customer data remain strictly isolated in private production environments.
 
 ---
 
 ## Quick Start
 
-### 1. Live Edge Platform & Sandbox
-Access the production sovereign platform and interactive sandbox directly at **[https://diva-core.com](https://diva-core.com)** (supports UTF-8, English `LTR` & Arabic `RTL` localization, and `100/100` Lighthouse accessibility).
+### 1. Live Edge Platform & Cryptographic Trust Center
+- **Platform:** **[https://diva-core.com](https://diva-core.com)** (supports UTF-8, English `LTR` & Arabic `RTL` localization, and `100/100` Lighthouse accessibility).
+- **Trust Center:** **[https://diva-core.com/trust](https://diva-core.com/trust)** (live `Ed25519`-signed attestation engine and edge verification probes).
 
 ### 2. Local Verification & Test Suite
 Clone the repository and run the automated verification and coverage suite (`>80%` statement coverage) using Node.js 20+:
@@ -53,7 +54,8 @@ npm test
 ~~~
 
 ### 3. Deployment & Clean Removal
-- **Deploy to Cloudflare Edge:** `npx wrangler pages deploy . --project-name=diva-sovereign-core`
+- **Public Governance Portal (Cloudflare Pages):** `npx wrangler pages deploy . --project-name=diva-sovereign-core`
+- **Production Edge Runtime (Private Repo):** Deployed via `node scripts/buildAndProvenance.mjs production` with automated `SHA-256` build provenance and security verification gates.
 - **Clean Removal:** `npx wrangler pages project delete diva-sovereign-core` (or remove local clone via `rm -rf diva-sovereign-core`).
 
 ---
@@ -78,16 +80,17 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **ClusterFuzzLite Fuzzing** | Continuous Supply-Chain & Governance Fuzz Testing | **Verified Passing** |
 | **Cryptographic SBOM** | `SPDX` & `CycloneDX` Software Bill of Materials (`Sigstore` Attested) | **Verified & Attested** |
 | **Zero-Leak Secret Guard** | Full-History Cryptographic Credential & Entropy Audit (`Gitleaks`) | **Verified (Zero Leaks)** |
+| **Resilience & Restore Drill** | Backup integrity, RPO & recovery testing via [`RESTORE-DRILL.md`](./RESTORE-DRILL.md) | **Documented & Tested** |
 | **Vulnerability Disclosure** | Coordinated security reporting via [`SECURITY.md`](./SECURITY.md) | **Active** |
 
 ---
 
 ## Core Architectural Principles
 
-- **Sovereign Data Isolation:** Strict logical separation across tenants, environments, and execution boundaries.
+- **Sovereign Data Isolation:** Strict logical separation across tenants, environments, and execution boundaries (`Cloudflare D1`, `WEUR` region).
 - **Zero-Trust Edge Security:** Hardened transport policies, strict origin validation, and continuous posture auditing.
 - **Cryptographic Supply-Chain Integrity:** Immutable SHA-pinned CI/CD workflows, keyless `Sigstore Cosign` artifact signatures, `SLSA Level 3` provenance attestations, and signed `SPDX` & `CycloneDX` SBOMs.
-- **Verifiable Regulatory Alignment:** Publicly auditable security benchmarks, EU GDPR-aligned data governance ([`PRIVACY.md`](./PRIVACY.md)), Data Processing Addendum ([`DPA.md`](./DPA.md)), and enterprise SLA commitments anchored in the [DIVA Trust Center](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/discussions).
+- **Verifiable Regulatory Alignment & Resilience:** Operational governance ([`CONSTITUTION.md`](./CONSTITUTION.md)), SHA-256-linked control evidence ([`EVIDENCE.md`](./EVIDENCE.md)), recovery drill records ([`RESTORE-DRILL.md`](./RESTORE-DRILL.md)), incident response protocols ([`INCIDENT-RUNBOOK.md`](./INCIDENT-RUNBOOK.md)), EU GDPR-aligned privacy governance ([`PRIVACY.md`](./PRIVACY.md)), and Data Processing Addendum ([`DPA.md`](./DPA.md)) anchored in the [DIVA Trust Center](https://diva-core.com/trust).
 
 ---
 
@@ -124,11 +127,17 @@ diva-sovereign-core/
 │       ├── scorecard.yml        # OpenSSF Scorecard supply-chain audit
 │       ├── secret-scanning.yml  # Zero-leak credential & entropy guard
 │       └── slsa-provenance.yml  # SLSA Level 3 cryptographic release signing
+├── public/
+│   └── trust.html               # Static Trust Center compliance snapshot
 ├── tests/
 │   └── core.test.js             # Automated unit, allowlist & governance test suite
 ├── package.json                 # Node.js ES module & test coverage configuration
 ├── README.md                    # Official platform overview, Quick Start & benchmarks
 ├── ARCHITECTURE.md              # System architecture, trust boundaries & data flow
+├── CONSTITUTION.md              # Operational constitution & governance articles
+├── EVIDENCE.md                  # Control evidence register (EV-001 to EV-007)
+├── INCIDENT-RUNBOOK.md          # Incident response, GDPR roles & evidence preservation
+├── RESTORE-DRILL.md             # Resilience testing, RPO verification & restore drill log
 ├── SECURITY.md                  # Vulnerability disclosure, SLAs & assurance case
 ├── PRIVACY.md                   # GDPR-aligned privacy policy & data governance
 ├── DPA.md                       # GDPR Data Processing Addendum (Article 28) & SLA
@@ -140,6 +149,7 @@ diva-sovereign-core/
 ~~~
 
 ---
+
 ## Security, Governance & Official Contacts
 
 We welcome coordinated security research and responsible disclosure across `diva-core.com` and this governance portal. Please review [`SECURITY.md`](./SECURITY.md) for reporting protocols, response SLAs, and safe-harbor terms.
@@ -149,10 +159,8 @@ We welcome coordinated security research and responsible disclosure across `diva
 * **Enterprise Sales & Custom SLAs (`DPA.md`):** `enterprise@diva-core.com`
 * **Customer & Technical Support:** `support@diva-core.com`
 
-
 ---
 
 ## License
 
 The public specifications, governance templates, and verification workflows in this repository are licensed under the **MIT License** — see [`LICENSE`](./LICENSE) for details.
-
