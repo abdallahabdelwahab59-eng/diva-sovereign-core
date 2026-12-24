@@ -7,7 +7,7 @@ SPDX-License-Identifier: MIT
 
 **Effective Date:** December 2026  
 **Project:** DIVA Sovereign Core (`diva-core.com`)  
-**Version:** 1.1.1  
+**Version:** 1.1.2  
 
 ---
 
@@ -29,7 +29,7 @@ While internal operational controls (`CTRL-SEC-01` through `CTRL-SEC-14`) repres
 * **Security of Processing (Article 32 — `CTRL-SEC-10`):** All data in transit is encrypted via **TLS 1.3 across global Cloudflare Edge gateways**, backed by signed **`SLSA Level 2`** production builds (`Sigstore` & GitHub OIDC) and independently verified by **CSA STAR Level 1 (`CAIQ v4.1`)**, **Qualys SSL Labs (`A+`)**, **Mozilla HTTP Observatory (`A+`, 120/100)**, **SecurityHeaders (`A+`)**, **Internet.nl (`100%`)**, and **OpenSSF Best Practices (`Silver Level`, #18444)**.
 * **Penetration Testing & Assurance Status:**
   * **Independent Penetration Test:** `IN ROADMAP` (planned).
-  * **Internal Penetration Testing:** Performed internally by the operator; most recent cycle completed in **November 2026** (scope and findings logged in [`EVIDENCE.md`](./EVIDENCE.md)).
+  * **Internal Penetration Testing:** Performed internally by the operator; most recent cycle completed in **November 2026**, followed by a live payment gateway & webhook security probe on **2026-12-24** (scope and findings logged in [`EVIDENCE.md`](./EVIDENCE.md) under `EV-008`).
   * **Assurance Note:** Operator self-attestation only — not an independent third-party certification.
 * **Infrastructure Sovereignty & Sub-Processors (Articles 28 & 44):** Edge routing and pseudonymized metadata storage (`Cloudflare Workers` and `Cloudflare D1`) operate under strict data-processing safeguards detailed in our Data Processing Addendum ([`DPA.md`](./DPA.md)), with zero plaintext PII persisted at rest.
 
@@ -65,4 +65,3 @@ This repository document mirrors the **`0 Bytes` PII Storage** commitment, **Leg
 * **Privacy & Data Protection Inquiries (GDPR DSARs):** `privacy@diva-core.com`
 * **Security Vulnerability Reports:** `security@diva-core.com` (see [`SECURITY.md`](./SECURITY.md))
 * **Enterprise Data Processing Addendum (`DPA.md`):** `enterprise@diva-core.com`
-
