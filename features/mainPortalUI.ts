@@ -17,50 +17,50 @@ export async function renderMainEnterprisePortal(request: Request, env: any): Pr
   const activeRef = url.searchParams.get("ref") || (refMatch ? refMatch[1] : "");
 
   let trialResultHtml = "";
-  if (request.method === "POST") {
-    const fd = await request.formData();
-    const company = String(fd.get("company_name") || "").trim();
-    const email = String(fd.get("work_email") || "").trim();
-    const scope = String(fd.get("sector_scope") || "fintech:*").trim();
-    if (company && email.includes("@")) {
-      const apiKey = "ak_live_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
-      const exp = new Date(Date.now() + 3 * 86400 * 1000).toISOString();
-      if (env?.DB) {
-        const tenId = "ten_" + crypto.randomUUID().replace(/-/g, "").slice(0, 12);
-        await env.DB.prepare("INSERT OR IGNORE INTO tenants (id, name, status, created_at) VALUES (?, ?, 'active', datetime('now'))").bind(tenId, company).run().catch(() => {});
-        await env.DB.prepare("INSERT OR REPLACE INTO api_keys (key_value, tenant_id, client_name, tier, scopes, status, created_at) VALUES (?, ?, ?, 'TRIAL_72H', ?, 'ACTIVE', datetime('now'))").bind(apiKey, tenId, company, scope).run().catch(() => {});
-        await env.DB.prepare("INSERT OR REPLACE INTO diva_api_keys (api_key, tenant_name, owner_email, allowed_scopes, status, quota_limit, expires_at, created_at) VALUES (?, ?, ?, ?, 'ACTIVE', 5000, ?, datetime('now'))").bind(apiKey, company, email, scope, exp).run().catch(() => {});
-        const execCode = "EXEC-" + Math.floor(1000 + Math.random() * 9000);
-        await env.DB.prepare("INSERT OR REPLACE INTO employee_passes (pass_code, parent_key, emp_name, role_name, created_at) VALUES (?, ?, ?, 'EXECUTIVE', datetime('now'))").bind(execCode, apiKey, company).run().catch(() => {});
-        await env.DB.prepare("INSERT OR REPLACE INTO system_settings (setting_key, setting_val) VALUES (?, ?)").bind("COMPANY_PROFILE_" + apiKey, JSON.stringify({ companyName: company, companyTaxId: "REG-" + tenId.toUpperCase(), companyAddress: cfCountry })).run().catch(() => {});
-        return Response.redirect(`${url.origin}/?lang=${lang}&provisioned=${encodeURIComponent(apiKey)}&exec=${encodeURIComponent(execCode)}&scope=${encodeURIComponent(scope)}&exp=${encodeURIComponent(exp.slice(0,10))}`, 303);
-      }
-      return Response.redirect(`${url.origin}/?lang=${lang}&provisioned=${encodeURIComponent(apiKey)}&scope=${encodeURIComponent(scope)}&exp=${encodeURIComponent(exp.slice(0,10))}`, 303);
+const __rawPk = (typeof url !== "undefined" && url && url.searchParams) ? (url.searchParams.get("provisioned") || "") : "";
+const cleanProvisionedKey = String(__rawPk).replace(/[^\x20-\x7E]/g, "").trim();
+
+if (cleanProvisionedKey) {
+  const __safeKeyJson = JSON.stringify(cleanProvisionedKey);
+  trialResultHtml = `<script>(function(){
+    function applyKeyAndOpenModel() {
+      try {
+        const k = ${__safeKeyJson};
+        if (k) {
+          localStorage.setItem("diva_api_key", k);
+          const wsKey = document.getElementById("ws-key");
+          if (wsKey) {
+            wsKey.value = k;
+            wsKey.dispatchEvent(new Event("input", { bubbles: true }));
+            wsKey.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }
+        if (window.history && window.history.replaceState) {
+          const u = new URL(window.location.href);
+          ["provisioned", "scope", "exp", "exec"].forEach(function(prm){ u.searchParams.delete(prm); });
+          window.history.replaceState({}, "", u.toString());
+        }
+        const mainView = document.getElementById("view-main");
+        const secView = document.getElementById("view-sector");
+        if (mainView) mainView.style.display = "none";
+        if (secView) secView.style.display = "block";
+        if (typeof openSec === "function" && typeof SECTORS !== "undefined" && SECTORS.length) {
+          openSec(0);
+        } else if (typeof selectMod === "function") {
+          selectMod(0);
+        }
+      } catch (_) {}
     }
-  }
-  if (url.searchParams.get("provisioned")) {
-    const pk = url.searchParams.get("provisioned") || "";
-    const sc = url.searchParams.get("scope") || "";
-    const ex = url.searchParams.get("exp") || "";
-    const isWorkspaceApp = (sc === "treasury-erp" || sc === "all:*" || sc === "");
-    const exPass = isWorkspaceApp ? (url.searchParams.get("exec") || "") : "";
-    const targetEngine = (sc && sc !== "all:*") ? sc : "treasury-erp";
-    const sampleCurl = `curl -X POST ${url.origin}/api/v1/execute/${targetEngine} -H "Authorization: Bearer ${pk}" -H "Content-Type: application/json" -d '{"tenant_ping":true}'`;
-    trialResultHtml = `<div style="margin-top:14px;padding:14px;border-radius:12px;background:#0c0d10;border:1px solid #334155;font-family:'JetBrains Mono',monospace;font-size:12px;">
-      <div style="color:#f8fafc;font-weight:700;margin-bottom:8px;">${isAr ? "[ENCLAVE_PROVISIONED] بيانات الوصول السيادية لمدة 7 أيامً" : "[ENCLAVE_PROVISIONED] 72-HOUR SOVEREIGN CREDENTIALS"}</div>
-      <div dir="ltr" style="position:relative;display:flex;align-items:center;margin-bottom:8px;">
-        <input id="trial_key_inp" type="text" readonly value="${pk}" style="width:100%;background:#08090b;padding:9px 38px 9px 11px;border:1px solid rgba(255,255,255,0.08);color:#f8fafc;font-family:monospace;font-size:12px;margin:0;">
-        <button type="button" onclick="divaCopy('trial_key_inp',this)" title="Copy API Key" style="position:absolute;right:5px;padding:5px;background:#0c0d10;border:1px solid #334155;color:#94a3b8;cursor:pointer;display:flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
-      </div>
-      <div dir="ltr" style="font-size:10px;color:#64748b;margin-bottom:4px;">QUICK EDGE EXECUTION TEST (cURL)</div>
-      <div dir="ltr" style="position:relative;display:flex;align-items:center;margin-bottom:8px;">
-        <input id="trial_curl_inp" type="text" readonly value='${sampleCurl}' style="width:100%;background:#08090b;padding:9px 38px 9px 11px;border:1px solid rgba(255,255,255,0.08);color:#cbd5e1;font-family:monospace;font-size:10.5px;margin:0;">
-        <button type="button" onclick="divaCopy('trial_curl_inp',this)" title="Copy cURL" style="position:absolute;right:5px;padding:5px;background:#0c0d10;border:1px solid #334155;color:#94a3b8;cursor:pointer;display:flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
-      </div>
-      ${exPass ? `<div style="margin:10px 0;padding:10px;background:#0b0c0f;border:1px solid rgba(255,255,255,0.08);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><span style="font-size:12px;color:#94A3B8;">${isAr ? 'رمز دخول المدير التنفيذي:' : 'Executive Passcode:'} <b dir="ltr" style="color:#e5e7eb;font-size:14px;">${exPass}</b></span><a href="/workspace?lang=${lang}&pass=${encodeURIComponent(exPass)}" style="background:#cbd5e1;color:#FFFFFF;padding:8px 14px;border-radius:12px;text-decoration:none;font-size:12px;font-weight:700;">${isAr ? 'الدخول المباشر للوحة التشغيل' : 'Launch Executive Workspace'}</a></div>` : ''}<div dir="ltr" style="color:#64748b;font-size:11px;">SCOPE: <b style="color:#cbd5e1;">${sc}</b> • EXPIRES: ${ex}</div>
-    </div>`;
-  }
-  const pricing = await calculateSovereignPrice({ tier: "ENTERPRISE", countryCode: cfCountry }, env);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applyKeyAndOpenModel, { once: true });
+    } else {
+      applyKeyAndOpenModel();
+    }
+    setTimeout(applyKeyAndOpenModel, 120);
+  })();</script>`;
+}
+
+const pricing = await calculateSovereignPrice({ tier: "ENTERPRISE", countryCode: cfCountry }, env);
   let modules: any[] = [];
   if (env?.DB) {
     const res1 = await env.DB.prepare("SELECT id, name, description, price, category FROM diva_products ORDER BY rowid DESC LIMIT 12").all().catch(() => ({ results: [] }));
@@ -313,6 +313,28 @@ const sectorSet = new Set<string>(["ALL"]);
   input::placeholder{color:#475569;opacity:0.75}input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #0c0d10 inset!important;-webkit-text-fill-color:#f8fafc!important;transition:background-color 5000s ease-in-out 0s}
   .cta{padding:11px 16px;border:1px solid #475569;border-radius:12px;background:#0b0c0f;color:#f8fafc;font-size:12.5px;font-weight:700;cursor:pointer}
   .ltr{direction:ltr;unicode-bidi:isolate;font-family:'JetBrains Mono',monospace}
+
+  /* DIVA UNIVERSAL VIEWPORT ENGINE (320px Mobile -> 60-inch 4K/8K) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    font-size: clamp(14px, 0.35vw + 13px, 18px);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  main, .wrap, .container {
+    width: 100%;
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  header { width: 100%; }
+  header > div, .hbar {
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  svg, img, video, canvas { max-width: 100%; height: auto; shape-rendering: geometricPrecision; }
+  pre, code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
 </style>
 
 <style id="diva-obsidian-space">

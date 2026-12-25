@@ -233,43 +233,108 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
         const latencies: number[] = [];
 
         for (const r of rows) {
-          const t = String(r?.incident_type || '').toLowerCase();
-          const sev = String(r?.severity_level || '').toLowerCase();
-          const det = String(r?.details || '').toLowerCase();
-          const combined = `${t} ${sev} ${det}`;
+                const t = String(r?.incident_type || "").toLowerCase().trim();
+      const sev = String(r?.severity_level || "").toLowerCase().trim();
+      const detailsRaw = String(r?.details || "");
+      const details = detailsRaw.toLowerCase();
+      let payloadObj: any = null;
+      if (r?.query_payload) {
+        try {
+          payloadObj = typeof r.query_payload === "string" ? JSON.parse(r.query_payload) : r.query_payload;
+        } catch {}
+      }
+      const payloadStatus = String(payloadObj?.status || "").toLowerCase().trim();
+      const payloadError = payloadObj?.error;
+      const combined = `${t} ${sev} ${details} ${payloadStatus}`;
 
-          const isDown =
-            t === 'radar_down' ||
-            combined.includes('down') ||
-            combined.includes('offline') ||
-            combined.includes('failed') ||
-            combined.includes('unreachable');
+      const hasExplicitFailure =
+        Boolean(payloadError) ||
+        sev === "critical" ||
+        sev === "error" ||
+        sev === "high" ||
+        combined.includes("down") ||
+        combined.includes("outage") ||
+        combined.includes("offline") ||
+        combined.includes("radar_down") ||
+        combined.includes("service_down") ||
+        combined.includes("exception") ||
+        combined.includes("critical") ||
+        combined.includes("threat_radar_high");
 
-          const isWarning =
-            sev === 'warning' ||
-            t === 'warning' ||
-            combined.includes('warning');
+      const payloadStatusCode = Number(payloadObj?.statusCode ?? payloadObj?.status_code ?? 0);
+      const hasHealthyPayloadSignal =
+        !payloadError &&
+        (payloadStatus === "healthy" ||
+          payloadStatus === "ok" ||
+          payloadStatus === "up" ||
+          payloadStatusCode === 200 ||
+          sev === "healthy" ||
+          sev === "info" ||
+          sev === "ok" ||
+          details.includes("healthy"));
 
-          const isCriticalOrException =
-            t === 'd1_query_exception' ||
-            t === 'threat_radar_high' ||
-            sev === 'critical' ||
-            sev === 'error' ||
-            combined.includes('critical') ||
-            combined.includes('exception') ||
-            combined.includes('error') ||
-            combined.includes('threat');
+      const isRoutineHealthyCheck =
+        !hasExplicitFailure &&
+        (t === "cron_radar_check" || details.includes("routine check") || combined.includes("routine check")) &&
+        hasHealthyPayloadSignal;
 
-          const isHealthy =
-            !isDown &&
-            (t === 'radar_healthy' ||
-              combined.includes('healthy') ||
-              combined.includes('ok') ||
-              combined.includes('up'));
+      const isDown =
+        !isRoutineHealthyCheck &&
+        (t.includes("down") ||
+          t.includes("outage") ||
+          t.includes("offline") ||
+          payloadStatus === "down" ||
+          payloadStatus === "offline" ||
+          combined.includes("radar_down") ||
+          combined.includes("service_down"));
 
+      const isCriticalOrException =
+        !isRoutineHealthyCheck &&
+        (isDown ||
+          t === "critical" ||
+          t === "exception" ||
+          t === "error" ||
+          t === "threat_radar_high" ||
+          sev === "critical" ||
+          sev === "error" ||
+          Boolean(payloadError) ||
+          combined.includes("critical") ||
+          combined.includes("exception") ||
+          combined.includes("error") ||
+          combined.includes("threat"));
+
+      const isWarning =
+        !isRoutineHealthyCheck &&
+        !isDown &&
+        !isCriticalOrException &&
+        (t === "warning" ||
+          t === "warn" ||
+          t === "quota_alert" ||
+          t === "sec_audit_alert" ||
+          sev === "warning" ||
+          sev === "warn" ||
+          (!isRoutineHealthyCheck && combined.includes("warning")) ||
+          combined.includes("warn") ||
+          combined.includes("quota_80") ||
+          combined.includes("alert"));
+
+      const isHealthy =
+        isRoutineHealthyCheck ||
+        (!isDown &&
+          !isCriticalOrException &&
+          !isWarning &&
+          (t === "radar_healthy" ||
+            payloadStatus === "healthy" ||
+            payloadStatus === "ok" ||
+            payloadStatus === "up" ||
+            combined.includes("healthy") ||
+            combined.includes("ok") ||
+            combined.includes("up")));
+
+      
           if (isHealthy) radarHealthyCount++;
           if (isDown) radarDownCount++;
-          if (isWarning && !isCriticalOrException) warningCount++;
+          if (isWarning && !isCriticalOrException && !isHealthy) warningCount++;
           if (isCriticalOrException) criticalOrExceptionCount++;
 
           if (r?.query_payload) {
@@ -336,7 +401,7 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
         strategicAnalysisResult = JSON.parse(String(rawContent).replace(/```json/g, "").replace(/```/g, "").trim());
       } catch {
         strategicAnalysisResult = {
-          systemHealthScore: Math.max(40, 100 - (radarDownCount * 5 + criticalOrExceptionCount * 15 + Math.min(15, warningCount))),
+          systemHealthScore: Math.max(25, Math.min(100, Math.round(100 - (radarDownCount * 12 + criticalOrExceptionCount * 18 + Math.min(20, warningCount * 1.5))))),
           productionWeights: { "dev_pipe": 0.95, "ui_ux": 0.95, "marketing": 0.95, "security": 0.95, "support": 0.95 },
           supportedLanguages: ["AR", "EN"],
           pricingStrategiesDeployed: ["Cost-Plus"],
@@ -382,6 +447,36 @@ export async function handleDynamicTraining(request: Request, env: any): Promise
           `INSERT INTO diva_model_memory (memory_key, context_data, last_updated) VALUES (?, ?, ?) ON CONFLICT(memory_key) DO UPDATE SET context_data = excluded.context_data, last_updated = excluded.last_updated;`
         ).bind(`SHADOW_MEMORY_${sector.code}`, sectorSnapshotData, Date.now()).run();
       }
+    try {
+      const existingShadows = await env.DB.prepare(
+        "SELECT memory_key, context_data FROM diva_model_memory WHERE memory_key LIKE 'SHADOW_MEMORY_%'"
+      ).all();
+      const shadowRows = Array.isArray(existingShadows?.results) ? existingShadows.results : [];
+      const nowTs = Date.now();
+      for (const sRow of shadowRows) {
+        const mKey = String(sRow?.memory_key || "");
+        if (!mKey || mKey === "SHADOW_CORE_MEMORY") continue;
+        let existingObj: any = {};
+        try {
+          existingObj = typeof sRow?.context_data === "string" ? JSON.parse(sRow.context_data) : (sRow?.context_data || {});
+        } catch {
+          existingObj = {};
+        }
+        const syncedData = JSON.stringify({
+          ...existingObj,
+          epoch_timestamp: nowTs,
+          live_telemetry: liveTelemetrySnapshot,
+          calculated_health_score: strategicAnalysisResult?.systemHealthScore ?? 100,
+          global_matrices_snapshot: strategicAnalysisResult,
+          operational_status: "LIVE_TELEMETRY_ACTIVE"
+        });
+        await env.DB.prepare(
+          `INSERT INTO diva_model_memory (memory_key, context_data, last_updated) VALUES (?, ?, ?) ON CONFLICT(memory_key) DO UPDATE SET context_data = excluded.context_data, last_updated = excluded.last_updated;`
+        ).bind(mKey, syncedData, nowTs).run();
+      }
+    } catch (syncErr) {
+      console.error("Shadow memory sync warning:", syncErr);
+    }
 
       await env.DB.prepare(
         `INSERT INTO training_cycles (timestamp, status, processed_logs, model_weights_snapshot) VALUES (?, ?, ?, ?)`

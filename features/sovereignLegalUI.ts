@@ -86,7 +86,29 @@ export function renderSovereignLegalPage(req: Request, page: "privacy" | "terms"
       background: linear-gradient(180deg, #D9531E 0%, #9A3412 100%);
       border: 1px solid rgba(251,146,60,0.55); box-shadow: 0 4px 0 #5C1D08, 0 14px 28px rgba(217,83,30,0.45);
     }
-  </style>
+  
+  /* DIVA UNIVERSAL VIEWPORT ENGINE (320px Mobile -> 60-inch 4K/8K) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    font-size: clamp(14px, 0.35vw + 13px, 18px);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  main, .wrap, .container {
+    width: 100%;
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  header { width: 100%; }
+  header > div, .hbar {
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  svg, img, video, canvas { max-width: 100%; height: auto; shape-rendering: geometricPrecision; }
+  pre, code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+</style>
 </head>
 <body>
   <div class="wrap">

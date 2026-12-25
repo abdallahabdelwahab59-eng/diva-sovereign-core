@@ -1,4 +1,4 @@
-import { generateSignedV5Attestation, getPublicKeyResponse } from "./attestationV5";
+import { generateSignedV5Attestation, getPublicKeyResponse, verifySovereignSeal } from "./attestationV5";
 import controls from './trustControls.json';
 
 async function sha256Hex(input: string): Promise<string> {
@@ -28,6 +28,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
   const isAr = qLang !== "en";
   if (url.pathname.endsWith("/public-key.json") && request.method === "GET") return getPublicKeyResponse();
   if (url.pathname.endsWith("/attestation-v5.json") && request.method === "GET") return await generateSignedV5Attestation(request, env);
+  if (url.pathname.endsWith("/verify-seal") && request.method === "POST") return await verifySovereignSeal(request, env);
   if (url.pathname.endsWith("/trust-center/verify") && request.method === "GET") {
     const body = {
       schema: "DIVA-AUTOMATED-SELF-ASSESSMENT-V1",
@@ -140,7 +141,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
   }
 
   const pageUtc = new Date().toISOString();
-  const pageSeal = (await sha256Hex("DIVA_SOVEREIGN_TRUST_V4|" + pageUtc)).toUpperCase();
+  let pageSeal = "";
   const v5Obj: any = await (async () => {
     try {
       const r = await handleTrustCenter(new Request(url.origin + "/trust-center/attestation-v5.json", { headers: request.headers }), env);
@@ -149,6 +150,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
       return null;
     }
   })();
+  pageSeal = String(v5Obj?.integrity?.signedCoreHash || "").toUpperCase();
   const v5Payload: any = v5Obj?.payload || {};
   const liveMatrix: any[] = Array.isArray(v5Payload.sovereignControlsMatrix) ? v5Payload.sovereignControlsMatrix : [];
   const liveById: Record<string, any> = {};
@@ -181,7 +183,7 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
     const detailText = rawDetail ? escHtml(rawDetail) : (isAr ? "لا توجد تفاصيل فحص حية" : "No live probe detail");
     const titleText = isAr ? (AR_TITLES[c.id] || escHtml(isArLang && c.t_ar ? c.t_ar : c.t)) : escHtml(isArLang && c.t_ar ? c.t_ar : c.t);
     const descText = isAr ? escHtml(c.ar) : escHtml(c.en);
-    return `<div class="cc" data-s="${escHtml(c.sec)}" style="background:linear-gradient(165deg, #1d2028 0%, #111318 100%);border:1px solid rgba(255,255,255,0.15);border-top:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:18px;margin-bottom:14px;box-sizing:border-box;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.55);">
+    return `<div class="cc" data-s="${escHtml(c.sec)}" style="background:linear-gradient(165deg, #18181b 0%, #0c0c0e 100%);border:1px solid rgba(255,255,255,0.15);border-top:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:18px;margin-bottom:14px;box-sizing:border-box;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.55);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
         <span style="font-family:monospace;font-weight:700;font-size:12px;color:#FAFAFA;background:#090C10;border:1px solid rgba(255,255,255,0.08);padding:3px 9px;border-radius:6px;">${escHtml(c.id)}</span>
         ${renderLiveBadge(c.id)}
@@ -194,7 +196,30 @@ export async function handleTrustCenter(request: Request, env: any): Promise<Res
         <div style="color:#E4E4E7;white-space:normal !important;word-break:break-word !important;overflow-wrap:anywhere !important;display:block !important;"><strong style="color:#A1A1AA;">RESULT:</strong> ${detailText.replace(/_/g, " ")}</div>
       </div>
     </div>`;
-  }).join("") + `<div style="margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#0b100e 0%,#060807 100%);border:1px solid rgba(52,211,153,0.24);text-align:center;color:#94A3B8;font-size:12.5px;line-height:1.75;box-shadow:0 8px 24px rgba(0,0,0,0.85);">${isAr ? "هذا السجل يعرض الضوابط الأمنية والتشغيلية الـ ١٤ المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> ومختومة ببصمة <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (تقييم تقني مؤتمت وليس تدقيقاً خارجياً مستقلاً)." : "This registry displays the 14 security &amp; operational controls live-bound to the automated self-attestation signed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> and sealed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (automated technical self-assessment, not an independent external audit)."}</div>`;
+  }).join("") + `<div style="margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#0c0c0e 0%,#060807 100%);border:1px solid rgba(255,255,255,0.24);text-align:center;color:#94A3B8;font-size:12.5px;line-height:1.75;box-shadow:0 8px 24px rgba(0,0,0,0.85);">${isAr ? "هذا السجل يعرض الضوابط الأمنية والتشغيلية الـ ١٤ المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">Ed25519</bdi> ومختومة ببصمة <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">SHA-256</bdi> (تقييم تقني مؤتمت وليس تدقيقاً خارجياً مستقلاً)." : "This registry displays the 14 security &amp; operational controls live-bound to the automated self-attestation signed with <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">Ed25519</bdi> and sealed with <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">SHA-256</bdi> (automated technical self-assessment, not an independent external audit)."}</div>`
+  + `<section style="margin-top:20px;padding:18px;border-radius:14px;background:#06080A;border:1px solid rgba(255,255,255,0.12);color:#FAFAFA;font-size:13px;line-height:1.6;">`
+  + `<h3 style="margin:0 0 12px;font-size:15px;font-weight:700;color:#FAFAFA;">${isAr ? "المعالجون الفرعيون والحوكمة والتواصل الأمني" : "Subprocessors, Governance & Security Contact"}</h3>`
+  + `<div style="overflow-x:auto;margin-bottom:14px;">`
+  + `<table style="width:100%;border-collapse:collapse;font-size:12px;">`
+  + `<thead><tr style="border-bottom:1px solid rgba(255,255,255,0.14);color:#A1A1AA;text-align:${isAr ? "right" : "left"};">`
+  + `<th style="padding:8px 6px;">${isAr ? "المعالج الفرعي" : "Subprocessor"}</th>`
+  + `<th style="padding:8px 6px;">${isAr ? "الخدمة / الغرض" : "Service / Purpose"}</th>`
+  + `<th style="padding:8px 6px;">${isAr ? "المنطقة" : "Region"}</th></tr></thead>`
+  + `<tbody><tr style="border-bottom:1px solid rgba(255,255,255,0.08);">`
+  + `<td style="padding:8px 6px;font-weight:700;color:#FAFAFA;">Cloudflare, Inc.</td>`
+  + `<td style="padding:8px 6px;color:#D4D4D8;">${isAr ? "الحوسبة على الحافة (Workers)، قاعدة البيانات (D1)، حماية TLS و WAF" : "Edge compute (Workers), primary database (D1), TLS &amp; WAF protection"}</td>`
+  + `<td style="padding:8px 6px;font-family:monospace;color:#FAFAFA;">WEUR (EU)</td></tr></tbody></table></div>`
+  + `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">`
+  + `<a class="tc-btn" href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/DPA.md" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:8px;font-size:12px;">DPA.md (GDPR)</a>`
+  + `<a class="tc-btn" href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/EVIDENCE.md" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:8px;font-size:12px;">EVIDENCE.md</a>`
+  + `<a class="tc-btn" href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/CONSTITUTION.md" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:8px;font-size:12px;">CONSTITUTION.md</a>`
+  + `<a class="tc-btn" href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/INCIDENT-RUNBOOK.md" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:8px;font-size:12px;">INCIDENT-RUNBOOK.md</a>`
+  + `<a class="tc-btn" href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/RESTORE-DRILL.md" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:8px;font-size:12px;">RESTORE-DRILL.md</a>`
+  + `</div>`
+  + `<div style="padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;color:#A1A1AA;">`
+  + `${isAr ? "التواصل الأمني والإبلاغ عن الثغرات: " : "Security Contact &amp; Vulnerability Disclosure: "}`
+  + `<a href="mailto:security@diva-core.com" style="color:#FAFAFA;font-family:monospace;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.35);">security@diva-core.com</a>`
+  + `</div></section>`;
   const embeddedJsonStr = JSON.stringify(v5Obj, null, 2);
   const initialLang = isAr ? "ar" : "en";
   const html = `<!DOCTYPE html><html lang="${initialLang}" dir="${initialLang === "en" ? "ltr" : "rtl"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DIVA Sovereign Trust Center</title><style>
@@ -425,8 +450,7 @@ body {
     div.cc {
       background: var(--bg-elevated) !important;
       border: 1px solid var(--border-subtle) !important;
-      border-left: 3px solid var(--accent-primary) !important;
-      border-radius: 10px !important;
+            border-radius: 10px !important;
       padding: 13px !important;
       margin-bottom: 10px !important;
       color: var(--text-primary) !important;
@@ -502,30 +526,30 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
     /* تعميق الزمردي وإبراز النفخة ثلاثية الأبعاد 3D Bevel & Deep Pillow */
   .diva-icon-box, .tc-badge-ok, .badge-verified, .sb.on {
-    background: linear-gradient(180deg, #073b2d 0%, #021c15 100%) !important;
-    border: 1px solid #0d9488 !important;
-    border-top-color: #34d399 !important;
-    color: #99f6e4 !important;
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%) !important;
+    border: 1px solid #52525b !important;
+    border-top-color: #D4D4D8 !important;
+    color: #FAFAFA !important;
     box-shadow:
-      inset 0 1.5px 1px rgba(167, 243, 208, 0.42),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.20),
       inset 0 -2px 4px rgba(0, 0, 0, 0.78),
-      0 4px 14px rgba(2, 44, 34, 0.85) !important;
+      0 4px 14px rgba(0, 0, 0, 0.85) !important;
   }
   .diva-icon-box svg {
-    color: #5eead4 !important;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 5px rgba(52, 211, 153, 0.55));
+    color: #E4E4E7 !important;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 5px rgba(255, 255, 255, 0.55));
   }
 
   /* إبراز ثلاثي الأبعاد موحد لجميع شارات الحالات الثلاث كلٌ بلونه */
   .badge-checked, .badge-presence, [class*="badge"][style*="FBBF24"], [class*="badge"][style*="D97706"], span[style*="245, 158, 11"] {
-    background: linear-gradient(180deg, #451a03 0%, #1c0a00 100%) !important;
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%) !important;
     border: 1px solid #d97706 !important;
-    border-top-color: #fbbf24 !important;
+    border-top-color: #FAFAFA !important;
     color: #fde68a !important;
     box-shadow: inset 0 1.5px 1px rgba(253, 230, 138, 0.38), inset 0 -2px 4px rgba(0, 0, 0, 0.78), 0 4px 12px rgba(69, 26, 3, 0.75) !important;
   }
   .badge-declared, [class*="badge"][style*="94A3B8"], span[style*="148, 163, 184"] {
-    background: linear-gradient(180deg, #1e293b 0%, #090d14 100%) !important;
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%) !important;
     border: 1px solid #475569 !important;
     border-top-color: #94a3b8 !important;
     color: #e2e8f0 !important;
@@ -534,21 +558,21 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
   /* إبراز ثلاثي الأبعاد موحد للفئات الحقيقية الثلاث .st-verified / .st-active / .st-declared */
   .st-verified, .diva-icon-box, .tc-badge-ok, .sb.on {
-    background: linear-gradient(180deg, #073b2d 0%, #021c15 100%) !important;
-    border: 1px solid #0d9488 !important;
-    border-top-color: #34d399 !important;
-    color: #99f6e4 !important;
-    box-shadow: inset 0 1.5px 1px rgba(167, 243, 208, 0.42), inset 0 -2px 4px rgba(0, 0, 0, 0.78), 0 4px 14px rgba(2, 44, 34, 0.85) !important;
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%) !important;
+    border: 1px solid #52525b !important;
+    border-top-color: #D4D4D8 !important;
+    color: #FAFAFA !important;
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.20), inset 0 -2px 4px rgba(0, 0, 0, 0.78), 0 4px 14px rgba(0, 0, 0, 0.85) !important;
   }
   .st-active {
-    background: linear-gradient(180deg, #451a03 0%, #1c0a00 100%) !important;
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%) !important;
     border: 1px solid #d97706 !important;
-    border-top-color: #fbbf24 !important;
+    border-top-color: #FAFAFA !important;
     color: #fde68a !important;
     box-shadow: inset 0 1.5px 1px rgba(253, 230, 138, 0.42), inset 0 -2px 4px rgba(0, 0, 0, 0.78), 0 4px 14px rgba(69, 26, 3, 0.8) !important;
   }
   .st-declared {
-    background: linear-gradient(180deg, #1e293b 0%, #090d14 100%) !important;
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%) !important;
     border: 1px solid #475569 !important;
     border-top-color: #94a3b8 !important;
     color: #e2e8f0 !important;
@@ -559,8 +583,8 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     position: relative !important;
     overflow: hidden !important;
     background:
-      radial-gradient(ellipse 46% 68% at 50% 42%, rgba(16, 185, 129, 0.085) 0%, rgba(6, 78, 59, 0.03) 45%, transparent 78%),
-      linear-gradient(180deg, rgba(16, 20, 22, 0.85) 0%, #060809 100%) !important;
+      radial-gradient(ellipse 46% 68% at 50% 42%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 78%),
+      linear-gradient(180deg, rgba(12, 12, 14, 0.9) 0%, #060809 100%) !important;
   }
   .tc-header::after {
     content: "";
@@ -570,7 +594,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     transform: translateX(-50%);
     width: 140px;
     height: 115px;
-    background: radial-gradient(ellipse at top, rgba(52, 211, 153, 0.14) 0%, rgba(16, 185, 129, 0.04) 48%, transparent 78%);
+    background: radial-gradient(ellipse at top, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 48%, transparent 78%);
     filter: blur(14px);
     pointer-events: none;
     z-index: 0;
@@ -586,14 +610,14 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     100% { stroke-dashoffset: 0; opacity: 0.55; }
   }
   @keyframes divaDotBreath {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 6px #10B981; }
-    50% { transform: scale(1.32); box-shadow: 0 0 14px #34D399, 0 0 22px rgba(16,185,129,0.55); }
+    0%, 100% { transform: scale(1); box-shadow: 0 0 6px #E4E4E7; }
+    50% { transform: scale(1.32); box-shadow: 0 0 14px #D4D4D8, 0 0 22px rgba(255,255,255,0.55); }
   }
   .diva-pulse-3d {
-    background: linear-gradient(180deg, #070a09 0%, #111715 100%) !important;
-    border: 1px solid rgba(52, 211, 153, 0.22) !important;
+    background: linear-gradient(180deg, #09090b 0%, #121215 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
     border-top-color: rgba(0, 0, 0, 0.9) !important;
-    border-bottom-color: rgba(167, 243, 208, 0.18) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.10) !important;
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 4px 12px rgba(0, 0, 0, 0.65) !important;
   }
   .diva-pulse-dot {
@@ -605,26 +629,48 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   }
 
   .sbx-btn-emerald {
-    background: linear-gradient(180deg, #073b2d 0%, #021c15 100%) !important;
-    border: 1px solid #0d9488 !important;
-    border-top-color: #34d399 !important;
-    color: #99f6e4 !important;
-    box-shadow: inset 0 1.5px 1px rgba(167, 243, 208, 0.42), inset 0 -2px 4px rgba(0, 0, 0, 0.78), 0 4px 14px rgba(2, 44, 34, 0.85) !important;
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%) !important;
+    border: 1px solid #52525b !important;
+    border-top-color: #D4D4D8 !important;
+    color: #FAFAFA !important;
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.20), inset 0 -2px 4px rgba(0, 0, 0, 0.78), 0 4px 14px rgba(0, 0, 0, 0.85) !important;
   }
   .sbx-btn-amber {
-    background: linear-gradient(180deg, #3d1a04 0%, #140801 100%) !important;
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%) !important;
     border: 1px solid #b45309 !important;
-    border-top-color: #fbbf24 !important;
+    border-top-color: #FAFAFA !important;
     color: #fde68a !important;
     box-shadow: inset 0 1.5px 1px rgba(253, 230, 138, 0.38), inset 0 -3px 6px rgba(0, 0, 0, 0.85), 0 4px 14px rgba(69, 26, 3, 0.75) !important;
   }
+
+  /* DIVA UNIVERSAL VIEWPORT ENGINE (320px Mobile -> 60-inch 4K/8K) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    font-size: clamp(14px, 0.35vw + 13px, 18px);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  main, .wrap, .container {
+    width: 100%;
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  header { width: 100%; }
+  header > div, .hbar {
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  svg, img, video, canvas { max-width: 100%; height: auto; shape-rendering: geometricPrecision; }
+  pre, code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
 </style>
 <style id="diva-trust-obsidian-glass">
   html, body {
     background-color: #040406 !important;
     background-image: 
-      radial-gradient(circle at 18% 10%, rgba(45, 212, 191, 0.045) 0%, transparent 45%),
-      radial-gradient(circle at 85% 85%, rgba(212, 175, 55, 0.04) 0%, transparent 45%) !important;
+      radial-gradient(circle at 18% 10%, rgba(255, 255, 255, 0.04) 0%, transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(255, 255, 255, 0.03) 0%, transparent 45%) !important;
     color: #F8FAFC !important;
     overflow-x: hidden !important;
   }
@@ -636,14 +682,14 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
   }
   .tc-badge-ok {
-    background: rgba(45, 212, 191, 0.1) !important;
-    border: 1px solid rgba(45, 212, 191, 0.35) !important;
-    color: #2DD4BF !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #FAFAFA !important;
   }
   .tc-btn-primary {
-    background: rgba(45, 212, 191, 0.14) !important;
-    border: 1px solid rgba(45, 212, 191, 0.45) !important;
-    color: #2DD4BF !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    color: #FAFAFA !important;
   }
   .tc-btn-secondary, .sb {
     background: rgba(255, 255, 255, 0.03) !important;
@@ -651,9 +697,9 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     color: #E2E8F0 !important;
   }
   .sb.on {
-    background: rgba(212, 175, 55, 0.14) !important;
-    border-color: rgba(212, 175, 55, 0.45) !important;
-    color: #D4AF37 !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    color: #FAFAFA !important;
   }
 </style>
 
@@ -662,9 +708,9 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   /* إزالة التظليل الشبيه بالتحديد عن شارة Posture وتحويلها لشارة نظيفة */
   .tc-badge-ok {
     display: inline-block !important;
-    background: rgba(45, 212, 191, 0.08) !important;
-    border: 1px solid rgba(45, 212, 191, 0.25) !important;
-    color: #2DD4BF !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #FAFAFA !important;
     padding: 6px 12px !important;
     border-radius: 10px !important;
     line-height: 1.6 !important;
@@ -681,17 +727,17 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     transition: transform 0.2s ease, border-color 0.2s ease !important;
   }
   .cc:hover {
-    border-color: rgba(45, 212, 191, 0.35) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
   }
   .st-verified {
-    background: rgba(45, 212, 191, 0.12) !important;
-    border: 1px solid rgba(45, 212, 191, 0.35) !important;
-    color: #2DD4BF !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #FAFAFA !important;
   }
   .st-active {
-    background: rgba(212, 175, 55, 0.12) !important;
-    border: 1px solid rgba(212, 175, 55, 0.35) !important;
-    color: #D4AF37 !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #FAFAFA !important;
   }
   .st-declared {
     background: rgba(148, 163, 184, 0.08) !important;
@@ -735,7 +781,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     text-align: center !important;
   }
   #tcLangSwitch button:hover {
-    border-color: rgba(45, 212, 191, 0.4) !important;
+    border-color: rgba(255, 255, 255, 0.20) !important;
     background: rgba(22, 24, 30, 0.95) !important;
   }
   /* ضبط موضع اللوجو ليكون بجانب العنوان تماماً مثل الواجهة الرئيسية */
@@ -750,7 +796,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     width: 44px !important;
     height: 44px !important;
     flex-shrink: 0 !important;
-    background: rgba(16, 18, 22, 0.9) !important;
+    background: rgba(12, 12, 14, 0.92) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px !important;
     padding: 4px !important;
@@ -833,14 +879,14 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
 <style id="diva-trust-luxury-override">
   .tc-btn-primary {
-    background: rgba(16, 185, 129, 0.08) !important;
-    border: 1px solid rgba(16, 185, 129, 0.38) !important;
-    color: #6EE7B7 !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.38) !important;
+    color: #FAFAFA !important;
     box-shadow: none !important;
   }
   .tc-btn-primary:hover {
-    background: rgba(16, 185, 129, 0.16) !important;
-    border-color: rgba(16, 185, 129, 0.65) !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.65) !important;
   }
   .tc-actions button:nth-child(4) {
     background: rgba(14, 15, 19, 0.9) !important;
@@ -856,9 +902,9 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     font-size: 12px !important;
   }
   .sb.on {
-    background: rgba(16, 185, 129, 0.1) !important;
-    border-color: rgba(16, 185, 129, 0.45) !important;
-    color: #6EE7B7 !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.45) !important;
+    color: #FAFAFA !important;
   }
 </style>
 
@@ -893,8 +939,8 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 <style id="diva-floating-up-fix">
   button[onclick*="scrollTo"], a[href="#top"], .back-to-top {
     background: #090C10 !important;
-    color: #6EE7B7 !important;
-    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+    color: #FAFAFA !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
     width: 34px !important;
     height: 34px !important;
     right: 12px !important;
@@ -907,16 +953,16 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
 <style id="diva-obsidian-iconbox-theme">
   body {
-    background: #070a09 !important;
+    background: #09090b !important;
     color: #E2E8F0 !important;
   }
   .tc-header, .tc-status-panel, .tc-sandbox-panel, .cc {
-    background: #0e1211 !important;
+    background: #09090b !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 14px !important;
   }
   .tc-btn, .tc-btn-primary, .tc-btn-secondary, .tc-verify-btn {
-    background: #121715 !important;
+    background: #0e0e10 !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     color: #E2E8F0 !important;
     border-radius: 10px !important;
@@ -928,8 +974,8 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     transition: border-color 0.2s, background 0.2s !important;
   }
   .tc-btn:hover, .tc-btn-primary:hover, .tc-btn-secondary:hover, .tc-verify-btn:hover {
-    background: #161d1a !important;
-    border-color: rgba(52, 211, 153, 0.35) !important;
+    background: #18181b !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
   }
   .diva-icon-box {
     display: inline-flex;
@@ -938,26 +984,26 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     width: 22px;
     height: 22px;
     border-radius: 6px;
-    background: #0b120f;
-    border: 1px solid #1f4d3b;
-    color: #34d399;
+    background: #09090b;
+    border: 1px solid #3f3f46;
+    color: #D4D4D8;
     flex-shrink: 0;
   }
   .sb {
-    background: #121715 !important;
+    background: #0e0e10 !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     color: #94A3B8 !important;
     border-radius: 10px !important;
     padding: 7px 12px !important;
   }
   .sb.on {
-    background: #0d1713 !important;
-    border: 1px solid #1f4d3b !important;
-    color: #34d399 !important;
+    background: #121215 !important;
+    border: 1px solid #3f3f46 !important;
+    color: #D4D4D8 !important;
   }
   /* تحويل زر العودة للأعلى العائم من دائرة بيضاء إلى مربع فحمي هادئ في الزاوية */
   body > button:last-of-type, #scrollTopBtn, .scroll-top, button[aria-label*="top" i], button[title*="top" i] {
-    background: #121715 !important;
+    background: #0e0e10 !important;
     color: #94A3B8 !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     border-radius: 10px !important;
@@ -973,11 +1019,11 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
 <style id="diva-smoky-glass-obsidian">
   body {
-    background: radial-gradient(circle at top center, #0d1214 0%, #060809 68%) !important;
+    background: radial-gradient(circle at top center, #121215 0%, #060809 68%) !important;
     color: #E2E8F0 !important;
   }
   .tc-header, .tc-status-panel, .tc-sandbox-panel, .cc {
-    background: rgba(16, 20, 22, 0.78) !important;
+    background: rgba(12, 12, 14, 0.85) !important;
     backdrop-filter: blur(12px) !important;
     -webkit-backdrop-filter: blur(12px) !important;
     border: 1px solid rgba(255, 255, 255, 0.09) !important;
@@ -1001,13 +1047,13 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   }
   .tc-btn:hover, .tc-btn-primary:hover, .tc-btn-secondary:hover, .tc-verify-btn:hover {
     background: rgba(24, 30, 33, 0.96) !important;
-    border-color: rgba(45, 212, 191, 0.38) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
   }
   /* توحيد الزمردي النقي للشارات ومربعات الأيقونات بدون أي ميل زيتي */
   .diva-icon-box, .tc-badge-ok, .badge-verified {
-    background: rgba(16, 185, 129, 0.14) !important;
-    border: 1px solid rgba(45, 212, 191, 0.35) !important;
-    color: #5EEAD4 !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #E4E4E7 !important;
   }
   .diva-icon-box {
     width: 24px !important;
@@ -1015,14 +1061,14 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     border-radius: 7px !important;
   }
   .sb {
-    background: rgba(16, 20, 22, 0.78) !important;
+    background: rgba(12, 12, 14, 0.85) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     color: #94A3B8 !important;
   }
   .sb.on {
-    background: rgba(16, 185, 129, 0.14) !important;
-    border: 1px solid rgba(45, 212, 191, 0.38) !important;
-    color: #5EEAD4 !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    color: #E4E4E7 !important;
   }
   #tcLangSwitch {
     display: grid !important;
@@ -1033,7 +1079,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     background: rgba(18, 22, 24, 0.92) !important;
     backdrop-filter: blur(8px) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    color: #5EEAD4 !important;
+    color: #E4E4E7 !important;
     border-radius: 10px !important;
     width: 34px !important;
     height: 34px !important;
@@ -1046,7 +1092,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 
 <style id="diva-3d-tactile-master">
   .tc-btn, .tc-btn-primary, .tc-btn-secondary, .tc-verify-btn, .sb, #tcLangSwitch a, #tcLangSwitch button, #copyLiveSealBtn {
-    background: linear-gradient(180deg, #181e1c 0%, #0a0d0c 100%) !important;
+    background: linear-gradient(180deg, #18181b 0%, #0a0d0c 100%) !important;
     border: 1px solid rgba(255, 255, 255, 0.09) !important;
     border-top-color: rgba(255, 255, 255, 0.2) !important;
     border-bottom-color: rgba(0, 0, 0, 0.9) !important;
@@ -1061,10 +1107,10 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.85) !important;
   }
   .sb.on {
-    background: linear-gradient(180deg, #073b2d 0%, #021c15 100%) !important;
-    border: 1px solid #0d9488 !important;
-    border-top-color: #34d399 !important;
-    color: #99f6e4 !important;
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%) !important;
+    border: 1px solid #52525b !important;
+    border-top-color: #D4D4D8 !important;
+    color: #FAFAFA !important;
   }
   .tc-header {
     position: relative !important;
@@ -1072,8 +1118,8 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     border: none !important;
     box-shadow: none !important;
     background:
-      radial-gradient(ellipse 68% 78% at 50% 48%, rgba(16, 185, 129, 0.15) 0%, rgba(6, 78, 59, 0.06) 52%, transparent 85%),
-      linear-gradient(180deg, #0d1210 0%, #060809 100%) !important;
+      radial-gradient(ellipse 68% 78% at 50% 48%, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.03) 52%, transparent 85%),
+      linear-gradient(180deg, #09090b 0%, #060809 100%) !important;
   }
   .tc-header::before {
     content: "";
@@ -1083,7 +1129,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     transform: translateX(-50%);
     width: 240px;
     height: 175px;
-    background: radial-gradient(ellipse at top, rgba(52, 211, 153, 0.22) 0%, rgba(16, 185, 129, 0.08) 52%, transparent 85%);
+    background: radial-gradient(ellipse at top, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 52%, transparent 85%);
     filter: blur(18px);
     pointer-events: none;
     z-index: 0;
@@ -1091,19 +1137,22 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 </style>
 <style id="diva-edge-glass-emerald-theme">
   .badge-verified, .pill-active, .status-banner, .btn-primary, [class*="verified"] {
-    background: linear-gradient(180deg, #0b1914 0%, #050c09 100%) !important;
-    border: 1px solid rgba(52, 211, 153, 0.34) !important;
-    border-top-color: rgba(110, 231, 183, 0.55) !important;
-    color: #6EE7B7 !important;
-    box-shadow: inset 0 1px 1px rgba(167, 243, 208, 0.16), 0 4px 12px rgba(0, 0, 0, 0.78) !important;
+    background: linear-gradient(180deg, #121215 0%, #09090b 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.34) !important;
+    border-top-color: rgba(255, 255, 255, 0.20) !important;
+    color: #FAFAFA !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10), 0 4px 12px rgba(0, 0, 0, 0.78) !important;
   }
 </style>
 <style id="diva-trust-cards-3d-relief">
   /* 1. تجسيم كروت الضوابط الـ 15 (.cc) بحواف زجاجية بارزة وظل 3D عميق */
   body .cc {
-    background: linear-gradient(165deg, #131b18 0%, #080c0a 58%, #030404 100%) !important;
-    border: 1px solid rgba(52, 211, 153, 0.24) !important;
-    border-top: 2px solid rgba(110, 231, 183, 0.48) !important;
+    background: linear-gradient(180deg, rgba(16, 16, 18, 0.94) 0%, rgba(9, 9, 11, 0.98) 100%) !important;
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  overflow-wrap: break-word !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    border-top: 2px solid rgba(255, 255, 255, 0.22) !important;
     border-bottom: 3px solid #000000 !important;
     border-radius: 16px !important;
     box-shadow:
@@ -1114,18 +1163,18 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   }
   body .cc:hover {
     transform: translateY(-3px) !important;
-    border-top-color: rgba(110, 231, 183, 0.78) !important;
+    border-top-color: rgba(255, 255, 255, 0.26) !important;
     box-shadow:
       inset 0 1.5px 1px rgba(255, 255, 255, 0.18),
       0 8px 0 #010202,
       0 20px 38px rgba(0, 0, 0, 0.98),
-      0 0 22px rgba(16, 185, 129, 0.16) !important;
+      0 0 22px rgba(255, 255, 255, 0.16) !important;
   }
 
   /* 2. تجسيم كبسولة معرف الضابط (CTRL-SEC-XX) وأزرار الفلتر */
   body .cc > div:first-child > span:first-child,
   body .fb {
-    background: linear-gradient(180deg, #1e2522 0%, #070908 100%) !important;
+    background: linear-gradient(180deg, #18181b 0%, #070908 100%) !important;
     border: 1px solid rgba(255, 255, 255, 0.26) !important;
     border-top: 1.5px solid rgba(255, 255, 255, 0.55) !important;
     border-bottom: 2px solid #000000 !important;
@@ -1137,10 +1186,10 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
       0 6px 12px rgba(0, 0, 0, 0.88) !important;
   }
   body .fb.act {
-    background: linear-gradient(180deg, #0f261e 0%, #050e0b 100%) !important;
-    border-color: rgba(52, 211, 153, 0.52) !important;
-    border-top-color: rgba(167, 243, 208, 0.82) !important;
-    color: #6EE7B7 !important;
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%) !important;
+    border-color: rgba(255, 255, 255, 0.52) !important;
+    border-top-color: rgba(255, 255, 255, 0.28) !important;
+    color: #FAFAFA !important;
   }
 
   /* 3. حفر داخلي غائر لصندوق PROBE / RESULT لإبراز التباين الثلاثي الأبعاد */
@@ -1154,12 +1203,12 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   }
 </style>
 <style id="diva-3d-sovereign-theme">
-  :root { --d3-bg: #030707; --d3-card: rgba(9, 18, 17, 0.86); --d3-border: rgba(45, 212, 191, 0.24); --d3-glow: rgba(16, 185, 129, 0.22); }
-  html, body { background: radial-gradient(ellipse 90% 55% at 50% -10%, rgba(16,185,129,0.16), transparent 65%), radial-gradient(circle at 85% 90%, rgba(13,148,136,0.09), transparent 50%), #030707 !important; perspective: 1400px; }
+  :root { --d3-bg: #050507; --d3-card: rgba(9, 18, 17, 0.86); --d3-border: rgba(255, 255, 255, 0.10); --d3-glow: rgba(255, 255, 255, 0.22); }
+  html, body { background: radial-gradient(ellipse 90% 55% at 50% -10%, rgba(255,255,255,0.16), transparent 65%), radial-gradient(circle at 85% 90%, rgba(255, 255, 255, 0.03), transparent 50%), #050507 !important; perspective: 1400px; }
   .card, .tc-card, .panel, .box, [class*="card"], [class*="panel"], section > div[style*="border"] {
-    background: linear-gradient(165deg, rgba(16, 30, 28, 0.9) 0%, rgba(6, 13, 12, 0.94) 100%) !important;
+    background: linear-gradient(165deg, rgba(18, 18, 21, 0.94) 0%, rgba(9, 9, 11, 0.96) 100%) !important;
     border: 1px solid var(--d3-border) !important;
-    border-top: 1px solid rgba(94, 234, 212, 0.38) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 18px !important;
     box-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.85), 0 0 24px -6px var(--d3-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
     transform-style: preserve-3d;
@@ -1167,19 +1216,20 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   }
   .card:hover, .tc-card:hover, .panel:hover {
     transform: translateY(-4px) rotateX(1.6deg) !important;
-    border-color: rgba(45, 212, 191, 0.48) !important;
-    box-shadow: 0 26px 48px -12px rgba(0, 0, 0, 0.92), 0 0 34px -4px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 26px 48px -12px rgba(0, 0, 0, 0.92), 0 0 34px -4px rgba(255, 255, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
   }
-  button, a[style*="background:#10b981"], a[style*="background: #10b981"], .btn-primary {
+  button, a[style*="background:#E4E4E7"], a[style*="background: #E4E4E7"], .btn-primary {
     border-radius: 12px !important;
-    box-shadow: 0 4px 0 rgba(6, 78, 59, 0.9), 0 10px 22px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.9), 0 10px 22px rgba(255, 255, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
     transition: transform 0.14s ease, box-shadow 0.14s ease !important;
   }
   button:active, .btn-primary:active {
     transform: translateY(2px) !important;
-    box-shadow: 0 1px 0 rgba(6, 78, 59, 0.9), 0 4px 10px rgba(16, 185, 129, 0.2) !important;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.9), 0 4px 10px rgba(255, 255, 255, 0.2) !important;
   }
-  h1, .tc-title { text-shadow: 0 4px 18px rgba(45, 212, 191, 0.28), 0 2px 4px rgba(0, 0, 0, 0.9) !important; letter-spacing: -0.01em; }
+  h1, .tc-title { text-shadow: 0 4px 18px rgba(255, 255, 255, 0.14), 0 2px 4px rgba(0, 0, 0, 0.9) !important; letter-spacing: -0.01em; }
+
 </style></head><body>
 <div class="tc-shell" style="padding-bottom:116px;">
   <!-- شريط التحكم العلوي الموحد -->
@@ -1192,7 +1242,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
   <!-- ترويسة مركز الثقة وأزرار الشهادات -->
   <div class="tc-header">
     <div class="tc-brand" style="display:flex;align-items:center;gap:14px;width:100%;margin-bottom:14px;">
-      <div style="width:48px;height:48px;border-radius:13px;background:linear-gradient(145deg,#151d1a 0%,#060807 100%);border:1px solid rgba(52,211,153,0.42);border-top-color:rgba(167,243,208,0.55);box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.2),inset 0 -3px 6px rgba(0,0,0,0.9),0 6px 16px rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <div style="width:48px;height:48px;border-radius:13px;background:linear-gradient(145deg,#18181b 0%,#060807 100%);border:1px solid rgba(255,255,255,0.42);border-top-color:rgba(167,243,208,0.55);box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.2),inset 0 -3px 6px rgba(0,0,0,0.9),0 6px 16px rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
         <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true">
           <defs>
             <linearGradient id="hexRim3d" x1="0" y1="0" x2="1" y2="1">
@@ -1202,12 +1252,12 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
             </linearGradient>
             <radialGradient id="hexCore3d" cx="35%" cy="35%" r="65%">
               <stop offset="0%" stop-color="#ECFDF5"/>
-              <stop offset="45%" stop-color="#10B981"/>
-              <stop offset="100%" stop-color="#022C22"/>
+              <stop offset="45%" stop-color="#E4E4E7"/>
+              <stop offset="100%" stop-color="#09090b"/>
             </radialGradient>
           </defs>
-          <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="rgba(6,78,59,0.25)" stroke="url(#hexRim3d)" stroke-width="2.2"/>
-          <polygon points="18,8.5 26,13.2 26,22.8 18,27.5 10,22.8 10,13.2" fill="none" stroke="rgba(52,211,153,0.45)" stroke-width="1"/>
+          <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="rgba(255,255,255,0.06)" stroke="url(#hexRim3d)" stroke-width="2.2"/>
+          <polygon points="18,8.5 26,13.2 26,22.8 18,27.5 10,22.8 10,13.2" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
           <circle cx="18" cy="18" r="4.2" fill="url(#hexCore3d)"/>
         </svg>
       </div>
@@ -1216,26 +1266,24 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
         <div class="tc-subtitle" style="margin-top:3px;font-size:12px;color:#94A3B8;line-height:1.4;">${isAr ? `تقييم ذاتي مؤتمت بتوقيع <bdi dir="ltr">Ed25519</bdi> (<bdi dir="rtl">${totalControlsCount} ضابطاً</bdi>)` : `<span style="white-space:nowrap;">Automated <bdi dir="ltr">Ed25519</bdi> Self-Assessment (${totalControlsCount} Controls)</span>`}</div>
       </div>
     </div>
-    </div>
-    </div>
     <!-- شريط النبض التشفيري الحي الهادئ داخل المساحة السمراء -->
     <div class="diva-pulse-3d" style="margin:6px 0 14px;padding:9px 14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;overflow:hidden;">
-      <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#6EE7B7;font-weight:700;white-space:nowrap;">
-        <span class="diva-pulse-dot" style="width:8px;height:8px;border-radius:50%;background:#10B981;"></span>
+      <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#FAFAFA;font-weight:700;white-space:nowrap;">
+        <span class="diva-pulse-dot" style="width:8px;height:8px;border-radius:50%;background:#E4E4E7;"></span>
         ${isAr ? "نبض المنظومة التشفيري" : "System Cryptographic Pulse"}
       </span>
       <svg width="160" height="18" viewBox="0 0 160 18" style="flex:1;max-width:210px;opacity:0.85;" aria-hidden="true">
         <defs>
           <linearGradient id="pulseGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="rgba(16,185,129,0.05)"/>
-            <stop offset="50%" stop-color="#34D399"/>
-            <stop offset="100%" stop-color="rgba(16,185,129,0.05)"/>
+            <stop offset="0%" stop-color="rgba(255,255,255,0.05)"/>
+            <stop offset="50%" stop-color="#D4D4D8"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0.05)"/>
           </linearGradient>
         </defs>
         <polyline class="diva-pulse-line" fill="none" stroke="url(#pulseGrad)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
           points="0,9 32,9 40,9 45,3 50,15 55,2 60,14 65,9 95,9 100,4 105,13 110,9 160,9"/>
       </svg>
-      <span id="divaLivePing" dir="ltr" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6EE7B7;white-space:nowrap;">Ed25519 • --ms</span>
+      <span id="divaLivePing" dir="ltr" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#FAFAFA;white-space:nowrap;">Ed25519 • --ms</span>
     </div>
 
     <div class="tc-actions">
@@ -1270,7 +1318,7 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
       <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
       <div style="display:flex;flex-direction:column;gap:2px;">
         <span style="color:#64748B;font-size:11px;">${isAr ? "صلاحية التوقيع" : "Valid Until"}</span>
-        <bdi dir="ltr" style="color:#6EE7B7;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;text-align:${isAr ? 'left' : 'right'};">${escHtml(v5Obj?.signingMetadata?.expiresAt ? String(v5Obj.signingMetadata.expiresAt).replace("T"," ").slice(0,19) + " UTC" : "24h Rolling Window")}</bdi>
+        <bdi dir="ltr" style="color:#FAFAFA;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;text-align:${isAr ? 'left' : 'right'};">${escHtml(v5Obj?.signingMetadata?.expiresAt ? String(v5Obj.signingMetadata.expiresAt).replace("T"," ").slice(0,19) + " UTC" : "24h Rolling Window")}</bdi>
       </div>
       <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
       <div style="display:flex;flex-direction:column;gap:2px;">
@@ -1283,13 +1331,13 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;padding:12px;border-radius:10px;background:#060809;border:1px solid rgba(255,255,255,0.07);font-size:12px;line-height:1.6;">
       <div style="display:flex;flex-direction:column;gap:3px;">
     <span style="color:#64748B;font-size:11px;">${isAr ? "النطاق والضمان التشفيري" : "Scope & Cryptographic Assurance"}</span>
-    <div style="color:#F8FAFC;font-size:12px;text-align:${isAr ? "right" : "left"};">${isAr ? "تقييم ذاتي مؤتمت موقّع بـ <bdi dir=\"ltr\" style=\"white-space:nowrap;font-weight:700;color:#6EE7B7;\">Ed25519</bdi> ومختوم بـ <bdi dir=\"ltr\" style=\"white-space:nowrap;font-weight:700;color:#6EE7B7;\">SHA-256</bdi>." : "Automated self-assessment signed with <bdi dir=\"ltr\" style=\"white-space:nowrap;font-weight:700;color:#6EE7B7;\">Ed25519</bdi> &amp; <bdi dir=\"ltr\" style=\"white-space:nowrap;font-weight:700;color:#6EE7B7;\">SHA-256</bdi>."}</div>
+    <div style="color:#F8FAFC;font-size:12px;text-align:${isAr ? "right" : "left"};">${isAr ? "تقييم ذاتي مؤتمت موقّع بـ <bdi dir=\"ltr\" style=\"white-space:nowrap;font-weight:700;color:#FAFAFA;\">Ed25519</bdi> ومختوم بـ <bdi dir=\"ltr\" style=\"white-space:nowrap;font-weight:700;color:#FAFAFA;\">SHA-256</bdi>." : "Automated self-assessment signed with <bdi dir=\"ltr\" style=\"white-space:nowrap;font-weight:700;color:#FAFAFA;\">Ed25519</bdi> &amp; <bdi dir=\"ltr\" style=\"white-space:nowrap;font-weight:700;color:#FAFAFA;\">SHA-256</bdi>."}</div>
   </div>
   <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
   <div style="display:flex;flex-direction:column;gap:6px;">
     <span style="color:#64748B;font-size:11px;">${isAr ? "سُلّم الإثبات" : "Evidence Ladder"}</span>
     <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:linear-gradient(180deg,#0b1914 0%,#050c09 100%);border:1px solid rgba(52,211,153,0.34);"><span style="font-size:11.5px;font-weight:700;color:#6EE7B7;white-space:nowrap;">${isAr ? "1. اختبار سلوكي حي" : "1. Behavioral Test"}</span><bdi dir="ltr" style="font-family:monospace;font-size:10.5px;color:#A7F3D0;white-space:nowrap;">BEHAVIOR_TESTED • VERIFIED</bdi></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:linear-gradient(180deg,#121215 0%,#09090b 100%);border:1px solid rgba(255,255,255,0.34);"><span style="font-size:11.5px;font-weight:700;color:#FAFAFA;white-space:nowrap;">${isAr ? "1. اختبار سلوكي حي" : "1. Behavioral Test"}</span><bdi dir="ltr" style="font-family:monospace;font-size:10.5px;color:#E4E4E7;white-space:nowrap;">BEHAVIOR_TESTED • VERIFIED</bdi></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#090c0b;border:1px solid rgba(255,255,255,0.12);"><span style="font-size:11.5px;font-weight:600;color:#E2E8F0;white-space:nowrap;">${isAr ? "2. تحقق من البنية" : "2. Architecture Check"}</span><bdi dir="ltr" style="font-family:monospace;font-size:10.5px;color:#CBD5E1;white-space:nowrap;">PRESENCE_CHECKED • ACTIVE</bdi></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#070908;border:1px solid rgba(255,255,255,0.08);"><span style="font-size:11.5px;font-weight:600;color:#94A3B8;white-space:nowrap;">${isAr ? "3. سياسة مُعلَنة" : "3. Declared Policy"}</span><bdi dir="ltr" style="font-family:monospace;font-size:10.5px;color:#94A3B8;white-space:nowrap;">DECLARED</bdi></div>
     </div>
@@ -1298,14 +1346,14 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
 <div class="tc-seal-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#050709;border:1px solid rgba(255,255,255,0.08);">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
     <span style="color:#CBD5E1;font-size:12px;font-weight:700;white-space:nowrap;">${isAr ? "الختم التشفيري الموقّع" : "Signed Core SHA-256"}</span>
-    <button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:28px;padding:0 12px;font-size:11px;background:#090C10;border:1px solid rgba(16,185,129,0.35);color:#6EE7B7;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent=isAr?'تم النسخ ✓':'Copied ✓';setTimeout(()=>this.textContent=isAr?'نسخ SHA-256':'Copy SHA-256',1800)">${isAr ? "نسخ SHA-256" : "Copy SHA-256"}</button>
+    <button type="button" id="copyLiveSealBtn" class="tc-btn tc-btn-secondary" style="height:28px;padding:0 12px;font-size:11px;background:#090C10;border:1px solid rgba(255,255,255,0.35);color:#FAFAFA;" onclick="navigator.clipboard.writeText(document.getElementById('liveSealVal').textContent.trim());this.textContent=isAr?'تم النسخ ✓':'Copied ✓';setTimeout(()=>this.textContent=isAr?'نسخ SHA-256':'Copy SHA-256',1800)">${isAr ? "نسخ SHA-256" : "Copy SHA-256"}</button>
       </div>
       <div id="liveSealVal" dir="ltr" style="unicode-bidi:isolate;font-family:'JetBrains Mono',monospace;font-size:11px;color:#E2E8F0;word-break:break-all;line-height:1.5;"><span id="sv">${pageSeal}</span></div>
     </div>
 
     <div class="tc-verify-row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <input id="vi" class="tc-verify-input" dir="${isAr ? 'rtl' : 'ltr'}" style="flex:1;min-width:200px;color:#F8FAFC;font-size:12px;padding:0 12px;unicode-bidi:plaintext;" placeholder="${isAr ? "الصق بصمة SHA-256 هنا للتحقق الفوري" : "Paste SHA-256 Seal to verify integrity..."}">
-      <button onclick="vs()" class="tc-verify-btn" style="padding:0 16px;background:#090C10;border:1px solid rgba(16,185,129,0.45);color:#6EE7B7;font-size:12px;cursor:pointer;">${isAr ? "تحقق من الختم" : "Verify Seal"}</button>
+      <button onclick="vs()" class="tc-verify-btn" style="padding:0 16px;background:#090C10;border:1px solid rgba(255,255,255,0.45);color:#FAFAFA;font-size:12px;cursor:pointer;">${isAr ? "تحقق من الختم" : "Verify Seal"}</button>
       <span id="vr" style="font-size:12px;"></span>
     </div>
   </div>
@@ -1333,15 +1381,15 @@ a.tc-btn, a.tc-btn:visited { color: #FAFAFA !important; text-decoration: none !i
         </button>
       </div>
 
-      <div dir="ltr" style="display:flex;flex-direction:column;justify-content:space-between;padding:14px;border-radius:16px;background:linear-gradient(165deg,rgba(20,28,25,0.92) 0%,rgba(7,10,9,0.98) 55%,#040605 100%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(52,211,153,0.28);border-top:1.5px solid rgba(110,231,183,0.52);border-bottom:2px solid #020303;box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.14),inset 0 -3px 8px rgba(0,0,0,0.9),0 14px 30px rgba(0,0,0,0.88),0 0 24px rgba(16,185,129,0.12);">
+      <div dir="ltr" style="display:flex;flex-direction:column;justify-content:space-between;padding:14px;border-radius:16px;background:linear-gradient(165deg,rgba(20,28,25,0.92) 0%,rgba(7,10,9,0.98) 55%,#040605 100%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.28);border-top:1.5px solid rgba(110,231,183,0.52);border-bottom:2px solid #020303;box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.14),inset 0 -3px 8px rgba(0,0,0,0.9),0 14px 30px rgba(0,0,0,0.88),0 0 24px rgba(255,255,255,0.12);">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-          <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;background:linear-gradient(180deg,#121a17 0%,#060908 100%);border:1px solid rgba(52,211,153,0.32);border-top-color:rgba(167,243,208,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),0 4px 10px rgba(0,0,0,0.75);font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6EE7B7;font-weight:700;white-space:nowrap;">
-            <span class="diva-pulse-dot" style="width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;background:linear-gradient(180deg,#121215 0%,#060908 100%);border:1px solid rgba(255,255,255,0.32);border-top-color:rgba(167,243,208,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),0 4px 10px rgba(0,0,0,0.75);font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#FAFAFA;font-weight:700;white-space:nowrap;">
+            <span class="diva-pulse-dot" style="width:7px;height:7px;border-radius:50%;background:#E4E4E7;"></span>
             <span>EDGE GLASS CONSOLE</span>
           </div>
           <div id="probeCmpBadge" style="display:inline-flex;align-items:center;padding:6px 10px;border-radius:9px;background:linear-gradient(180deg,#151b1d 0%,#07090a 100%);border:1px solid rgba(255,255,255,0.12);border-top-color:rgba(255,255,255,0.24);box-shadow:inset 0 1px 0 rgba(255,255,255,0.1),0 4px 10px rgba(0,0,0,0.75);font-family:'JetBrains Mono',monospace;font-size:10px;color:#E2E8F0;white-space:nowrap;">Normal 200 vs Attack 400/401</div>
         </div>
-        <pre id="liveProbeScreen" style="margin:0;padding:11px;border-radius:10px;background:#030504;border:1px solid rgba(52,211,153,0.14);border-top-color:rgba(0,0,0,0.95);box-shadow:inset 0 4px 14px rgba(0,0,0,0.95),inset 0 0 0 1px rgba(255,255,255,0.02);color:#A7F3D0;font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;min-height:122px;">Select any of the 3 probes to run a live edge verification &amp; latency benchmark...</pre>
+        <pre id="liveProbeScreen" style="margin:0;padding:11px;border-radius:10px;background:#030504;border:1px solid rgba(255,255,255,0.14);border-top-color:rgba(0,0,0,0.95);box-shadow:inset 0 4px 14px rgba(0,0,0,0.95),inset 0 0 0 1px rgba(255,255,255,0.02);color:#E4E4E7;font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;min-height:122px;">Select any of the 3 probes to run a live edge verification &amp; latency benchmark...</pre>
       </div>
     </div>
 
@@ -1377,7 +1425,7 @@ async function runLiveProbe(mode){
     var atkMs=Math.max(1,Math.round(performance.now()-t1));
     var data=await atkRes.json();
     if(cmp){
-      cmp.innerHTML='<span style="color:#6EE7B7;">Normal: 200 ('+normMs+'ms)</span> | <span style="color:'+(atkRes.status===200?'#6EE7B7':'#FCD34D')+';">Probe: '+atkRes.status+' ('+atkMs+'ms)</span>';
+      cmp.innerHTML='<span style="color:#FAFAFA;">Normal: 200 ('+normMs+'ms)</span> | <span style="color:'+(atkRes.status===200?'#FAFAFA':'#FCD34D')+';">Probe: '+atkRes.status+' ('+atkMs+'ms)</span>';
     }
     scr.textContent=JSON.stringify(data,null,2);
   }catch(e){
@@ -1391,16 +1439,26 @@ function fs(s,b){
     c.style.display=(s==="all"||c.dataset.s.indexOf(s)!==-1)?"block":"none";
   });
 }
-function vs(){
-  var v=document.getElementById("vi").value.trim().toUpperCase();
-  var a=document.getElementById("sv").innerText.trim();
-  var r=document.getElementById("vr");
-  var ar=document.documentElement.lang==="ar";
-  if(!v){r.innerHTML='<b style="color:#fbbf24">'+(ar?"الرجاء لصق البصمة أولاً":"Paste seal first")+'</b>';return;}
-  r.innerHTML=(v===a)
-    ?'<b style="color:#6EE7B7">'+(ar?"✓ الختم متطابق وسليم (AUTHENTIC)":"✓ AUTHENTIC")+'</b>'
-    :'<b style="color:#f87171">'+(ar?"✕ الختم غير متطابق (MISMATCH)":"✕ MISMATCH")+'</b>';
-}
+async function vs(){
+    var v=document.getElementById("vi").value.trim().toUpperCase();
+    var r=document.getElementById("vr");
+    var ar=document.documentElement.lang==="ar";
+    if(!v){r.innerHTML='<b style="color:#FAFAFA">'+(ar?"الرجاء لصق البصمة أولاً":"Paste seal first")+'</b>';return;}
+    r.innerHTML='<span style="color:#94a3b8">'+(ar?"جاري التحقق التشفيري من السيرفر...":"Verifying Ed25519...")+'</span>';
+    try{
+      var res=await fetch("/trust-center/verify-seal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({seal:v,signature:window.__SEAL_SIG__||"",issuedAt:window.__SEAL_ISS__||"",expiresAt:window.__SEAL_EXP__||""})});
+      var d=await res.json();
+      if(d.valid){
+        r.innerHTML='<b style="color:#FAFAFA">'+(ar?"✓ الختم مطابق وموقّع بـ Ed25519 (ساري 24 ساعة)":"✓ AUTHENTIC (Ed25519 Signed • 24h Window)")+'</b>';
+      }else if(d.status==="EXPIRED_24H_WINDOW"){
+        r.innerHTML='<b style="color:#FAFAFA">'+(ar?"⚠ البصمة صحيحة تشفيرياً لكن تجاوزت 24 ساعة":"⚠ EXPIRED (Exceeded 24h Window)")+'</b>';
+      }else{
+        r.innerHTML='<b style="color:#f87171">'+(ar?"✗ البصمة غير مطابقة (MISMATCH)":"✗ MISMATCH")+" ["+res.status+": "+(d.status||d.error||d.message||"")+"]</b>";
+      }
+    }catch(e){
+      r.innerHTML='<b style="color:#f87171">'+(ar?"تعذر الاتصال بخادم التحقق":"Verification endpoint error")+'</b>';
+    }
+  }
 async function cpAll(){
   var b=document.getElementById("cpBtn"),ar=document.documentElement.lang==="ar";
   var old=b.innerHTML;
@@ -1431,15 +1489,15 @@ async function gs(){
         {t:"#2. LLM/SQLi Firewall:",c:d.commands.injectionShield},
         {t:"#3. Tamper Reject (401):",c:d.commands.tamperReject}
       ];
-      var h='<div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:#070a09;border:1px solid rgba(52,211,153,0.28);"><div style="font-family:monospace;font-size:11.5px;color:#E2E8F0;word-break:break-all;"><span style="color:#6EE7B7;font-weight:700;">Token (60m):</span> '+d.sandboxKey+'</div><button type="button" class="tc-btn" data-copy="'+d.sandboxKey+'" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpData(this)">'+(ar?'نسخ الرمز':'Copy Token')+'</button></div>';
+      var h='<div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:#09090b;border:1px solid rgba(255,255,255,0.28);"><div style="font-family:monospace;font-size:11.5px;color:#E2E8F0;word-break:break-all;"><span style="color:#FAFAFA;font-weight:700;">Token (60m):</span> '+d.sandboxKey+'</div><button type="button" class="tc-btn" data-copy="'+d.sandboxKey+'" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpData(this)">'+(ar?'نسخ الرمز':'Copy Token')+'</button></div>';
       cmds.forEach(function(item,idx){
         var cid='sbx_cmd_'+idx;
-        h+='<div dir="ltr" style="margin-bottom:10px;padding:10px;border-radius:12px;background:#070a09;border:1px solid rgba(255,255,255,0.08);"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-family:monospace;font-size:12px;font-weight:700;color:#6EE7B7;">'+item.t+'</span><button type="button" class="tc-btn" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpCmdEl(this, '+q+cid+q+')">'+(ar?'نسخ الأمر':'Copy Command')+'</button></div><pre id="'+cid+'" style="margin:0;padding:10px;border-radius:8px;background:#040605;border:1px solid rgba(255,255,255,0.05);color:#CBD5E1;font-family:monospace;font-size:11px;white-space:pre-wrap;word-break:break-all;line-height:1.5;">'+item.c.replace(/</g,'&lt;')+'</pre></div>';
+        h+='<div dir="ltr" style="margin-bottom:10px;padding:10px;border-radius:12px;background:#09090b;border:1px solid rgba(255,255,255,0.08);"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-family:monospace;font-size:12px;font-weight:700;color:#FAFAFA;">'+item.t+'</span><button type="button" class="tc-btn" style="height:28px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="cpCmdEl(this, '+q+cid+q+')">'+(ar?'نسخ الأمر':'Copy Command')+'</button></div><pre id="'+cid+'" style="margin:0;padding:10px;border-radius:8px;background:#040605;border:1px solid rgba(255,255,255,0.05);color:#CBD5E1;font-family:monospace;font-size:11px;white-space:pre-wrap;word-break:break-all;line-height:1.5;">'+item.c.replace(/</g,'&lt;')+'</pre></div>';
       });
       o.innerHTML=h;b.classList.remove("sbx-btn-amber");b.classList.add("sbx-btn-emerald");
     }else{b.classList.remove("sbx-btn-emerald");b.classList.add("sbx-btn-amber");
       var waitMsg=ar?("تم إصدار رمز نشط لهذا العنوان (الحد الصارم: رمز واحد كل ساعة). متاح للتجديد بعد: "+(d.retryAfter||"60m")):("Rate limit enforced (1 token per IP per hour). Next token available after: "+(d.retryAfter||"60m"));
-      o.innerHTML='<div style="padding:12px;border-radius:10px;background:linear-gradient(180deg,#3d1a04 0%,#140801 100%);border:1px solid #b45309;border-top-color:#fbbf24;color:#fde68a;box-shadow:inset 0 1.5px 1px rgba(253,230,138,0.38),inset 0 -3px 6px rgba(0,0,0,0.85),0 6px 18px rgba(69,26,3,0.75);font-size:12px;line-height:1.6;">'+waitMsg+'</div>';
+      o.innerHTML='<div style="padding:12px;border-radius:10px;background:linear-gradient(180deg,#18181b 0%,#09090b 100%);border:1px solid #b45309;border-top-color:#FAFAFA;color:#fde68a;box-shadow:inset 0 1.5px 1px rgba(253,230,138,0.38),inset 0 -3px 6px rgba(0,0,0,0.85),0 6px 18px rgba(69,26,3,0.75);font-size:12px;line-height:1.6;">'+waitMsg+'</div>';
     }
   }catch(e){alert("Error");}
   b.disabled=false;b.innerHTML=oldHtml;
@@ -1489,10 +1547,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const isEn = document.documentElement.lang === "en" || window.location.search.includes("lang=en");
     const box = document.createElement("div");
     box.id = "diva-trust-footer-note";
-    box.style.cssText = "margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#0b100e 0%,#060807 100%);border:1px solid rgba(52,211,153,0.22);text-align:center;color:#94A3B8;font-size:12.5px;line-height:1.75;box-shadow:0 8px 24px rgba(0,0,0,0.85);";
+    box.style.cssText = "margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#0c0c0e 0%,#060807 100%);border:1px solid rgba(255,255,255,0.22);text-align:center;color:#94A3B8;font-size:12.5px;line-height:1.75;box-shadow:0 8px 24px rgba(0,0,0,0.85);";
     box.innerHTML = isEn
-      ? "This registry displays the 14 security &amp; operational controls live-bound to the automated self-attestation signed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> and sealed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (automated technical self-assessment, not an independent external audit)."
-      : "هذا السجل يعرض الضوابط الأمنية والتشغيلية الـ ١٤ المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> ومختومة ببصمة <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (تقييم تقني مؤتمت وليس تدقيقاً خارجياً مستقلاً).";
+      ? "This registry displays the 14 security &amp; operational controls live-bound to the automated self-attestation signed with <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">Ed25519</bdi> and sealed with <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">SHA-256</bdi> (automated technical self-assessment, not an independent external audit)."
+      : "هذا السجل يعرض الضوابط الأمنية والتشغيلية الـ ١٤ المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">Ed25519</bdi> ومختومة ببصمة <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">SHA-256</bdi> (تقييم تقني مؤتمت وليس تدقيقاً خارجياً مستقلاً).";
     lastCard.insertAdjacentElement("afterend", box);
   }
 
@@ -1521,10 +1579,10 @@ document.addEventListener("DOMContentLoaded", () => {
     var isEn = document.documentElement.lang === "en" || window.location.search.indexOf("lang=en") !== -1;
     var box = document.createElement("div");
     box.id = "diva-trust-footer-note";
-    box.style.cssText = "margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#0b100e 0%,#060807 100%);border:1px solid rgba(52,211,153,0.22);text-align:center;color:#94A3B8;font-size:12.5px;line-height:1.75;box-shadow:0 8px 24px rgba(0,0,0,0.85);grid-column:1 / -1;width:100%;box-sizing:border-box;";
+    box.style.cssText = "margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#0c0c0e 0%,#060807 100%);border:1px solid rgba(255,255,255,0.22);text-align:center;color:#94A3B8;font-size:12.5px;line-height:1.75;box-shadow:0 8px 24px rgba(0,0,0,0.85);grid-column:1 / -1;width:100%;box-sizing:border-box;";
     box.innerHTML = isEn
-      ? "This registry displays the 14 security &amp; operational controls live-bound to the automated self-attestation signed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> and sealed with <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (automated technical self-assessment, not an independent external audit)."
-      : "هذا السجل يعرض الضوابط الأمنية والتشغيلية الـ ١٤ المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">Ed25519</bdi> ومختومة ببصمة <bdi dir=\"ltr\" style=\"color:#6EE7B7;font-weight:700;\">SHA-256</bdi> (تقييم تقني مؤتمت وليس تدقيقاً خارجياً مستقلاً).";
+      ? "This registry displays the 14 security &amp; operational controls live-bound to the automated self-attestation signed with <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">Ed25519</bdi> and sealed with <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">SHA-256</bdi> (automated technical self-assessment, not an independent external audit)."
+      : "هذا السجل يعرض الضوابط الأمنية والتشغيلية الـ ١٤ المربوطة حياً بشهادة التقييم الذاتي المؤتمت الموقّعة بـ <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">Ed25519</bdi> ومختومة ببصمة <bdi dir=\"ltr\" style=\"color:#FAFAFA;font-weight:700;\">SHA-256</bdi> (تقييم تقني مؤتمت وليس تدقيقاً خارجياً مستقلاً).";
     lastCard.parentNode.appendChild(box);
     return true;
   }

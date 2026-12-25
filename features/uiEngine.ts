@@ -104,7 +104,29 @@ export async function handleUIEngine(request: Request, env: Env, ctx: any): Prom
             body { background: radial-gradient(circle at top right, #090d16, #020408); }
             .glass-card { backdrop-filter: blur(20px); background: rgba(17, 24, 39, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); }
             .neon-glow { box-shadow: 0 0 30px rgba(14, 165, 233, 0.15); }
-          </style>
+          
+  /* DIVA UNIVERSAL VIEWPORT ENGINE (320px Mobile -> 60-inch 4K/8K) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    font-size: clamp(14px, 0.35vw + 13px, 18px);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  main, .wrap, .container {
+    width: 100%;
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  header { width: 100%; }
+  header > div, .hbar {
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  svg, img, video, canvas { max-width: 100%; height: auto; shape-rendering: geometricPrecision; }
+  pre, code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+</style>
         </head>
         <body class="text-gray-100 min-h-screen font-sans antialiased" dir="rtl">
           <header class="glass-card sticky top-0 z-50 px-8 py-5 flex justify-between items-center shadow-2xl">

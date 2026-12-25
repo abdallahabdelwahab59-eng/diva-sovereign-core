@@ -19,6 +19,7 @@ import { handleVoiceEngine } from './features/voiceEngine';
 import { handleVideoEngine } from './features/videoEngine';
 import { handleMediaStream } from './features/mediaStream';
 import { handleProductManufacturer } from './features/productManufacturer';
+import { handleUnifiedRuntime } from './features/runtimeEngine';
 import { handleAuthEndpoint } from './features/authEngine';
 import { handleComplianceEndpoint } from './features/complianceEngine';
 import { handleTenantsEndpoint } from './features/tenantsEngine';
@@ -129,6 +130,12 @@ export const registeredFeatures: Record<string, { name: string; path: string; de
     path: "/api/core/vision",
     description: "Evaluates realtime D1 database telemetry and autonomous matrix status",
     handler: handleGlobalVision
+  },
+  "unified-runtime": {
+    name: "DIVA Unified Dynamic Runtime",
+    path: "/api/runtime/run",
+    description: "Executes manufactured modules dynamically with per-system D1 table auto-creation and persistence",
+    handler: handleUnifiedRuntime
   },
   "software-factory": {
     name: "DIVA Autonomous Software Factory",

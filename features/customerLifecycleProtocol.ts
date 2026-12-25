@@ -24,7 +24,9 @@ async function verifyPass(pw: string, stored: string): Promise<boolean> {
   return (await hashPass(pw, parts[2])) === stored;
 }
 
+let __lifecycleTablesReady = false;
 export async function ensureLifecycleTables(db: any) {
+  if (__lifecycleTablesReady) return;
   await db.prepare("ALTER TABLE api_keys ADD COLUMN label TEXT").run().catch(() => {});
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS diva_customers (
@@ -49,8 +51,13 @@ export async function ensureLifecycleTables(db: any) {
       tier TEXT,
       status TEXT DEFAULT 'ACTIVE',
       created_at INTEGER
-    )`)
+    )`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS idx_api_keys_tenant ON api_keys(tenant_id)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS idx_sessions_tenant ON diva_active_sessions(tenant_id)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS sovereign_tenant_alerts (tenant_id TEXT PRIMARY KEY, alert_email TEXT, webhook_url TEXT, status TEXT, updated_at INTEGER)`),
+      db.prepare(`CREATE INDEX IF NOT EXISTS idx_customers_email ON diva_customers(email)`),
   ]);
+  __lifecycleTablesReady = true;
 }
 
 export async function getSessionCustomer(request: Request, env: LifecycleEnv) {
@@ -58,7 +65,6 @@ export async function getSessionCustomer(request: Request, env: LifecycleEnv) {
   const part = ck.split(";").map((x) => x.trim()).find((x) => x.startsWith("diva_session="));
   const val = part ? decodeURIComponent(part.slice(13)).trim() : "";
   if (!val || val === "deleted" || !env?.DB) return null;
-  await ensureLifecycleTables(env.DB);
   if (val.startsWith("sess_")) {
     const s = await env.DB.prepare("SELECT tenant_id FROM diva_active_sessions WHERE sess_id = ? AND expires_at > ?")
       .bind(val, Math.floor(Date.now() / 1000)).first().catch(() => null);
@@ -72,6 +78,94 @@ export async function getSessionCustomer(request: Request, env: LifecycleEnv) {
   const k = await env.DB.prepare("SELECT tenant_id FROM api_keys WHERE key_value = ? AND status = 'ACTIVE'").bind(tok).first().catch(() => null);
   if (!k?.tenant_id) return null;
   return await env.DB.prepare("SELECT * FROM diva_customers WHERE tenant_id = ?").bind(k.tenant_id).first().catch(() => null);
+}
+
+async function handlePaymentWebhook(request: Request, env: LifecycleEnv, preParsedBody?: any): Promise<Response> {
+  let body: any = preParsedBody && typeof preParsedBody === "object" ? preParsedBody : {};
+  if (!body || Object.keys(body).length === 0) {
+    const rawText = await request.text().catch(() => "");
+    if (rawText) {
+      try {
+        body = JSON.parse(rawText);
+        if (typeof body === "string") {
+          try { body = JSON.parse(body); } catch {}
+        }
+      } catch {
+        body = {};
+      }
+    }
+  }
+  const dataObj = body?.data?.object || body?.data || body || {};
+  const custom = dataObj?.custom_data || body?.custom_data || {};
+  const tid = String(body?.custom_data?.tenant_id || body?.data?.custom_data?.tenant_id || body?.data?.object?.custom_data?.tenant_id || custom?.tenant_id || body?.tenant_id || "").trim();
+  const planRaw = String(custom?.plan || body?.plan || "DEVELOPER").toUpperCase();
+  const plan = ["DEVELOPER", "GROWTH", "BUSINESS", "ENTERPRISE"].includes(planRaw) ? planRaw : "DEVELOPER";
+  const cycle = String(custom?.billing_cycle || body?.billing_cycle || "monthly").toLowerCase() === "yearly" ? "yearly" : "monthly";
+  const txId = String(dataObj?.id || custom?.tx_id || body?.transaction_id || body?.tx_id || ("tx_" + Date.now())).trim();
+  const eventName = String(body?.event_type || body?.type || "payment.completed").toLowerCase();
+
+  if (!tid) {
+    return Response.json({ success: false, error: "MISSING_TENANT_ID" }, { status: 400 });
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const durationSec = cycle === "yearly" ? 365 * 86400 : 30 * 86400;
+
+  await env.DB.prepare(
+    "UPDATE diva_billing_transactions SET status = 'COMPLETED', tenant_id = COALESCE(tenant_id, ?), plan = COALESCE(plan, ?), billing_cycle = ? WHERE transaction_id = ?"
+  ).bind(tid, plan, cycle, txId).run().catch(() => {});
+
+  const custRow: any = await env.DB.prepare(
+    "SELECT plan, quota_limit, quota_used, rollover_quota, plan_expires_at FROM diva_customers WHERE tenant_id = ? LIMIT 1"
+  ).bind(tid).first().catch(() => null);
+
+  const currentExpiresAt = Number(custRow?.plan_expires_at || 0);
+  const anchorSec = Math.max(nowSec, currentExpiresAt);
+  const newExpiresAt = anchorSec + durationSec;
+  const graceUntil = newExpiresAt + (3 * 86400);
+
+  const rank: Record<string, number> = { TRIAL: 0, DEVELOPER: 1, GROWTH: 2, BUSINESS: 3, ENTERPRISE: 4 };
+  const prevPlan = String(custRow?.plan || "TRIAL").toUpperCase();
+  const isDowngrade = (rank[plan] ?? 1) < (rank[prevPlan] ?? 0);
+  const prevLimit = Number(custRow?.quota_limit || 0);
+  const prevUsed = Number(custRow?.quota_used || 0);
+  const prevRollover = Number(custRow?.rollover_quota || 0);
+  const remainingFromPrev = Math.max(0, prevLimit - prevUsed);
+  const nextRollover = isDowngrade ? (prevRollover + remainingFromPrev) : prevRollover;
+
+  const baseQuota = plan === "BUSINESS" ? 2500 : plan === "GROWTH" ? 1000 : plan === "ENTERPRISE" ? 25000 : 250;
+  const newQuotaLimit = baseQuota + nextRollover;
+
+  if (eventName.includes("failed") || eventName.includes("deleted")) {
+    const failGraceUntil = nowSec + (3 * 86400);
+    await env.DB.prepare(
+      "UPDATE diva_customers SET grace_until = COALESCE(NULLIF(grace_until, 0), ?) WHERE tenant_id = ?"
+    ).bind(failGraceUntil, tid).run().catch(() => {});
+    return Response.json({
+      success: true,
+      event: eventName,
+      tenant_id: tid,
+      grace_days: 3,
+      grace_until: failGraceUntil
+    });
+  }
+
+  await env.DB.prepare(
+    "UPDATE diva_customers SET plan = ?, quota_limit = ?, rollover_quota = ?, billing_cycle = ?, plan_expires_at = ?, grace_until = ? WHERE tenant_id = ?"
+  ).bind(plan, newQuotaLimit, nextRollover, cycle, newExpiresAt, graceUntil, tid).run().catch(() => {});
+
+  return Response.json({
+    success: true,
+    tx_id: txId,
+    tenant_id: tid,
+    plan,
+    billing_cycle: cycle,
+    quota_limit: newQuotaLimit,
+    rollover_quota: nextRollover,
+    plan_expires_at: newExpiresAt,
+    grace_days: 3,
+    grace_until: graceUntil
+  });
 }
 
 export async function handleLifecycleApi(request: Request, env: LifecycleEnv, pathname: string): Promise<Response | null> {
@@ -95,11 +189,14 @@ export async function handleLifecycleApi(request: Request, env: LifecycleEnv, pa
     const trialKey = "ak_trial_" + crypto.randomUUID().replace(/-/g, "").slice(0, 20);
     const sessId = "sess_" + crypto.randomUUID().replace(/-/g, "");
 
-    await env.DB.batch([
-      env.DB.prepare("INSERT INTO diva_customers (tenant_id, email, org_name, password_hash, plan, quota_limit, quota_used, created_at) VALUES (?, ?, ?, ?, 'TRIAL', 15, 0, ?)")
+    const keyDigestBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(trialKey));
+          const trialKeyHash = Array.from(new Uint8Array(keyDigestBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+
+          await env.DB.batch([
+      env.DB.prepare("INSERT INTO diva_customers (tenant_id, email, org_name, password_hash, plan, quota_limit, quota_used, created_at) VALUES (?, ?, ?, ?, 'TRIAL', 50, 0, ?)")
         .bind(tenantId, email, org, pwHash, now),
       env.DB.prepare("INSERT INTO api_keys (id, key_hash, key_value, tenant_id, label, tier, scopes, status, created_at) VALUES (?, ?, ?, ?, 'Sandbox Trial Key', 'TRIAL', '*', 'ACTIVE', ?)")
-        .bind("key_" + now + "_" + tenantId, trialKey, trialKey, Number(tenantId), now),
+        .bind("key_" + now + "_" + String(tenantId).trim(), trialKeyHash, trialKey, String(tenantId).trim(), now),
       env.DB.prepare("INSERT INTO diva_active_sessions (sess_id, tenant_id, expires_at) VALUES (?, ?, ?)")
         .bind(sessId, tenantId, now + 86400 * 7)
     ]);
@@ -138,7 +235,7 @@ export async function handleLifecycleApi(request: Request, env: LifecycleEnv, pa
   if (pathname === "/api/lifecycle/keys/create" && request.method === "POST") {
     const cust = await getSessionCustomer(request, env);
     if (!cust) return Response.json({ success: false, error: "UNAUTHORIZED" }, { status: 401 });
-    const tid = Number(cust.tenant_id) || cust.tenant_id;
+    const tid = String(cust.tenant_id).trim();
     const maxKeys = cust.plan === "ENTERPRISE" ? 999 : cust.plan === "BUSINESS" ? 10 : cust.plan === "GROWTH" ? 3 : 1;
     const rows = await env.DB.prepare("SELECT key_value FROM api_keys WHERE tenant_id = ? AND status = 'ACTIVE' AND tier != 'TRIAL'").bind(tid).all();
     const curCount = (rows.results || []).length;
@@ -159,13 +256,52 @@ export async function handleLifecycleApi(request: Request, env: LifecycleEnv, pa
     if (!cust) return Response.json({ success: false, error: "UNAUTHORIZED" }, { status: 401 });
     const keyVal = String(body.key || "");
     await env.DB.prepare("UPDATE api_keys SET status = 'REVOKED' WHERE key_value = ? AND tenant_id = ?")
-      .bind(keyVal, Number(cust.tenant_id) || cust.tenant_id).run();
+      .bind(keyVal, String(cust.tenant_id).trim()).run();
     return Response.json({ success: true });
   }
 
-  if (pathname === "/api/lifecycle/keys/update-scope" && request.method === "POST") { const c = await getSessionCustomer(request, env); if (!c) return Response.json({ success: false }, { status: 401 }); const s = String(body.scope || "finance_banking"); if (s === "*" && (c.plan === "DEVELOPER" || c.plan === "TRIAL")) return Response.json({ success: false, error: "UPGRADE" }, { status: 403 }); await env.DB.prepare("UPDATE api_keys SET scopes = ? WHERE tenant_id = ? AND status = 'ACTIVE'").bind(s, Number(c.tenant_id) || c.tenant_id).run(); return Response.json({ success: true, scope: s }); }
-  if (pathname === "/api/lifecycle/keys/rotate" && request.method === "POST") { const c = await getSessionCustomer(request, env); if (!c) return Response.json({ success: false }, { status: 401 }); const tid = Number(c.tenant_id) || c.tenant_id; const cur = await env.DB.prepare("SELECT scopes FROM api_keys WHERE tenant_id = ? AND status = 'ACTIVE' LIMIT 1").bind(tid).first(); const nk = "ak_live_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24); const now = Math.floor(Date.now()/1000); await env.DB.batch([env.DB.prepare("UPDATE api_keys SET status = 'REVOKED' WHERE tenant_id = ?").bind(tid), env.DB.prepare("INSERT INTO api_keys (id, key_hash, key_value, tenant_id, label, tier, scopes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?)").bind("rot_"+now, nk, nk, tid, c.plan+" Key", c.plan, cur?.scopes || "finance_banking", now)]); return Response.json({ success: true, newKey: nk }); }
-  if (pathname === "/api/lifecycle/sector-toggle" && request.method === "POST") { const c = await getSessionCustomer(request, env); if (!c) return Response.json({ success: false }, { status: 401 }); const tid = Number(c.tenant_id) || c.tenant_id; const sec = String(body.sector || ""); const act = body.active ? 1 : 0; const now = Math.floor(Date.now()/1000); await env.DB.prepare("INSERT INTO diva_sector_activations (tenant_id, sector, is_active, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(tenant_id, sector) DO UPDATE SET is_active = excluded.is_active, updated_at = excluded.updated_at").bind(tid, sec, act, now).run(); return Response.json({ success: true, sector: sec, active: act }); }
+  if (pathname === "/api/lifecycle/keys/update-scope" && request.method === "POST") {
+  const c = await getSessionCustomer(request, env);
+  if (!c) return Response.json({ success: false, error: "UNAUTHORIZED" }, { status: 401 });
+  const tid = String(c.tenant_id ?? "").trim();
+  if (!tid) return Response.json({ success: false, error: "INVALID_TENANT" }, { status: 400 });
+  const body: any = await request.json().catch(() => ({}));
+  const sc = String(body.scope || "").trim();
+  if (!sc) return Response.json({ success: false, error: "INVALID_SCOPE" }, { status: 400 });
+  const planUpper = String(c.plan || "").toUpperCase();
+  if (sc === "*" && (planUpper === "DEVELOPER" || planUpper === "TRIAL")) {
+    return Response.json({ success: false, error: "UPGRADE" }, { status: 403 });
+  }
+  await env.DB.prepare("UPDATE api_keys SET scopes = ? WHERE tenant_id = ? AND status = 'ACTIVE'").bind(sc, tid).run();
+  return Response.json({ success: true, scope: sc });
+}
+  if (pathname === "/api/lifecycle/keys/rotate" && request.method === "POST") {
+  const c = await getSessionCustomer(request, env);
+  if (!c) return Response.json({ success: false, error: "UNAUTHORIZED" }, { status: 401 });
+  const tid = String(c.tenant_id ?? "").trim();
+  if (!tid) return Response.json({ success: false, error: "INVALID_TENANT" }, { status: 400 });
+  const cur = await env.DB.prepare("SELECT scopes FROM api_keys WHERE tenant_id = ? AND status = 'ACTIVE' LIMIT 1").bind(tid).first();
+  const nk = "ak_live_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE api_keys SET status = 'REVOKED' WHERE tenant_id = ?").bind(tid),
+    env.DB.prepare("INSERT INTO api_keys (id, key_hash, key_value, tenant_id, label, tier, scopes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?)").bind("rot_" + now, nk, nk, tid, String(c.plan || "GROWTH") + " Key", c.plan, cur?.scopes || "finance_banking", now)
+  ]);
+  return Response.json({ success: true, newKey: nk });
+}
+  if (pathname === "/api/lifecycle/sector-toggle" && request.method === "POST") {
+  const c = await getSessionCustomer(request, env);
+  if (!c) return Response.json({ success: false, error: "UNAUTHORIZED" }, { status: 401 });
+  const tid = String(c.tenant_id ?? "").trim();
+  if (!tid) return Response.json({ success: false, error: "INVALID_TENANT" }, { status: 400 });
+  const body: any = await request.json().catch(() => ({}));
+  const sec = String(body.sector || "").trim();
+  if (!sec) return Response.json({ success: false, error: "INVALID_SECTOR" }, { status: 400 });
+  const act = body.active ? 1 : 0;
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare("INSERT INTO diva_sector_activations (tenant_id, sector, is_active, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(tenant_id, sector) DO UPDATE SET is_active = excluded.is_active, updated_at = excluded.updated_at").bind(tid, sec, act, now).run();
+  return Response.json({ success: true, sector: sec, active: act });
+}
   if (pathname === "/api/lifecycle/checkout-session" && request.method === "POST") {
     const cust = await getSessionCustomer(request, env);
     if (!cust) return Response.json({ success: false, error: "UNAUTHORIZED" }, { status: 401 });
@@ -198,153 +334,442 @@ export async function handleLifecycleApi(request: Request, env: LifecycleEnv, pa
     if (cust.plan === plan) {
       return Response.json({ success: false, error: "ALREADY_ON_PLAN" }, { status: 400 });
     }
-    const maxAllowed = plan === "ENTERPRISE" ? 999 : plan === "BUSINESS" ? 10 : plan === "GROWTH" ? 3 : 1;
-    const tidStr = Number(cust.tenant_id) || cust.tenant_id;
+    const maxAllowed = plan === "ENTERPRISE" ? Number.MAX_SAFE_INTEGER : plan === "BUSINESS" ? 10 : plan === "GROWTH" ? 3 : 1;
+    const tidStr = String(cust.tenant_id).trim();
     const activeRows = await env.DB.prepare("SELECT key_value FROM api_keys WHERE tenant_id = ? AND status = 'ACTIVE' AND tier != 'TRIAL' ORDER BY created_at DESC")
       .bind(tidStr).all().catch(() => ({ results: [] }));
     const existingKeys = activeRows.results || [];
     if (existingKeys.length > maxAllowed) {
       return Response.json({ success: false, error: "DOWNGRADE_REVOKE_REQUIRED", activeCount: existingKeys.length, maxAllowed }, { status: 403 });
     }
-    const quota = plan === "BUSINESS" ? 30000 : plan === "GROWTH" ? 7500 : plan === "ENTERPRISE" ? 250000 : 1000;
+    const quota = plan === "BUSINESS" ? 2500 : plan === "GROWTH" ? 1000 : plan === "ENTERPRISE" ? 25000 : 250;
     const now = Math.floor(Date.now() / 1000);
     let liveKey = existingKeys[0]?.key_value || "";
 
-    await env.DB.prepare("UPDATE diva_customers SET plan = ?, quota_limit = ? WHERE tenant_id = ?").bind(plan, quota, cust.tenant_id).run();
+    await env.DB.prepare("UPDATE diva_customers SET plan = ?, quota_limit = ? WHERE tenant_id = ?").bind(plan, quota, tidStr).run();
     if (!liveKey) {
       liveKey = "ak_live_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
       await env.DB.prepare("INSERT INTO api_keys (id, key_hash, key_value, tenant_id, label, tier, scopes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, '*', 'ACTIVE', ?)")
-        .bind("key_live_" + now, liveKey, liveKey, Number(cust.tenant_id) || cust.tenant_id, `${plan} Production Key`, plan, now).run();
+        .bind("key_live_" + now, liveKey, liveKey, String(cust.tenant_id).trim(), `${plan} Production Key`, plan, now).run();
     } else {
       await env.DB.prepare("UPDATE api_keys SET tier = ?, label = ? WHERE tenant_id = ? AND status = 'ACTIVE' AND tier != 'TRIAL'")
         .bind(plan, `${plan} Production Key`, tidStr).run();
     }
-    return Response.json({ success: true, plan, liveKey });
+    let contractId: string | null = null;
+    let contractSeal: string | null = null;
+    const agreementMode = plan === "ENTERPRISE" ? "ENTERPRISE_MSA" : "SELF_SERVE_STANDARD_TERMS";
+
+    if (agreementMode === "ENTERPRISE_MSA") {
+      contractId = "CTR-" + Date.now().toString().slice(-7) + "-" + crypto.randomUUID().slice(0, 3).toUpperCase();
+      const contractPayload = {
+        contractId,
+        agreementMode,
+        tenantId: tidStr,
+        clientEmail: String(cust.email || "").trim(),
+        companyName: String(cust.org_name || tidStr).trim(),
+        plan,
+        quotaLimit: quota,
+        liveKey,
+        activatedAt: new Date(now * 1000).toISOString(),
+        trustAttestation: {
+          schema: "DIVA-AUTOMATED-SELF-ASSESSMENT-V1",
+          verifyEndpoint: "https://diva-core.com/trust-center/verify",
+          attestationEndpoint: "https://diva-core.com/trust-center/attestation-v5.json",
+          publicKeyEndpoint: "https://diva-core.com/trust-center/public-key.json",
+          controlsCount: 14
+        }
+      };
+      const digestBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(contractPayload)));
+      contractSeal = Array.from(new Uint8Array(digestBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      const expiresAt = new Date((now + 365 * 86400) * 1000).toISOString();
+      await env.DB.prepare(
+        "INSERT OR IGNORE INTO diva_sovereign_contracts (contract_id, tenant_id, client_email, company_name, commercial_reg, tier, status, contract_payload, crypto_seal, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(
+        contractId,
+        tidStr,
+        String(cust.email || "").trim(),
+        String(cust.org_name || tidStr).trim(),
+        "PENDING_EXECUTION",
+        plan,
+        "ACTIVE",
+        JSON.stringify(contractPayload),
+        contractSeal,
+        expiresAt
+      ).run().catch(() => {});
+    }
+
+    return Response.json({
+      success: true,
+      plan,
+      liveKey,
+      agreementMode,
+      termsUrl: "https://diva-core.com/terms",
+      trustVerifyUrl: "https://diva-core.com/trust-center/verify",
+      contractId,
+      contractSeal
+    });
   }
 
+  if (pathname === "/api/lifecycle/payment-webhook" && request.method === "POST") {
+    return handlePaymentWebhook(request, env, body);
+  }
   return null;
+
 }
 
-export function renderAuthPortal(mode: "login" | "signup", lang: string = "ar"): string {
+export function renderAuthPortal(mode: "login" | "signup", lang: string = "ar", redirectTo: string = ""): string {
+  const safeRedir = redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "";
+  const oauthQ = safeRedir ? "?redirectTo=" + encodeURIComponent(safeRedir) : "";
   const isAr = lang === "ar";
   return `<!DOCTYPE html>
 <html lang="${isAr ? "ar" : "en"}" dir="${isAr ? "rtl" : "ltr"}">
 <head>
-<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DIVA Core — ${isAr ? "بوابة الوصول المؤسسي" : "Enterprise Access"}</title>
-<link href="https://googleapis.com" rel="stylesheet" />
-<style>
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:#000; color:#f4f4f5; font-family:${isAr ? "'IBM Plex Sans Arabic',sans-serif" : "'Inter',sans-serif"}; font-weight:300; -webkit-font-smoothing:antialiased; min-height:100dvh; display:flex; flex-direction:column; justify-content:center; padding:18px; max-width:440px; margin:0 auto; }
-  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
-  .btn-g { background:#111113; border:1px solid #27272a; color:#d4d4d8; padding:5px 11px; border-radius:8px; font-size:11.5px; text-decoration:none; }
-  .card { background:#09090b; border:1px solid #18181b; border-radius:16px; padding:22px; }
-  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#000; border:1px solid #18181b; padding:4px; border-radius:10px; margin-bottom:18px; }
-  .tab { background:transparent; border:none; color:#71717a; padding:8px; border-radius:7px; font-size:12px; cursor:pointer; font-family:inherit; }
-  .tab.active { background:#18181b; color:#fff; font-weight:500; }
-  label { display:block; font-size:11.5px; color:#d4d4d8; margin-bottom:5px; }
-  input { width:100%; background:#000; border:1px solid #27272a; color:#fff; padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:14px; outline:none; }
-  input:focus { border-color:#52525b; }
-  .btn-main { width:100%; background:#fff; color:#000; border:none; padding:11px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer; font-family:inherit; }
-  .err { color:#0ea5e9; font-size:12px; margin-top:10px; text-align:center; display:none; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIVA Core — ${isAr ? "بوابة الدخول السيادية" : "Sovereign Access Gateway"}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #050507;
+      color: #f4f4f5;
+      font-family: ${isAr ? "'IBM Plex Sans Arabic', sans-serif" : "'Inter', sans-serif"};
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 420px;
+      margin: auto;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: #a1a1aa;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 13px;
+    }
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      color: #d4d4d8;
+      text-decoration: none;
+      border: 1px solid #222229;
+      background: #0b0b0e;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+    }
+    .pill:hover { border-color: #3f3f46; color: #fff; }
+    .card {
+      background: #0b0b0e;
+      border: 1px solid #1d1d24;
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .sub {
+      font-size: 12px;
+      color: #a1a1aa;
+      margin-bottom: 16px;
+    }
+    .google-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #121217;
+      border: 1px solid #27272f;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: border-color .15s, background .15s;
+    }
+    .google-btn:hover {
+      background: #17171d;
+      border-color: #3f3f46;
+    }
+      .oauth-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+      .github-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #14151a;
+        border: 1px solid #27272f;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        transition: border-color .15s, background .15s;
+      }
+      .github-btn:hover { background: #1b1c22; border-color: #3f3f46; }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 15px 0;
+      color: #71717a;
+      font-size: 10.5px;
+      letter-spacing: .04em;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #1d1d24;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #050507;
+      border: 1px solid #1a1a20;
+      padding: 3px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      color: #a1a1aa;
+      padding: 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab.active {
+      background: #16161c;
+      color: #ffffff;
+      font-weight: 500;
+    }
+    label {
+      display: block;
+      font-size: 11.5px;
+      color: #d4d4d8;
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      background: #050507;
+      border: 1px solid #24242c;
+      color: #ffffff;
+      padding: 10px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus { border-color: #2563eb; }
+    .btn-main {
+      width: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-main:hover { background: #1d4ed8; }
+    .err {
+      color: #f87171;
+      font-size: 12px;
+      margin-top: 10px;
+      text-align: center;
+      display: none;
+    }
+    .foot {
+      text-align: center;
+      font-size: 11px;
+      color: #71717a;
+      font-family: 'JetBrains Mono', monospace;
+      padding-top: 12px;
+    }
+  
+  /* DIVA UNIVERSAL VIEWPORT ENGINE (320px Mobile -> 60-inch 4K/8K) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    font-size: clamp(14px, 0.35vw + 13px, 18px);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  main, .wrap, .container {
+    width: 100%;
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  header { width: 100%; }
+  header > div, .hbar {
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  svg, img, video, canvas { max-width: 100%; height: auto; shape-rendering: geometricPrecision; }
+  pre, code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-  @keyframes pulseG { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.85)} }
-  .dot-live { display:inline-block;width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;animation:pulseG 2s infinite;margin-inline-end:6px; }
-  .badge-live { display:inline-flex;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#10b981;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.22);padding:3px 9px;border-radius:99px; }
 </style>
+
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          if (!params.get("lang")) {
+            var navLang = ((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase();
+            var detected = navLang.startsWith("ar") ? "ar" : "en";
+            var currentHtmlLang = (document.documentElement.getAttribute("lang") || "").toLowerCase();
+            if (detected !== currentHtmlLang) {
+              params.set("lang", detected);
+              window.location.replace(window.location.pathname + "?" + params.toString() + window.location.hash);
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
 </head>
 <body>
-  <div class="top">
-    <a href="/?lang=${isAr ? "ar" : "en"}" dir="ltr" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff;">
-      <svg width="18" height="16" viewBox="0 0 76 65" fill="#fff"><path d="M37.5274 0L75.0548 65H0L37.5274 0Z"/></svg>
-            <div dir="ltr" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #1e1e26;">
-              <div style="background:#050507;border:1px solid #1e1e26;border-radius:8px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:44px;">
-                <div style="font-size:9px;color:#a1a1aa;letter-spacing:0.04em;">P99</div>
-                <div class="mono" style="font-size:11px;color:#38bdf8;font-weight:500;margin-top:2px;">29ms</div>
-              </div>
-              <div style="background:#050507;border:1px solid #1e1e26;border-radius:8px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:44px;">
-                <div style="font-size:9px;color:#a1a1aa;letter-spacing:0.04em;">JITTER</div>
-                <div class="mono" style="font-size:11px;color:#f4f4f5;font-weight:500;margin-top:2px;">±1ms</div>
-              </div>
-              <div style="background:#050507;border:1px solid #1e1e26;border-radius:8px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:44px;">
-                <div style="font-size:9px;color:#a1a1aa;letter-spacing:0.04em;">WINDOW</div>
-                <div class="mono" style="font-size:11px;color:#f4f4f5;font-weight:500;margin-top:2px;">24H</div>
-              </div>
-              <div style="background:#050507;border:1px solid #1e1e26;border-radius:8px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:44px;">
-                <div style="font-size:9px;color:#a1a1aa;letter-spacing:0.04em;">DRIFT</div>
-                <div class="mono" style="font-size:11px;color:#10b981;font-weight:500;margin-top:2px;">0.00%</div>
-              </div>
-            </div>
-      <span style="color:#3f3f46;font-size:16px;">/</span>
-      <span style="font-family:'Inter',sans-serif;font-size:14.5px;font-weight:600;">diva-core</span>
-    </a>
-    <a href="/${mode}?lang=${isAr ? "en" : "ar"}" class="btn-g">${isAr ? "EN" : "عربي"}</a>
-  </div>
-  <div class="card">
-    <div class="tabs">
-      <button type="button" id="t-login" class="tab ${mode === "login" ? "active" : ""}" onclick="setMode('login')">${isAr ? "تسجيل الدخول" : "Sign In"}</button>
-      <button type="button" id="t-signup" class="tab ${mode === "signup" ? "active" : ""}" onclick="setMode('signup')">${isAr ? "حساب مؤسسي جديد" : "Create Account"}</button>
-    </div>
-    <div id="org-wrap" style="display:${mode === "signup" ? "block" : "none"};">
-      <label>${isAr ? "اسم المنشأة أو المشروع" : "Organization / Project Name"}</label>
-      <input id="f-org" type="text" placeholder="${isAr ? "مثال: شركة التقنية المالية" : "e.g. Acme FinTech"}" />
-    </div>
-    <label>${isAr ? "البريد الإلكتروني المؤسسي" : "Work Email"}</label>
-    <input id="f-email" type="email" dir="ltr" placeholder="name@company.com" />
-    <label>${isAr ? "كلمة المرور (6 أحرف على الأقل)" : "Password (min 6 chars)"}</label>
-    <input id="f-pw" type="password" dir="ltr" placeholder="••••••••" />
-    <button type="button" id="sub-btn" class="btn-main" onclick="submitAuth()">${mode === "signup" ? (isAr ? "إنشاء الحساب واستخراج مفتاح التجربة ←" : "Create Account & Get Trial Key →") : (isAr ? "دخول إلى مساحة العمل ←" : "Enter Workspace →")}</button>
-    <div id="err-box" class="err"></div>
-  </div>
-  <div style="margin-top:16px;text-align:center;font-size:11.5px;color:#71717a;">
-    <a href="/terms?lang=${isAr ? "ar" : "en"}" style="color:#d4d4d8;text-decoration:none;">${isAr ? "شروط الاستخدام وسياسة الخصوصية" : "Terms & Privacy Policy"}</a>
-  
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="/?lang=${lang}">
+        <span>▲</span>
+        <span>diva-core</span>
+      </a>
+      <div class="top-actions">
+        <a class="pill" href="/?lang=${lang}">${isAr ? "← الرئيسية" : "← Home"}</a>
+        <a class="pill" href="/${mode}?lang=${isAr ? "en" : "ar"}">${isAr ? "EN" : "عربي"}</a>
       </div>
-<script>
-let curMode = "${mode}";
-const IS_AR = ${isAr ? "true" : "false"};
-function setMode(m) {
-  curMode = m;
-  document.getElementById("t-login").className = "tab" + (m==="login"?" active":"");
-  document.getElementById("t-signup").className = "tab" + (m==="signup"?" active":"");
-  document.getElementById("org-wrap").style.display = m==="signup" ? "block" : "none";
-  document.getElementById("sub-btn").textContent = m==="signup" ? (IS_AR?"إنشاء الحساب واستخراج مفتاح التجربة ←":"Create Account & Get Trial Key →") : (IS_AR?"دخول إلى مساحة العمل ←":"Enter Workspace →");
-  document.getElementById("err-box").style.display = "none";
-}
-async function submitAuth() {
-  const email = document.getElementById("f-email").value.trim();
-  const password = document.getElementById("f-pw").value;
-  const org = document.getElementById("f-org").value.trim();
-  const err = document.getElementById("err-box");
-  err.style.display = "none";
-  const url = curMode === "signup" ? "/api/lifecycle/signup" : "/api/lifecycle/login";
-  const res = await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ email, password, org }) });
-  const data = await res.json();
-  if (!data.success) {
-    err.textContent = data.error === "EMAIL_EXISTS" ? (IS_AR?"هذا البريد مسجل بالفعل، انتقل لتسجيل الدخول.":"Email already registered.") : (IS_AR?"تأكد من صحة البريد وكلمة المرور (6 أحرف فأكثر).":"Invalid email or password.");
-    err.style.display = "block";
-    return;
-  }
-  const key = data.trialKey || data.activeKey || "";
-  if (key) localStorage.setItem("diva_active_key", key);
-  const nextPlan = new URLSearchParams(location.search).get("plan");
-  location.href = nextPlan ? ("/checkout?plan=" + nextPlan + "&lang=" + (IS_AR?"ar":"en")) : ("/?lang=" + (IS_AR?"ar":"en"));
-}
-</script>
-<div id="diva-toast" class="toast-bar"><span id="diva-toast-msg"></span><button type="button" id="diva-toast-undo" style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;padding:3px 9px;border-radius:6px;font-size:11px;cursor:pointer;font-family:inherit;">${isAr?"تراجع":"Undo"}</button></div></body>
+    </div>
+
+    <div class="card">
+      <div class="title">${isAr ? "بوابة الدخول السيادية" : "Sovereign Access Gateway"}</div>
+      <div class="sub">${isAr ? "دخول سريع عبر Google أو بالبريد المؤسسي" : "Continue with Google SSO or enterprise credentials"}</div>
+
+      <div class="oauth-stack">
+        <a class="google-btn" href="/api/auth/google/start${oauthQ}">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.77z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.11C3.23 21.31 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.61H1.26A11.98 11.98 0 0 0 0 12c0 1.93.46 3.76 1.26 5.39l4.02-3.11z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.69 1.26 6.61l4.02 3.11c.95-2.85 3.6-4.97 6.72-4.97z"/>
+        </svg>
+        <span>${isAr ? "دخول عبر Google" : "Continue with Google"}</span>
+      </a>
+        <a class="github-btn" href="/api/auth/github/start${oauthQ}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span>${isAr ? "دخول عبر GitHub" : "Continue with GitHub"}</span>
+        </a>
+      </div>
+
+      <div class="divider">${isAr ? "أو بالبريد الإلكتروني" : "OR CONTINUE WITH EMAIL"}</div>
+
+      <div class="tabs">
+        <button type="button" class="tab ${mode === "login" ? "active" : ""}" id="tabLogin" onclick="setMode('login')">${isAr ? "تسجيل الدخول" : "Sign In"}</button>
+        <button type="button" class="tab ${mode === "signup" ? "active" : ""}" id="tabSignup" onclick="setMode('signup')">${isAr ? "حساب جديد" : "Create Account"}</button>
+      </div>
+
+      <form id="authForm" onsubmit="submitAuth(event)">
+        <label for="email">${isAr ? "البريد الإلكتروني" : "Email"}</label>
+        <input id="email" type="email" required placeholder="name@company.com" />
+
+        <label for="password">${isAr ? "كلمة المرور" : "Password"}</label>
+        <input id="password" type="password" required minlength="6" placeholder="••••••••" />
+
+        <button type="submit" class="btn-main" id="submitBtn">${mode === "login" ? (isAr ? "دخول ←" : "Sign In →") : (isAr ? "إنشاء الحساب ←" : "Create Account →")}</button>
+        <div class="err" id="errBox"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="foot">DIVA CORE • 2026</div>
+
+  <script>
+    let currentMode = "${mode}";
+    const isAr = ${isAr};
+    function setMode(m) {
+      currentMode = m;
+      document.getElementById("tabLogin").classList.toggle("active", m === "login");
+      document.getElementById("tabSignup").classList.toggle("active", m === "signup");
+      document.getElementById("submitBtn").textContent = m === "login"
+        ? (isAr ? "دخول ←" : "Sign In →")
+        : (isAr ? "إنشاء الحساب ←" : "Create Account →");
+      document.getElementById("errBox").style.display = "none";
+    }
+    async function submitAuth(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("errBox");
+      errBox.style.display = "none";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      try {
+        const res = await fetch("/api/auth/" + (currentMode === "login" ? "login" : "register"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        const payload = data.data || data;
+        if (data.success && payload.token) {
+          sessionStorage.setItem("diva_token", payload.token);
+          window.location.href = payload.redirectTo || "/";
+        } else {
+          errBox.textContent = payload.reason || data.error || (isAr ? "تعذر إتمام الطلب" : "Authentication failed");
+          errBox.style.display = "block";
+        }
+      } catch (err) {
+        errBox.textContent = isAr ? "خطأ في الاتصال بالخادم" : "Network error";
+        errBox.style.display = "block";
+      }
+    }
+  </script>
+</body>
 </html>`;
 }
 
 export async function renderCustomerWorkspace(cust: any, db: any, lang: string = "ar", activeTab: string = "ov", activeSec: string = "finance_banking", activeTf: string = "24h"): Promise<string> {
   const isAr = lang === "ar";
-  const tid = Number(cust.tenant_id) || cust.tenant_id;
-  const kRes = await db.prepare("SELECT key_value, label, scopes, created_at, COALESCE(requests_used,0) as requests_used FROM api_keys WHERE CAST(tenant_id AS INTEGER) = ? AND status = 'ACTIVE' AND tier != 'TRIAL' ORDER BY created_at DESC").bind(tid).all().catch(() => ({ results: [] }));
-  const allKeysUsage = await db.prepare("SELECT COALESCE(SUM(requests_used),0) as total_u FROM api_keys WHERE CAST(tenant_id AS INTEGER) = ? AND tier != 'TRIAL'").bind(tid).first().catch(() => ({ total_u: 0 }));
+  const tid = String(cust.tenant_id).trim();
+  const kRes = await db.prepare("SELECT key_value, label, scopes, created_at, COALESCE(requests_used,0) as requests_used FROM api_keys WHERE tenant_id = ? AND status = 'ACTIVE' AND tier != 'TRIAL' ORDER BY created_at DESC").bind(tid).all().catch(() => ({ results: [] }));
+  const allKeysUsage = await db.prepare("SELECT COALESCE(SUM(requests_used),0) as total_u FROM api_keys WHERE tenant_id = ? AND tier != 'TRIAL'").bind(tid).first().catch(() => ({ total_u: 0 }));
   const keys = kRes.results || [];
   const actRes = await db.prepare("SELECT sector, is_active FROM diva_sector_activations WHERE tenant_id = ?").bind(tid).all().catch(() => ({ results: [] }));
   const actMap: Record<string, number> = {};
   (actRes.results || []).forEach((r: any) => { actMap[r.sector] = Number(r.is_active || 0); });
-  const tfSec = activeTf === "30d" ? 2592000 : activeTf === "7d" ? 604800 : 86400; const sinceTs = Math.floor(Date.now() / 1000) - tfSec; const logsRes = await db.prepare("SELECT sector, model_id, status_code, latency_ms, created_at FROM diva_telemetry_logs WHERE CAST(tenant_id AS INTEGER) = ? AND COALESCE(created_at, 0) >= ? ORDER BY created_at DESC LIMIT 24").bind(tid, sinceTs).all().catch(() => ({ results: [] }));
+  const tfSec = activeTf === "30d" ? 2592000 : activeTf === "7d" ? 604800 : 86400; const sinceTs = Math.floor(Date.now() / 1000) - tfSec; const logsRes = await db.prepare("SELECT sector, model_id, status_code, latency_ms, created_at FROM diva_telemetry_logs WHERE tenant_id = ? AND COALESCE(created_at, 0) >= ? ORDER BY created_at DESC LIMIT 24").bind(tid, sinceTs).all().catch(() => ({ results: [] }));
   const rawLogs = logsRes.results || [];
   const keyFallbackLogs = rawLogs.length > 0 ? [] : (kRes.results || []).filter((k:any)=>Number(k.requests_used||0)>0).map((k:any)=>({ sector: k.scopes || "finance_banking", model_id: (DEEP_SECTORS.find(x=>x.id===k.scopes)?.modelId) || "sovereign-guard-v2", status_code: 200, latency_ms: 29, created_at: Math.floor(Date.now()/1000), count: Number(k.requests_used||0) }));
   const quotaFallbackLogs = (rawLogs.length === 0 && keyFallbackLogs.length === 0 && Number(cust.quota_used || 0) > 0)
@@ -378,7 +803,7 @@ export async function renderCustomerWorkspace(cust: any, db: any, lang: string =
   const svgLine = svgCoords.map((p:number[],i:number)=>(i===0?"M":"L")+p[0]+","+p[1]).join(" ");
   const svgDots = svgCoords.map((p:number[])=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#09090b" stroke="#38bdf8" stroke-width="1.2"/>`).join("");
   const distRes = await db.prepare("SELECT sector, COUNT(*) as c FROM diva_telemetry_logs WHERE tenant_id = ? GROUP BY sector").bind(tid).all().catch(() => ({ results: [] }));
-  const keyScopeRes = await db.prepare("SELECT scopes as sector, SUM(COALESCE(requests_used,0)) as c FROM api_keys WHERE CAST(tenant_id AS INTEGER) = ? AND tier != 'TRIAL' GROUP BY scopes").bind(tid).all().catch(() => ({ results: [] }));
+  const keyScopeRes = await db.prepare("SELECT scopes as sector, SUM(COALESCE(requests_used,0)) as c FROM api_keys WHERE tenant_id = ? AND tier != 'TRIAL' GROUP BY scopes").bind(tid).all().catch(() => ({ results: [] }));
   const mergedMap: Record<string, number> = {};
   (keyScopeRes.results || []).forEach((r: any) => { if (r.sector) mergedMap[r.sector] = Number(r.c || 0); });
   (distRes.results || []).forEach((r: any) => { if (r.sector) mergedMap[r.sector] = Math.max(mergedMap[r.sector] || 0, Number(r.c || 0)); });
@@ -406,7 +831,7 @@ export async function renderCustomerWorkspace(cust: any, db: any, lang: string =
   liveLogs.push(...Array.from(uniqueSectorLogs.values()));
 
   const maxK = cust.plan === "ENTERPRISE" ? "∞" : cust.plan === "BUSINESS" ? "10" : cust.plan === "GROWTH" ? "3" : "1";
-  const used = Math.max(Number(cust.quota_used || 0), Number(allKeysUsage?.total_u || 0)), limit = Math.max(1, cust.quota_limit || 1000), rem = Math.max(0, limit - used);
+  const used = Math.max(Number(cust.quota_used || 0), Number(allKeysUsage?.total_u || 0)), limit = Math.max(1, cust.quota_limit || (cust.plan === "BUSINESS" ? 2500 : cust.plan === "GROWTH" ? 1000 : cust.plan === "ENTERPRISE" ? 25000 : 250)), rem = Math.max(0, limit - used);
   const rawPct = (used / limit) * 100; const pct = Math.min(100, Math.round(rawPct)); const pctLabel = rawPct > 0 && rawPct < 1 ? rawPct.toFixed(1) : String(pct);
   const maskKey = (k: string) => k.length > 16 ? k.slice(0, 12) + "••••••••" + k.slice(-4) : k;
   const fmtDate = (ts: number) => ts ? new Date(ts * 1000).toISOString().slice(0, 10) : "2026-12-05";
@@ -423,6 +848,7 @@ const guard = await fetch("https://diva-core.com", {
   body: JSON.stringify({ sector: "${curSecObj.id}", modelId: "${curSecObj.modelId}", input: payload })
 });`;
 
+  const remReq = Math.max(0, Number((cust && cust.quota_limit) || 0) - Number((cust && cust.quota_used) || 0));
   return `<!DOCTYPE html><html lang="${isAr?"ar":"en"}" dir="${isAr?"rtl":"ltr"}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>DIVA Core — Control Plane</title>
   <link href="https://googleapis.com" rel="stylesheet"/>
   <style>
@@ -531,6 +957,41 @@ const guard = await fetch("https://diva-core.com", {
       </div>
 
       <div id="v-ov" class="view ${activeTab==='ov'?'on':''}">
+        ${(() => {
+          const nowSecUi = Math.floor(Date.now() / 1000);
+          const cycleUi = String(cust.billing_cycle || "monthly").toLowerCase() === "yearly" ? "yearly" : "monthly";
+          const rolloverUi = Math.max(0, Number(cust.rollover_quota || 0));
+          const expSecUi = Number(cust.plan_expires_at || 0);
+          const graceSecUi = Number(cust.grace_until || 0);
+          const isQuotaDepleted = rem <= 0;
+          const isPeriodExpired = expSecUi > 0 && nowSecUi > expSecUi;
+          const inGraceWindow = graceSecUi > 0 && nowSecUi <= graceSecUi && (isQuotaDepleted || isPeriodExpired);
+          const showNotice = isQuotaDepleted || isPeriodExpired || inGraceWindow;
+          const expStr = expSecUi > 0 ? new Date(expSecUi * 1000).toISOString().slice(0, 10) : "";
+          const graceStr = graceSecUi > 0 ? new Date(graceSecUi * 1000).toISOString().slice(0, 10) : "";
+          const cycleLabel = isAr
+            ? (cycleUi === "yearly" ? "اشتراك سنوي (12 شهر)" : "اشتراك شهري (30 يوم)")
+            : (cycleUi === "yearly" ? "Yearly Cycle (12 Months)" : "Monthly Cycle (30 Days)");
+          return `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin-bottom:12px;border-radius:10px;background:#0c0f14;border:1px solid #27272e;font-size:11.5px;color:#e4e4e7;">
+              <div><span style="color:#9ca3af;">${isAr ? "دورة الفوترة: " : "Billing Cycle: "}</span><b dir="ltr">${cycleLabel}</b>${expStr ? ` <span style="color:#9ca3af;">• ${isAr ? "الانتهاء: " : "Expires: "}<b dir="ltr">${expStr}</b></span>` : ""}</div>
+              <div><span style="color:#9ca3af;">${isAr ? "رصيد مرحّل محفوظ: " : "Rollover Credit: "}</span><b dir="ltr" style="color:#38bdf8;">${rolloverUi.toLocaleString()}</b></div>
+            </div>
+            ${showNotice ? `
+              <div style="padding:12px 14px;margin-bottom:12px;border-radius:10px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.45);color:#fef08a;font-size:12px;line-height:1.6;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                  <b>${isAr ? "تنبيه فترة السماح (3 أيام): " : "3-Day Grace Period Notice: "}</b>
+                  <span>${isAr
+                    ? "تم بلوغ حد الباقة أو انتهاء دورتها، ومتاح لك فترة سماح 3 أيام لإتمام التجديد أو الترقية دون انقطاع مفاجئ."
+                    : "Your plan quota or cycle has ended. You have a 3-day grace period to renew or upgrade before service restrictions apply."
+                  }</span>
+                  ${graceStr ? `<div dir="ltr" style="font-size:11px;color:#fde047;margin-top:3px;">GRACE UNTIL: ${graceStr}</div>` : ""}
+                </div>
+                <a href="/workspace?lang=${lang}&tab=pl" style="text-decoration:none;padding:7px 12px;border-radius:8px;background:#facc15;color:#111827;font-weight:700;font-size:11.5px;">${isAr ? "تجديد / ترقية الباقة" : "Renew / Upgrade"}</a>
+              </div>
+            ` : ""}
+          `;
+        })()}
         <div class="card">
           <div class="mob-only" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #18181b;">
             <div><div style="font-weight:500;font-size:15px;color:#fff;">${cust.org_name}</div><div style="font-size:11.5px;color:#d4d4d8;">${cust.email}</div></div>
@@ -542,7 +1003,7 @@ const guard = await fetch("https://diva-core.com", {
           </div>
           <div style="height:6px;background:#141417;border-radius:99px;overflow:hidden;margin:12px 0 9px;"><div style="height:100%;background:#f4f4f5;width:${pct}%;"></div></div>
           <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#d4d4d8;flex-wrap:wrap;gap:6px;">
-            <span>${isAr?"تتجدد الحصة تلقائياً أول كل شهر":"Auto-renews on the 1st of each month"}</span>
+            <span>${isAr?"تتجدد الحصة تلقائياً أول كل شهر":"Renews on your active billing cycle"}</span>
             <span>${isAr?"المتبقي هذا الشهر: ":"Remaining this month: "}<span dir="ltr" style="font-family:monospace;color:#fff;">${rem.toLocaleString()}</span> ${isAr?"طلب":"req"}</span>
           </div>
           <div class="grid4">
@@ -743,25 +1204,65 @@ const guard = await fetch("https://diva-core.com", {
         </div>
       </div>
       <div id="v-gov" class="view ${activeTab==='gov'?'on':''}">${renderGovernanceTabHtml(isAr, lang, cust, "FRA", actMap)}</div>
-      <div id="v-pl" class="view ${activeTab==='pl'?'on':''}">
+<div id="v-pl" class="view ${activeTab==='pl'?'on':''}">
         <div class="card">
-          <div style="font-size:14px;font-weight:500;color:#fff;margin-bottom:12px;">${isAr?"مقارنة الباقات والترقية الفورية":"Plan Comparison & Instant Upgrade"}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <div style="font-size:14px;font-weight:500;color:#fff;">${isAr?"الباقات ودورة الفوترة العالمية":"Global Plans & Billing Cycle"}</div>
+            <div style="display:inline-flex;gap:6px;background:#09090b;border:1px solid #27272e;border-radius:9px;padding:3px;">
+              <button type="button" id="cyc-m-btn" class="chip on" style="margin:0;padding:5px 10px;" onclick="setBillingCycle('monthly')">${isAr?"شهري (30 يوم)":"Monthly (30d)"}</button>
+              <button type="button" id="cyc-y-btn" class="chip" style="margin:0;padding:5px 10px;" onclick="setBillingCycle('yearly')">${isAr?"سنوي (365 يوم)":"Yearly (365d)"}</button>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:#a1a1aa;margin-bottom:12px;line-height:1.5;">
+            ${isAr?"الحصة المتبقية الحالية:":"Current remaining quota:"} <span dir="ltr" style="font-family:monospace;color:#f4f4f5;">${remReq}</span> • ${isAr?"رصيد الترحيل المسجّل:":"Recorded rollover:"} <span dir="ltr" style="font-family:monospace;color:#f4f4f5;">${Number(cust.rollover_quota||0)}</span>
+          </div>
           <div id="upg-m" style="display:none;background:#111114;border:1px solid #3f3f46;color:#f4f4f5;padding:11px 14px;border-radius:10px;margin-bottom:14px;font-size:12px;line-height:1.6;"></div>
           <div class="plan-grid">
-            ${[["DEVELOPER","$29/mo",isAr?"1,000 طلب/شهر • 1 مفتاح • قطاع معزول":"1,000 req/mo • 1 Key • Single Sector"],["GROWTH","$149/mo",isAr?"7,500 طلب/شهر • 3 مفاتيح • تعدد القطاعات":"7,500 req/mo • 3 Keys • Multi-Sector"],["BUSINESS","$499/mo",isAr?"30,000 طلب/شهر • 10 مفاتيح • أولوية SLA":"30,000 req/mo • 10 Keys • Priority SLA"],["ENTERPRISE",isAr?"مخصص":"Custom",isAr?"250,000+ طلب • مفاتيح غير محدودة":"250k+ req • Unlimited Keys"]].map(([pl,pr,ds])=>`<div style="background:#050507;border:1px solid #1f1f24;border-radius:12px;padding:15px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span dir="ltr" style="font-family:monospace;font-size:12px;color:#fff;font-weight:500;">${pl}</span><span dir="ltr" style="font-family:monospace;font-size:12px;color:#d4d4d8;">${pr}</span></div><div style="font-size:11.5px;color:#d4d4d8;margin-bottom:12px;line-height:1.5;">${ds}</div>${cust.plan===pl?`<button type="button" class="btn" disabled style="width:100%;opacity:.6;cursor:not-allowed;">${isAr?"باقتك الحالية مفعّلة":"Current Plan Active"}</button>`:`<button type="button" class="btn-w" style="width:100%;" onclick="window.location.href='/checkout?plan=${pl}&lang='+(document.documentElement.lang||'ar')">${isAr?"تفعيل الباقة ←":"Switch Plan →"}</button>`}</div>`).join("")}
+            ${[["DEVELOPER",29,isAr?"250 طلب/دورة • ربط API وتجربة حية":"250 req/cycle • API integration & live testing",isAr?"قرار، درجة مخاطر، مرجع تدقيق ومخرجات أساسية مركّزة":"Decision, risk score, audit ref & focused core outputs"],["GROWTH",149,isAr?"1,000 طلب/دورة • تكامل متقدم وتنبيهات":"1,000 req/cycle • Growing operations",isAr?"خطوات تالية عملية وعوامل تفسير للعمليات اليومية":"Adds actionable next steps & explainability drivers for daily workflows"],["BUSINESS",499,isAr?"2,500 طلب/دورة • فرق عمليات ومخاطر":"2,500 req/cycle • Risk & compliance teams",isAr?"تفاصيل عوامل أوسع، مسارات إجراء وتقارير مراجعة موسّعة":"Broader driver details, action paths & extended review reports"],["ENTERPRISE",0,isAr?"حصة مخصصة (25,000+ طلب/دورة) • حوكمة مؤسسية":"Custom quota (25,000+ req/cycle) • Institutional governance",isAr?"حوكمة مؤسسية، مسارات تصعيد وضوابط تسوية وتعمق كامل":"Institutional governance, escalation paths, settlement controls & full depth"]].map(([pl,moPrice,ds,ft])=>`<div style="background:#050507;border:1px solid #1f1f24;border-radius:12px;padding:15px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span dir="ltr" style="font-family:monospace;font-size:12px;color:#fff;">${pl}</span><span dir="ltr" class="pl-price-lbl" data-mo="${Number(moPrice)||0}" style="font-family:monospace;font-size:12px;color:#fff;">${Number(moPrice)>0?`$${moPrice}/mo`:(isAr?"مخصص":"Custom")}</span></div><div style="font-size:11.5px;color:#d4d4d8;margin-bottom:4px;line-height:1.5;">${ds}</div><div style="font-size:11px;color:#a1a1aa;margin-bottom:10px;line-height:1.45;">${ft}</div>${cust.plan===pl?`<button type="button" class="btn" disabled style="width:100%;opacity:.6;cursor:not-allowed;">${isAr?"الباقة الحالية مفعّلة":"Current Plan Active"}</button>`:`<button type="button" class="btn btn-w" style="width:100%;" onclick="goCheckoutPlan('${pl}')">${isAr?"متابعة الدفع / الترقية ←":"Continue to Checkout →"}</button>`}</div>`).join("")}
           </div>
         </div>
       </div>
-    </main></div>
+      <script>
+      (function(){
+        window.__divaCycle = 'monthly';
+        window.setBillingCycle = function(c){
+          window.__divaCycle = (c === 'yearly') ? 'yearly' : 'monthly';
+          var mBtn = document.getElementById('cyc-m-btn');
+          var yBtn = document.getElementById('cyc-y-btn');
+          if(mBtn && yBtn){
+            mBtn.className = window.__divaCycle === 'monthly' ? 'chip on' : 'chip';
+            yBtn.className = window.__divaCycle === 'yearly' ? 'chip on' : 'chip';
+          }
+          document.querySelectorAll('.pl-price-lbl').forEach(function(el){
+            var mo = Number(el.getAttribute('data-mo') || 0);
+            if(!mo){ el.textContent = ${isAr?'"مخصص"':'"Custom"'}; return; }
+            if(window.__divaCycle === 'yearly'){
+              el.textContent = '$' + (mo * 10) + '/yr';
+            } else {
+              el.textContent = '$' + mo + '/mo';
+            }
+          });
+        };
+        window.goCheckoutPlan = function(pl){
+          var lg = document.documentElement.lang || 'ar';
+          var cyc = window.__divaCycle || 'monthly';
+          window.location.href = '/checkout?plan=' + encodeURIComponent(pl) + '&cycle=' + encodeURIComponent(cyc) + '&lang=' + encodeURIComponent(lg);
+        };
+      })();
+      </script>
   <script id="ws-cfg" type="application/json">${JSON.stringify({isAr, curSec: activeSec, sectors: DEEP_SECTORS, actMap})}</script>
   <script src="/ws-runtime.js?v=21"></script>
   </body></html>`;
 }
-export function renderCheckoutPortal(planRaw: string = "DEVELOPER", cust: any, country: string = "US", lang: string = "ar"): string {
+export function renderCheckoutPortal(planRaw: string = "DEVELOPER", cust: any, country: string = "US", lang: string = "ar", cycleRaw: string = "monthly"): string {
   const isAr = lang === "ar";
   const plan = ["DEVELOPER", "GROWTH", "BUSINESS", "ENTERPRISE"].includes(planRaw.toUpperCase()) ? planRaw.toUpperCase() : "DEVELOPER";
+  const cycle = String(cycleRaw || "monthly").toLowerCase() === "yearly" ? "yearly" : "monthly";
   const baseMo = plan === "BUSINESS" ? 499 : plan === "GROWTH" ? 149 : plan === "DEVELOPER" ? 29 : 0;
-  const priceTxt = baseMo ? "$" + baseMo : (isAr ? "مخصص" : "Custom");
-  const isCurrent = cust && cust.plan === plan;
-  return `<!DOCTYPE html><html lang="${isAr?"ar":"en"}" dir="${isAr?"rtl":"ltr"}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>DIVA Core — Checkout</title></head><body style="background:#030304;color:#fff;font-family:sans-serif;padding:24px;max-width:460px;margin:0 auto;"><h3>${plan} — ${priceTxt}</h3><p>${cust ? cust.email : ""}</p><a href="/workspace?lang=${lang}" style="color:#fff;">← ${isAr?"العودة للوحة التحكم":"Back to Workspace"}</a></body></html>`;
+  const amountNum = baseMo ? (cycle === "yearly" ? baseMo * 10 : baseMo) : 0;
+  const cycleLbl = cycle === "yearly" ? (isAr ? "سنوي (365 يوم)" : "Yearly (365d)") : (isAr ? "شهري (30 يوم)" : "Monthly (30d)");
+  const priceTxt = amountNum ? `$${amountNum} (${cycleLbl})` : (isAr ? "تسعير مؤسسي مخصص" : "Custom Enterprise Pricing");
+  const remQuota = cust ? Math.max(0, Number(cust.quota_limit || 0) - Number(cust.quota_used || 0)) : 0;
+  const rolloverVal = cust ? Number(cust.rollover_quota || 0) : 0;
+  return `<!DOCTYPE html><html lang="${isAr?"ar":"en"}" dir="${isAr?"rtl":"ltr"}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>DIVA Core - Checkout</title></head><body style="background:#030304;color:#fff;font-family:sans-serif;padding:24px;max-width:520px;margin:0 auto;line-height:1.6;"><div style="border:1px solid #27272e;background:#09090b;border-radius:12px;padding:20px;"><div style="font-size:12px;color:#a1a1aa;margin-bottom:6px;">DIVA CORE • ${isAr?"بوابة الفوترة العالمية":"GLOBAL BILLING CHECKOUT"}</div><h3 dir="ltr" style="margin:0 0 8px;font-family:monospace;">${plan} — ${priceTxt}</h3><p style="margin:0 0 8px;color:#d4d4d8;font-size:13px;">${cust ? cust.email : ""} • ${isAr?"المنطقة":"Region"}: <span dir="ltr">${String(country || "US").toUpperCase()}</span></p><p style="margin:0 0 16px;color:#a1a1aa;font-size:12.5px;">${isAr?"الحصة المتبقية الحالية":"Remaining quota"}: <span dir="ltr">${remQuota}</span> • ${isAr?"رصيد الترحيل":"Rollover"}: <span dir="ltr">${rolloverVal}</span></p><a href="/workspace?lang=${lang}&tab=pl" style="display:inline-block;padding:9px 14px;background:#fff;color:#09090b;text-decoration:none;border-radius:8px;font-weight:600;font-size:13px;">${isAr?"العودة إلى الباقات والترقية":"Back to Plans & Upgrade"}</a></div></body></html>`;
 }

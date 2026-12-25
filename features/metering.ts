@@ -17,18 +17,21 @@ export async function handleMetering(request: Request, env: any) {
     // 1. معالجة طلبات POST (تسجيل أو زيادة معدل الاستهلاك مع تقييم الذكاء الاصطناعي الحراسي للقطاع)
     if (method === 'POST') {
       const body = await request.json() as any;
-      const { tenant_id, resource_type, amount, industry_context } = body;
+      const tid = String(body?.tenant_id ?? "").trim();
+      const resType = String(body?.resource_type ?? "").trim();
+      const rawAmount = Number(body?.amount);
+      const industry_context = body?.industry_context;
 
-      if (!tenant_id || !resource_type) {
+      if (!tid || !resType) {
         return new Response(JSON.stringify({
           success: false,
           error: 'tenant_id and resource_type are required.'
         }), { status: 400, headers: CORS_HEADERS });
       }
 
-      const usageAmount = amount || 1;
+      const usageAmount = Number.isFinite(rawAmount) && rawAmount > 0 ? Math.min(rawAmount, 1000000) : 1;
       const meterId = `meter_${crypto.randomUUID().slice(0, 8)}`;
-      const detectedIndustry = industry_context || 'GENERAL_RETAIL';
+      const detectedIndustry = String(industry_context || 'GENERAL_RETAIL').trim() || 'GENERAL_RETAIL';
 
       // 🛡️ دمج نموذج الـ AI السيادي المحدث ليفحص الاستهلاك بناءً على طبيعة ونشاط المنشأة الفعلي
       let aiRiskScore = 0;
@@ -37,7 +40,7 @@ export async function handleMetering(request: Request, env: any) {
       if (env.AI) {
         try {
           const aiResponse = await env.AI.run(env.AI_MODEL_FAST, {
-            prompt: `Analyze industrial resource consumption telemetry. Sector: ${detectedIndustry}, Tenant: ${tenant_id}, Resource: ${resource_type}, Amount Added: ${usageAmount}. Is this amount abnormally high, suspicious, or wasteful for this specific industry? Output JSON format with riskScore (0-100) and recommendation.`
+            prompt: `Analyze industrial resource consumption telemetry. Sector: ${detectedIndustry}, Tenant: ${tid}, Resource: ${resType}, Amount Added: ${usageAmount}. Is this amount abnormally high, suspicious, or wasteful for this specific industry? Output JSON format with riskScore (0-100) and recommendation.`
           });
           
           if (aiResponse && aiResponse.response) {
@@ -54,7 +57,7 @@ export async function handleMetering(request: Request, env: any) {
       // التحقق مما إذا كان السجل موجوداً للمستأجر لهذا المورد في قاعدة البيانات السحابية الحية
       const existing = await env.DB.prepare(
         'SELECT id, usage_count FROM diva_metering WHERE tenant_id = ? AND resource_type = ?'
-      ).bind(tenant_id, resource_type).first();
+      ).bind(tid, resType).first();
 
       if (existing) {
         // تحديث وزيادة عداد الاستهلاك الحقيقي داخل قاعدة البيانات

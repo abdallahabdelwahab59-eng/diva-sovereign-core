@@ -25,8 +25,18 @@ export async function enforceRadarIngress(
   const url = new URL(request.url);
   const path = url.pathname;
 
+  // 0. استثناء مسارات OAuth Callback الرسمية فقط من فحص Query String (محمية بـ state مشفّر)
+  const isOAuthCallback =
+    path === "/api/auth/google/callback" ||
+    path === "/api/auth/github/callback";
+
   // 1. فحص التهديدات وحقن الأكواد في الرابط والاستعلام (RDR-06 & RDR-11)
-  const rawTarget = decodeURIComponent(url.pathname + url.search);
+  let rawTarget = "";
+  try {
+    rawTarget = decodeURIComponent(isOAuthCallback ? url.pathname : url.pathname + url.search);
+  } catch {
+    rawTarget = isOAuthCallback ? url.pathname : url.pathname + url.search;
+  }
   for (const sig of THREAT_SIGNATURES) {
     if (sig.test(rawTarget)) {
       if (env?.DB && ctx?.waitUntil) {

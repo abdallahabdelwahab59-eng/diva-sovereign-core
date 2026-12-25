@@ -43,7 +43,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     const typeLbl = isAudit ? m.AUD : (r.tx_type === "INVOICE" ? m.INV : m.PAY);
     const partyLbl = r.counterparty === "Director Room Unlocked" ? m.UNLOCK : r.counterparty === "Director Room Locked" ? m.LOCK : r.counterparty;
     const stLbl = m[r.status] || r.status;
-    const clr = isAudit ? "#38BDF8" : r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#34D399" : "#6EE7B7";
+    const clr = isAudit ? "#38BDF8" : r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#D4D4D8" : "#FAFAFA";
     const amtHtml = isAudit ? "" : `<strong>${Number(r.amount_usd).toLocaleString()} ${r.currency || "USD"}</strong> `;
     return `<div class="ledger-row"><div><strong style="color:${clr};">${typeLbl}</strong> • ${partyLbl}</div><div>${amtHtml}<span class="badge ${(r.status === "SEALED" || r.status === "CLEARED") ? "badge-ok" : "badge-blk"}">${stLbl}</span></div></div>`;
   };
@@ -59,43 +59,43 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   <title>${isEn ? "DIVA Sovereign Treasury" : "خزينة DIVA الذكية"}</title>
   <style>
     ${TREASURY_CSS}
-    .hero-hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding:18px 20px;border-radius:16px;background:linear-gradient(165deg,#111815 0%,#070a09 100%);border:1px solid rgba(52,211,153,0.25);border-top:1.5px solid rgba(110,231,183,0.45);box-shadow:0 12px 28px rgba(0,0,0,0.9)}
-    .kpi-val{font-size:21px;font-weight:700;color:#6EE7B7;margin-top:4px;font-family:'Inter',monospace}
+    .hero-hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding:18px 20px;border-radius:16px;background:linear-gradient(165deg,#111815 0%,#070a09 100%);border:1px solid rgba(255,255,255,0.25);border-top:1.5px solid rgba(110,231,183,0.45);box-shadow:0 12px 28px rgba(0,0,0,0.9)}
+    .kpi-val{font-size:21px;font-weight:700;color:#FAFAFA;margin-top:4px;font-family:'Inter',monospace}
     .room-panel{display:none}.room-panel.active{display:block;animation:fadeIn 0.2s ease}
     .pill-grp{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
     .pill-btn{flex:1 1 auto;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#040605;color:#94A3B8;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s ease;text-align:center}
-    .pill-btn.active{background:linear-gradient(180deg,#0f261e 0%,#050e0b 100%);border-color:rgba(52,211,153,0.65);color:#6EE7B7;box-shadow:0 0 12px rgba(16,185,129,0.2)}
-    .pill-btn.active-exp{background:linear-gradient(180deg,#2b1c08 0%,#120b03 100%);border-color:rgba(52, 211, 153,0.65);color:#34D399;box-shadow:0 0 12px rgba(52, 211, 153,0.18)}
-    .cfo-hdr-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(52,211,153,0.18)}
+    .pill-btn.active{background:linear-gradient(180deg,#0f261e 0%,#050e0b 100%);border-color:rgba(255,255,255,0.65);color:#FAFAFA;box-shadow:0 0 12px rgba(255,255,255,0.2)}
+    .pill-btn.active-exp{background:linear-gradient(180deg,#2b1c08 0%,#120b03 100%);border-color:rgba(255, 255, 255,0.65);color:#D4D4D8;box-shadow:0 0 12px rgba(255, 255, 255,0.18)}
+    .cfo-hdr-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.18)}
     .cfo-agent-id{display:flex;align-items:center;gap:10px}
-    .cfo-avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#10b981 0%,#064e3b 100%);border:1px solid rgba(167,243,208,0.6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#ecfdf5;box-shadow:0 4px 12px rgba(16,185,129,0.25)}
-    .chat-msg-user{align-self:flex-start;background:linear-gradient(180deg,#133a2d 0%,#091f17 100%);border:1px solid rgba(52,211,153,0.45);color:#ECFDF5;padding:11px 15px;border-radius:16px 16px 4px 16px;margin-bottom:12px;max-width:85%;font-size:14px;line-height:1.6;box-shadow:0 6px 16px rgba(0,0,0,0.65)}
-    .chat-msg-ai{align-self:stretch;background:linear-gradient(180deg,rgba(17,25,22,0.95) 0%,rgba(9,14,12,0.98) 100%);border:1px solid rgba(52,211,153,0.22);border-top:1px solid rgba(110,231,183,0.35);color:#F1F5F9;padding:16px 16px 20px;border-radius:16px;margin-bottom:16px;font-size:14px;line-height:1.85;box-shadow:0 8px 22px rgba(0,0,0,0.7)}
-    .ai-msg-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:11.5px;color:#6EE7B7}
+    .cfo-avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#E4E4E7 0%,#064e3b 100%);border:1px solid rgba(167,243,208,0.6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#ecfdf5;box-shadow:0 4px 12px rgba(255,255,255,0.25)}
+    .chat-msg-user{align-self:flex-start;background:linear-gradient(180deg,#133a2d 0%,#091f17 100%);border:1px solid rgba(255,255,255,0.45);color:#ECFDF5;padding:11px 15px;border-radius:16px 16px 4px 16px;margin-bottom:12px;max-width:85%;font-size:14px;line-height:1.6;box-shadow:0 6px 16px rgba(0,0,0,0.65)}
+    .chat-msg-ai{align-self:stretch;background:linear-gradient(180deg,rgba(17,25,22,0.95) 0%,rgba(9,14,12,0.98) 100%);border:1px solid rgba(255,255,255,0.22);border-top:1px solid rgba(110,231,183,0.35);color:#F1F5F9;padding:16px 16px 20px;border-radius:16px;margin-bottom:16px;font-size:14px;line-height:1.85;box-shadow:0 8px 22px rgba(0,0,0,0.7)}
+    .ai-msg-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:11.5px;color:#FAFAFA}
     .copy-msg-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#CBD5E1;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer}
-    .cfo-3d-cockpit{background:radial-gradient(circle at 50% 0%,rgba(16,185,129,0.14) 0%,rgba(6,10,8,0.98) 70%);border:1px solid rgba(52,211,153,0.35);border-top:2px solid rgba(167,243,208,0.65);border-bottom:4px solid #000;border-radius:20px;padding:18px;box-shadow:inset 0 2px 14px rgba(16,185,129,0.12),0 18px 40px rgba(0,0,0,0.95);margin-bottom:16px}
-    .cfo-3d-screen{min-height:280px;height:auto;overflow-y:visible;background:linear-gradient(180deg,#030504 0%,#070c0a 100%);border:1px solid rgba(52,211,153,0.22);border-top:2px solid #000;border-radius:15px;padding:18px;box-shadow:inset 0 6px 18px rgba(0,0,0,0.95),0 1px 0 rgba(110,231,183,0.18);display:flex;flex-direction:column;justify-content:flex-start;gap:4px;font-size:14px;line-height:1.85;color:#E2E8F0}
-    .cfo-bottom-dock{margin-top:12px;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#0d1411 0%,#050807 100%);border:1px solid rgba(52,211,153,0.4);border-top:1.5px solid rgba(110,231,183,0.55);border-radius:14px;padding:6px 8px;box-shadow:0 8px 20px rgba(0,0,0,0.9)}
+    .cfo-3d-cockpit{background:radial-gradient(circle at 50% 0%,rgba(255,255,255,0.14) 0%,rgba(6,10,8,0.98) 70%);border:1px solid rgba(255,255,255,0.35);border-top:2px solid rgba(167,243,208,0.65);border-bottom:4px solid #000;border-radius:20px;padding:18px;box-shadow:inset 0 2px 14px rgba(255,255,255,0.12),0 18px 40px rgba(0,0,0,0.95);margin-bottom:16px}
+    .cfo-3d-screen{min-height:280px;height:auto;overflow-y:visible;background:linear-gradient(180deg,#030504 0%,#070c0a 100%);border:1px solid rgba(255,255,255,0.22);border-top:2px solid #000;border-radius:15px;padding:18px;box-shadow:inset 0 6px 18px rgba(0,0,0,0.95),0 1px 0 rgba(110,231,183,0.18);display:flex;flex-direction:column;justify-content:flex-start;gap:4px;font-size:14px;line-height:1.85;color:#E2E8F0}
+    .cfo-bottom-dock{margin-top:12px;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#0d1411 0%,#050807 100%);border:1px solid rgba(255,255,255,0.4);border-top:1.5px solid rgba(110,231,183,0.55);border-radius:14px;padding:6px 8px;box-shadow:0 8px 20px rgba(0,0,0,0.9)}
     .cfo-dock-inp{flex:1;height:44px !important;border:none !important;background:transparent !important;box-shadow:none !important;font-size:14px !important;color:#F8FAFC !important;padding:0 10px !important}
     .cfo-dock-btn{width:46px !important;height:44px !important;margin:0 !important;padding:0 !important;border-radius:11px !important;font-size:16px !important;display:flex;align-items:center;justify-content:center}
-    .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 10px #34D399;margin-inline-end:6px}
+    .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:#D4D4D8;box-shadow:0 0 10px #D4D4D8;margin-inline-end:6px}
     .ledger-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-radius:10px;background:#040605;border:1px solid rgba(255,255,255,0.08);margin-top:8px;font-size:13px}
-    .pending-box{padding:12px 14px;border-radius:12px;background:rgba(52, 211, 153,0.08);border:1px solid rgba(52, 211, 153,0.35);margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+    .pending-box{padding:12px 14px;border-radius:12px;background:rgba(255, 255, 255,0.08);border:1px solid rgba(255, 255, 255,0.35);margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
   .btn-primary,.btn-secondary,.pill-btn,.nav-btn,.copy-msg-btn{transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s ease,border-color .22s ease,background .22s ease;position:relative;overflow:hidden;will-change:transform}
-    .btn-primary:hover:not(:disabled),.btn-secondary:hover:not(:disabled),.pill-btn:hover:not(:disabled),.nav-btn:hover:not(:disabled){transform:translateY(-2px) scale(1.015);box-shadow:0 8px 20px rgba(16,185,129,.28)}
+    .btn-primary:hover:not(:disabled),.btn-secondary:hover:not(:disabled),.pill-btn:hover:not(:disabled),.nav-btn:hover:not(:disabled){transform:translateY(-2px) scale(1.015);box-shadow:0 8px 20px rgba(255,255,255,.28)}
     .btn-primary:active:not(:disabled),.btn-secondary:active:not(:disabled),.pill-btn:active:not(:disabled),.nav-btn:active:not(:disabled){transform:translateY(1px) scale(.97)}
-    @keyframes btnPulseGlow{0%,100%{box-shadow:0 4px 15px rgba(16,185,129,.25)}50%{box-shadow:0 6px 24px rgba(52,211,153,.48)}}
+    @keyframes btnPulseGlow{0%,100%{box-shadow:0 4px 15px rgba(255,255,255,.25)}50%{box-shadow:0 6px 24px rgba(255,255,255,.48)}}
     .btn-primary:not(:disabled){animation:btnPulseGlow 3.2s infinite ease-in-out}
   
-    .mkt-terminal{background:radial-gradient(circle at 15% 10%,rgba(16,185,129,0.16),rgba(6,13,10,0.97) 65%);border:1px solid rgba(52,211,153,0.42);border-radius:20px;padding:18px;margin-bottom:18px;box-shadow:0 18px 45px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,255,255,0.08);position:relative;overflow:hidden}
+    .mkt-terminal{background:radial-gradient(circle at 15% 10%,rgba(255,255,255,0.16),rgba(6,13,10,0.97) 65%);border:1px solid rgba(255,255,255,0.42);border-radius:20px;padding:18px;margin-bottom:18px;box-shadow:0 18px 45px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,255,255,0.08);position:relative;overflow:hidden}
     .mkt-top-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-    .mkt-live-dot{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#6EE7B7;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.35);padding:4px 10px;border-radius:999px}
-    .mkt-live-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 8px #10B981;animation:btnPulseGlow 1.8s infinite}
+    .mkt-live-dot{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#FAFAFA;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.35);padding:4px 10px;border-radius:999px}
+    .mkt-live-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:#E4E4E7;box-shadow:0 0 8px #E4E4E7;animation:btnPulseGlow 1.8s infinite}
     .mkt-search-row{display:flex;gap:8px;margin:10px 0 12px}
-    .mkt-search-inp{flex:1;height:42px;border-radius:12px;background:rgba(2,6,4,0.85);border:1px solid rgba(52,211,153,0.35);color:#F8FAFC;padding:0 14px;font-size:13.5px}
+    .mkt-search-inp{flex:1;height:42px;border-radius:12px;background:rgba(2,6,4,0.85);border:1px solid rgba(255,255,255,0.35);color:#F8FAFC;padding:0 14px;font-size:13.5px}
     .mkt-ex-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
     .mkt-ex-btn{background:rgba(15,23,20,0.9);border:1px solid rgba(255,255,255,0.14);color:#CBD5E1;border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:600;cursor:pointer;transition:all .2s ease}
-    .mkt-ex-btn:hover,.mkt-ex-btn.active{border-color:rgba(52,211,153,0.65);color:#6EE7B7;background:rgba(16,185,129,0.16);transform:translateY(-1px)}
+    .mkt-ex-btn:hover,.mkt-ex-btn.active{border-color:rgba(255,255,255,0.65);color:#FAFAFA;background:rgba(255,255,255,0.16);transform:translateY(-1px)}
     .mkt-telemetry-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:center;background:rgba(2,6,4,0.72);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px}
     @media(max-width:600px){.mkt-telemetry-grid{grid-template-columns:1fr}}
     .mkt-price-big{font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#F8FAFC;font-variant-numeric:tabular-nums;margin:4px 0}
@@ -103,40 +103,40 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
     .mkt-fx-chip{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:4px 9px;border-radius:8px;color:#E2E8F0;font-variant-numeric:tabular-nums}
 
   
-    .mkt-terminal{perspective:1100px;transform-style:preserve-3d;background:radial-gradient(circle at 20% 0%,rgba(16,185,129,0.22),rgba(4,10,8,0.98) 70%);border:1px solid rgba(52,211,153,0.5);border-radius:24px;padding:20px;margin-bottom:20px;box-shadow:0 24px 60px rgba(0,0,0,0.92),0 0 32px rgba(16,185,129,0.14),inset 0 1px 1px rgba(255,255,255,0.16)}
-    .mkt-telemetry-grid{transform:translateZ(14px);background:linear-gradient(145deg,rgba(8,20,15,0.92),rgba(2,6,4,0.96));border:1px solid rgba(52,211,153,0.28);border-radius:18px;padding:16px;box-shadow:0 14px 30px rgba(0,0,0,0.75),inset 0 1px 0 rgba(110,231,183,0.15);transition:transform .3s ease,box-shadow .3s ease}
-    .mkt-telemetry-grid:hover{transform:translateZ(20px) rotateX(1.5deg);box-shadow:0 20px 40px rgba(0,0,0,0.85),0 0 24px rgba(16,185,129,0.22)}
-    .mkt-price-big{font-size:28px;font-weight:900;letter-spacing:-0.6px;color:#FFFFFF;text-shadow:0 0 18px rgba(52,211,153,0.45);font-variant-numeric:tabular-nums;margin:4px 0}
+    .mkt-terminal{perspective:1100px;transform-style:preserve-3d;background:radial-gradient(circle at 20% 0%,rgba(255,255,255,0.22),rgba(4,10,8,0.98) 70%);border:1px solid rgba(255,255,255,0.5);border-radius:24px;padding:20px;margin-bottom:20px;box-shadow:0 24px 60px rgba(0,0,0,0.92),0 0 32px rgba(255,255,255,0.14),inset 0 1px 1px rgba(255,255,255,0.16)}
+    .mkt-telemetry-grid{transform:translateZ(14px);background:linear-gradient(145deg,rgba(8,20,15,0.92),rgba(2,6,4,0.96));border:1px solid rgba(255,255,255,0.28);border-radius:18px;padding:16px;box-shadow:0 14px 30px rgba(0,0,0,0.75),inset 0 1px 0 rgba(110,231,183,0.15);transition:transform .3s ease,box-shadow .3s ease}
+    .mkt-telemetry-grid:hover{transform:translateZ(20px) rotateX(1.5deg);box-shadow:0 20px 40px rgba(0,0,0,0.85),0 0 24px rgba(255,255,255,0.22)}
+    .mkt-price-big{font-size:28px;font-weight:900;letter-spacing:-0.6px;color:#FFFFFF;text-shadow:0 0 18px rgba(255,255,255,0.45);font-variant-numeric:tabular-nums;margin:4px 0}
     .mkt-ex-btn{box-shadow:0 6px 14px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.08)}
-    .mkt-fx-chip{box-shadow:0 4px 10px rgba(0,0,0,0.5);border-color:rgba(52,211,153,0.22)}
+    .mkt-fx-chip{box-shadow:0 4px 10px rgba(0,0,0,0.5);border-color:rgba(255,255,255,0.22)}
 
   
-    .mkt-terminal{background:linear-gradient(160deg,rgba(12,28,22,0.96),rgba(4,9,7,0.99));border:1px solid rgba(52,211,153,0.45);border-radius:26px;padding:22px 18px;margin:0 -6px 22px;box-shadow:0 28px 70px rgba(0,0,0,0.95),0 0 40px rgba(16,185,129,0.16),inset 0 1px 1px rgba(255,255,255,0.2)}
+    .mkt-terminal{background:linear-gradient(160deg,rgba(12,28,22,0.96),rgba(4,9,7,0.99));border:1px solid rgba(255,255,255,0.45);border-radius:26px;padding:22px 18px;margin:0 -6px 22px;box-shadow:0 28px 70px rgba(0,0,0,0.95),0 0 40px rgba(255,255,255,0.16),inset 0 1px 1px rgba(255,255,255,0.2)}
     .mkt-ex-pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .mkt-ex-pills::-webkit-scrollbar{display:none}
-    .mkt-ex-btn{flex:0 0 auto;background:rgba(16,32,26,0.95);border:1px solid rgba(52,211,153,0.25);color:#E2E8F0;border-radius:999px;padding:8px 15px;font-size:12.5px;font-weight:700;letter-spacing:0.2px;cursor:pointer;transition:all .2s ease}
-    .mkt-ex-btn.active,.mkt-ex-btn:hover{background:linear-gradient(135deg,#10B981,#059669);color:#02120B;border-color:#6EE7B7;box-shadow:0 0 18px rgba(16,185,129,0.5)}
-    .mkt-telemetry-grid{display:flex;flex-direction:column;gap:14px;background:radial-gradient(circle at 85% 15%,rgba(16,185,129,0.15),rgba(3,8,6,0.96) 70%);border:1px solid rgba(52,211,153,0.35);border-radius:20px;padding:18px;box-shadow:inset 0 0 24px rgba(16,185,129,0.08)}
-    .mkt-price-big{font-size:34px;font-weight:900;letter-spacing:-0.8px;color:#FFFFFF;text-shadow:0 0 24px rgba(52,211,153,0.5);margin:6px 0}
-    .mkt-fx-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(52,211,153,0.18)}
-    .mkt-fx-chip{background:rgba(10,22,17,0.9);border:1px solid rgba(52,211,153,0.22);padding:8px 10px;border-radius:12px;color:#A7F3D0;font-size:12px;font-weight:700;text-align:center}
+    .mkt-ex-btn{flex:0 0 auto;background:rgba(16,32,26,0.95);border:1px solid rgba(255,255,255,0.25);color:#E2E8F0;border-radius:999px;padding:8px 15px;font-size:12.5px;font-weight:700;letter-spacing:0.2px;cursor:pointer;transition:all .2s ease}
+    .mkt-ex-btn.active,.mkt-ex-btn:hover{background:linear-gradient(135deg,#E4E4E7,#059669);color:#02120B;border-color:#FAFAFA;box-shadow:0 0 18px rgba(255,255,255,0.5)}
+    .mkt-telemetry-grid{display:flex;flex-direction:column;gap:14px;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,0.15),rgba(3,8,6,0.96) 70%);border:1px solid rgba(255,255,255,0.35);border-radius:20px;padding:18px;box-shadow:inset 0 0 24px rgba(255,255,255,0.08)}
+    .mkt-price-big{font-size:34px;font-weight:900;letter-spacing:-0.8px;color:#FFFFFF;text-shadow:0 0 24px rgba(255,255,255,0.5);margin:6px 0}
+    .mkt-fx-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.18)}
+    .mkt-fx-chip{background:rgba(10,22,17,0.9);border:1px solid rgba(255,255,255,0.22);padding:8px 10px;border-radius:12px;color:#A7F3D0;font-size:12px;font-weight:700;text-align:center}
 
   
     .mkt-terminal, .cfo-3d-cockpit {
       transform-style: preserve-3d;
-      box-shadow: 0 24px 60px -15px rgba(0,0,0,0.75), 0 0 0 1px rgba(52,211,153,0.18), inset 0 1px 1px rgba(255,255,255,0.12) !important;
-      background: radial-gradient(120% 100% at 50% 0%, rgba(16,185,129,0.11) 0%, rgba(4,16,12,0.96) 65%) !important;
+      box-shadow: 0 24px 60px -15px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.18), inset 0 1px 1px rgba(255,255,255,0.12) !important;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255,255,255,0.11) 0%, rgba(4,16,12,0.96) 65%) !important;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     }
     #mktDryRunHud {
       transform: translateZ(14px);
       background: linear-gradient(155deg, rgba(8,32,24,0.95) 0%, rgba(3,14,11,0.98) 100%) !important;
-      border: 1px solid rgba(52, 211, 153,0.32) !important;
-      box-shadow: 0 16px 38px rgba(0,0,0,0.6), inset 0 1px 0 rgba(52, 211, 153,0.22), 0 0 24px rgba(16,185,129,0.08) !important;
+      border: 1px solid rgba(255, 255, 255,0.32) !important;
+      box-shadow: 0 16px 38px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255, 255, 255,0.22), 0 0 24px rgba(255,255,255,0.08) !important;
     }
     .dry-metric-3d {
       background: linear-gradient(180deg, rgba(16,42,34,0.65) 0%, rgba(4,15,12,0.9) 100%) !important;
-      border: 1px solid rgba(52,211,153,0.22) !important;
+      border: 1px solid rgba(255,255,255,0.22) !important;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 16px rgba(0,0,0,0.4);
       border-radius: 12px !important;
       padding: 11px 8px !important;
@@ -153,11 +153,11 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
   <div class="container">
     <div class="hero-hdr">
       <div>
-        <div style="font-size:11px;color:#6EE7B7;font-weight:700;"><span class="pulse"></span>${L.sub}</div>
+        <div style="font-size:11px;color:#FAFAFA;font-weight:700;"><span class="pulse"></span>${L.sub}</div>
         <h1 style="margin:4px 0 0;font-size:19px;color:#F8FAFC;">${L.title}</h1>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        ${isDirector ? '<button type="button" id="btnLockDir" class="btn-secondary" style="border-color:rgba(52, 211, 153,0.55);color:#34D399;">' + L.dirLock + '</button> <a href="/invoice-shield?lang=' + lang + '" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;background:rgba(234,88,12,0.18);border:1px solid rgba(255,184,108,0.65);color:#FFB86C;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 0 18px rgba(255,158,68,0.28);">' + (lang === "ar" ? "درع تدقيق الفواتير" : lang === "ja" ? "請求書シールド" : lang === "fr" ? "Bouclier Factures" : "Invoice Shield") + '</a><button type="button" id="btnResetDb" class="btn-secondary" style="border-color:rgba(239,68,68,0.45);color:#FCA5A5;">' + L.reset + '</button>' : '<button type="button" id="btnOpenDirModal" class="btn-primary" style="width:auto;margin:0;height:36px;padding:0 14px;">' + L.dirEnter + '</button>'}
+        ${isDirector ? '<button type="button" id="btnLockDir" class="btn-secondary" style="border-color:rgba(255, 255, 255,0.55);color:#D4D4D8;">' + L.dirLock + '</button> <a href="/invoice-shield?lang=' + lang + '" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;background:rgba(234,88,12,0.18);border:1px solid rgba(255,184,108,0.65);color:#FFB86C;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 0 18px rgba(255,158,68,0.28);">' + (lang === "ar" ? "درع تدقيق الفواتير" : lang === "ja" ? "請求書シールド" : lang === "fr" ? "Bouclier Factures" : "Invoice Shield") + '</a><button type="button" id="btnResetDb" class="btn-secondary" style="border-color:rgba(239,68,68,0.45);color:#FCA5A5;">' + L.reset + '</button>' : '<button type="button" id="btnOpenDirModal" class="btn-primary" style="width:auto;margin:0;height:36px;padding:0 14px;">' + L.dirEnter + '</button>'}
         <a href="?lang=ar" class="btn-secondary">العربية</a>
         <a href="?lang=en" class="btn-secondary">English</a>
         <a href="?lang=ja" class="btn-secondary">日本語</a>
@@ -208,14 +208,14 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       <div id="neuralOut" class="res-box" style="display:none;"></div>
     </div>
     <div class="nav-bar" id="roomTabs">
-      <button type="button" class="nav-btn" data-room="room_exec" style="border-color:rgba(52,211,153,0.55);color:#6EE7B7;">${L.tab1}</button>
+      <button type="button" class="nav-btn" data-room="room_exec" style="border-color:rgba(255,255,255,0.55);color:#FAFAFA;">${L.tab1}</button>
       <button type="button" class="nav-btn" data-room="room_sentinel">${L.tab2}</button>
     </div>
 
     <div id="room_exec" class="room-panel active">
-      ${!isDirector ? `<div class="card" style="text-align:center;padding:28px 18px;border-color:rgba(52, 211, 153,0.35);">
-        <div style="width:58px;height:58px;margin:0 auto 14px;border-radius:16px;background:radial-gradient(circle at 30% 20%,rgba(52,211,153,0.22),rgba(15,23,20,0.95));border:1px solid rgba(52,211,153,0.45);box-shadow:0 10px 25px rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;color:#6EE7B7;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><rect x="9" y="10" width="6" height="5" rx="1.5"></rect><path d="M10 10V8a2 2 0 1 1 4 0v2"></path></svg></div>
-        <h4 style="justify-content:center;color:#34D399;margin-bottom:8px;">${L.dirModalTitle}</h4>
+      ${!isDirector ? `<div class="card" style="text-align:center;padding:28px 18px;border-color:rgba(255, 255, 255,0.35);">
+        <div style="width:58px;height:58px;margin:0 auto 14px;border-radius:16px;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,0.22),rgba(15,23,20,0.95));border:1px solid rgba(255,255,255,0.45);box-shadow:0 10px 25px rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;color:#FAFAFA;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><rect x="9" y="10" width="6" height="5" rx="1.5"></rect><path d="M10 10V8a2 2 0 1 1 4 0v2"></path></svg></div>
+        <h4 style="justify-content:center;color:#D4D4D8;margin-bottom:8px;">${L.dirModalTitle}</h4>
         <div style="color:#CBD5E1;font-size:13.5px;max-width:460px;margin:0 auto 16px;line-height:1.7;">${L.dirLockedMsg}</div>
         <button type="button" id="btnOpenDirCard" class="btn-primary" style="max-width:240px;margin:auto;">${L.dirEnter}</button>
       </div>` : `
@@ -223,21 +223,21 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         ${balEntries.length === 0
           ? `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netLiq}</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;0.00</span></div></div>`
           : balEntries.map(([c, v]: any) => `<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.netBal}</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;${Number(v.net).toLocaleString()} ${c}</span></div></div>`).join("")}
-        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.blkFraud}</div><div id="kpiFraud" class="kpi-val" style="color:#34D399;">${st.blockedCount}</div></div>
+        <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.blkFraud}</div><div id="kpiFraud" class="kpi-val" style="color:#D4D4D8;">${st.blockedCount}</div></div>
         <div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">${L.sealedEnt}</div><div id="kpiSealed" class="kpi-val">${st.sealedCount}</div></div>
       </div>
 
       <div class="card" id="pendingCeoCard" style="${st.pendingList.length === 0 ? "display:none;" : ""}">
-        <h4><span style="color:#34D399;">${isEn ? "Pending Executive Approvals (>= 5,000)" : "طلبات صرف كبيرة بانتظار موافقة المدير"}</span><span class="badge badge-blk">${st.pendingList.length}</span></h4>
+        <h4><span style="color:#D4D4D8;">${isEn ? "Pending Executive Approvals (>= 5,000)" : "طلبات صرف كبيرة بانتظار موافقة المدير"}</span><span class="badge badge-blk">${st.pendingList.length}</span></h4>
         <div id="pendingCeoList">
           ${st.pendingList.map((p: any) => `<div class="pending-box"><div><strong>${p.counterparty}</strong> — ${Number(p.amount_usd).toLocaleString()} ${p.currency}</div><div style="display:flex;gap:8px;"><button type="button" class="btn-primary ceo-act-btn" data-id="${p.id}" data-ok="1" style="width:auto;margin:0;height:36px;padding:0 14px;">${isEn ? "Approve" : "اعتماد"}</button><button type="button" class="btn-secondary ceo-act-btn" data-id="${p.id}" data-ok="0" style="border-color:#ef4444;color:#FCA5A5;">${isEn ? "Reject" : "رفض"}</button></div></div>`).join("")}
         </div>
       </div>
 
       <div class="card" id="govReviewCard" style="${(st.blockedList || []).length === 0 ? "display:none;" : ""}">
-        <h4><span style="color:#34D399;">${L.govTitle}</span><span id="govBadgeCount" class="badge badge-blk">${(st.blockedList || []).length}</span></h4>
+        <h4><span style="color:#D4D4D8;">${L.govTitle}</span><span id="govBadgeCount" class="badge badge-blk">${(st.blockedList || []).length}</span></h4>
         <div id="govReviewList">
-          ${(st.blockedList || []).map((b: any) => `<div class="pending-box" style="flex-direction:column;align-items:stretch;gap:10px;background:${b.isVaultLocked ? "rgba(239,68,68,0.12)" : "rgba(52, 211, 153,0.07)"};border-color:${b.isVaultLocked ? "rgba(239,68,68,0.45)" : "rgba(52, 211, 153,0.35)"};">
+          ${(st.blockedList || []).map((b: any) => `<div class="pending-box" style="flex-direction:column;align-items:stretch;gap:10px;background:${b.isVaultLocked ? "rgba(239,68,68,0.12)" : "rgba(255, 255, 255,0.07)"};border-color:${b.isVaultLocked ? "rgba(239,68,68,0.45)" : "rgba(255, 255, 255,0.35)"};">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div><strong>${b.counterparty}</strong> — ${Number(b.amount_usd).toLocaleString()} ${b.currency}</div>
               <span class="badge badge-blk">${b.isVaultLocked ? "VAULT_LOCKED" : "AUTO-GUARD"}</span>
@@ -250,7 +250,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               ${!b.isVaultLocked ? `<button type="button" class="btn-primary gov-act-btn" data-id="${b.id}" data-dec="APPROVED_EXCEPTION" disabled style="flex:1 1 100%;margin:0;height:38px;white-space:nowrap;opacity:0.5;">${L.btnAppEx}</button>` : ""}
               <button type="button" class="btn-secondary gov-act-btn" data-id="${b.id}" data-dec="CONFIRMED_BLOCK" style="border-color:rgba(239,68,68,0.55);color:#FCA5A5;">${L.btnConfBlk}</button>
-              <button type="button" class="btn-secondary gov-ask-cfo" data-id="${b.id}" data-party="${b.counterparty}" data-amt="${b.amount_usd} ${b.currency}" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">${L.btnAskCfo}</button>
+              <button type="button" class="btn-secondary gov-ask-cfo" data-id="${b.id}" data-party="${b.counterparty}" data-amt="${b.amount_usd} ${b.currency}" style="border-color:rgba(255,255,255,0.45);color:#FAFAFA;">${L.btnAskCfo}</button>
             </div>
           </div>`).join("")}
         </div>
@@ -276,33 +276,33 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         </div>
         <div class="mkt-telemetry-grid">
           <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong id="mktSymName" style="color:#6EE7B7;font-size:14px;">GOLD (GC=F)</strong><span id="mktExTag" class="badge badge-ok" style="font-size:10px;">COMEX</span></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong id="mktSymName" style="color:#FAFAFA;font-size:14px;">GOLD (GC=F)</strong><span id="mktExTag" class="badge badge-ok" style="font-size:10px;">COMEX</span></div>
             <div class="mkt-price-big" id="mktPriceVal" dir="ltr">---.-- <span style="font-size:13px;color:#94A3B8;">USD</span></div>
-            <div id="mktDeltaRow" dir="ltr" style="font-size:12.5px;font-weight:700;color:#34D399;">+0.00 (+0.00%)</div>
+            <div id="mktDeltaRow" dir="ltr" style="font-size:12.5px;font-weight:700;color:#D4D4D8;">+0.00 (+0.00%)</div>
             <div id="mktRangeRow" style="font-size:11px;color:#94A3B8;margin-top:4px;">H: --- • L: ---</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <div id="mktSparkBox" style="width:100%;height:68px;background:rgba(16,185,129,0.05);border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:6px;display:flex;align-items:center;justify-content:center;"><span style="font-size:11px;color:#6EE7B7;">Loading Live Telemetry...</span></div>
-            <button type="button" id="btnMktToCfo" class="btn-secondary" style="width:100%;border-color:rgba(52,211,153,0.55);color:#6EE7B7;font-size:12px;">${L.mktHedgeBtn}</button>
-        <div id="mktDryRunHud" style="display:block;margin-top:14px;padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(11,22,18,0.96) 0%,rgba(6,13,10,0.98) 100%);border:1px solid rgba(52,211,153,0.18);box-shadow:0 12px 30px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.04);position:relative;z-index:9999;pointer-events:auto;">
+            <div id="mktSparkBox" style="width:100%;height:68px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:6px;display:flex;align-items:center;justify-content:center;"><span style="font-size:11px;color:#FAFAFA;">Loading Live Telemetry...</span></div>
+            <button type="button" id="btnMktToCfo" class="btn-secondary" style="width:100%;border-color:rgba(255,255,255,0.55);color:#FAFAFA;font-size:12px;">${L.mktHedgeBtn}</button>
+        <div id="mktDryRunHud" style="display:block;margin-top:14px;padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(11,22,18,0.96) 0%,rgba(6,13,10,0.98) 100%);border:1px solid rgba(255,255,255,0.18);box-shadow:0 12px 30px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.04);position:relative;z-index:9999;pointer-events:auto;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-            <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#34D399;text-transform:uppercase;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:5px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${lang === "ar" ? "محاكاة الأثر المالي الفورية (DRY-RUN)" : lang === "ja" ? "リアルタイム財務影響シミュレーション" : lang === "fr" ? "SIMULATION D'IMPACT EN DIRECT" : "LIVE TREASURY DRY-RUN PREVIEW"}</span>
-            <span id="dryRunLockPill" dir="ltr" style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);color:#A7F3D0;">LOCK 75%</span>
+            <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#D4D4D8;text-transform:uppercase;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:5px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${lang === "ar" ? "محاكاة الأثر المالي الفورية (DRY-RUN)" : lang === "ja" ? "リアルタイム財務影響シミュレーション" : lang === "fr" ? "SIMULATION D'IMPACT EN DIRECT" : "LIVE TREASURY DRY-RUN PREVIEW"}</span>
+            <span id="dryRunLockPill" dir="ltr" style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.35);color:#A7F3D0;">LOCK 75%</span>
           </div>
-          <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(2,12,9,0.55);border:1px solid rgba(52,211,153,0.16);">
+          <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(2,12,9,0.55);border:1px solid rgba(255,255,255,0.16);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:10.5px;color:#A7F3D0;">
               <span>${lang === "ar" ? "نسبة التثبيت التفاعلية (اسحب للمحاكاة):" : lang === "ja" ? "ヘッジ固定比率スライダー:" : lang === "fr" ? "Ratio de verrouillage interactif :" : "Interactive Lock Ratio:"}</span>
-              <strong id="dryRunSliderLabel" dir="ltr" style="color:#34D399;">75%</strong>
+              <strong id="dryRunSliderLabel" dir="ltr" style="color:#D4D4D8;">75%</strong>
             </div>
-            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="1" value="75" style="width:100%;height:32px;accent-color:#10B981;cursor:pointer;position:relative;z-index:30;margin:0;" />
+            <input type="range" id="dryRunRatioSlider" min="25" max="100" step="1" value="75" style="width:100%;height:32px;accent-color:#E4E4E7;cursor:pointer;position:relative;z-index:30;margin:0;" />
       <div id="dryRunQuickBtns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;">
-        <button type="button" data-ratio="25" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.3);background:rgba(16,185,129,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">25%</button>
-        <button type="button" data-ratio="50" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.3);background:rgba(16,185,129,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">50%</button>
-        <button type="button" data-ratio="75" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.5);background:rgba(16,185,129,0.28);color:#ECFDF5;font-weight:800;font-size:11px;cursor:pointer;">75%</button>
-        <button type="button" data-ratio="100" style="padding:7px 0;border-radius:8px;border:1px solid rgba(52,211,153,0.3);background:rgba(16,185,129,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">100%</button>
+        <button type="button" data-ratio="25" style="padding:7px 0;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">25%</button>
+        <button type="button" data-ratio="50" style="padding:7px 0;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">50%</button>
+        <button type="button" data-ratio="75" style="padding:7px 0;border-radius:8px;border:1px solid rgba(255,255,255,0.5);background:rgba(255,255,255,0.28);color:#ECFDF5;font-weight:800;font-size:11px;cursor:pointer;">75%</button>
+        <button type="button" data-ratio="100" style="padding:7px 0;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#A7F3D0;font-weight:800;font-size:11px;cursor:pointer;">100%</button>
       </div>
           </div>
-          <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(16, 185, 129,0.1);border:1px solid rgba(16, 185, 129,0.3);color:#FDE68A;"></div>
+          <div id="dryRunSqueezeBanner" style="font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:10px;margin-bottom:10px;background:rgba(255, 255, 255,0.1);border:1px solid rgba(255, 255, 255,0.3);color:#FDE68A;"></div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;">
             <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "رأس المال المحمي" : lang === "ja" ? "保全対象資本" : lang === "fr" ? "Capital Protégé" : "Protected Cap."}</div>
@@ -310,16 +310,16 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             </div>
             <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "توفير الهامش" : lang === "ja" ? "マージン保全額" : lang === "fr" ? "Marge Sauvée" : "Margin Saved"}</div>
-              <div id="dryRunSaveVal" dir="ltr" style="font-size:13px;font-weight:800;color:#34D399;">+$6,375.00</div>
+              <div id="dryRunSaveVal" dir="ltr" style="font-size:13px;font-weight:800;color:#D4D4D8;">+$6,375.00</div>
             </div>
             <div class="dry-metric-3d">
               <div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;">${lang === "ar" ? "حد التسعير الآمن" : lang === "ja" ? "安全内部価格" : lang === "fr" ? "Prix Interne Sûr" : "Safe Internal Px"}</div>
-              <div id="dryRunSafePx" dir="ltr" style="font-size:13px;font-weight:800;color:#34D399;">$3,655.34</div>
+              <div id="dryRunSafePx" dir="ltr" style="font-size:13px;font-weight:800;color:#D4D4D8;">$3,655.34</div>
             </div>
           </div>
-          <button type="button" id="btnCommitHedgeLock" type="button" style="width:100%;margin-top:14px;padding:13px 16px;border-radius:12px;border:1px solid rgba(52,211,153,0.32);background:linear-gradient(180deg,#0F231C 0%,#091612 60%,#050D0A 100%);color:#ECFDF5;font-weight:800;font-size:13px;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 0 #020705,0 10px 20px rgba(0,0,0,0.6),inset 0 1px 0 rgba(52,211,153,0.22);transition:transform 0.1s ease,box-shadow 0.1s ease;position:relative;z-index:50;" ontouchstart="this.style.transform='translateY(3px)';this.style.boxShadow='0 1px 0 #020705,0 4px 10px rgba(0,0,0,0.5)';" ontouchend="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 0 #020705,0 10px 20px rgba(0,0,0,0.6),inset 0 1px 0 rgba(52,211,153,0.22)';">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:6px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${lang === "ar" ? "اعتماد تثبيت التحوط وتوثيقه في سجل التدقيق (D1)" : lang === "ja" ? "ヘッジ固定を確定し監査台帳(D1)に記録" : lang === "fr" ? "Valider le verrouillage et enregistrer (D1)" : "Commit Hedge Lock to Sovereign Audit (D1)"}</button>
-          <div id="dryRunCommitReceipt" style="display:none;margin-top:8px;font-size:11px;color:#34D399;text-align:center;font-weight:700;"></div>
+          <button type="button" id="btnCommitHedgeLock" type="button" style="width:100%;margin-top:14px;padding:13px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.32);background:linear-gradient(180deg,#0F231C 0%,#091612 60%,#050D0A 100%);color:#ECFDF5;font-weight:800;font-size:13px;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 0 #020705,0 10px 20px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.22);transition:transform 0.1s ease,box-shadow 0.1s ease;position:relative;z-index:50;" ontouchstart="this.style.transform='translateY(3px)';this.style.boxShadow='0 1px 0 #020705,0 4px 10px rgba(0,0,0,0.5)';" ontouchend="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 0 #020705,0 10px 20px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.22)';">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="2.2" style="vertical-align:-2px;margin-inline-end:6px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${lang === "ar" ? "اعتماد تثبيت التحوط وتوثيقه في سجل التدقيق (D1)" : lang === "ja" ? "ヘッジ固定を確定し監査台帳(D1)に記録" : lang === "fr" ? "Valider le verrouillage et enregistrer (D1)" : "Commit Hedge Lock to Sovereign Audit (D1)"}</button>
+          <div id="dryRunCommitReceipt" style="display:none;margin-top:8px;font-size:11px;color:#D4D4D8;text-align:center;font-weight:700;"></div>
         </div>
           </div>
         </div>
@@ -334,14 +334,14 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             <div class="cfo-avatar">AI</div>
             <div>
               <div style="font-size:14px;font-weight:700;color:#F8FAFC;">${L.cfoTitle}</div>
-              <div style="font-size:11px;color:#34D399;">● ${isEn ? "Connected to Live D1 Ledger" : "متصل بسجل الخزينة الحي"}</div>
+              <div style="font-size:11px;color:#D4D4D8;">● ${isEn ? "Connected to Live D1 Ledger" : "متصل بسجل الخزينة الحي"}</div>
             </div>
           </div>
           <button type="button" id="btnClearChat" class="btn-secondary" style="padding:6px 12px;font-size:11.5px;white-space:nowrap;">${isEn ? "New Chat" : "محادثة جديدة"}</button>
         </div>
         <div class="cfo-3d-screen" id="cfoScreen" dir="${dir}">
           <div id="cfoOut" style="display:block;">
-            <div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">${L.readyTitle}</div>
+            <div style="color:#FAFAFA;font-weight:700;margin-bottom:6px;">${L.readyTitle}</div>
             <div style="color:#94A3B8;font-size:13px;">${L.readySub}</div>
           </div>
         </div>
@@ -374,7 +374,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       : rawCp.startsWith("APPROVED_EXCEPTION • ") ? (lang === "ja" ? "例外承認済 • " : lang === "fr" ? "Exception Approuvée • " : lang === "en" ? "Approved Exception • " : "استثناء معتمد • ") + rawCp.replace("APPROVED_EXCEPTION • ", "")
       : rawCp;
     const note = (a.ai_note || "").includes("موثقة") ? am.uN : (a.ai_note || "").includes("إبطال") ? am.lN : (a.ai_note || "");
-    return `<div class="ledger-row"><div><strong style="color:#38BDF8;">${title}</strong><div style="font-size:11.5px;color:#94A3B8;margin-top:2px;"><bdi dir="auto">${note}</bdi></div></div><span style="font-family:monospace;font-size:10.5px;color:#6EE7B7;">${String(a.seal_hash || "").slice(0, 14)}...</span></div>`;
+    return `<div class="ledger-row"><div><strong style="color:#38BDF8;">${title}</strong><div style="font-size:11.5px;color:#94A3B8;margin-top:2px;"><bdi dir="auto">${note}</bdi></div></div><span style="font-family:monospace;font-size:10.5px;color:#FAFAFA;">${String(a.seal_hash || "").slice(0, 14)}...</span></div>`;
   }).join("")}
         </div>
       </div>
@@ -404,13 +404,13 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       <div class="card">
         <h4><span>${L.vaultTitle}</span><span class="badge badge-ok">VAULT LOCK</span></h4>
         <div id="approvedVendorsList">
-          ${(st.vendors || []).length === 0 ? `<div style="color:#94A3B8;font-size:13px;">${L.vaultEmpty}</div>` : (st.vendors || []).map((v: any) => `<div class="ledger-row"><div><strong style="color:#6EE7B7;"><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-inline-end:6px;'><rect x='3' y='11' width='18' height='11' rx='3'></rect><path d='M7 11V7a5 5 0 0 1 10 0v4'></path><circle cx='12' cy='16' r='1.5' fill='currentColor'></circle></svg>${v.vendor_name}</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">${v.locked_iban}</div></div><span class="badge badge-ok">LOCKED</span></div>`).join("")}
+          ${(st.vendors || []).length === 0 ? `<div style="color:#94A3B8;font-size:13px;">${L.vaultEmpty}</div>` : (st.vendors || []).map((v: any) => `<div class="ledger-row"><div><strong style="color:#FAFAFA;"><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-inline-end:6px;'><rect x='3' y='11' width='18' height='11' rx='3'></rect><path d='M7 11V7a5 5 0 0 1 10 0v4'></path><circle cx='12' cy='16' r='1.5' fill='currentColor'></circle></svg>${v.vendor_name}</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">${v.locked_iban}</div></div><span class="badge badge-ok">LOCKED</span></div>`).join("")}
         </div>
       </div>
     </div>
   </div>
   <div id="directorAuthModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,6,4,0.92);align-items:center;justify-content:center;padding:16px;">
-    <div class="card" style="width:100%;max-width:400px;margin:0;border-color:rgba(52,211,153,0.45);">
+    <div class="card" style="width:100%;max-width:400px;margin:0;border-color:rgba(255,255,255,0.45);">
       <h4><span>${L.dirModalTitle}</span><button type="button" id="btnCloseDirModal" class="btn-secondary" style="padding:4px 10px;">✕</button></h4>
       <input id="dirPinInp" type="password" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" placeholder="${L.dirPinPh}" style="margin-top:8px;" />
       <div id="dirPinErr" style="display:none;color:#FCA5A5;font-size:12.5px;margin-top:8px;">${L.dirWrongPin}</div>
@@ -463,8 +463,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       var btns = document.querySelectorAll("#dryRunQuickBtns button");
       for (var i = 0; i < btns.length; i++) {
         var br = Number(btns[i].getAttribute("data-ratio"));
-        btns[i].style.background = (br === r) ? "rgba(16,185,129,0.45)" : "rgba(16,185,129,0.08)";
-        btns[i].style.borderColor = (br === r) ? "#34D399" : "rgba(52,211,153,0.3)";
+        btns[i].style.background = (br === r) ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.08)";
+        btns[i].style.borderColor = (br === r) ? "#D4D4D8" : "rgba(255,255,255,0.3)";
         btns[i].style.color = (br === r) ? "#FFFFFF" : "#A7F3D0";
       }
       if (typeof renderDryRun === "function") renderDryRun(r);
@@ -581,7 +581,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
             var y = Math.round(48 - ((v - min) / span) * 40);
             return x + "," + y;
           }).join(" ");
-          return '<svg viewBox="0 0 300 54" width="100%" height="54" preserveAspectRatio="none"><polyline fill="none" stroke="#10B981" stroke-width="2.5" points="' + coords + '"/></svg>';
+          return '<svg viewBox="0 0 300 54" width="100%" height="54" preserveAspectRatio="none"><polyline fill="none" stroke="#E4E4E7" stroke-width="2.5" points="' + coords + '"/></svg>';
         }
 
         async function fetchPairClean(pairQuery) {
@@ -609,7 +609,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
               var sE = document.getElementById("mktSparkBox");
               if (nE) nE.textContent = (qt.name || q) + " (" + (qt.symbol || q) + ")";
               if (eE) eE.textContent = qt.exchange || "LIVE FEED";
-              if (pE) pE.innerHTML = Number(qt.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + (qt.currency || "USD") + '</span>';
+              if (pE) pE.innerHTML = Number(qt.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#FAFAFA;">' + (qt.currency || "USD") + '</span>';
               if (dE) dE.textContent = (Number(qt.change || 0) >= 0 ? "+" : "") + Number(qt.change || 0).toFixed(2) + " (" + Number(qt.changePct || 0).toFixed(2) + "%)";
               if (rE) rE.textContent = "HIGH: " + Number(qt.high || qt.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + " • LOW: " + Number(qt.low || qt.price).toLocaleString(undefined, { maximumFractionDigits: 4 });
               if (sE) sE.innerHTML = drawSparkSvg(qt.sparkline);
@@ -716,7 +716,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         if (!Array.isArray(pts) || pts.length < 2) return "";
         var min = Math.min.apply(null, pts), max = Math.max.apply(null, pts), span = (max - min) || 1, w = 280, h = 64;
         var coords = pts.map(function(v, i) { return ((i / (pts.length - 1)) * w).toFixed(1) + "," + (h - ((v - min) / span) * (h - 10) - 5).toFixed(1); });
-        var st = isUp ? "#10B981" : "#F87171", fl = isUp ? "rgba(16,185,129,0.28)" : "rgba(248,113,113,0.28)";
+        var st = isUp ? "#E4E4E7" : "#F87171", fl = isUp ? "rgba(255,255,255,0.28)" : "rgba(248,113,113,0.28)";
         return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="100%" preserveAspectRatio="none"><polygon points="0,' + h + ' ' + coords.join(" ") + ' ' + w + ',' + h + '" fill="' + fl + '"></polygon><polyline fill="none" stroke="' + st + '" stroke-width="2.8" stroke-linecap="round" points="' + coords.join(" ") + '"></polyline></svg>';
       }
       var _activeQuote = null;
@@ -745,14 +745,14 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       if (!_cb && _targetHost && _targetHost.parentNode) {
         _cb = document.createElement("div");
         _cb.id = "divaChemScheduleBox";
-        _cb.style.cssText = "display:none;width:100%;box-sizing:border-box;margin:12px 0;padding:12px;border-radius:12px;background:rgba(6,78,59,0.32);border:1px solid rgba(52,211,153,0.3);max-height:260px;overflow-y:auto;";
+        _cb.style.cssText = "display:none;width:100%;box-sizing:border-box;margin:12px 0;padding:12px;border-radius:12px;background:rgba(6,78,59,0.32);border:1px solid rgba(255,255,255,0.3);max-height:260px;overflow-y:auto;";
         _targetHost.parentNode.insertBefore(_cb, _targetHost);
       }
       if (_cb) {
         if (d && Array.isArray(d.schedule) && d.schedule.length > 0) {
           _cb.innerHTML = "";
           var _hd = document.createElement("div");
-          _hd.style.cssText = "display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#6EE7B7;margin-bottom:6px;border-bottom:1px solid rgba(52,211,153,0.2);padding-bottom:4px;";
+          _hd.style.cssText = "display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#FAFAFA;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.2);padding-bottom:4px;";
           var _s1 = document.createElement("span");
           var _l = (document.documentElement.lang || "ar").slice(0, 2); _s1.textContent = (_l === "ar") ? "دليل الكيماويات الصناعية (12 خامة — FRED)" : (_l === "fr") ? "Produits chimiques industriels (12 qualités — FRED)" : (_l === "ja") ? "工業用化学品一覧（12品目・FRED公式）" : "Live Industrial Chemicals (12 Grades — FRED)";
           var _s2 = document.createElement("span");
@@ -761,14 +761,14 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
           d.schedule.forEach(function(rw) {
             var _row = document.createElement("div");
             _row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:5px 6px;font-size:11.5px;cursor:pointer;border-bottom:1px dashed rgba(255,255,255,0.06);";
-            if (symStr === rw.sym) { _row.style.background = "rgba(16,185,129,0.22)"; _row.style.borderRadius = "6px"; }
+            if (symStr === rw.sym) { _row.style.background = "rgba(255,255,255,0.22)"; _row.style.borderRadius = "6px"; }
             _row.onclick = function() { var inp = document.getElementById("mktSearchInput"); if (inp) inp.value = rw.sym; _fetchMktLive(rw.sym); };
             var _left = document.createElement("div");
             var _nm = document.createElement("div"); _nm.style.cssText = "color:#E2E8F0;font-weight:700;"; _nm.textContent = rw.name;
             var _sb = document.createElement("div"); _sb.style.cssText = "font-size:9.5px;color:#94A3B8;font-family:monospace;"; _sb.textContent = rw.sym + " • FRED " + rw.fredId;
             _left.appendChild(_nm); _left.appendChild(_sb);
             var _right = document.createElement("div");
-            _right.style.cssText = "font-family:monospace;color:#34D399;font-weight:800;direction:ltr;";
+            _right.style.cssText = "font-family:monospace;color:#D4D4D8;font-weight:800;direction:ltr;";
             var _sg = (Number(rw.changePct) >= 0 ? "+" : "") + Number(rw.changePct).toFixed(2) + "%";
             _right.textContent = String.fromCharCode(36) + Number(rw.price).toFixed(2) + " / TON (" + _sg + ")";
             _row.appendChild(_left); _row.appendChild(_right); _cb.appendChild(_row);
@@ -783,7 +783,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
       if (inp && inp.parentNode && !document.getElementById("divaSectorSelect")) {
         var sel = document.createElement("select");
         sel.id = "divaSectorSelect";
-        sel.style.cssText = "height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(52,211,153,0.32);background:linear-gradient(180deg,rgba(6,78,59,0.55),rgba(4,47,46,0.85));color:#D1FAE5;font-size:11.5px;font-weight:700;letter-spacing:0.02em;cursor:pointer;outline:none;max-width:190px;box-shadow:0 2px 8px rgba(0,0,0,0.28);";
+        sel.style.cssText = "height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.32);background:linear-gradient(180deg,rgba(6,78,59,0.55),rgba(4,47,46,0.85));color:#D1FAE5;font-size:11.5px;font-weight:700;letter-spacing:0.02em;cursor:pointer;outline:none;max-width:190px;box-shadow:0 2px 8px rgba(0,0,0,0.28);";
         var lg = (document.documentElement.lang || "ar").slice(0, 2);
         var opts = [
           { v: "", ar: "▾ اختر القطاع العالمي", en: "▾ Global Sectors", fr: "▾ Secteurs Mondiaux", ja: "▾ グローバルセクター" },
@@ -819,8 +819,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
         }
       }
             if (eE) eE.textContent = q.exchange;
-            if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#6EE7B7;">' + q.currency + '</span>';
-            if (dE) { dE.style.color = up ? "#34D399" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
+            if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:14px;color:#FAFAFA;">' + q.currency + '</span>';
+            if (dE) { dE.style.color = up ? "#D4D4D8" : "#FCA5A5"; dE.textContent = (up ? "+" : "") + Number(q.change).toFixed(2) + " (" + (up ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
             if (rE) rE.textContent = "HIGH: " + Number(q.high).toLocaleString(undefined, { maximumFractionDigits: 4 }) + "  •  LOW: " + Number(q.low).toLocaleString(undefined, { maximumFractionDigits: 4 });
             if (sE) sE.innerHTML = _renderMktChart(q.sparkline, up);
 
@@ -829,7 +829,7 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
                   if (!sigBox && hostEl && hostEl.parentNode) {
                     sigBox = document.createElement("div");
                     sigBox.id = "sovereignCommandSignal";
-                    sigBox.style.cssText = "margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(145deg,rgba(6,24,18,0.95),rgba(10,36,28,0.9));border:1px solid rgba(52,211,153,0.4);box-shadow:0 8px 24px rgba(0,0,0,0.45);font-size:12px;line-height:1.65;color:#E2E8F0;text-align:right;";
+                    sigBox.style.cssText = "margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(145deg,rgba(6,24,18,0.95),rgba(10,36,28,0.9));border:1px solid rgba(255,255,255,0.4);box-shadow:0 8px 24px rgba(0,0,0,0.45);font-size:12px;line-height:1.65;color:#E2E8F0;text-align:right;";
                     hostEl.parentNode.insertBefore(sigBox, hostEl.nextSibling);
                   }
                   if (sigBox && q) {
@@ -842,8 +842,8 @@ export async function renderSovereignRooms(request: Request, env: any): Promise<
                     var posInRange = spread > 0 ? Math.min(100, Math.max(0, Math.round(((pr - lo) / spread) * 100))) : 50;
                     var confidence = Math.min(97, Math.max(82, Math.round(84 + absChg * 12)));
                     var sigCode = chgP > 0.15 ? "LOCK / HEDGE" : chgP < -0.15 ? "ACCUMULATE" : "HOLD / WATCH";
-                    var sigBadgeColor = chgP > 0.15 ? "#34D399" : chgP < -0.15 ? "#38BDF8" : "#34D399";
-                    var sigBadgeBg = chgP > 0.15 ? "rgba(16,185,129,0.18)" : chgP < -0.15 ? "rgba(56,189,248,0.18)" : "rgba(16, 185, 129,0.18)";
+                    var sigBadgeColor = chgP > 0.15 ? "#D4D4D8" : chgP < -0.15 ? "#38BDF8" : "#D4D4D8";
+                    var sigBadgeBg = chgP > 0.15 ? "rgba(255,255,255,0.18)" : chgP < -0.15 ? "rgba(56,189,248,0.18)" : "rgba(255, 255, 255,0.18)";
                     var symStr = String(q.symbol || q.name || pairInput || "");
                     var _qSearch = String(window.__divaLastSearchQuery || "").trim();
                   var _activeSym = String((q && q.symbol) || symStr || "").toUpperCase();
@@ -905,8 +905,8 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                       '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (typeof d !== 'undefined' && d && d.quant && d.quant.hedgeRatio) ? (d.quant.hedgeRatio + '%') : ((sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%')); var winTxt = (typeof d !== 'undefined' && d && d.quant && d.quant.validityHours) ? (d.quant.validityHours + 'h') : ((sigAction === 'LOCK / HEDGE') ? '24h' : '48h'); var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct.replace('%', '٪') + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '')  +
                       '<div style="color:#F1F5F9;font-weight:500;margin-bottom:8px;">' + ((typeof _qLive !== "undefined" && _qLive && _qLive.directive) ? _qLive.directive : execDirective) + '</div>' +
                       '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:7px;border-top:1px solid rgba(148,163,184,0.18);font-size:11px;color:#94A3B8;">' +
-                        '<span>' + (_divaLang === "ar" ? "الفارق السعري:" : _divaLang === "ja" ? "スプレッド:" : _divaLang === "fr" ? "AVANTAGE DE SPREAD :" : "SPREAD ADVANTAGE:") + ' <strong style="color:#34D399;">' + unitSpread + ' ' + (q.currency || "USD") + ' ' + String.fromCharCode(47) + ' ' + ((symStr.indexOf("HG=F") >= 0 || symStr.indexOf("SB=F") >= 0 || symStr.indexOf("KC=F") >= 0 || symStr.indexOf("CT=F") >= 0) ? "LB" : (symStr.indexOf("BZ=F") >= 0 || symStr.indexOf("CL=F") >= 0) ? "BBL" : (symStr.indexOf("XAU") >= 0 || symStr.indexOf("XAG") >= 0) ? "OZ" : symStr.indexOf("NG=F") >= 0 ? "MMBtu" : (symStr.indexOf("HRC=F") >= 0 || symStr.indexOf("PHOSPHATE") >= 0) ? "TON" : (symStr.indexOf("ZW=F") >= 0 || symStr.indexOf("ZC=F") >= 0) ? "BU" : symStr === "CHEM-SECTOR-INDEX" ? "INDEX" : symStr.indexOf(String.fromCharCode(47)) >= 0 ? "FX" : "LOT") + '</strong></span>' +
-                        '<span style="color:#6EE7B7;">' + (_divaLang === "ar" ? "المحرك الداخلي: متزامن" : _divaLang === "ja" ? "内部エンジン: 同期済み" : _divaLang === "fr" ? "MOTEUR INTERNE : SYNCHRONISÉ" : "INTERNAL ENGINE: SYNCED") + '</span>' +
+                        '<span>' + (_divaLang === "ar" ? "الفارق السعري:" : _divaLang === "ja" ? "スプレッド:" : _divaLang === "fr" ? "AVANTAGE DE SPREAD :" : "SPREAD ADVANTAGE:") + ' <strong style="color:#D4D4D8;">' + unitSpread + ' ' + (q.currency || "USD") + ' ' + String.fromCharCode(47) + ' ' + ((symStr.indexOf("HG=F") >= 0 || symStr.indexOf("SB=F") >= 0 || symStr.indexOf("KC=F") >= 0 || symStr.indexOf("CT=F") >= 0) ? "LB" : (symStr.indexOf("BZ=F") >= 0 || symStr.indexOf("CL=F") >= 0) ? "BBL" : (symStr.indexOf("XAU") >= 0 || symStr.indexOf("XAG") >= 0) ? "OZ" : symStr.indexOf("NG=F") >= 0 ? "MMBtu" : (symStr.indexOf("HRC=F") >= 0 || symStr.indexOf("PHOSPHATE") >= 0) ? "TON" : (symStr.indexOf("ZW=F") >= 0 || symStr.indexOf("ZC=F") >= 0) ? "BU" : symStr === "CHEM-SECTOR-INDEX" ? "INDEX" : symStr.indexOf(String.fromCharCode(47)) >= 0 ? "FX" : "LOT") + '</strong></span>' +
+                        '<span style="color:#FAFAFA;">' + (_divaLang === "ar" ? "المحرك الداخلي: متزامن" : _divaLang === "ja" ? "内部エンジン: 同期済み" : _divaLang === "fr" ? "MOTEUR INTERNE : SYNCHRONISÉ" : "INTERNAL ENGINE: SYNCED") + '</span>' +
                       '</div>';
                   }
           } else {
@@ -991,8 +991,8 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
     var btns = document.querySelectorAll("#dryRunQuickBtns button");
     for (var i = 0; i < btns.length; i++) {
       var br = Number(btns[i].getAttribute("data-ratio"));
-      btns[i].style.background = (br === r) ? "rgba(16,185,129,0.45)" : "rgba(16,185,129,0.08)";
-      btns[i].style.borderColor = (br === r) ? "#34D399" : "rgba(52,211,153,0.3)";
+      btns[i].style.background = (br === r) ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.08)";
+      btns[i].style.borderColor = (br === r) ? "#D4D4D8" : "rgba(255,255,255,0.3)";
       btns[i].style.color = (br === r) ? "#FFFFFF" : "#A7F3D0";
     }
     if (p && s && x) {
@@ -1056,7 +1056,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (!_cfoStarted2) { out.innerHTML = ""; _cfoStarted2 = true; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || _L2.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
-        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">⏳ ...</div>');
+        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#FAFAFA;">⏳ ...</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
           var r = await fetch("/workspace/action", {
@@ -1069,7 +1069,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
           var loadEl = document.getElementById(lid);
           if (res && res.success && loadEl) {
             var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
+            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.2);font-family:monospace;font-size:10px;color:#FAFAFA;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
           } else if (loadEl) {
             loadEl.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + (res && res.error ? res.error : "Error") + '</div>';
           }
@@ -1104,7 +1104,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (t.closest("#btnClearChat")) {
           e.preventDefault();
           var out = document.getElementById("cfoOut");
-          if (out) out.innerHTML = '<div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">' + (_L2.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (_L2.readySub || '') + '</div>';
+          if (out) out.innerHTML = '<div style="color:#FAFAFA;font-weight:700;margin-bottom:6px;">' + (_L2.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (_L2.readySub || '') + '</div>';
           _cfoStarted2 = false;
         }
       }, true);
@@ -1136,7 +1136,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
       document.querySelectorAll("#roomTabs .nav-btn").forEach(function(btn) {
         btn.addEventListener("click", function() {
           document.querySelectorAll("#roomTabs .nav-btn").forEach(function(b) { b.style.borderColor = "rgba(255,255,255,0.16)"; b.style.color = "#CBD5E1"; });
-          btn.style.borderColor = "rgba(52,211,153,0.55)"; btn.style.color = "#6EE7B7";
+          btn.style.borderColor = "rgba(255,255,255,0.55)"; btn.style.color = "#FAFAFA";
           var t = btn.getAttribute("data-room");
           document.querySelectorAll(".room-panel").forEach(function(p) { p.classList.toggle("active", p.id === t); });
         });
@@ -1195,10 +1195,10 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
       function showRes(id, title, rows, seal, isWarn, printObj, printLabel) {
         var el = document.getElementById(id); if (!el) return;
         el.style.display = "block";
-        var h = '<div class="res-head"><strong style="color:' + (isWarn ? '#34D399' : '#6EE7B7') + ';">' + title + '</strong><span class="badge ' + (isWarn ? 'badge-blk' : 'badge-ok') + '">' + (isWarn ? 'ALERT' : 'SEALED') + '</span></div>';
+        var h = '<div class="res-head"><strong style="color:' + (isWarn ? '#D4D4D8' : '#FAFAFA') + ';">' + title + '</strong><span class="badge ' + (isWarn ? 'badge-blk' : 'badge-ok') + '">' + (isWarn ? 'ALERT' : 'SEALED') + '</span></div>';
         rows.forEach(function(r) { h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;"><span style="color:#94A3B8;white-space:nowrap;flex-shrink:0;">' + r.k + '</span><strong style="text-align:end;">' + r.v + '</strong></div>'; });
-        if (seal) h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#6EE7B7;word-break:break-all;">SHA-256: ' + seal + '</div>';
-        if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(52,211,153,0.5);color:#6EE7B7;">' + (printLabel || ICO_PRINT + 'Print / Save PDF') + '</button>';
+        if (seal) h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.12);font-family:monospace;font-size:11px;color:#FAFAFA;word-break:break-all;">SHA-256: ' + seal + '</div>';
+        if (printObj) h += '<button type="button" id="btnPrintLastInv" class="btn-secondary" style="width:100%;margin-top:10px;border-color:rgba(255,255,255,0.5);color:#FAFAFA;">' + (printLabel || ICO_PRINT + 'Print / Save PDF') + '</button>';
         el.innerHTML = h;
         if (printObj) on("btnPrintLastInv", "click", function() { printTaxInvoice(printObj); });
       }
@@ -1261,7 +1261,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (grid) {
           var entries = Object.entries(st.balances || {});
           var cardsHtml = entries.length === 0 ? '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.netLiq || '') + '</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;0.00</span></div></div>' : entries.map(function(kv) { var cCode = Array.isArray(kv) ? kv.at(0) : "USD"; var cData = (Array.isArray(kv) && kv.at(1)) ? kv.at(1) : {}; return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.netBal || '') + '</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;' + Number(cData.net || 0).toLocaleString() + ' ' + cCode + '</span></div></div>'; }).join("");
-          cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.blkFraud || '') + '</div><div class="kpi-val" style="color:#34D399;"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;' + st.blockedCount + '</span></div></div><div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.sealedEnt || '') + '</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;' + st.sealedCount + '</span></div></div>';
+          cardsHtml += '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.blkFraud || '') + '</div><div class="kpi-val" style="color:#D4D4D8;"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;' + st.blockedCount + '</span></div></div><div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:#94A3B8;">' + (L.sealedEnt || '') + '</div><div class="kpi-val"><span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">&lrm;' + st.sealedCount + '</span></div></div>';
           grid.innerHTML = cardsHtml;
         }
         var pCard = document.getElementById("pendingCeoCard"), pList = document.getElementById("pendingCeoList");
@@ -1278,14 +1278,14 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
             gCard.style.display = "block";
             var gb = document.getElementById("govBadgeCount"); if (gb) gb.textContent = String(st.blockedList.length);
             gList.innerHTML = st.blockedList.map(function(b) {
-              return '<div class="pending-box" style="flex-direction:column;align-items:stretch;gap:10px;background:' + (b.isVaultLocked ? 'rgba(239,68,68,0.12)' : 'rgba(52, 211, 153,0.07)') + ';border-color:' + (b.isVaultLocked ? 'rgba(239,68,68,0.45)' : 'rgba(52, 211, 153,0.35)') + ';">' +
+              return '<div class="pending-box" style="flex-direction:column;align-items:stretch;gap:10px;background:' + (b.isVaultLocked ? 'rgba(239,68,68,0.12)' : 'rgba(255, 255, 255,0.07)') + ';border-color:' + (b.isVaultLocked ? 'rgba(239,68,68,0.45)' : 'rgba(255, 255, 255,0.35)') + ';">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>' + b.counterparty + '</strong> — ' + Number(b.amount_usd).toLocaleString() + ' ' + b.currency + '</div><span class="badge badge-blk">' + (b.isVaultLocked ? 'VAULT_LOCKED' : 'AUTO-GUARD') + '</span></div>' +
                 '<div style="font-size:12px;color:#CBD5E1;">' + normJsNote(b.ai_note || '') + '</div>' +
                 (b.isVaultLocked ? '<div style="font-size:11.5px;color:#FCA5A5;font-weight:700;">' + (L.vaultWarn || '') + '</div>' : '<div class="pill-grp gov-rsn-grp" data-id="' + b.id + '"><button type="button" class="pill-btn gov-rsn-btn" data-rsn="' + (L.rsn1 || '') + '">' + (L.rsn1 || '') + '</button><button type="button" class="pill-btn gov-rsn-btn" data-rsn="' + (L.rsn2 || '') + '">' + (L.rsn2 || '') + '</button></div>') +
                 '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
                   (!b.isVaultLocked ? '<button type="button" class="btn-primary gov-act-btn" data-id="' + b.id + '" data-dec="APPROVED_EXCEPTION" disabled style="flex:1 1 100%;margin:0;height:38px;white-space:nowrap;opacity:0.5;">' + (L.btnAppEx || '') + '</button>' : '') +
                   '<button type="button" class="btn-secondary gov-act-btn" data-id="' + b.id + '" data-dec="CONFIRMED_BLOCK" style="border-color:rgba(239,68,68,0.55);color:#FCA5A5;">' + (L.btnConfBlk || '') + '</button>' +
-                  '<button type="button" class="btn-secondary gov-ask-cfo" data-id="' + b.id + '" data-party="' + b.counterparty + '" data-amt="' + b.amount_usd + ' ' + b.currency + '" style="border-color:rgba(52,211,153,0.45);color:#6EE7B7;">' + (L.btnAskCfo || '') + '</button>' +
+                  '<button type="button" class="btn-secondary gov-ask-cfo" data-id="' + b.id + '" data-party="' + b.counterparty + '" data-amt="' + b.amount_usd + ' ' + b.currency + '" style="border-color:rgba(255,255,255,0.45);color:#FAFAFA;">' + (L.btnAskCfo || '') + '</button>' +
                 '</div></div>';
             }).join("");
             bindGovControls();
@@ -1307,11 +1307,11 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
               : rawCp.indexOf("APPROVED_EXCEPTION • ") === 0 ? (LANG === "ja" ? "例外承認済 • " : LANG === "fr" ? "Exception Approuvée • " : LANG === "en" ? "Approved Exception • " : "استثناء معتمد • ") + rawCp.replace("APPROVED_EXCEPTION • ", "")
               : rawCp;
             var note = (a.ai_note || "").indexOf("موثقة") !== -1 ? aMap.uN : (a.ai_note || "").indexOf("إبطال") !== -1 ? aMap.lN : (a.ai_note || "");
-            return '<div class="ledger-row"><div><strong style="color:#38BDF8;">' + title + '</strong><div style="font-size:11.5px;color:#94A3B8;margin-top:2px;"><bdi dir="auto">' + note + '</bdi></div></div><span style="font-family:monospace;font-size:10.5px;color:#6EE7B7;">' + String(a.seal_hash || '').slice(0, 14) + '...</span></div>';
+            return '<div class="ledger-row"><div><strong style="color:#38BDF8;">' + title + '</strong><div style="font-size:11.5px;color:#94A3B8;margin-top:2px;"><bdi dir="auto">' + note + '</bdi></div></div><span style="font-family:monospace;font-size:10.5px;color:#FAFAFA;">' + String(a.seal_hash || '').slice(0, 14) + '...</span></div>';
           }).join("");
         }
         var vListEl = document.getElementById("approvedVendorsList");
-        if (vListEl && Array.isArray(st.vendors)) vListEl.innerHTML = st.vendors.length === 0 ? '<div style="color:#94A3B8;font-size:13px;">' + (L.vaultEmpty || '') + '</div>' : st.vendors.map(function(v) { return '<div class="ledger-row"><div><strong style="color:#6EE7B7;">' + v.vendor_name + '</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">' + v.locked_iban + '</div></div><span class="badge badge-ok">LOCKED</span></div>'; }).join("");
+        if (vListEl && Array.isArray(st.vendors)) vListEl.innerHTML = st.vendors.length === 0 ? '<div style="color:#94A3B8;font-size:13px;">' + (L.vaultEmpty || '') + '</div>' : st.vendors.map(function(v) { return '<div class="ledger-row"><div><strong style="color:#FAFAFA;">' + v.vendor_name + '</strong><div style="font-family:monospace;font-size:11.5px;color:#94A3B8;margin-top:2px;">' + v.locked_iban + '</div></div><span class="badge badge-ok">LOCKED</span></div>'; }).join("");
         var feed = document.getElementById("liveLedgerList");
         if (feed) feed.innerHTML = (Array.isArray(st.recent) && st.recent.length > 0) ? st.recent.map(function(r) {
           var isAud = r.tx_type === "AUDIT" || r.currency === "SYS";
@@ -1324,7 +1324,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
           var typeLbl = isAud ? tMap.AUD : (r.tx_type === "INVOICE" ? tMap.INV : tMap.PAY);
           var partyLbl = r.counterparty === "Director Room Unlocked" ? tMap.UNLOCK : r.counterparty === "Director Room Locked" ? tMap.LOCK : r.counterparty;
           var stLbl = tMap[r.status] || r.status;
-          var clr = isAud ? "#38BDF8" : r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#34D399" : "#6EE7B7";
+          var clr = isAud ? "#38BDF8" : r.status === "BLOCKED" ? "#FCA5A5" : r.status === "PENDING_CEO" ? "#D4D4D8" : "#FAFAFA";
           var amtStr = isAud ? "" : ('<strong>' + Number(r.amount_usd).toLocaleString() + ' ' + (r.currency || "USD") + '</strong> ');
           return '<div class="ledger-row"><div><strong style="color:' + clr + ';">' + typeLbl + '</strong> • ' + partyLbl + '</div><div>' + amtStr + '<span class="badge ' + ((r.status === "SEALED" || r.status === "CLEARED") ? "badge-ok" : "badge-blk") + '">' + stLbl + '</span></div></div>';
         }).join("") : '<div style="color:#94A3B8;font-size:13px;">' + (L.noTx || '') + '</div>';
@@ -1377,14 +1377,14 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         if (firstChatTurn) { out.innerHTML = ""; firstChatTurn = false; }
         out.insertAdjacentHTML("beforeend", '<div class="chat-msg-user">' + (q || L.qSum || "Summary") + '</div>');
         var lid = "ai_load_" + Date.now();
-        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">⏳ ...</div>');
+        out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#FAFAFA;">⏳ ...</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
           var res = await callApi({ action: "CFO_BRIEFING", quantSnapshot: (typeof window !== "undefined" && window.__divaLastQuantSnapshot ? window.__divaLastQuantSnapshot : null), lang: LANG, question: q, advisoryRecordId: adv });
           var loadEl = document.getElementById(lid);
           if (res && res.success && loadEl) {
             var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span><button type="button" class="copy-msg-btn">' + (IS_EN ? "Copy" : "نسخ") + '</button></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
+            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span><button type="button" class="copy-msg-btn">' + (IS_EN ? "Copy" : "نسخ") + '</button></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.2);font-family:monospace;font-size:10px;color:#FAFAFA;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
           } else if (loadEl) {
             loadEl.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + (res && res.error ? res.error : "Server Error") + '</div>';
           }
@@ -1398,7 +1398,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
 
       on("btnClearChat", "click", function() {
         var out = document.getElementById("cfoOut");
-        if (out) out.innerHTML = '<div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">' + (L.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (L.readySub || '') + '</div>';
+        if (out) out.innerHTML = '<div style="color:#FAFAFA;font-weight:700;margin-bottom:6px;">' + (L.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (L.readySub || '') + '</div>';
         firstChatTurn = true;
       });
       on("btnAiCfo", "click", function() { executeCfoBriefing(); });
@@ -1444,14 +1444,14 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         var lid = "ai_load_" + Date.now();
         var _lCode = "${lang}".slice(0, 2).toLowerCase();
       var _waitTxt = ({ ar: "⏳ جاري التحليل المالي...", en: "⏳ Analyzing financials...", ja: "⏳ 財務リスクを分析中...", fr: "⏳ Analyse financière en cours..." })[_lCode] || "⏳ Analyzing...";
-            out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#6EE7B7;">' + _waitTxt + '</div>');
+            out.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="chat-msg-ai" style="color:#FAFAFA;">' + _waitTxt + '</div>');
         if (scr) scr.scrollTop = scr.scrollHeight;
         try {
           var res = await callApi({ action: "CFO_BRIEFING", quantSnapshot: (typeof window !== "undefined" && window.__divaLastQuantSnapshot ? window.__divaLastQuantSnapshot : null), lang: LANG, question: q, advisoryRecordId: adv });
           var loadEl = document.getElementById(lid);
           if (res && res.success && loadEl) {
             var timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(52,211,153,0.2);font-family:monospace;font-size:10px;color:#6EE7B7;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
+            loadEl.innerHTML = '<div class="ai-msg-top"><span><strong>DIVA AI CFO</strong> • ' + timeStr + '</span></div><div style="color:#F8FAFC;">' + res.briefing + '</div><div style="margin-top:10px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.2);font-family:monospace;font-size:10px;color:#FAFAFA;">VERIFIED SEAL: ' + String(res.seal || "").slice(0, 24) + '...</div>';
           } else if (loadEl) {
             loadEl.innerHTML = '<div style="color:#FCA5A5;">⚠️ ' + (res && res.error ? res.error : "Error") + '</div>';
           }
@@ -1465,7 +1465,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
 
       on("btnClearChat", "click", function() {
         var out = document.getElementById("cfoOut");
-        if (out) out.innerHTML = '<div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">' + (L.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (L.readySub || '') + '</div>';
+        if (out) out.innerHTML = '<div style="color:#FAFAFA;font-weight:700;margin-bottom:6px;">' + (L.readyTitle || '') + '</div><div style="color:#94A3B8;font-size:13px;">' + (L.readySub || '') + '</div>';
         _cfoStarted = false;
       });
       on("btnAiCfo", "click", function() { sendCfoBriefing(); });
@@ -1498,7 +1498,7 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
         var coords = pts.map(function(v, i) {
           return ((i / (pts.length - 1)) * w).toFixed(1) + "," + (h - ((v - min) / span) * (h - 8) - 4).toFixed(1);
         });
-        var stroke = isUp ? "#10B981" : "#F87171", fill = isUp ? "rgba(16,185,129,0.18)" : "rgba(248,113,113,0.18)";
+        var stroke = isUp ? "#E4E4E7" : "#F87171", fill = isUp ? "rgba(255,255,255,0.18)" : "rgba(248,113,113,0.18)";
         return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="100%" preserveAspectRatio="none"><polygon points="0,' + h + ' ' + coords.join(" ") + ' ' + w + ',' + h + '" fill="' + fill + '"></polygon><polyline fill="none" stroke="' + stroke + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="' + coords.join(" ") + '"></polyline></svg>';
       }
       
@@ -1557,14 +1557,14 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
             if (nE) nE.textContent = q.name + " (" + q.symbol + ")";
             if (eE) eE.textContent = q.exchange;
             if (pE) pE.innerHTML = Number(q.price).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' <span style="font-size:13px;color:#94A3B8;">' + q.currency + '</span>';
-            if (dE) { dE.style.color = isUp ? "#34D399" : "#FCA5A5"; dE.textContent = (isUp ? "+" : "") + Number(q.change).toFixed(2) + " (" + (isUp ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
+            if (dE) { dE.style.color = isUp ? "#D4D4D8" : "#FCA5A5"; dE.textContent = (isUp ? "+" : "") + Number(q.change).toFixed(2) + " (" + (isUp ? "+" : "") + Number(q.changePct).toFixed(2) + "%)"; }
             if (rE) rE.textContent = "H: " + Number(q.high).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "  •  L: " + Number(q.low).toLocaleString(undefined, { maximumFractionDigits: 2 });
 
                   var sigBox = document.getElementById("sovereignCommandSignal");
                   if (!sigBox && rE && rE.parentNode) {
                     sigBox = document.createElement("div");
                     sigBox.id = "sovereignCommandSignal";
-                    sigBox.style.cssText = "margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(145deg,rgba(6,24,18,0.94),rgba(10,36,28,0.88));border:1px solid rgba(52,211,153,0.35);box-shadow:0 8px 24px rgba(0,0,0,0.4);font-size:12px;line-height:1.6;color:#E2E8F0;text-align:right;";
+                    sigBox.style.cssText = "margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(145deg,rgba(6,24,18,0.94),rgba(10,36,28,0.88));border:1px solid rgba(255,255,255,0.35);box-shadow:0 8px 24px rgba(0,0,0,0.4);font-size:12px;line-height:1.6;color:#E2E8F0;text-align:right;";
                     rE.parentNode.appendChild(sigBox);
                   }
                   if (sigBox && q) {
@@ -1577,8 +1577,8 @@ var unitSpread = spread.toFixed(pr >= 100 ? 2 : 4);
                     var posInRange = spread > 0 ? Math.min(100, Math.max(0, Math.round(((pr - lo) / spread) * 100))) : 50;
                     var confidence = Math.min(97, Math.max(82, Math.round(84 + absChg * 12)));
                     var sigCode = chgP > 0.15 ? "LOCK / HEDGE" : chgP < -0.15 ? "ACCUMULATE" : "HOLD / WATCH";
-                    var sigBadgeColor = chgP > 0.15 ? "#34D399" : chgP < -0.15 ? "#38BDF8" : "#34D399";
-                    var sigBadgeBg = chgP > 0.15 ? "rgba(16,185,129,0.18)" : chgP < -0.15 ? "rgba(56,189,248,0.18)" : "rgba(16, 185, 129,0.18)";
+                    var sigBadgeColor = chgP > 0.15 ? "#D4D4D8" : chgP < -0.15 ? "#38BDF8" : "#D4D4D8";
+                    var sigBadgeBg = chgP > 0.15 ? "rgba(255,255,255,0.18)" : chgP < -0.15 ? "rgba(56,189,248,0.18)" : "rgba(255, 255, 255,0.18)";
                     var symStr = String(q.symbol || q.name || pairInput || "");
                     var supRoute = symStr.indexOf("XAG") >= 0 ? "GLOBAL BULLION • SPOT SILVER DESK (195 MARKETS)"
                       : symStr.indexOf("XAU") >= 0 ? "GLOBAL BULLION • PAXG INSTITUTIONAL FEED (195 MARKETS)"
@@ -1602,8 +1602,8 @@ var execDirective = (__dLang2 === "en")
                       '<div style="font-size:11px;font-weight:700;color:#A7F3D0;letter-spacing:0.4px;margin-bottom:6px;">' + supRoute + '</div>' + (typeof document !== 'undefined' ? (function(){ try { var l = String((document.documentElement && document.documentElement.lang) || 'ar').toLowerCase().slice(0,2); var px = Number((typeof q !== 'undefined' && q && q.price) || (typeof price !== 'undefined' ? price : 0) || 0); var cur = String((typeof q !== 'undefined' && q && q.currency) || 'USD').toUpperCase(); var fxObj = (typeof fx !== 'undefined' && fx && typeof fx === 'object') ? fx : {}; var locCur = (cur === 'USD') ? (Number(fxObj.EGP) > 0 ? 'EGP' : (Number(fxObj.SAR) > 0 ? 'SAR' : '')) : ''; var locVal = (locCur && Number(fxObj[locCur]) > 0 && px > 0) ? Number((px * Number(fxObj[locCur])).toFixed(2)) : 0; var lockPct = (typeof d !== 'undefined' && d && d.quant && d.quant.hedgeRatio) ? (d.quant.hedgeRatio + '%') : ((sigAction === 'LOCK / HEDGE') ? '75%' : ((sigAction === 'ACCUMULATE') ? '60%' : '40%')); var winTxt = (typeof d !== 'undefined' && d && d.quant && d.quant.validityHours) ? (d.quant.validityHours + 'h') : ((sigAction === 'LOCK / HEDGE') ? '24h' : '48h'); var eqPart = (locCur && locVal > 0) ? (' ~ ' + locVal + ' ' + locCur) : ''; var txt = (l === 'en') ? ('Quote Window: ' + winTxt + ' • Suggested Lock: ' + lockPct + eqPart) : (l === 'ja') ? ('見積有効期限: ' + winTxt + ' • 推奨固定比率: ' + lockPct + eqPart) : (l === 'fr') ? ('Validité devis: ' + winTxt + ' • Couverture suggérée: ' + lockPct + eqPart) : ('صلاحية التسعير: ' + winTxt + ' • التثبيت المقترح: ' + lockPct.replace('%', '٪') + eqPart); return '<div style="font-size:11px;font-weight:600;color:#86EFAC;margin-top:4px;margin-bottom:4px;">' + txt + '</div>'; } catch (_) { return ''; } })() : '') +
                       '<div style="color:#F1F5F9;font-weight:500;margin-bottom:8px;">' + ((_qSync && _qSync.directive) ? _qSync.directive : (sigCode === "REDUCE / HEDGE" ? ("اتساع التقلب اليومي؛ يُنصح برفع التحوط الوقائي إلى " + _divaLockPct + " وتقليص الانكشاف المفتوح • نطاق السعر " + posInRange + "%") : execDirective)) + '</div>' +
                       '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:7px;border-top:1px solid rgba(148,163,184,0.18);font-size:11px;color:#94A3B8;">' +
-                        '<span>' + (_divaLang === "ar" ? "الفارق السعري:" : _divaLang === "ja" ? "スプレッド:" : _divaLang === "fr" ? "AVANTAGE DE SPREAD :" : "SPREAD ADVANTAGE:") + ' <strong style="color:#34D399;">' + unitSpread + ' ' + (q.currency || "USD") + ' ' + String.fromCharCode(47) + ' ' + (symStr.indexOf("HG=F") >= 0 ? "LB" : (symStr.indexOf("XAU") >= 0 || symStr.indexOf("XAG") >= 0) ? "OZ" : symStr.indexOf("NG=F") >= 0 ? "MMBtu" : (symStr.indexOf("HRC=F") >= 0 || symStr.indexOf("PHOSPHATE") >= 0) ? "TON" : (symStr.indexOf("ZW=F") >= 0 || symStr.indexOf("ZC=F") >= 0) ? "BU" : symStr.indexOf(String.fromCharCode(47)) >= 0 ? "FX" : "LOT") + '</strong></span>' +
-                        '<span style="color:#6EE7B7;">' + (_divaLang === "ar" ? "المحرك الداخلي: متزامن" : _divaLang === "ja" ? "内部エンジン: 同期済み" : _divaLang === "fr" ? "MOTEUR INTERNE : SYNCHRONISÉ" : "INTERNAL ENGINE: SYNCED") + '</span>' +
+                        '<span>' + (_divaLang === "ar" ? "الفارق السعري:" : _divaLang === "ja" ? "スプレッド:" : _divaLang === "fr" ? "AVANTAGE DE SPREAD :" : "SPREAD ADVANTAGE:") + ' <strong style="color:#D4D4D8;">' + unitSpread + ' ' + (q.currency || "USD") + ' ' + String.fromCharCode(47) + ' ' + (symStr.indexOf("HG=F") >= 0 ? "LB" : (symStr.indexOf("XAU") >= 0 || symStr.indexOf("XAG") >= 0) ? "OZ" : symStr.indexOf("NG=F") >= 0 ? "MMBtu" : (symStr.indexOf("HRC=F") >= 0 || symStr.indexOf("PHOSPHATE") >= 0) ? "TON" : (symStr.indexOf("ZW=F") >= 0 || symStr.indexOf("ZC=F") >= 0) ? "BU" : symStr.indexOf(String.fromCharCode(47)) >= 0 ? "FX" : "LOT") + '</strong></span>' +
+                        '<span style="color:#FAFAFA;">' + (_divaLang === "ar" ? "المحرك الداخلي: متزامن" : _divaLang === "ja" ? "内部エンジン: 同期済み" : _divaLang === "fr" ? "MOTEUR INTERNE : SYNCHRONISÉ" : "INTERNAL ENGINE: SYNCED") + '</span>' +
                       '</div>';
                   }
             if (sE) sE.innerHTML = renderSparklineSvg(q.sparkline, isUp);
@@ -1672,7 +1672,7 @@ var execDirective = (__dLang2 === "en")
       if (!inp || !inp.parentNode || document.getElementById("divaSectorSelect")) return;
       var sel = document.createElement("select");
       sel.id = "divaSectorSelect";
-      sel.style.cssText = "height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(52,211,153,0.38);background:linear-gradient(180deg,#064e3b,#042f2e);color:#ECFDF5;font-size:11.5px;font-weight:700;cursor:pointer;outline:none;max-width:170px;box-shadow:0 2px 10px rgba(0,0,0,0.3);";
+      sel.style.cssText = "height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.38);background:linear-gradient(180deg,#064e3b,#042f2e);color:#ECFDF5;font-size:11.5px;font-weight:700;cursor:pointer;outline:none;max-width:170px;box-shadow:0 2px 10px rgba(0,0,0,0.3);";
       var lg = (document.documentElement.lang || "ar").slice(0, 2);
       var list = [
         { v: "", ar: "▾ القطاعات", en: "▾ Sectors", fr: "▾ Secteurs", ja: "▾ セクター" },

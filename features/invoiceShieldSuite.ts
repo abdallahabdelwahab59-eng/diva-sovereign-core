@@ -178,7 +178,29 @@ export async function renderInvoiceShieldPage(request: Request, env: any): Promi
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
     th, td { padding: 9px 7px; border-bottom: 1px solid rgba(113,138,124,0.2); text-align: ${isAr ? "right" : "left"}; }
     th { color: #94A3B8; }
-  </style>
+  
+  /* DIVA UNIVERSAL VIEWPORT ENGINE (320px Mobile -> 60-inch 4K/8K) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    font-size: clamp(14px, 0.35vw + 13px, 18px);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  main, .wrap, .container {
+    width: 100%;
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  header { width: 100%; }
+  header > div, .hbar {
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  svg, img, video, canvas { max-width: 100%; height: auto; shape-rendering: geometricPrecision; }
+  pre, code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+</style>
 </head>
 <body>
   <div class="wrap">

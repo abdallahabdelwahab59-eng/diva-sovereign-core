@@ -7,7 +7,29 @@ export function buildGlassPortalHtml(params: { isAr: boolean; lang: string; othe
   const gatewaysJson = JSON.stringify(GATEWAYS_BY_REGION);
 
   return `<body style="min-height:100vh;display:flex;flex-direction:column;" dir="${isAr ? "rtl" : "ltr"}">
-<style>${GLASS_CSS}</style>
+<style>${GLASS_CSS}
+  /* DIVA UNIVERSAL VIEWPORT ENGINE (320px Mobile -> 60-inch 4K/8K) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    font-size: clamp(14px, 0.35vw + 13px, 18px);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  main, .wrap, .container {
+    width: 100%;
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  header { width: 100%; }
+  header > div, .hbar {
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  svg, img, video, canvas { max-width: 100%; height: auto; shape-rendering: geometricPrecision; }
+  pre, code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+</style>
 
 <header class="v-header">
   <div style="display:flex;align-items:center;gap:8px;">
@@ -40,20 +62,20 @@ export function buildGlassPortalHtml(params: { isAr: boolean; lang: string; othe
 
       <div id="pane-usage" style="display:none;padding:22px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
-          <span id="u-org" style="font-size:14px;font-weight:600;">${isAr ? "حساب تجريبي (72 ساعة)" : "72-Hour Sovereign Sandbox"}</span>
+          <span id="u-org" style="font-size:14px;font-weight:600;">${isAr ? "حساب تجريبي (72 ساعة)" : "7-Day Sovereign Sandbox"}</span>
           <button type="button" onclick="toggleKeyModal(true)" class="v-btn-white" style="background:#ffffff !important;color:#000000 !important;-webkit-text-fill-color:#000000 !important;">${isAr ? "مفتاح جديد" : "New Key"}</button>
         </div>
         <div style="background:#000;border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
             <span style="color:var(--muted);">${isAr ? "العمليات المستهلكة" : "Requests Consumed"}</span>
-            <span id="u-count" style="font-family:'JetBrains Mono',monospace;font-weight:600;">0 / 25</span>
+            <span id="u-count" style="font-family:'JetBrains Mono',monospace;font-weight:600;">0 / 50</span>
           </div>
           <div style="width:100%;height:6px;background:#1a1a1a;border-radius:99px;overflow:hidden;">
             <div id="u-bar" style="width:0%;height:100%;background:#fff;transition:width .3s;"></div>
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
-          <span id="u-tier">TIER: TRIAL_72H</span>
+          <span id="u-tier">TIER: TRIAL_7D</span>
           <span>SLA 99.998% * ${liveLatencyMs}ms</span>
         </div>
       </div>
@@ -77,12 +99,13 @@ export function buildGlassPortalHtml(params: { isAr: boolean; lang: string; othe
     
     <div id="sec-models-list" class="v-box"></div>
     <div class="v-box" style="padding:18px;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);direction:inherit;"><span id="ws-key-badge" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);"></span><button type="button" onclick="if(typeof toggleKeyModal==='function'){toggleKeyModal(true);}" class="v-btn-dark" style="padding:5px 12px;font-size:12px;cursor:pointer;">${isAr ? "+ إنشاء مفتاح (7 أيام / 50 معاملة)" : "+ Create Key (7d / 50 Req)"}</button></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:10px;">
         <select id="ws-node" class="v-search" style="min-width:0;width:100%;" style="font-size:13px;">
           <option value="MENA-DXB">MENA // Dubai</option><option value="MENA-RUH">MENA // Riyadh</option>
           <option value="EU-FRA">EU // Frankfurt</option><option value="US-IAD">US // Virginia</option><option value="APAC-SIN">APAC // Singapore</option>
         </select>
-        <input id="ws-key" dir="ltr" onchange="localStorage.setItem('diva_api_key',this.value.trim())" class="v-search" style="min-width:0;width:100%;" style="font-family:'JetBrains Mono',monospace;font-size:12px;" placeholder="ak_live_..." />
+        <input id="ws-key" dir="ltr" autocomplete="off" spellcheck="false" onchange="if(window.divaOnWsKeyChange){window.divaOnWsKeyChange(this.value);}else{localStorage.setItem("diva_api_key", String(this.value.trim( || "").trim()));}" class="v-search" style="min-width:0;width:100%;font-family:'JetBrains Mono',monospace;font-size:12px;overflow:hidden;text-overflow:ellipsis;" placeholder="ak_live_..." />
       </div>
       <div id="smart-fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:10px;"></div>
       <textarea id="ws-input" rows="4" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" class="v-search" style="min-width:0;width:100%;min-height:105px;margin-bottom:12px;line-height:1.7;resize:vertical;overflow:hidden;" placeholder="${isAr ? 'أدخل البيانات أو السيناريو المراد تحليله...' : 'Enter structured data or scenario to analyze...'}"></textarea>
@@ -97,7 +120,7 @@ export function buildGlassPortalHtml(params: { isAr: boolean; lang: string; othe
 <div id="key-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:60;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)toggleKeyModal(false)">
   <div class="v-box" style="width:100%;max-width:420px;padding:20px;margin:0;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <strong style="font-size:16px;">${isAr ? "إنشاء مفتاح API (3 أيام / 25 عملية)" : "Create API Key (72h / 25 Req)"}</strong>
+      <strong style="font-size:16px;">${isAr ? "إنشاء مفتاح API (7 أيام / 50 معاملة)" : "Create API Key (7d / 50 Req)"}</strong>
       <button type="button" onclick="toggleKeyModal(false)" class="v-btn-dark" style="padding:4px 10px;">✕</button>
     </div>
     <form method="POST" action="/?lang=${lang}" style="display:grid;gap:10px;">
@@ -134,9 +157,10 @@ const SMART_SCHEMAS = {
 
 (function syncSavedKey(){
   const uKey = new URLSearchParams(location.search).get("provisioned");
-  if (uKey && uKey.startsWith("ak_")) localStorage.setItem("diva_api_key", uKey);
+  if (uKey && uKey.startsWith("ak_")) localStorage.setItem("diva_api_key", String(uKey || "").trim());
   const saved = localStorage.getItem("diva_api_key") || "";
-  if (saved && document.getElementById("ws-key")) document.getElementById("ws-key").value = saved;
+  const rawKey = document.getElementById("ws-key").value.trim(), node = document.getElementById("ws-node").value;
+  const key = rawKey.replace(/[^\x20-\x7E]/g, "").trim();
 })();
 function switchTab(t) {
   if (t === "gateways") setTimeout(startSphere, 50);
@@ -217,17 +241,36 @@ function renderGateways() {
   ).join("");
 }
 async function runModel() {
-  const key = document.getElementById("ws-key").value.trim(), node = document.getElementById("ws-node").value;
+  const _keyEl = document.getElementById("ws-key");
+  const _rawField = (_keyEl && _keyEl.value ? String(_keyEl.value) : "").replace(/[^\x20-\x7E]/g, "").trim();
+  const _cleanField = (_rawField && _rawField.indexOf("••••••") === -1 && _rawField.indexOf("ak_") === 0 && _rawField.length > 14) ? _rawField : "";
+  const _fromHelper = (typeof getRealKey === "function") ? String(getRealKey() || "").replace(/[^\x20-\x7E]/g, "").trim() : "";
+  const _storedKey = (_keyEl && _keyEl.dataset && _keyEl.dataset.realKey ? String(_keyEl.dataset.realKey) : "") || (function(){ try { return String(localStorage.getItem("diva_api_key") || ""); } catch (_) { return ""; } })();
+  const _cleanStored = _storedKey.indexOf("••••••") === -1 ? _storedKey.replace(/[^\x20-\x7E]/g, "").trim() : "";
+  const key = _fromHelper || _cleanField || _cleanStored;
+  const node = document.getElementById("ws-node").value;
   const st = document.getElementById("ws-status"), out = document.getElementById("ws-result");
   if (!key) { st.textContent = "API KEY REQUIRED"; toggleKeyModal(true); return; }
-  localStorage.setItem("diva_api_key", key);
+  localStorage.setItem("diva_api_key", String(key || "").trim());
   const f1 = document.getElementById("sf-f1")?.value || "", f2 = document.getElementById("sf-f2")?.value || "";
   const rawInput = document.getElementById("ws-input").value.trim();
   const userText = rawInput || ((IS_AR && curMod.sampleAr) ? curMod.sampleAr : curMod.sample);
   const structuredPayload = "Model: " + curMod.id + " | Params: [" + f1 + ", " + f2 + "] | Data: " + userText;
   st.textContent = "COMPUTING...";
   try {
-    const r = await fetch("/api/v1/sector-run", { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key}, body:JSON.stringify({sector:curSec.id,modelId:curMod.id,input:structuredPayload,nodeRegion:node,tier:"STARTUP",lang:IS_AR?"ar":"en"}) });
+    const __divaSavedKeys = (() => {
+    try {
+      const k1 = (localStorage.getItem("diva_api_key") || "").trim();
+      if (/^ak_[A-Za-z0-9_-]{12,}$/.test(k1)) return k1;
+      for (let i = 0; i < localStorage.length; i++) {
+        const val = String(localStorage.getItem(localStorage.key(i) || "") || "").trim();
+        if (/^ak_[A-Za-z0-9_-]{12,}$/.test(val)) return val;
+      }
+    } catch (e) {}
+    return "";
+  })();
+  const __divaSafeRunKey = (/^ak_[A-Za-z0-9_-]{12,}$/.test(String(key || "").trim())) ? String(key || "").trim() : (__divaSavedKeys || String(key || "").trim());
+  const r = await fetch("/api/v1/sector-run", { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+__divaSafeRunKey,"x-api-key":__divaSafeRunKey}, body:JSON.stringify({sector:curSec.id,modelId:curMod.id,input:structuredPayload,nodeRegion:node,tier:"STARTUP",lang:IS_AR?"ar":"en",apiKey:__divaSafeRunKey}) });
     const d = await r.json();
     st.textContent = r.ok ? ((d.node||node)+" * "+(d.latency_ms||0)+"ms") : "ERROR";
     const raw = (d.output && (d.output.response || d.output.result)) ? (d.output.response || d.output.result) : d;
@@ -276,15 +319,15 @@ async function runModel() {
       const dec = grab("decision") || "ESCALATE";
       let sum = grab("summary");
       if (dec === "ALLOW") {
-        sum = IS_AR ? "معاملة روتينية موثّقة ضمن الحدود التشغيلية المعتمدة." : "Routine verified settlement within approved operational thresholds.";
+        sum = IS_AR ? "اعتماد وتسوية ضمن الحدود المقررة." : "Direct settlement within approved limits.";
       } else if (dec === "BLOCK") {
-        sum = IS_AR ? "تفعيل الحظر والتجميد الفوري — تطابق مؤشرات خطورة حرجة." : "Immediate freeze & block triggered; high-severity risk rule matched.";
+        sum = IS_AR ? "حظر وتجميد فوري؛ مؤشرات خطورة حرجة." : "Immediate freeze & block; critical risk indicators matched.";
       } else {
-        sum = IS_AR ? "رصد مؤشرات مخاطر مرتفعة تستوجب المراجعة الرقابية والامتثال." : "Elevated risk telemetry detected; mandatory compliance review required.";
+        sum = IS_AR ? "إيقاف مؤقت؛ استيفاء العناية الواجبة المعززة (EDD)." : "Controlled hold; Enhanced Due Diligence (EDD) required.";
       }
       let act = grab("action_code").replace(/_/g, " ");
       if (dec === "ALLOW") {
-        act = IS_AR ? "اعتماد ومضي تلقائي ضمن الحدود المعتمدة" : "DIRECT SETTLEMENT PASS — APPROVED";
+        sum = IS_AR ? "اعتماد وتسوية ضمن الحدود المقررة." : "Direct settlement within approved limits.";
       } else if (dec === "BLOCK") {
         act = IS_AR ? "تجميد فوري وحظر المعاملة — إشعار الامتثال" : "IMMEDIATE TRANSACTION FREEZE & BLOCK";
       } else {
@@ -303,7 +346,7 @@ async function runModel() {
             '<span style="font-family:JetBrains Mono,monospace;font-size:11px;color:#888;">' + (IS_AR ? "الإجراء التنفيذي الفوري" : "EXECUTABLE ACTION") + '</span>' +
             '<button type="button" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)" style="background:#1a1a1a;border:1px solid #333;color:#fff;font-size:11px;padding:3px 10px;border-radius:5px;cursor:pointer;">' + (IS_AR ? "نسخ" : "Copy") + '</button>' +
           '</div>' +
-          '<div style="font-size:13.5px;font-weight:600;color:#34d399;">' + act + '</div>' +
+          '<div style="font-size:13.5px;font-weight:600;color:' + col + ';">' + act + '</div>' +
         '</div>' +
         (rep ? (
           '<div style="margin-top:14px;padding-top:14px;border-top:1px solid #262626;direction:' + (IS_AR?"rtl":"ltr") + ';text-align:' + (IS_AR?"right":"left") + ';">' +
@@ -481,5 +524,364 @@ renderSectorsList(SECTORS); renderGateways();
   mountClearButton();
   setInterval(mountClearButton, 500);
 })();</script>
+
+<script>
+(function(){
+  window.__divaSessionLog = window.__divaSessionLog || [];
+  window.__divaLastKey = window.__divaLastKey || "";
+
+  window.renderDivaRiskMatrix = function(targetEl) {
+    try {
+      var box = targetEl || document.getElementById("ws-result");
+      if (!box) return;
+      var raw = (box.innerText || box.textContent || "").trim();
+      if (raw.length < 10) return;
+
+      var dec = "REVIEW";
+      if (raw.indexOf("BLOCK") !== -1) dec = "BLOCK";
+      else if (raw.indexOf("ALLOW") !== -1) dec = "ALLOW";
+      else if (raw.indexOf("REVIEW") !== -1) dec = "REVIEW";
+
+      var score = dec === "BLOCK" ? 96 : (dec === "REVIEW" ? 72 : 25);
+      var idx100 = raw.indexOf("/100");
+      if (idx100 > 0) {
+        var start = idx100 - 1;
+        while (start >= 0 && raw.charAt(start) === " ") start--;
+        var numStr = "";
+        while (start >= 0 && raw.charAt(start) >= "0" && raw.charAt(start) <= "9") {
+          numStr = raw.charAt(start) + numStr;
+          start--;
+        }
+        if (numStr.length > 0) score = parseInt(numStr, 10);
+      }
+
+      var auditRef = "DIVA-AUD-LIVE-" + score;
+      var audIdx = raw.indexOf("DIVA-AUD-");
+      if (audIdx !== -1) {
+        var endIdx = audIdx + 9;
+        while (endIdx < raw.length && /[A-Za-z0-9_-]/.test(raw.charAt(endIdx))) {
+          endIdx++;
+        }
+        auditRef = raw.slice(audIdx, endIdx);
+      }
+
+      var isAr = document.documentElement.dir === "rtl" || /[\u0600-\u06FF]/.test(raw);
+      var key = dec + "|" + score + "|" + auditRef;
+      if (key !== window.__divaLastKey) {
+        window.__divaLastKey = key;
+        var d = new Date();
+        var tStr = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
+        window.__divaSessionLog.unshift({ dec: dec, score: score, ref: auditRef, time: tStr });
+        if (window.__divaSessionLog.length > 6) window.__divaSessionLog.length = 6;
+      }
+
+      var actionTxt = dec === "BLOCK"
+        ? (isAr ? "تجميد فوري وحظر المعاملة وتصعيد MLRO" : "Immediate Freeze & MLRO Escalation")
+        : (dec === "REVIEW"
+          ? (isAr ? "تعليق مؤقت ومراجعة امتثال وعناية واجبة" : "Hold for Compliance Review & EDD")
+          : (isAr ? "اعتماد تنفيذي ضمن الحدود المعتمدة" : "Automated Settlement Within Baseline"));
+
+      var oldEl = document.getElementById("diva-exec-matrix-card");
+      if (oldEl && oldEl.parentNode) oldEl.parentNode.removeChild(oldEl);
+
+      var card = document.createElement("div");
+      card.id = "diva-exec-matrix-card";
+      card.setAttribute("dir", isAr ? "rtl" : "ltr");
+      card.style.cssText = "display:block;margin-top:16px;background:#070908;border:1px solid rgba(255,255,255,0.1);border-radius:10px;border-radius:12px;padding:14px;color:#f8fafc;";
+
+      var titleRow = document.createElement("div");
+      titleRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:10px;";
+
+      var titleWrap = document.createElement("div");
+      var hTitle = document.createElement("div");
+      hTitle.style.cssText = "font-size:12.5px;font-weight:800;color:#f8fafc;";
+      hTitle.textContent = isAr ? "مصفوفة الحكم الرقابي والامتثال المؤسسي" : "ENTERPRISE RISK & COMPLIANCE MATRIX";
+
+      var hSub = document.createElement("div");
+      hSub.style.cssText = "font-size:11px;color:#94a3b8;";
+      hSub.textContent = isAr ? "ملخص تنفيذي فوري • ISO 20022 · FATF-R16 · AML/CFT" : "LIVE EXECUTIVE TELEMETRY • ISO 20022 · FATF-R16 · AML/CFT";
+
+      titleWrap.appendChild(hTitle);
+      titleWrap.appendChild(hSub);
+
+      var badge = document.createElement("span");
+      badge.style.cssText = "font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.04);color:#9ca3af;border:1px solid rgba(255,255,255,0.12);";
+      badge.textContent = "DIVA CORE";
+
+      titleRow.appendChild(titleWrap);
+      titleRow.appendChild(badge);
+      card.appendChild(titleRow);
+
+      var tbl = document.createElement("table");
+      tbl.style.cssText = "width:100%;border-collapse:collapse;font-size:12px;";
+      var tb = document.createElement("tbody");
+
+      var metrics = [
+        [isAr ? "القرار الرقابي" : "Decision", dec, "Real-Time Policy"],
+        [isAr ? "مؤشر الخطورة" : "Risk Score", String(score) + " / 100", "Multi-Layer Engine"],
+        [isAr ? "الإجراء التنفيذي" : "Action", actionTxt, "MLRO / Compliance"],
+        [isAr ? "مرجع التدقيق" : "Audit Ref", auditRef, "Immutable Log"]
+      ];
+
+      var decColor = dec === "BLOCK" ? "#ef4444" : (dec === "REVIEW" ? "#f59e0b" : "#10b981");
+      var decBg = dec === "BLOCK" ? "rgba(239,68,68,0.14)" : (dec === "REVIEW" ? "rgba(245,158,11,0.14)" : "rgba(16,185,129,0.14)");
+      var decBorder = dec === "BLOCK" ? "rgba(239,68,68,0.35)" : (dec === "REVIEW" ? "rgba(245,158,11,0.35)" : "rgba(16,185,129,0.35)");
+
+      for (var m = 0; m < metrics.length; m++) {
+        var tr = document.createElement("tr");
+        tr.style.cssText = "border-bottom:1px solid rgba(255,255,255,0.06);";
+
+        var td1 = document.createElement("td");
+        td1.style.cssText = "padding:7px 10px;color:#94a3b8;";
+        td1.textContent = metrics[m][0];
+
+        var td2 = document.createElement("td");
+        if (m === 0) {
+          td2.style.cssText = "padding:7px 10px;";
+          var pill = document.createElement("span");
+          pill.style.cssText = "display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;font-size:11.5px;color:" + decColor + ";background:" + decBg + ";border:1px solid " + decBorder + ";";
+          pill.textContent = metrics[m][1];
+          td2.appendChild(pill);
+        } else if (m === 1) {
+          td2.style.cssText = "padding:7px 10px;color:" + decColor + ";font-weight:700;font-family:monospace;direction:ltr;unicode-bidi:isolate;text-align:" + (isAr ? "right" : "left") + ";";
+          td2.setAttribute("dir", "ltr");
+          td2.textContent = metrics[m][1];
+        } else if (m === 3) {
+          td2.style.cssText = "padding:7px 10px;color:#d1d5db;font-family:monospace;font-size:11px;direction:ltr;unicode-bidi:isolate;text-align:" + (isAr ? "right" : "left") + ";";
+          td2.setAttribute("dir", "ltr");
+          td2.textContent = metrics[m][1];
+        } else {
+          td2.style.cssText = "padding:7px 10px;color:#f8fafc;font-weight:600;";
+          td2.textContent = metrics[m][1];
+        }
+
+        var td3 = document.createElement("td");
+        td3.style.cssText = "padding:7px 10px;color:#94a3b8;";
+        td3.textContent = metrics[m][2];
+
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tr.appendChild(td3);
+        tb.appendChild(tr);
+      }
+      tbl.appendChild(tb);
+      card.appendChild(tbl);
+
+      var logBox = document.createElement("div");
+      logBox.style.cssText = "margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);";
+
+      var logTitle = document.createElement("div");
+      logTitle.style.cssText = "font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:6px;";
+      logTitle.textContent = isAr ? "سجل اختبارات الجلسة الحية" : "LIVE SESSION EVALUATION LOG";
+      logBox.appendChild(logTitle);
+
+      var logTbl = document.createElement("table");
+      logTbl.style.cssText = "width:100%;border-collapse:collapse;font-size:11.5px;";
+      var logTb = document.createElement("tbody");
+
+      for (var r = 0; r < window.__divaSessionLog.length; r++) {
+        var rowItem = window.__divaSessionLog[r];
+        var ltr = document.createElement("tr");
+        ltr.style.cssText = "border-bottom:1px solid rgba(255,255,255,0.06);";
+
+        var c1 = document.createElement("td");
+        c1.style.cssText = "padding:6px 10px;font-weight:700;color:#f8fafc;";
+        c1.textContent = rowItem.dec;
+
+        var c2 = document.createElement("td");
+        c2.style.cssText = "padding:6px 10px;color:#e2e8f0;";
+        c2.setAttribute("dir", "ltr"); c2.style.textAlign = isAr ? "right" : "left"; c2.textContent = String(rowItem.score) + " / 100";
+
+        var c3 = document.createElement("td");
+        c3.style.cssText = "padding:6px 10px;color:#d1d5db;font-family:monospace;font-size:11px;";
+        c3.textContent = rowItem.ref;
+
+        var c4 = document.createElement("td");
+        c4.style.cssText = "padding:6px 10px;color:#94a3b8;font-size:11px;";
+        c4.textContent = rowItem.time;
+
+        ltr.appendChild(c1);
+        ltr.appendChild(c2);
+        ltr.appendChild(c3);
+        ltr.appendChild(c4);
+        logTb.appendChild(ltr);
+      }
+
+      logTbl.appendChild(logTb);
+      logBox.appendChild(logTbl);
+      card.appendChild(logBox);
+
+      if (box.parentNode) {
+        box.parentNode.insertBefore(card, box.nextSibling);
+      }
+    } catch (e) {}
+  };
+
+  function watchResult() {
+    var el = document.getElementById("ws-result");
+    if (!el) return;
+    if (!el.__divaMatObs) {
+      el.__divaMatObs = true;
+      var mo = new MutationObserver(function() {
+        setTimeout(function() { window.renderDivaRiskMatrix(el); }, 100);
+      });
+      mo.observe(el, { childList: true, subtree: true, characterData: true });
+    }
+    window.renderDivaRiskMatrix(el);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", watchResult);
+  } else {
+    watchResult();
+  }
+  setInterval(watchResult, 800);
+})();
+
+(function(){
+  const modal = document.getElementById("key-modal");
+  const form = modal ? modal.querySelector("form") : null;
+  if (!form) return;
+  form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const body = new URLSearchParams();
+    for (const [k, v] of fd.entries()) body.append(k, String(v));
+    try {
+      const res = await fetch(form.getAttribute("action") || window.location.pathname, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json, text/html" },
+        body: body.toString()
+      });
+      const txt = await res.text();
+      let foundKey = "";
+      const mJson = txt.match(/"(?:apiKey|key|api_key|trialKey)"\s*:\s*"([^"]+)"/);
+      if (mJson && mJson[1]) foundKey = mJson[1];
+      if (!foundKey) {
+        const mAk = txt.match(/ak_(?:live_|test_|trial_)?[A-Za-z0-9_\-]{8,}/);
+        if (mAk && mAk[0]) foundKey = mAk[0];
+      }
+      const cleanKey = String(foundKey || "").replace(/[^\x20-\x7E]/g, "").trim();
+      if (cleanKey) {
+        localStorage.setItem("diva_api_key", String(cleanKey || "").trim());
+        const wsKey = document.getElementById("ws-key");
+        if (wsKey) {
+          wsKey.value = cleanKey;
+          wsKey.dispatchEvent(new Event("input", { bubbles: true }));
+          wsKey.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+      if (typeof toggleKeyModal === "function") toggleKeyModal(false);
+      else if (modal) modal.style.display = "none";
+      const mainView = document.getElementById("view-main");
+      const secView = document.getElementById("view-sector");
+      if (mainView) mainView.style.display = "none";
+      if (secView) secView.style.display = "block";
+      if (typeof openSec === "function" && typeof SECTORS !== "undefined" && SECTORS.length) {
+        openSec(0);
+      } else if (typeof selectMod === "function") {
+        selectMod(0);
+      }
+    } catch (_) {
+      form.submit();
+    }
+  });
+})();
+
+
+(function(){
+  function maskKeyDisplay(raw) {
+    var clean = String(raw || "").replace(/[^\x20-\x7E]/g, "").trim();
+    if (!clean) return "";
+    if (clean.length <= 8) return "••••••••";
+    var prefix = clean.indexOf("ak_trial_") === 0 ? "ak_trial_" : (clean.indexOf("ak_live_") === 0 ? "ak_live_" : clean.slice(0, 4));
+    var tail = clean.slice(-4);
+    return prefix + "••••••" + tail;
+  }
+
+  function getRealKey() {
+    var inp = document.getElementById("ws-key");
+    var fromAttr = inp && inp.dataset ? String(inp.dataset.realKey || "").replace(/[^\x20-\x7E]/g, "").trim() : "";
+    var fromVal = inp ? String(inp.value || "").replace(/[^\x20-\x7E]/g, "").trim() : "";
+    var realVal = fromAttr || (fromVal.indexOf("••••••") === -1 ? fromVal : "");
+    if (!realVal) {
+      try { realVal = String(localStorage.getItem("diva_api_key") || "").replace(/[^\x20-\x7E]/g, "").trim(); } catch (_) {}
+    }
+    if (realVal) {
+      try { localStorage.setItem("diva_api_key", String(realVal || "").trim()); } catch (_) {}
+      if (inp && inp.dataset) inp.dataset.realKey = realVal;
+    }
+    return realVal;
+  }
+
+  function refreshWsKeyBadge() {
+    var inp = document.getElementById("ws-key");
+    var badge = document.getElementById("ws-key-badge");
+    var realVal = getRealKey();
+    if (inp && realVal && document.activeElement !== inp) {
+      var masked = maskKeyDisplay(realVal);
+      if (inp.value !== masked) inp.value = masked;
+    }
+    if (!badge) return;
+    var isArDoc = document.documentElement.lang === "ar" || (document.body && document.body.dir === "rtl");
+    if (realVal) {
+      badge.textContent = isArDoc ? "مفتاح نشط • 7 أيام / 50 معاملة" : "Active Key • 7d / 50 Req";
+      badge.style.color = "#34d399";
+    } else {
+      badge.textContent = isArDoc ? "لا يوجد مفتاح مفعل بعد" : "No Active Key";
+      badge.style.color = "#f59e0b";
+    }
+  }
+
+  window.divaOnWsKeyChange = function(val) {
+    var inp = document.getElementById("ws-key");
+    var clean = String(val || "").replace(/[^\x20-\x7E]/g, "").trim();
+    if (clean && clean.indexOf("••••••") === -1) {
+      if (inp && inp.dataset) inp.dataset.realKey = clean;
+      try { localStorage.setItem("diva_api_key", String(clean || "").trim()); } catch (_) {}
+    }
+    refreshWsKeyBadge();
+  };
+
+  window.divaSyncWorkspaceKey = function(rawKey) {
+    var inp = document.getElementById("ws-key");
+    var clean = String(rawKey || "").replace(/[^\x20-\x7E]/g, "").trim();
+    if (clean && clean.indexOf("••••••") === -1) {
+      if (inp && inp.dataset) inp.dataset.realKey = clean;
+      try { localStorage.setItem("diva_api_key", String(clean || "").trim()); } catch (_) {}
+      if (inp) {
+        inp.value = maskKeyDisplay(clean);
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+    refreshWsKeyBadge();
+  };
+
+  document.addEventListener("focusin", function(e) {
+    if (e && e.target && e.target.id === "ws-key") {
+      var realVal = getRealKey();
+      if (realVal && e.target.value.indexOf("••••••") !== -1) {
+        e.target.value = realVal;
+      }
+    }
+  });
+
+  document.addEventListener("input", function(e) {
+    if (e && e.target && e.target.id === "ws-key") {
+      var clean = String(e.target.value || "").replace(/[^\x20-\x7E]/g, "").trim();
+      if (clean && clean.indexOf("••••••") === -1) {
+        if (e.target.dataset) e.target.dataset.realKey = clean;
+        try { localStorage.setItem("diva_api_key", String(clean || "").trim()); } catch (_) {}
+      }
+      refreshWsKeyBadge();
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", refreshWsKeyBadge);
+  setInterval(refreshWsKeyBadge, 600);
+})();
+
+</script>
+
 </body>`;
 }

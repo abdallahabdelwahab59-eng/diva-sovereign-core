@@ -22,17 +22,19 @@ export function renderUnifiedCheckoutHtml(params: {
     ENTERPRISE: 0
   };
 
+  const isAnnual = cycle === "yearly" || cycle === "annual";
   const parsedCustom = Number(params.customPriceRaw);
-  const amount = Number.isFinite(parsedCustom) && parsedCustom > 0 ? parsedCustom : (defaultPrices[plan] ?? 149);
+  const baseMonthly = defaultPrices[plan] ?? 149;
+  const computedAmount = baseMonthly > 0 ? (isAnnual ? baseMonthly * 10 : baseMonthly) : 0;
+  const amount = Number.isFinite(parsedCustom) && parsedCustom > 0 ? parsedCustom : computedAmount;
   const itemTitle = product
-    ? (isAr ? `ترخيص مشروع / موديل: ${product}` : `Module License: ${product}`)
-    : (isAr ? `باقة DIVA Core — ${plan}` : `DIVA Core — ${plan} Plan`);
-
-  const cycleLabel = cycle === "annual"
-    ? (isAr ? "سنوي" : "Annual")
+    ? (isAr ? `ترخيص وحدة تشغيلية — ${product}` : `Operational Module — ${product}`)
+    : (isAr ? `اشتراك DIVA Core — باقة ${plan}` : `DIVA Core Subscription — ${plan}`);
+  const cycleLabel = isAnnual
+    ? (isAr ? "سنوي (365 يومًا)" : "Annual (365d)")
     : cycle === "one_time"
-      ? (isAr ? "دفعة واحدة" : "One-Time License")
-      : (isAr ? "شهري" : "Monthly");
+      ? (isAr ? "ترخيص لمرة واحدة" : "One-Time License")
+      : (isAr ? "شهري (30 يومًا)" : "Monthly (30d)");
 
   const priceDisplay = amount > 0
     ? `$${amount} USD`
@@ -62,7 +64,29 @@ export function renderUnifiedCheckoutHtml(params: {
     .btn:disabled{opacity:0.6;cursor:not-allowed}
     .back{display:inline-block;margin-top:14px;color:#a1a1aa;font-size:12.5px;text-decoration:none}
     .msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:12px;display:none;line-height:1.6}
-  </style></head><body>
+  
+  /* DIVA UNIVERSAL VIEWPORT ENGINE (320px Mobile -> 60-inch 4K/8K) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    font-size: clamp(14px, 0.35vw + 13px, 18px);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  main, .wrap, .container {
+    width: 100%;
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  header { width: 100%; }
+  header > div, .hbar {
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  svg, img, video, canvas { max-width: 100%; height: auto; shape-rendering: geometricPrecision; }
+  pre, code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+</style></head><body>
   <div class="wrap">
     <div class="kicker">DIVA SOVEREIGN BILLING</div>
     <h1>${isAr ? "ملخص الفوترة وتفعيل الاشتراك" : "Subscription & Module Checkout"}</h1>

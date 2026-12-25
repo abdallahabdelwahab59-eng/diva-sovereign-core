@@ -46,7 +46,7 @@ export class SovereignZeroWasteCleaner {
       try {
         const telRes = await env.DB.prepare(
           "DELETE FROM diva_telemetry_logs WHERE created_at < ?"
-        ).bind(sevenDaysAgo).run();
+        ).bind(Math.floor(Date.now() / 1000) - (30 * 24 * 60 * 60)).run();
         details.old_telemetry = telRes.meta?.changes || 0;
       } catch (e) {}
     }

@@ -1,18 +1,30 @@
 {
   "provenanceStandard": "DIVA-SLSA-LEVEL-2-AUTOMATED",
-  "buildGeneratedAt": "2026-11-26T11:31:05.186Z",
-  "targetEnvironment": [
-    ""
-  ],
+  "buildGeneratedAt": "2026-12-25T13:29:12.508Z",
+  "targetEnvironment": "production",
   "executorSourceFile": "features/universalExecutor.ts",
   "executorSourceSha256": "0bfd4be18673a92b1300bb5390b3d046669fd9211499986a11f4b75c795e46ef",
   "attestationEngineFile": "features/attestationV5.ts",
-  "attestationEngineSha256": "47759c604a99b016d857d3513fffc8cfb7950b3ddc5b3240384f974d52ffe57c",
+  "attestationEngineSha256": "4b6b784a1220e500e97d67ddb7565f75b7f75d7ffbaac0ee00fa4b4d82aeed84",
   "allSourceHashes": {
-    "server.ts": "1bafba8943ab0b183be4b5e39e866948745bf07556031982a63545b6880e4302",
+    "server.ts": "674e8ec950d38f04a510862afdffc56d97fc5bb5684e5f9d982c40c995b65752",
+    "features/sovereignSealEdge.ts": "43580b97447070fe76074db1d15ca31a23548c4ef3738776c034888515d2e84b",
     "features/universalExecutor.ts": "0bfd4be18673a92b1300bb5390b3d046669fd9211499986a11f4b75c795e46ef",
-    "features/attestationV5.ts": "47759c604a99b016d857d3513fffc8cfb7950b3ddc5b3240384f974d52ffe57c",
-    "features/trustCenterEngine.ts": "9a11ef20174160c971ed01637d700d7790e47429944baa540925a0080e2ab514"
+    "features/attestationV5.ts": "4b6b784a1220e500e97d67ddb7565f75b7f75d7ffbaac0ee00fa4b4d82aeed84",
+    "features/trustCenterEngine.ts": "2ef3e79083637b94a4fc0ca8e7471d4ecf66dbd6631f300a734143ba77b8c4f6"
   },
-  "bundledArtifactSha256": "834afc45758c98884cb31cdbba3be4d31e8cc6661a4b4e8bad0c26ae219eebec"
+  "bundledArtifactSha256": "61c1121620d7ea14e34a0f55bfc08a30610037a5229789947e87095d3086d78b",
+  "securityVerification": {
+    "passed": true,
+    "evidenceLevel": "BEHAVIOR_TESTED",
+    "verifiedAt": "2026-12-25T13:29:12.508Z",
+    "checks": [
+      "EDGE_RESPONSE_NON_NULL",
+      "SECURITY_HEADERS_ENFORCED",
+      "SOVEREIGN_SEAL_ACTIVE",
+      "CROSS_BORDER_AES_256_GCM_ENCRYPTION",
+      "UNAUTHORIZED_ADMIN_REJECTION",
+      "CSP_STRICT_HTML_COMPLIANCE"
+    ]
+  }
 }

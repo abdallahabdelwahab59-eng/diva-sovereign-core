@@ -101,6 +101,28 @@ export async function renderProductOverviewPage(request: Request, env: any): Pro
   input,select{width:100%;padding:11px 13px;border-radius:2px;border:1px solid #1e293b;background:#020617;color:#f8fafc;font-size:12.5px;margin-bottom:10px}input::placeholder{color:#475569;opacity:0.75}input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #020617 inset!important;-webkit-text-fill-color:#f8fafc!important;transition:background-color 5000s ease-in-out 0s}
   .cta{width:100%;padding:13px 18px;border-radius:2px;background:#1e293b;color:#f8fafc;border:1px solid #1e293b;font-size:13px;font-weight:700;cursor:pointer}
   .ltr{direction:ltr;unicode-bidi:isolate;font-family:'JetBrains Mono',monospace}
+
+  /* DIVA UNIVERSAL VIEWPORT ENGINE (320px Mobile -> 60-inch 4K/8K) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    font-size: clamp(14px, 0.35vw + 13px, 18px);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  main, .wrap, .container {
+    width: 100%;
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  header { width: 100%; }
+  header > div, .hbar {
+    max-width: min(1440px, 94vw) !important;
+    margin-inline: auto !important;
+  }
+  svg, img, video, canvas { max-width: 100%; height: auto; shape-rendering: geometricPrecision; }
+  pre, code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
 </style>
 </head>
 <body>

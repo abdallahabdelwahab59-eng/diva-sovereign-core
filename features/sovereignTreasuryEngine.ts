@@ -13,7 +13,27 @@ export interface TreasuryCommandInput {
   question?: string;
 }
 
-const FX_RATES: Record<string, number> = { USD: 1, EUR: 0.92, GBP: 0.79, SAR: 3.75, AED: 3.67, EGP: 49.5 };
+async function resolveLiveFxRate(env: any, curr: string, inputRate?: any): Promise<number> {
+  const code = String(curr || "USD").toUpperCase().trim();
+  if (code === "USD") return 1;
+  const explicit = Number(inputRate);
+  if (Number.isFinite(explicit) && explicit > 0) return explicit;
+  try {
+    if (env?.DB) {
+      const row: any = await env.DB
+        .prepare("SELECT value FROM diva_model_memory WHERE key = ? LIMIT 1")
+        .bind("FX_RATES_USD_LATEST")
+        .first();
+      if (row?.value) {
+        const parsed = typeof row.value === "string" ? JSON.parse(row.value) : row.value;
+        const rates = parsed?.rates && typeof parsed.rates === "object" ? parsed.rates : parsed;
+        const candidate = Number(rates?.[code]);
+        if (Number.isFinite(candidate) && candidate > 0) return candidate;
+      }
+    }
+  } catch (_) {}
+  return 1;
+}
 
 export async function executeSovereignTreasury(env: any, input: any) {
   if (input.action === 'APPROVE_ENTRY' && input.entryId && input.tenantId && env?.DB) {
@@ -34,7 +54,7 @@ export async function executeSovereignTreasury(env: any, input: any) {
   if (!tId) return { success: false, error: "UNAUTHORIZED_TENANT_ISOLATION_GUARD" };
   const branch = input.entityBranch || 'HQ-CAIRO-MAIN';
   const curr = (input.currency || 'USD').toUpperCase();
-  const fxRate = FX_RATES[curr] || 1;
+  const fxRate = await resolveLiveFxRate(env, curr, input.fxRate ?? input.fx_rate);
 
   if (input.action === 'SIMULATE_GROWTH') {
     const stmt = await getLiveFinancialStatements(env, tId);
@@ -231,12 +251,6 @@ Provide a sharp, executive-grade financial briefing in the SAME language as the 
       const crCode = String(input.creditAccount || '2100-ACCOUNTS_PAYABLE');
       jLines.push({ code: drCode, name: String(input.debitAccountName || 'Journal Debit'), dr: grossUsd, cr: 0 });
       jLines.push({ code: crCode, name: String(input.creditAccountName || 'Journal Credit'), dr: 0, cr: grossUsd });
-          } else if (r.entry_type === 'JOURNAL') {
-            const jDrAcc = String(r.debit_account || '5100-OPERATING_EXPENDITURE');
-            const jCrAcc = String(r.credit_account || '2100-ACCOUNTS_PAYABLE');
-            const jAmt = grs || net;
-            await env.DB.prepare("INSERT INTO erp_journal_lines (entry_id, tenant_id, account_code, account_name, debit_usd, credit_usd, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'VERIFIED_AND_POSTED', ?)").bind(r.entry_id, tenantId, jDrAcc, 'Journal Debit', jAmt, 0, r.created_at).run().catch(() => {});
-            await env.DB.prepare("INSERT INTO erp_journal_lines (entry_id, tenant_id, account_code, account_name, debit_usd, credit_usd, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'VERIFIED_AND_POSTED', ?)").bind(r.entry_id, tenantId, jCrAcc, 'Journal Credit', 0, jAmt, r.created_at).run().catch(() => {});
     } else {
       jLines.push({ code: '5200', name: 'Asset Depreciation Exp', dr: grossUsd, cr: 0 });
       jLines.push({ code: '1690', name: 'Accumulated Depreciation', dr: 0, cr: grossUsd });

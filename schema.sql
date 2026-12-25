@@ -414,3 +414,14 @@ CREATE INDEX idx_usage_period ON radar_usage_stats(tenant_id, billing_period);
 CREATE INDEX idx_affiliates_ref_code ON diva_affiliates(referral_code);
 CREATE INDEX idx_commissions_ref_code ON diva_commissions(referral_code, status);
 CREATE INDEX idx_clicks_affiliate_id ON affiliate_clicks_v1(affiliate_id);
+
+CREATE TABLE IF NOT EXISTS diva_telemetry_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tenant_id TEXT NOT NULL,
+  sector TEXT,
+  model_id TEXT,
+  status_code INTEGER DEFAULT 200,
+  latency_ms INTEGER DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_telemetry_tenant_created ON diva_telemetry_logs(tenant_id, created_at);

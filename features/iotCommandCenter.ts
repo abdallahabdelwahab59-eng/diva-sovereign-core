@@ -112,12 +112,12 @@ export async function handleIoTCommandCenter(request: Request, env: any): Promis
       }
     }
 
-    // تخزين السجلات في جدول D1 الموحد `diva_telemetry_logs`
+    // تخزين السجلات في جدول D1 الموحد `diva_iot_telemetry_logs`
     let recentLogs = [];
     if (env && env.DB) {
       try {
         await env.DB.prepare(
-          `CREATE TABLE IF NOT EXISTS diva_telemetry_logs (
+          `CREATE TABLE IF NOT EXISTS diva_iot_telemetry_logs (
             id TEXT PRIMARY KEY,
             tenant_id TEXT,
             device_id TEXT,
@@ -131,15 +131,15 @@ export async function handleIoTCommandCenter(request: Request, env: any): Promis
         ).run();
 
         if (request.method === "POST") {
-          const logId = `iot_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+          const logId = `iot_${crypto.randomUUID()}`;
           await env.DB.prepare(
-            `INSERT INTO diva_telemetry_logs (id, tenant_id, device_id, device_type, metric_value, severity, action_status, ai_insight)
+            `INSERT INTO diva_iot_telemetry_logs (id, tenant_id, device_id, device_type, metric_value, severity, action_status, ai_insight)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
           ).bind(logId, tenantId, deviceId, deviceType, numericValue, severity, actionResult, aiPredictiveInsight).run();
         }
 
         const { results } = await env.DB.prepare(
-          `SELECT * FROM diva_telemetry_logs WHERE tenant_id = ? ORDER BY recorded_at DESC LIMIT 25`
+          `SELECT * FROM diva_iot_telemetry_logs WHERE tenant_id = ? ORDER BY recorded_at DESC LIMIT 25`
         ).bind(tenantId).all();
         recentLogs = results || [];
 

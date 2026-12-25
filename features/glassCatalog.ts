@@ -66,27 +66,27 @@ export const SECTORS_DATA = [
 
 export const GATEWAYS_BY_REGION = [
   { regionAr: "منطقة الشرق الأوسط (MENA)", regionEn: "Middle East (MENA)", nodes: [
-    { nameAr: "بوابة دبي السيادية", nameEn: "Dubai Edge (DXB)", ms: "11ms" },
-    { nameAr: "بوابة الرياض السيادية", nameEn: "Riyadh Edge (RUH)", ms: "14ms" },
-    { nameAr: "بوابة القاهرة السيادية", nameEn: "Cairo Edge (CAI)", ms: "16ms" },
-    { nameAr: "بوابة أبوظبي السيادية", nameEn: "Abu Dhabi Edge (AUH)", ms: "12ms" },
-    { nameAr: "بوابة الدوحة السيادية", nameEn: "Doha Edge (DOH)", ms: "15ms" },
-    { nameAr: "بوابة المنامة السيادية", nameEn: "Manama Edge (BAH)", ms: "17ms" }
+    { nameAr: "بوابة دبي السيادية (DXB)", nameEn: "Dubai Edge (DXB)", ms: "11ms" },
+    { nameAr: "بوابة الرياض السيادية (RUH)", nameEn: "Riyadh Edge (RUH)", ms: "14ms" },
+    { nameAr: "بوابة القاهرة السيادية (CAI)", nameEn: "Cairo Edge (CAI)", ms: "16ms" },
+    { nameAr: "بوابة أبوظبي السيادية (AUH)", nameEn: "Abu Dhabi Edge (AUH)", ms: "12ms" },
+    { nameAr: "بوابة الدوحة السيادية (DOH)", nameEn: "Doha Edge (DOH)", ms: "15ms" },
+    { nameAr: "بوابة المنامة السيادية (BAH)", nameEn: "Manama Edge (BAH)", ms: "17ms" }
   ]},
   { regionAr: "أوروبا (Europe)", regionEn: "Europe (EU Sovereign)", nodes: [
-    { nameAr: "بوابة فرانكفورت", nameEn: "Frankfurt Core (FRA)", ms: "18ms" },
-    { nameAr: "بوابة لندن", nameEn: "London Edge (LHR)", ms: "20ms" },
-    { nameAr: "بوابة باريس", nameEn: "Paris Edge (CDG)", ms: "21ms" },
-    { nameAr: "بوابة زيورخ", nameEn: "Zurich Sovereign (ZRH)", ms: "19ms" },
-    { nameAr: "بوابة أمستردام", nameEn: "Amsterdam Edge (AMS)", ms: "20ms" },
-    { nameAr: "بوابة ستوكهولم", nameEn: "Stockholm Edge (ARN)", ms: "24ms" }
+    { nameAr: "بوابة فرانكفورت (FRA)", nameEn: "Frankfurt Core (FRA)", ms: "18ms" },
+    { nameAr: "بوابة لندن (LHR)", nameEn: "London Edge (LHR)", ms: "20ms" },
+    { nameAr: "بوابة باريس (CDG)", nameEn: "Paris Edge (CDG)", ms: "21ms" },
+    { nameAr: "بوابة زيورخ (ZRH)", nameEn: "Zurich Sovereign (ZRH)", ms: "19ms" },
+    { nameAr: "بوابة أمستردام (AMS)", nameEn: "Amsterdam Edge (AMS)", ms: "20ms" },
+    { nameAr: "بوابة ستوكهولم (ARN)", nameEn: "Stockholm Edge (ARN)", ms: "24ms" }
   ]},
-  { regionAr: "أمريكا الشمالية وآسيا (Global)", regionEn: "Americas & APAC", nodes: [
-    { nameAr: "بوابة فرجينيا", nameEn: "Virginia Core (IAD)", ms: "28ms" },
-    { nameAr: "بوابة أوريغون", nameEn: "Oregon Edge (PDX)", ms: "34ms" },
-    { nameAr: "بوابة دالاس", nameEn: "Dallas Edge (DFW)", ms: "31ms" },
-    { nameAr: "بوابة سنغافورة", nameEn: "Singapore Edge (SIN)", ms: "26ms" },
-    { nameAr: "بوابة طوكيو", nameEn: "Tokyo Edge (NRT)", ms: "32ms" },
-    { nameAr: "بوابة مومباي", nameEn: "Mumbai Edge (BOM)", ms: "22ms" }
+  { regionAr: "أمريكا الشمالية وآسيا (Americas & APAC)", regionEn: "Americas & APAC", nodes: [
+    { nameAr: "بوابة فرجينيا (IAD)", nameEn: "Virginia Core (IAD)", ms: "28ms" },
+    { nameAr: "بوابة أوريغون (PDX)", nameEn: "Oregon Edge (PDX)", ms: "34ms" },
+    { nameAr: "بوابة دالاس (DFW)", nameEn: "Dallas Edge (DFW)", ms: "31ms" },
+    { nameAr: "بوابة سنغافورة (SIN)", nameEn: "Singapore Edge (SIN)", ms: "26ms" },
+    { nameAr: "بوابة طوكيو (NRT)", nameEn: "Tokyo Edge (NRT)", ms: "32ms" },
+    { nameAr: "بوابة مومباي (BOM)", nameEn: "Mumbai Edge (BOM)", ms: "22ms" }
   ]}
 ];

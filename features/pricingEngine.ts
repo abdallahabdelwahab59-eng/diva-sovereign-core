@@ -20,6 +20,53 @@ export function resolveRegionalPPP(countryCode: string): { region: string; multi
   return { region: "GLOBAL_DEVELOPING_195", multiplier: 0.55 };
 }
 
+
+async function readProductionPricingSignals(env: any): Promise<{
+  readinessStatus: string;
+  liveMultiplierAdjustment: number;
+  fxRatesCount: number;
+}> {
+  let readinessStatus = "UNKNOWN";
+  let liveMultiplierAdjustment = 1.0;
+  let fxRatesCount = 0;
+
+  try {
+    const db = env?.DB;
+    if (db && typeof db.prepare === "function") {
+      try {
+        const memRow = await db
+          .prepare("SELECT value FROM diva_model_memory WHERE key = ? LIMIT 1")
+          .bind("READINESS_LATEST_STATUS")
+          .first();
+        if (memRow?.value) {
+          const parsed = typeof memRow.value === "string" ? JSON.parse(memRow.value) : memRow.value;
+          const st = String(parsed?.status || parsed?.state || "").toUpperCase();
+          if (st) readinessStatus = st;
+          if (st === "UNHEALTHY") liveMultiplierAdjustment = 0.9;
+          else if (st === "DEGRADED" || st === "TIMEOUT") liveMultiplierAdjustment = 0.95;
+          else if (st === "HEALTHY" || st === "READY" || st === "OK") liveMultiplierAdjustment = 1.0;
+        }
+      } catch (_) {}
+
+      try {
+        const fxRow = await db
+          .prepare("SELECT value FROM diva_model_memory WHERE key = ? LIMIT 1")
+          .bind("FX_RATES_USD_LATEST")
+          .first();
+        if (fxRow?.value) {
+          const fxParsed = typeof fxRow.value === "string" ? JSON.parse(fxRow.value) : fxRow.value;
+          const ratesObj = fxParsed?.rates && typeof fxParsed.rates === "object" ? fxParsed.rates : fxParsed;
+          if (ratesObj && typeof ratesObj === "object") {
+            fxRatesCount = Object.keys(ratesObj).length;
+          }
+        }
+      } catch (_) {}
+    }
+  } catch (_) {}
+
+  return { readinessStatus, liveMultiplierAdjustment, fxRatesCount };
+}
+
 export async function calculateSovereignPrice(
   params: { codeLength?: number; tier?: string; customRequirements?: any; countryCode?: string },
   env?: any
@@ -40,9 +87,11 @@ export async function calculateSovereignPrice(
   complexityScore += Math.min(dataVolume * 0.001, 2.0);
   complexityScore = Number(complexityScore.toFixed(2));
 
-  const startupSaaSPriceUSD = Math.round(Math.min(Math.max(299 * complexityScore * multiplier, 199), 4900));
-  const businessSaaSPriceUSD = Math.round(Math.min(Math.max(899 * complexityScore * multiplier, 599), 14500));
-  const onPremiseShadowValuationUSD = Math.round(Math.min(Math.max(18000 * complexityScore, 18000), 990000));
+  const prodSignals = await readProductionPricingSignals(env);
+  const effectiveMultiplier = multiplier * prodSignals.liveMultiplierAdjustment;
+  const startupSaaSPriceUSD = Math.round(Math.min(Math.max(299 * complexityScore * effectiveMultiplier, 199), 4900));
+  const businessSaaSPriceUSD = Math.round(Math.min(Math.max(899 * complexityScore * effectiveMultiplier, 599), 14500));
+  const onPremiseShadowValuationUSD = Math.round(Math.min(Math.max(18000 * complexityScore * prodSignals.liveMultiplierAdjustment, 18000), 990000));
 
   return {
     startupSaaSPriceUSD,

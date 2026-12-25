@@ -296,7 +296,15 @@ const app = {
     if (url.pathname === "/api/v1/apps/ledger" && request.method === "POST") {
       try {
         const body: any = await request.json();
-        const tenantId = String(body?.tenantId || "public").trim();
+        const authTenantId = String(request.headers.get("x-verified-tenant-id") || "").trim();
+        if (!authTenantId) {
+          return new Response(JSON.stringify({ ok: false, error: "TENANT_ISOLATION_REQUIRED" }), { status: 403, headers: { "Content-Type": "application/json" } });
+        }
+        const requestedTenant = String(body?.tenantId || "").trim();
+        if (requestedTenant && requestedTenant !== authTenantId) {
+          return new Response(JSON.stringify({ ok: false, error: "CROSS_TENANT_ACCESS_DENIED" }), { status: 403, headers: { "Content-Type": "application/json" } });
+        }
+        const tenantId = authTenantId;
         const project = String(body?.project || "default-app").trim();
         const action = String(body?.action || "COMMIT").trim();
         const recordType = String(body?.recordType || "TRANSACTION").trim();
@@ -761,7 +769,11 @@ const hasAccess = allowedScopes.some((s: string) => s === "*" || s.includes("*")
             }
           }
         } catch {}
-        let reqJson: any = {}; try { if (rawBody) reqJson = JSON.parse(rawBody); } catch {} const authHdr = request.headers.get("authorization") || ""; const derivedTenant = authHdr.includes("ak_trial_") ? ("trial_" + authHdr.trim().slice(-10)) : String(request.headers.get("x-tenant-id") || "edge_tenant_isolated"); const spec = await executeSpecializedEngine(engineSlug, reqJson, derivedTenant);
+        let reqJson: any = {}; try { if (rawBody) reqJson = JSON.parse(rawBody); } catch {} const authHdr = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+        if (!authHdr) {
+          return new Response(JSON.stringify({ success: false, error: "UNAUTHORIZED_TENANT" }), { status: 401, headers: { "Content-Type": "application/json; charset=utf-8" } });
+        }
+        const derivedTenant = authHdr.startsWith("ak_trial_") ? ("trial_" + authHdr.slice(-10)) : ("key_" + (await sha256Hex(authHdr)).slice(0, 16)); const spec = await executeSpecializedEngine(engineSlug, reqJson, derivedTenant);
       return new Response(JSON.stringify({
         success: spec.status < 400,
         executed: true,
@@ -943,7 +955,10 @@ const hasAccess = allowedScopes.some((s: string) => s === "*" || s.includes("*")
       if (pathname === "/api/alerts/configure" && request.method === "POST") {
         try {
           const body: any = await request.json();
-          const tenantId = body.tenantId || "GLOBAL_MARITIME_ALLIANCE";
+          const tenantId = String(request.headers.get("x-verified-tenant-id") || "").trim();
+          if (!tenantId) {
+            return new Response(JSON.stringify({ success: false, error: "TENANT_ISOLATION_REQUIRED" }), { status: 403, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": resolveAllowedOrigin(request) } });
+          }
           const alertEmail = body.alertEmail || "";
           const webhookUrl = body.webhookUrl || "";
 
@@ -1980,7 +1995,7 @@ if (cleanPath === "/api/v1/billing/webhook" && request.method === "POST") {
       });
     }
     if (url.pathname === "/owner" && request.method === "GET") {
-    const expectedKey = String(env?.OWNER_ACCESS_KEY || "DIVA-OWNER-2026");
+    const expectedKey = String(env?.OWNER_ACCESS_KEY || "");
     return new Response(renderOwnerDashboardPage(expectedKey), {
       status: 200,
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
@@ -1991,7 +2006,7 @@ if (cleanPath === "/api/v1/billing/webhook" && request.method === "POST") {
     try {
       const body = await request.json().catch(() => ({})) as Record<string, unknown>;
       const providedKey = String(body?.ownerKey || "").trim();
-      const expectedKey = String(env?.OWNER_ACCESS_KEY || "DIVA-OWNER-2026").trim();
+      const expectedKey = String(env?.OWNER_ACCESS_KEY || "").trim();
       if (!providedKey || providedKey !== expectedKey) {
         return new Response(JSON.stringify({ success: false, error: "UNAUTHORIZED_OWNER" }), {
           status: 401,

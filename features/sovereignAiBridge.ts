@@ -20,9 +20,10 @@ export async function runSovereignAiInstruction(promptText: string, env: any): P
   }
 
   // 2. المحاولة مع العقدة الخاصة (Sovereign Custom Node) إن وُجدت
-  if (env && env.CUSTOM_AI_NODE_URL) {
+  if (env && String(env.CUSTOM_AI_NODE_URL || "").trim().startsWith("http")) {
     try {
-      const nodeRes = await fetch(env.CUSTOM_AI_NODE_URL, {
+      const nodeRes = await fetch(String(env.CUSTOM_AI_NODE_URL).trim(), {
+        signal: AbortSignal.timeout(8000),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -44,6 +45,7 @@ export async function runSovereignAiInstruction(promptText: string, env: any): P
   if (env && env.GROQ_API_KEY) {
     try {
       const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        signal: AbortSignal.timeout(8000),
         method: "POST",
         headers: {
           "Authorization": `Bearer ${env.GROQ_API_KEY}`,
