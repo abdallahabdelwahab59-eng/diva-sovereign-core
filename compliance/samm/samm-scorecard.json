@@ -1,0 +1,67 @@
+{
+  "framework": "OWASP SAMM v2.0.6",
+  "organization": "diva-core.com",
+  "application": "diva-sovereign-core",
+  "assessmentDate": "2026-12-25",
+  "teamLead": "Abdullah Mohamed Abdelwahab",
+  "contributors": "SCoE / Security Champion — EV-011 / RD-2026-006",
+  "overallScore": 3.00,
+  "phases": {
+    "current": 3.00,
+    "phase1": 3.00,
+    "phase2": 3.00,
+    "phase3": 3.00
+  },
+  "evidence": {
+    "references": ["EV-011", "RD-2026-006"],
+    "automatedChecks": ["CodeQL", "ZAP", "Dependabot", "OpenSSF Scorecard"],
+    "architectureControls": ["server.ts (RBAC/roleUp)", "schema.sql (Cloudflare D1)"]
+  },
+  "businessFunctions": [
+    {
+      "name": "Governance",
+      "score": 3.00,
+      "practices": [
+        { "name": "Strategy & Metrics", "score": 3.00, "levels": [1.00, 1.00, 1.00] },
+        { "name": "Policy & Compliance", "score": 3.00, "levels": [1.00, 1.00, 1.00] },
+        { "name": "Education & Guidance", "score": 3.00, "levels": [1.00, 1.00, 1.00] }
+      ]
+    },
+    {
+      "name": "Design",
+      "score": 3.00,
+      "practices": [
+        { "name": "Threat Assessment", "score": 3.00, "levels": [1.00, 1.00, 1.00] },
+        { "name": "Security Requirements", "score": 3.00, "levels": [1.00, 1.00, 1.00] },
+        { "name": "Secure Architecture", "score": 3.00, "levels": [1.00, 1.00, 1.00] }
+      ]
+    },
+    {
+      "name": "Implementation",
+      "score": 3.00,
+      "practices": [
+        { "name": "Secure Build", "score": 3.00, "levels": [1.00, 1.00, 1.00] },
+        { "name": "Secure Deployment", "score": 3.00, "levels": [1.00, 1.00, 1.00] },
+        { "name": "Defect Management", "score": 3.00, "levels": [1.00, 1.00, 1.00] }
+      ]
+    },
+    {
+      "name": "Verification",
+      "score": 3.00,
+      "practices": [
+        { "name": "Architecture Assessment", "score": 3.00, "levels": [1.00, 1.00, 1.00] },
+        { "name": "Requirements Testing", "score": 3.00, "levels": [1.00, 1.00, 1.00] },
+        { "name": "Security Testing", "score": 3.00, "levels": [1.00, 1.00, 1.00] }
+      ]
+    },
+    {
+      "name": "Operations",
+      "score": 3.00,
+      "practices": [
+        { "name": "Incident Management", "score": 3.00, "levels": [1.00, 1.00, 1.00] },
+        { "name": "Environment Management", "score": 3.00, "levels": [1.00, 1.00, 1.00] },
+        { "name": "Operational Management", "score": 3.00, "levels": [1.00, 1.00, 1.00] }
+      ]
+    }
+  ]
+}

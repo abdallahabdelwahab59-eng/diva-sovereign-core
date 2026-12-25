@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdallah Abdelwahab)
+# SPDX-License-Identifier: MIT
+
+name: DIVA Sovereign Core CI Verification
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  governance-and-integrity-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify required governance and security files
+        run: |
+          test -f README.md
+          test -f SECURITY.md
+          test -f LICENSE
+          grep -q "diva-core.com" README.md
+          grep -q "SECURITY.md" README.md
+          echo "All governance and security compliance checks passed."

@@ -1,0 +1,41 @@
+name: Dependency Security Audit
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  schedule:
+    # Weekly automated scan every Monday at 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enforce dependency allowlist
+        run: node scripts/verifyDependencies.mjs
+
+      - name: Install locked dependencies safely (No lifecycle scripts)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --ignore-scripts
+          else
+            npm install --package-lock-only --ignore-scripts
+          fi
+
+      - name: Audit dependencies (Fail on High/Critical)
+        run: npm audit --audit-level=high
+
