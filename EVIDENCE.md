@@ -21,6 +21,7 @@ This register maps every operational, security, and compliance control claim to 
 | EV-010 | Autonomous retention lifecycle fix & production release provenance | Articles 9 / 10 | VERIFIED | Fixed `sovereignZeroWasteCleaner.ts` unit mismatch (ms → seconds, 30-day retention) triggered hourly via Cron (`0 * * * *`). Deployed via `buildAndProvenance.mjs production`; Version `99090681-a284-4557-b46d-eea37aa975b1` (SHA-256: `c771ee8e...09473519`). | 2026-12-24 |
 | EV-011 | RFC 9116 disclosure, `REUSE.toml` compliance, crawler governance & critical route auth + operator privilege lockdown (`/api/invoice-shield/audit`, `/api/v1/terminal/exec`) | Articles 7 / 9 | VERIFIED | `RD-2026-006`: Deployed `/.well-known/security.txt` (`HTTP/2 200`, expires `2027-12-31`), root `REUSE.toml` (`MIT`, `precedence = "closest"`), and `/robots.txt` blocking `/api/*` & auth routes. Enforced `401 API_KEY_REQUIRED` + `X-Robots-Tag: noindex, nofollow` on `/api/invoice-shield/audit` and `/api/v1/terminal/exec` (`server.ts:381`), and added `403 OPERATOR_ACCESS_REQUIRED` guard blocking non-operator `ak_live_` keys (Version `b0167fbf-7e1c-4aa6-830c-aa9fb6bfaa6b`). Verified `401`/`403` across all critical execution routes. | 2026-12-24 |
 | EV-012 | Treasury/ERP RBAC hardening, dead code removal & runtime fix (`/api/v1/treasury/execute`) | Articles 7 / 9 | VERIFIED | `RD-2026-007`: Removed orphaned `r.entry_type === 'JOURNAL'` block in `features/sovereignTreasuryEngine.ts` (eliminating `500 r is not defined`). Removed unreachable `PROCUREMENT` / `SALES` checks in `server.ts` (dead code since `roleUp` only resolves server-side to `EXECUTIVE` via `env.FOUNDER_KEY` or `CLIENT`). Enforced `EXECUTIVE`-only access on `/api/v1/treasury/execute`; live verified `401 API_KEY_REQUIRED` (no key), `403 FORBIDDEN_EXECUTIVE_ONLY` (active non-founder `ak_live_` key), and `200` with `sovereignSeal` (founder key). `server.ts` SHA-256: `2864c06956ebf68bb09a46b9bf9b6dd1cdbe6bf5f95101c0b94c65d0531bd64f`. | 2026-12-24 |
+| EV-013 | Hardening & Sovereign Founder access isolation on all 8 edge admin routes (`/api/v2/edge/*`) | Articles 7 / 9 | VERIFIED | `RD-2026-008`: Rotated `FOUNDER_KEY` secret (48-hex suffix), added Sovereign Founder override at primary Auth Gate (`server.ts:678`), and enforced `_edgeAuth` (`403 OPERATOR_ACCESS_REQUIRED`) across `profiler`, `governor`, `sovereign-matrix`, `self-healer`, `crypto-vault`, `behavioral-radar`, `steel-shield`, and `scheduler`. Live verified 3-way matrix (`NO_KEY: 401`, `CLIENT: 403`, `FOUNDER: 200`) on all 8 routes. Version `304b1a46-0cfc-4b24-9feb-caf2aac08cde`. | 2026-12-25 |
 
 ---
 
@@ -107,6 +108,24 @@ This register maps every operational, security, and compliance control claim to 
   - **Founder key (`APPROVE_ENTRY`, `TEST-NONEXISTENT-001`):** `HTTP_CODE: 200` (`ENTRY_NOT_FOUND_FOR_TENANT`) with `sovereignSeal`.
   - **Founder key (`APPROVE_ENTRY`, valid execution):** `HTTP_CODE: 200` (`BALANCED_IFRS_COMPLIANT`, `VERIFIED_AND_POSTED`, `AI_CANNOT_DISBURSE_FUNDS_WITHOUT_HUMAN_KEY`).
 
+## RD-2026-008: Edge Admin Routes Hardening & Sovereign Founder Isolation (`EV-013`)
+
+- **Status:** REMEDIATED & VERIFIED (`BEHAVIOR_TESTED`)
+- **Verified At:** `2026-12-25T00:34:16.302Z`
+- **Production Version ID:** `304b1a46-0cfc-4b24-9feb-caf2aac08cde`
+- **Bundle SHA-256:** `5d407d06c8bc8f28a0e770d81014d181d11f9ecf27823ce3ef924b7775695974`
+- **Source Hash (`server.ts`):** `93b47b76866898d13d085b9a01288bd71703ebc62213139fae1e4903b6ece3cc`
+- **Assessor:** Internal operator (not an independent third-party audit)
+- **Scope:** `/api/v2/edge/{profiler,governor,sovereign-matrix,self-healer,crypto-vault,behavioral-radar,steel-shield,scheduler}`
+- **Findings & Remediation:**
+  1. **Founder Key Rotation:** Rotated `FOUNDER_KEY` secret directly onto production Worker `diva-core` (cryptographically generated 48-hex-char suffix).
+  2. **Auth Gate Override (`server.ts:678`):** Added Sovereign Founder override so valid `env.FOUNDER_KEY` bypasses D1 `api_keys` lookup while preserving strict `401`/`403` enforcement for unauthenticated and `CLIENT` keys.
+  3. **Admin Guard Enforcement (`_edgeAuth`):** Applied `OPERATOR_ACCESS_REQUIRED` (`403`) guard across `crypto-vault`, `behavioral-radar`, `steel-shield`, and `scheduler` (`PATCHED_COUNT: 4`), matching the existing guard on `profiler`, `governor`, `sovereign-matrix`, and `self-healer`.
+- **Live Verification (`curl`, all 8 routes):**
+  - **Unauthenticated (`NO_KEY`):** `401`
+  - **Active Client (`ak_trial_...45cf`):** `403 FORBIDDEN`
+  - **Sovereign Owner (`FOUNDER_KEY`):** `200 OK`
+
 ## EV-009: Live Multi-Tenant Telemetry Isolation Verification (`CTRL-SEC-07`)
 
 - **Status:** VERIFIED (`PASS` — test record purged)
@@ -135,4 +154,3 @@ This register maps every operational, security, and compliance control claim to 
   - `CROSS_BORDER_AES_256_GCM_ENCRYPTION`
   - `UNAUTHORIZED_ADMIN_REJECTION`
   - `CSP_STRICT_HTML_COMPLIANCE`
-
