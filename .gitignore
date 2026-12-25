@@ -8,3 +8,4 @@ node_modules/
 *.dat
 *.zip
 .sbx_audit_key
+.env
