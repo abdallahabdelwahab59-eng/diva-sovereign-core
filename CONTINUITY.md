@@ -26,7 +26,7 @@ This document provides an honest, verifiable overview of operational continuity,
 - To eliminate single-device loss without multiplying attack surface across multiple full-privilege keys, the recovery copy of `FOUNDER_KEY` is stored in an **`AES-256-GCM` (PBKDF2, 200,000 iterations)** encrypted vault (`version: 1.0-2of3`):
   - Requires **any 2 of 3 independent secret shares** (`AB`, `AC`, or `BC`) to decrypt.
   - A single lost share does not lock out the founder; a single compromised share cannot decrypt the vault.
-  - **Recovery Drill & Off-Site Backup Verified (2026-12-25, `EV-014`):** Vault decryption was tested using 2 shares (`A+B`), and the recovered key's `SHA-256` hash matched the active `FOUNDER_KEY` (`SHA256_MATCH: true`). The encrypted vault file is backed up off-site in cloud storage, separate from the secret shares.
+  - **Recovery Drill & Off-Site Backup Verified (2026-12-25, `EV-014`):** Vault decryption was tested across all three 2-share combinations (`A+B`, `A+C`, and `B+C`), and in every case the recovered key's `SHA-256` hash matched the active `FOUNDER_KEY` (`SHA256_MATCH: true`). The encrypted vault file is backed up off-site in cloud storage, separate from the secret shares.
   - The vault file and all secret shares are strictly excluded from version control and GitHub.
 
 ## 5. Tenant Isolation & Data Portability
