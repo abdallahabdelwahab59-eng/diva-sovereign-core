@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT
 
 [![Platform](https://img.shields.io/badge/Platform-diva--core.com-0A0A0A?style=for-the-badge)](https://diva-core.com)
 [![Security Headers](https://img.shields.io/badge/Security_Headers-A%2B-059669?style=for-the-badge)](https://securityheaders.com/?q=https://diva-core.com)
-[![Mozilla Observatory](https://img.shields.io/badge/MDN_Observatory-A%2B_(120%2F100)-059669?style=for-the-badge)](https://developer.mozilla.org/en-US/observatory/analyze?host=diva-core.com)
+[![Mozilla Observatory](https://img.shields.io/badge/MDN_Observatory-A%2B_(150%2F100)-059669?style=for-the-badge)](https://developer.mozilla.org/en-US/observatory/analyze?host=diva-core.com)
 [![SSL Labs](https://img.shields.io/badge/SSL_Labs-A%2B-059669?style=for-the-badge)](https://www.ssllabs.com/ssltest/analyze.html?d=diva-core.com)
 [![Internet.nl](https://img.shields.io/badge/Internet.nl-100%25-059669?style=for-the-badge)](https://internet.nl/site/diva-core.com/)
 [![License](https://img.shields.io/badge/License-MIT-0A0A0A?style=for-the-badge)](./LICENSE)
@@ -69,7 +69,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | Audit Authority / Domain | Standard / Scope | Verified Result |
 | :--- | :--- | :--- |
 | **Cloud Security Alliance (CSA)** | STAR Level 1 (`CAIQ v4.1` Registry Entry) | **[Verified & Listed](https://cloudsecurityalliance.org/star/registry/diva-sovereign-core/services/diva-sovereign-core-platform)** |
-| **Mozilla HTTP Observatory** | Strict CSP, HSTS, Frame & Content Protections | **Grade A+ (`120/100` — 12/12 Passed)** |
+| **Mozilla HTTP Observatory** | Strict CSP, HSTS, Frame & Content Protections | **Grade A+ (`150/100` — 12/12 Passed)** |
 | **SecurityHeaders.com** | Full HTTP Response Security Header Suite | **Grade A+** |
 | **Qualys SSL Labs** | TLS Configuration & Cipher Hardening (`IPv4` & `IPv6`) | **Grade A+** |
 | **Internet.nl (Web & Routing)** | `IPv6`, `DNSSEC`, `HTTPS`, Security Options & `RPKI` | **100% (Hall of Fame Eligible)** |
