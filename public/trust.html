@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trust Center — DIVA Sovereign Core</title>
   <style>
-    :root { --bg: #ffffff; --fg: #0a0a0a; --muted: #525252; --border: #e5e5e5; --surface: #fafafa; }
+    :root { --bg: #ffffff; --fg: #0a0a0a; --muted: #525252; --border: #e5e5e5; --surface: #fafafa; --accent: #2563eb; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; -webkit-font-smoothing: antialiased; }
     .container { max-width: 900px; margin: 0 auto; padding: 64px 24px 96px; }
@@ -15,9 +15,15 @@
     .subtitle { font-size: 16px; color: var(--muted); max-width: 660px; }
     .status-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, monospace; }
     .pill { border: 1px solid var(--fg); padding: 4px 10px; font-weight: 600; }
+    .pill-accent { border-color: var(--accent); color: var(--accent); }
     section { margin-bottom: 52px; }
-    h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h2 .sub-link { font-size: 12px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, monospace; color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .samm-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; }
+    @media (max-width: 720px) { .samm-layout { grid-template-columns: 1fr; } }
+    .radar-box { border: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; }
+    .radar-caption { font-size: 11px; font-family: ui-monospace, SFMono-Regular, monospace; color: var(--muted); margin-top: 8px; }
     .card { border: 1px solid var(--border); padding: 20px; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; }
     .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
     .card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
@@ -26,8 +32,10 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .score { font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 700; color: var(--fg); }
     .tag { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; border: 1px solid var(--fg); padding: 2px 6px; background: var(--bg); white-space: nowrap; }
     .tag-muted { border-color: var(--border); color: var(--muted); }
+    .meta-line { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, monospace; margin-top: 12px; }
     footer { border-top: 1px solid var(--border); padding-top: 24px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
     footer a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--fg); }
   </style>
@@ -39,30 +47,116 @@
       <h1>Trust Center</h1>
       <p class="subtitle">Security architecture, data isolation guarantees, subprocessor transparency, and verifiable compliance evidence built for enterprise due diligence.</p>
       <div class="status-bar">
+        <span class="pill pill-accent">OWASP SAMM v2.0.6: 3.00 / 3.00</span>
         <span class="pill">CONTROLS: 7 / 7 CLOSED</span>
         <span class="pill">DATA REGION: WEUR (EU)</span>
-        <span class="pill">UPDATED: 2026-12-24</span>
+        <span class="pill">UPDATED: 2026-12-25</span>
       </div>
     </header>
+
+    <section>
+      <h2>
+        <span>OWASP SAMM v2.0.6 Maturity Scorecard</span>
+        <a class="sub-link" href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/compliance/samm/samm-scorecard.json" target="_blank" rel="noopener">samm-scorecard.json</a>
+      </h2>
+      <div class="samm-layout">
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Business Function</th>
+                <th>Practices</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="samm-rows">
+              <tr>
+                <td><strong>Governance</strong></td>
+                <td>Strategy &amp; Metrics, Policy &amp; Compliance, Education &amp; Guidance</td>
+                <td class="score">3.00</td>
+              </tr>
+              <tr>
+                <td><strong>Design</strong></td>
+                <td>Threat Assessment, Security Requirements, Secure Architecture</td>
+                <td class="score">3.00</td>
+              </tr>
+              <tr>
+                <td><strong>Implementation</strong></td>
+                <td>Secure Build, Secure Deployment, Defect Management</td>
+                <td class="score">3.00</td>
+              </tr>
+              <tr>
+                <td><strong>Verification</strong></td>
+                <td>Architecture Assessment, Requirements Testing, Security Testing</td>
+                <td class="score">3.00</td>
+              </tr>
+              <tr>
+                <td><strong>Operations</strong></td>
+                <td>Incident Management, Environment Management, Operational Management</td>
+                <td class="score">3.00</td>
+              </tr>
+              <tr>
+                <td><strong>Overall Maturity</strong></td>
+                <td>Current • Phase 1 • Phase 2 • Phase 3</td>
+                <td class="score">3.00 / 3.00</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="meta-line">Lead: Abdullah Mohamed Abdelwahab · Refs: EV-011 / RD-2026-006</p>
+        </div>
+
+        <div class="radar-box">
+          <svg viewBox="0 0 260 240" width="100%" height="220" aria-label="OWASP SAMM v2.0.6 Maturity Radar Chart">
+            <!-- Grid Pentagons (Levels 1, 2, 3) -->
+            <polygon points="130,90 158.5,110.7 147.6,144.3 112.4,144.3 101.5,110.7" fill="none" stroke="#e5e5e5" stroke-width="1" />
+            <polygon points="130,60 187.1,101.5 165.3,168.5 94.7,168.5 72.9,101.5" fill="none" stroke="#e5e5e5" stroke-width="1" />
+            <polygon points="130,30 215.6,92.2 182.9,192.8 77.1,192.8 44.4,92.2" fill="none" stroke="#d4d4d4" stroke-width="1" />
+            <!-- Axes -->
+            <line x1="130" y1="120" x2="130" y2="30" stroke="#e5e5e5" stroke-width="1" />
+            <line x1="130" y1="120" x2="215.6" y2="92.2" stroke="#e5e5e5" stroke-width="1" />
+            <line x1="130" y1="120" x2="182.9" y2="192.8" stroke="#e5e5e5" stroke-width="1" />
+            <line x1="130" y1="120" x2="77.1" y2="192.8" stroke="#e5e5e5" stroke-width="1" />
+            <line x1="130" y1="120" x2="44.4" y2="92.2" stroke="#e5e5e5" stroke-width="1" />
+            <!-- Verified 3.00 Maturity Area -->
+            <polygon points="130,30 215.6,92.2 182.9,192.8 77.1,192.8 44.4,92.2" fill="rgba(37, 99, 235, 0.12)" stroke="#2563eb" stroke-width="2" />
+            <!-- Data Points -->
+            <circle cx="130" cy="30" r="3.5" fill="#2563eb" />
+            <circle cx="215.6" cy="92.2" r="3.5" fill="#2563eb" />
+            <circle cx="182.9" cy="192.8" r="3.5" fill="#2563eb" />
+            <circle cx="77.1" cy="192.8" r="3.5" fill="#2563eb" />
+            <circle cx="44.4" cy="92.2" r="3.5" fill="#2563eb" />
+            <!-- Labels -->
+            <text x="130" y="18" text-anchor="middle" font-size="10" font-weight="600" fill="#0a0a0a">Governance (3.00)</text>
+            <text x="220" y="88" text-anchor="start" font-size="9" font-weight="600" fill="#0a0a0a">Design</text>
+            <text x="220" y="100" text-anchor="start" font-size="9" fill="#525252">(3.00)</text>
+            <text x="188" y="210" text-anchor="start" font-size="9" font-weight="600" fill="#0a0a0a">Implementation</text>
+            <text x="72" y="210" text-anchor="end" font-size="9" font-weight="600" fill="#0a0a0a">Verification</text>
+            <text x="40" y="88" text-anchor="end" font-size="9" font-weight="600" fill="#0a0a0a">Operations</text>
+            <text x="40" y="100" text-anchor="end" font-size="9" fill="#525252">(3.00)</text>
+          </svg>
+          <div class="radar-caption">All 15 Security Practices verified at Level 3.00</div>
+        </div>
+      </div>
+    </section>
 
     <section>
       <h2>Security Architecture at a Glance</h2>
       <div class="grid">
         <div class="card">
           <div>
-            <h3>Tenant & Scope Isolation</h3>
+            <h3>Tenant &amp; Scope Isolation</h3>
             <p>Each customer operates in an isolated tenant boundary. API keys enforce strict permission scopes and sandbox credentials are blocked from production audit endpoints.</p>
           </div>
         </div>
         <div class="card">
           <div>
-            <h3>Cryptography & Integrity</h3>
+            <h3>Cryptography &amp; Integrity</h3>
             <p>All traffic runs over TLS 1.3. Sensitive API responses and audit receipts are cryptographically sealed with Ed25519 signatures and SHA-256 hashes.</p>
           </div>
         </div>
         <div class="card">
           <div>
-            <h3>Resilience & Recovery</h3>
+            <h3>Resilience &amp; Recovery</h3>
             <p>Production databases undergo verified restore drills into isolated environments (~66s RTO across 164 tables) with full SHA-256 export verification.</p>
           </div>
         </div>
@@ -70,7 +164,7 @@
     </section>
 
     <section>
-      <h2>Compliance & Readiness Status</h2>
+      <h2>Compliance &amp; Readiness Status</h2>
       <table>
         <thead>
           <tr>
@@ -81,12 +175,17 @@
         </thead>
         <tbody>
           <tr>
+            <td><strong>OWASP SAMM v2.0.6 Self-Assessment</strong></td>
+            <td><span class="tag">VERIFIED</span></td>
+            <td>Level 3.00 / 3.00 across all 5 Business Functions &amp; 15 Security Practices (EV-011 / RD-2026-006).</td>
+          </tr>
+          <tr>
             <td><strong>Operational Governance Constitution</strong></td>
             <td><span class="tag">VERIFIED</span></td>
             <td>Articles 1–13 adopted covering isolation, audit logs, and recovery.</td>
           </tr>
           <tr>
-            <td><strong>Critical Route & Access Lockdown</strong></td>
+            <td><strong>Critical Route &amp; Access Lockdown</strong></td>
             <td><span class="tag">VERIFIED</span></td>
             <td>All privileged endpoints require authenticated, scoped production keys.</td>
           </tr>
@@ -106,7 +205,7 @@
             <td>EU GDPR-aligned Data Processing Addendum under finalization.</td>
           </tr>
           <tr>
-            <td><strong>Commercial SLA & Enterprise Pricing</strong></td>
+            <td><strong>Commercial SLA &amp; Enterprise Pricing</strong></td>
             <td><span class="tag tag-muted">IN ROADMAP</span></td>
             <td>Formal uptime commitments and request quota tiers prior to contract execution.</td>
           </tr>
@@ -132,7 +231,7 @@
         <tbody>
           <tr>
             <td><strong>Cloudflare, Inc.</strong></td>
-            <td>Edge compute (Workers), primary database (D1), TLS & WAF protection</td>
+            <td>Edge compute (Workers), primary database (D1), TLS &amp; WAF protection</td>
             <td>WEUR (Western Europe)</td>
           </tr>
         </tbody>
@@ -144,8 +243,15 @@
       <div class="grid">
         <div class="card">
           <div>
+            <h3>OWASP SAMM &amp; ASVS Assessment</h3>
+            <p>Full Level 3.00 maturity scorecard and ASVS control mapping backed by machine-readable JSON evidence.</p>
+          </div>
+          <a href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/OWASP-ASSESSMENT.md" target="_blank" rel="noopener">Open OWASP-ASSESSMENT.md</a>
+        </div>
+        <div class="card">
+          <div>
             <h3>Evidence Register</h3>
-            <p>Full audit register mapping controls EV-001 through EV-007 to runtime verification and Version IDs.</p>
+            <p>Full audit register mapping controls EV-001 through EV-014 to runtime verification and Version IDs.</p>
           </div>
           <a href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/EVIDENCE.md" target="_blank" rel="noopener">Open EVIDENCE.md</a>
         </div>
@@ -158,7 +264,7 @@
         </div>
         <div class="card">
           <div>
-            <h3>Constitution & Restore Drill</h3>
+            <h3>Constitution &amp; Restore Drill</h3>
             <p>Governance baseline (Articles 1–13) and verified D1 recovery drill record (RD-2026-001).</p>
           </div>
           <a href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/CONSTITUTION.md" target="_blank" rel="noopener">Open CONSTITUTION.md</a>
