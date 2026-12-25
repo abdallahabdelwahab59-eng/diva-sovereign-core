@@ -25,7 +25,7 @@ SPDX-License-Identifier: MIT
 [![SBOM Attestation](https://img.shields.io/badge/SBOM-SPDX%20%26%20CycloneDX%20Attested-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![Zero-Leak Guard](https://img.shields.io/badge/Secret%20Scanning-Zero--Leak%20Verified-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/secret-scanning.yml)
 
-[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [security.txt](https://diva-core.com/.well-known/security.txt) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [Evidence Register](./EVIDENCE.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
+[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [security.txt](https://diva-core.com/.well-known/security.txt) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [Evidence Register](./EVIDENCE.md) • [Continuity](./CONTINUITY.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
 
 </div>
 
@@ -84,6 +84,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **SPDX / REUSE Compliance** | Machine-readable licensing via [`REUSE.toml`](./REUSE.toml) (`MIT`) | **Configured (`precedence = "closest"`)** |
 | **Zero-Leak Secret Guard** | Full-History Cryptographic Credential & Entropy Audit (`Gitleaks`) | **Verified (Zero Leaks)** |
 | **Resilience & Restore Drill** | Backup integrity, RPO & recovery testing via [`RESTORE-DRILL.md`](./RESTORE-DRILL.md) | **Documented & Tested** |
+| **Operational Continuity** | Key custody (`2-of-3` encrypted vault) & drill transparency via [`CONTINUITY.md`](./CONTINUITY.md) | **Documented & Verified (`EV-014`)** |
 | **Vulnerability Disclosure** | Coordinated reporting via [`SECURITY.md`](./SECURITY.md) & [`/.well-known/security.txt`](https://diva-core.com/.well-known/security.txt) | **Active (RFC 9116)** |
 
 ---
@@ -93,7 +94,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 - **Sovereign Data Isolation:** Strict logical separation across tenants, environments, and execution boundaries (`Cloudflare D1`, `WEUR` region).
 - **Zero-Trust Edge Security:** Hardened transport policies, strict origin validation, and continuous posture auditing.
 - **Cryptographic Supply-Chain Integrity:** Immutable SHA-pinned CI/CD workflows, keyless `Sigstore Cosign` artifact signatures, `SLSA Level 3` provenance attestations, and signed `SPDX` & `CycloneDX` SBOMs.
-- **Verifiable Regulatory Alignment & Resilience:** Operational governance ([`CONSTITUTION.md`](./CONSTITUTION.md)), SHA-256-linked control evidence ([`EVIDENCE.md`](./EVIDENCE.md)), recovery drill records ([`RESTORE-DRILL.md`](./RESTORE-DRILL.md)), incident response protocols ([`INCIDENT-RUNBOOK.md`](./INCIDENT-RUNBOOK.md)), EU GDPR-aligned privacy governance ([`PRIVACY.md`](./PRIVACY.md)), and Data Processing Addendum ([`DPA.md`](./DPA.md)) anchored in the [DIVA Trust Center](https://diva-core.com/trust).
+- **Verifiable Regulatory Alignment & Resilience:** Operational governance ([`CONSTITUTION.md`](./CONSTITUTION.md)), SHA-256-linked control evidence ([`EVIDENCE.md`](./EVIDENCE.md)), operational continuity & `2-of-3` encrypted key custody ([`CONTINUITY.md`](./CONTINUITY.md)), recovery drill records ([`RESTORE-DRILL.md`](./RESTORE-DRILL.md)), incident response protocols ([`INCIDENT-RUNBOOK.md`](./INCIDENT-RUNBOOK.md)), EU GDPR-aligned privacy governance ([`PRIVACY.md`](./PRIVACY.md)), and Data Processing Addendum ([`DPA.md`](./DPA.md)) anchored in the [DIVA Trust Center](https://diva-core.com/trust).
 
 ---
 
@@ -140,7 +141,8 @@ diva-sovereign-core/
 ├── README.md                    # Official platform overview, Quick Start & benchmarks
 ├── ARCHITECTURE.md              # System architecture, trust boundaries & data flow
 ├── CONSTITUTION.md              # Operational constitution & governance articles
-├── EVIDENCE.md                  # Control evidence register (EV-001 to EV-011)
+├── CONTINUITY.md                # Operational continuity & 2-of-3 key custody
+├── EVIDENCE.md                  # Control evidence register (EV-001 to EV-014)
 ├── INCIDENT-RUNBOOK.md          # Incident response, GDPR roles & evidence preservation
 ├── RESTORE-DRILL.md             # Resilience testing, RPO verification & restore drill log
 ├── SECURITY.md                  # Vulnerability disclosure, SLAs & assurance case
@@ -169,3 +171,4 @@ We welcome coordinated security research and responsible disclosure across `diva
 ## License
 
 The public specifications, governance templates, and verification workflows in this repository are licensed under the **MIT License** — see [`LICENSE`](./LICENSE) and [`REUSE.toml`](./REUSE.toml) for details.
+
