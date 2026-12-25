@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdallah Abdelwahab)
+SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdullah Mohamed Abdelwahab)
 SPDX-License-Identifier: MIT
 -->
 
@@ -20,12 +20,13 @@ SPDX-License-Identifier: MIT
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/abdallahabdelwahab59-eng/diva-sovereign-core/badge)](https://scorecard.dev/viewer/?uri=github.com/abdallahabdelwahab59-eng/diva-sovereign-core)
 [![CSA STAR Level 1](https://img.shields.io/badge/CSA%20STAR-Level%201%20(CAIQ%20v4.1)-059669?style=for-the-badge)](https://cloudsecurityalliance.org/star/registry/diva-sovereign-core/services/diva-sovereign-core-platform)
 
+[![OWASP SAMM v2.0.6](https://img.shields.io/badge/OWASP%20SAMM-v2.0.6%20%7C%20Level%203.00-059669?style=for-the-badge)](./compliance/samm/samm-scorecard.json)
 [![SLSA Provenance](https://img.shields.io/badge/SLSA%20Provenance-Level%203%20(Sigstore)-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![CodeQL SAST](https://img.shields.io/badge/CodeQL%20SAST-Verified%20Passing-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/security/code-scanning)
 [![SBOM Attestation](https://img.shields.io/badge/SBOM-SPDX%20%26%20CycloneDX%20Attested-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![Zero-Leak Guard](https://img.shields.io/badge/Secret%20Scanning-Zero--Leak%20Verified-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/secret-scanning.yml)
 
-[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [security.txt](https://diva-core.com/.well-known/security.txt) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [Evidence Register](./EVIDENCE.md) • [Continuity](./CONTINUITY.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
+[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [security.txt](https://diva-core.com/.well-known/security.txt) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [OWASP SAMM (3.00)](./OWASP-ASSESSMENT.md) • [Evidence Register](./EVIDENCE.md) • [Threat Model](./THREAT_MODEL.md) • [Suppliers](./SUPPLIERS.md) • [Continuity](./CONTINUITY.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
 
 </div>
 
@@ -68,6 +69,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 
 | Audit Authority / Domain | Standard / Scope | Verified Result |
 | :--- | :--- | :--- |
+| **OWASP SAMM v2.0.6** | Software Assurance Maturity Model ([`samm-scorecard.json`](./compliance/samm/samm-scorecard.json) / [`OWASP-ASSESSMENT.md`](./OWASP-ASSESSMENT.md)) | **Level 3.00 / 3.00** (Current, Phase 1–3) |
 | **Cloud Security Alliance (CSA)** | STAR Level 1 (`CAIQ v4.1` Registry Entry) | **[Verified & Listed](https://cloudsecurityalliance.org/star/registry/diva-sovereign-core/services/diva-sovereign-core-platform)** |
 | **Mozilla HTTP Observatory** | Strict CSP, HSTS, Frame & Content Protections | **Grade A+ (`150/100` — 12/12 Passed)** |
 | **SecurityHeaders.com** | Full HTTP Response Security Header Suite | **Grade A+** |
@@ -94,7 +96,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 - **Sovereign Data Isolation:** Strict logical separation across tenants, environments, and execution boundaries (`Cloudflare D1`, `WEUR` region).
 - **Zero-Trust Edge Security:** Hardened transport policies, strict origin validation, and continuous posture auditing.
 - **Cryptographic Supply-Chain Integrity:** Immutable SHA-pinned CI/CD workflows, keyless `Sigstore Cosign` artifact signatures, `SLSA Level 3` provenance attestations, and signed `SPDX` & `CycloneDX` SBOMs.
-- **Verifiable Regulatory Alignment & Resilience:** Operational governance ([`CONSTITUTION.md`](./CONSTITUTION.md)), SHA-256-linked control evidence ([`EVIDENCE.md`](./EVIDENCE.md)), operational continuity & `2-of-3` encrypted key custody ([`CONTINUITY.md`](./CONTINUITY.md)), recovery drill records ([`RESTORE-DRILL.md`](./RESTORE-DRILL.md)), incident response protocols ([`INCIDENT-RUNBOOK.md`](./INCIDENT-RUNBOOK.md)), EU GDPR-aligned privacy governance ([`PRIVACY.md`](./PRIVACY.md)), and Data Processing Addendum ([`DPA.md`](./DPA.md)) anchored in the [DIVA Trust Center](https://diva-core.com/trust).
+- **Verifiable Regulatory Alignment & Resilience:** Operational governance ([`CONSTITUTION.md`](./CONSTITUTION.md)), **OWASP SAMM v2.0.6 Level 3.00** evidence-as-code ([`samm-scorecard.json`](./compliance/samm/samm-scorecard.json)), SHA-256-linked control evidence ([`EVIDENCE.md`](./EVIDENCE.md)), threat modeling ([`THREAT_MODEL.md`](./THREAT_MODEL.md)), third-party supplier governance ([`SUPPLIERS.md`](./SUPPLIERS.md)), operational continuity & `2-of-3` encrypted key custody ([`CONTINUITY.md`](./CONTINUITY.md)), recovery drill records ([`RESTORE-DRILL.md`](./RESTORE-DRILL.md)), incident response protocols ([`INCIDENT-RUNBOOK.md`](./INCIDENT-RUNBOOK.md)), EU GDPR-aligned privacy governance ([`PRIVACY.md`](./PRIVACY.md)), and Data Processing Addendum ([`DPA.md`](./DPA.md)) anchored in the [DIVA Trust Center](https://diva-core.com/trust).
 
 ---
 
@@ -131,6 +133,9 @@ diva-sovereign-core/
 │       ├── scorecard.yml        # OpenSSF Scorecard supply-chain audit
 │       ├── secret-scanning.yml  # Zero-leak credential & entropy guard
 │       └── slsa-provenance.yml  # SLSA Level 3 cryptographic release signing
+├── compliance/
+│   └── samm/
+│       └── samm-scorecard.json  # Machine-readable OWASP SAMM v2.0.6 scorecard (3.00)
 ├── public/
 │   └── trust.html               # Static Trust Center compliance snapshot
 ├── tests/
@@ -144,8 +149,11 @@ diva-sovereign-core/
 ├── CONTINUITY.md                # Operational continuity & 2-of-3 key custody
 ├── EVIDENCE.md                  # Control evidence register (EV-001 to EV-014)
 ├── INCIDENT-RUNBOOK.md          # Incident response, GDPR roles & evidence preservation
+├── OWASP-ASSESSMENT.md          # OWASP SAMM v2.0.6 & ASVS self-assessment baseline
 ├── RESTORE-DRILL.md             # Resilience testing, RPO verification & restore drill log
 ├── SECURITY.md                  # Vulnerability disclosure, SLAs & assurance case
+├── SUPPLIERS.md                 # Third-party supplier security & governance register
+├── THREAT_MODEL.md              # Architecture threat model & mitigation controls
 ├── PRIVACY.md                   # GDPR-aligned privacy policy & data governance
 ├── DPA.md                       # GDPR Data Processing Addendum (Article 28) & SLA
 ├── CONTRIBUTING.md              # Solo-Maintainer governance, coding standards & DCO
