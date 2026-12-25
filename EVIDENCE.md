@@ -169,3 +169,15 @@ This register maps every operational, security, and compliance control claim to 
   - **Off-Site Backup:** Encrypted vault file uploaded to cloud storage (Google Drive), and temporary copy in `/sdcard/Download/diva_owner_vault.enc.json` was removed immediately after upload.
   - **Custody Hygiene:** Vault file and all three secret shares (`A`, `B`, `C`) are strictly excluded from GitHub and stored separately from the cloud vault location.
 - **Reference:** `CONTINUITY.md` Section 4
+
+## Application Security KPIs & Acceptability Thresholds (OWASP SAMM Governance)
+
+* **Status:** ADOPTED (2026-12-25)
+* **Owner:** Internal operator (founder)
+
+| KPI ID | Metric / KPI | Target | Acceptability Threshold (Action Trigger) | Cadence | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **KPI-01** | **Critical / High Vulnerabilities** | `0` | `> 0` in production → Block deploy & remediate within 24h | Per deploy (CI/CD) | Security gates / edge logs |
+| **KPI-02** | **Core Evidence Coverage** | `100%` | `< 90%` for core controls → Open remediation task immediately | Monthly | `EVIDENCE.md` |
+| **KPI-03** | **API / Founder Key Rotation** | `≤ 90 days` | `> 90 days` without rotation → Mandatory rotation | Quarterly | `server.ts` / Cloudflare |
+| **KPI-04** | **RBAC / Auth Incident Response** | `≤ 4 hours` | `> 24 hours` unresolved → Executive escalation | Per incident | Sovereign Log & Observability |
