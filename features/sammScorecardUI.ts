@@ -157,6 +157,8 @@ export async function handleSammScorecard(request: Request, env: any): Promise<R
         <div class="actions">
           <a class="btn btn-primary" href="/api/compliance/samm" target="_blank" rel="noopener">View Live JSON API</a>
           <a class="btn" href="/trust-center">Open Trust Center</a>
+      <a class="btn-outline" href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/CONSTITUTION.md" target="_blank" rel="noopener">View CONSTITUTION.md</a>
+      <a class="btn-outline" href="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main/CONSTITUTION.md" target="_blank" rel="noopener">View CONSTITUTION.md</a>
         </div>
       </div>
 
