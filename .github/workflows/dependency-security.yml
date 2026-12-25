@@ -29,7 +29,13 @@ jobs:
         run: node scripts/verifyDependencies.mjs
 
       - name: Install locked dependencies safely (No lifecycle scripts)
-        run: npm ci --ignore-scripts
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --ignore-scripts
+          else
+            npm install --package-lock-only --ignore-scripts
+          fi
 
       - name: Audit dependencies (Fail on High/Critical)
         run: npm audit --audit-level=high
+
