@@ -10,6 +10,22 @@ All notable changes to the **DIVA Sovereign Core** (`diva-core.com`) public stan
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-12-27
+
+### Security
+- **Timing-Safe Auth Hardening (`features/swissLoginUI.ts`):** Replaced strict equality (`===`) comparisons with `timingSafeEqualHex()` in `verifyPasswordPBKDF2()` and `verifyTOTP()`, enforced positive finite PBKDF2 iteration guards, typed WebCrypto `keyBytes as BufferSource`, and added `jurisdiction` (`diva_enterprise_accounts`) and `attempts` (`diva_otp_verifications`) schema columns (`EV-021`).
+
+## [1.1.2] - 2026-12-27
+
+### Security
+- **Timing-Safe Auth Hardening (`features/swissLoginUI.ts`):** Replaced strict equality (`===`) comparisons with `timingSafeEqualHex()` in `verifyPasswordPBKDF2()` and `verifyTOTP()`, enforced positive finite PBKDF2 iteration guards, typed WebCrypto `keyBytes as BufferSource`, and added `jurisdiction` (`diva_enterprise_accounts`) and `attempts` (`diva_otp_verifications`) schema columns (`EV-021`).
+
+## [1.1.1] - 2026-12-26
+
+### Added
+- **Read-Only System Map (`scripts/diva-map.mjs`):** Added executable, read-only topology mapper scanning `server.ts`, `features/`, and `schema.sql` with dependency graph, export verification, circular-dep check, route auth mapping, `--find`, `--diff`, and `--json` snapshot (`EV-020`).
+
+
 ## [1.1.0] - 2026-12-24
 
 ### Added
