@@ -25,7 +25,7 @@ This register maps every operational, security, and compliance control claim to 
 | EV-014 | Founder key custody (`2-of-3` encrypted vault), full combination recovery drill & off-site backup | Article 10 | VERIFIED | `RD-2026-009` / `CONTINUITY.md`: Created `AES-256-GCM` (`PBKDF2`, 200,000 iterations) recovery vault (`version: 1.0-2of3`, `1077` bytes). Manual decryption drill verified across all three 2-share combinations (`A+B`, `A+C`, and `B+C`), all returning `SHA256_MATCH: true` against active `FOUNDER_KEY`. Vault backed up off-site to cloud storage (Google Drive); temporary mobile copy removed; all secret shares and vault file strictly excluded from GitHub. | 2026-12-25 |
 | **EV-015** | Cryptographic release identity binding (`CycloneDX SBOM` + `release-manifest.json`) & live trust badge accuracy (`Kaspersky OpenTIP`) | Articles 3 / 4 | VERIFIED | `slsa-provenance.yml` (commit `7825026`): Automated generation of `dist/sbom.cdx.json` and `dist/release-manifest.json` linking `commit_sha`, `artifact_sha256`, `sbom`, `slsa_provenance`, and `cloudflare_worker_version_id` (`workflow_dispatch` input). `features/trustBentoBlock.ts` (commit `6dbb129`): Updated Kaspersky OpenTIP badge from `CLEAN` to `PENDING` to reflect live uncategorized report status. |
 | EV-016 | Dependency hardening (`axios` CWE-178 removed) & inactive hardcoded token purge (`diva-sovereign-private`) | Articles 1, 2, 4, 6, 9 | VERIFIED | RD-2026-011: Migrated `src/utils/api.js` to native `fetch`, purged inactive token `DIVA_SECURE_ADMIN_TOKEN_2026` (`HTTP/2 401` live check at `06:23:59 GMT`), removed `"axios"` from `scripts/verifyDependencies.mjs`, ran `npm uninstall axios` (`removed 26 packages, audited 54 packages, found 0 vulnerabilities`). Commit `b401200`. |
-
+| EV-017 | Automated CI security gates (`dependency-audit.yml` & `Zero-Leak Secret Guard`) & legacy `aisstream.io` decommissioning | Articles 4, 6 | VERIFIED | `RD-2026-012`: Active Snyk workflow (`dependency-audit.yml` via `SNYK_TOKEN`, 0 issues confirmed in `EV-016`) & `secret-scanning.yml` (Gitleaks / Zero-Leak) passing in `diva-sovereign-private`. Legacy `aisstream.io` WebSocket ending `2026-12-31`; `AISSTREAM_API_KEY` purged from `main` (commit `5a3e667`) and `ais_radar_bridge.cjs` retired. |
 ---
 
 ## RD-2026-002: `/api/v2/sentinel/logs` Authentication & Sandbox Isolation Remediation
@@ -199,6 +199,18 @@ This register maps every operational, security, and compliance control claim to 
   * `npm audit` (local `~/DIVA`): `0 vulnerabilities`
   * Snyk retest (`package.json`): CONFIRMED `0 of 0 issues` (`0 C | 0 H | 0 M | 0 L`) on Snyk
 * **Reference:** `CONSTITUTION.md` Articles 1, 2, 4, 6, 9; commit `b401200` in `diva-sovereign-private`.
+
+## RD-2026-012: Automated CI Security Gates & Legacy Key Decommissioning (`EV-017`)
+
+* **Status:** VERIFIED (`CI_GATES_ACTIVE`)
+* **Verified At:** `2026-12-28`
+* **Scope:** `abdallahabdelwahab59-eng/diva-sovereign-private` (`.github/workflows/dependency-audit.yml`, `.github/workflows/secret-scanning.yml`)
+* **Assessor:** Internal operator (founder)
+* **Findings & Verification:**
+  i. **Automated Dependency Auditing (`dependency-audit.yml`):** Configured with `SNYK_TOKEN` secret to run Snyk Open Source scans automatically on `package.json`, reinforcing the `0 of 0 issues` baseline established in `EV-016` / `RD-2026-011`.
+  ii. **Secret & Credential Guard (`secret-scanning.yml`):** `Zero-Leak Secret & Credential Guard` (Gitleaks) verified passing (green) following remediation of historical secret fingerprints.
+  iii. **Legacy Service Decommissioning (`aisstream.io`):** Confirmed official vendor shutdown of `stream.aisstream.io` WebSocket API on `2026-12-31`. Associated legacy `AISSTREAM_API_KEY` was removed from `main` (commit `5a3e667`) and the local test bridge (`ais_radar_bridge.cjs`) was retired.
+* **Reference:** `CONSTITUTION.md` Articles 4 & 6; `EV-016` / `RD-2026-011`.
 
 ## Application Security KPIs & Acceptability Thresholds (OWASP SAMM Governance)
 
