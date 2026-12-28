@@ -1,5 +1,3 @@
-[![Snyk Vulnerabilities](https://img.shields.io/badge/Snyk-0%20vulnerabilities-success?logo=snyk&style=flat-square)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main-clean/EVIDENCE.md#rd-2026-011-dependency-hardening--hardcoded-token-removal-ev-016)
-
 <!--
 SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdullah Mohamed Abdelwahab)
 SPDX-License-Identifier: MIT
@@ -25,6 +23,7 @@ SPDX-License-Identifier: MIT
 [![OWASP SAMM v2.0.6](https://img.shields.io/badge/OWASP%20SAMM-v2.0.6%20%7C%20Level%203.00-059669?style=for-the-badge)](./compliance/samm/samm-scorecard.json)
 [![SLSA Provenance](https://img.shields.io/badge/SLSA%20Provenance-Level%203%20(Sigstore)-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![CodeQL SAST](https://img.shields.io/badge/CodeQL%20SAST-Verified%20Passing-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/security/code-scanning)
+[![Snyk Vulnerabilities](https://img.shields.io/badge/Snyk-0%20vulnerabilities-success?logo=snyk&style=flat-square)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main-clean/EVIDENCE.md#rd-2026-011-dependency-hardening--hardcoded-token-removal-ev-016)
 [![SBOM Attestation](https://img.shields.io/badge/SBOM-SPDX%20%26%20CycloneDX%20Attested-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![Zero-Leak Guard](https://img.shields.io/badge/Secret%20Scanning-Zero--Leak%20Verified-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/secret-scanning.yml)
 
@@ -92,6 +91,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **Cryptographic SBOM** | `SPDX` & `CycloneDX` Software Bill of Materials (`Sigstore` Attested) | **Verified & Attested** |
 | **SPDX / REUSE Compliance** | Machine-readable licensing via [`REUSE.toml`](./REUSE.toml) (`MIT`) | **Verified Compliant (38/38)** |
 | **Zero-Leak Secret Guard** | Full-History Cryptographic Credential & Entropy Audit (`Gitleaks`) | **Verified (Zero Leaks)** |
+| **Snyk Open Source** | Dependency & Transitive Package Vulnerability Audit (`diva-sovereign-private`) | [Verified (`0 C / 0 H / 0 M / 0 L` — EV-016)](EVIDENCE.md#rd-2026-011-dependency-hardening--hardcoded-token-removal-ev-016) |
 | **Resilience & Restore Drill** | Backup integrity, RPO & recovery testing via [`RESTORE-DRILL.md`](./RESTORE-DRILL.md) | **Documented & Tested** |
 | **Operational Continuity** | Key custody (`2-of-3` encrypted vault) & drill transparency via [`CONTINUITY.md`](./CONTINUITY.md) | **Documented & Verified (`EV-014`)** |
 | **Vulnerability Disclosure** | Coordinated reporting via [`SECURITY.md`](./SECURITY.md) & [`/.well-known/security.txt`](https://diva-core.com/.well-known/security.txt) | **Active (RFC 9116)** |
