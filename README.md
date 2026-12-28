@@ -153,6 +153,7 @@ diva-sovereign-core/
 ├── INCIDENT-RUNBOOK.md          # Incident response, GDPR roles & evidence preservation
 ├── OWASP-ASSESSMENT.md          # OWASP SAMM v2.0.6 & ASVS self-assessment baseline
 ├── OSPS_BASELINE.md        # OpenSSF OSPS Security Baseline (8/8 Domains)
+├── OSPS_BASELINE.md        # OpenSSF OSPS Security Baseline (8/8 Domains)
 ├── RESTORE-DRILL.md             # Resilience testing, RPO verification & restore drill log
 ├── SECURITY.md                  # Vulnerability disclosure, SLAs & assurance case
 ├── SUPPLIERS.md                 # Third-party supplier security & governance register
