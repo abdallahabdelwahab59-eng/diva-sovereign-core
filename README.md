@@ -79,7 +79,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **Internet.nl (Email Security)** | `DNSSEC`, `DMARC`, `DKIM`, `SPF`, `IPv6` & `RPKI` | **97% Verified** |
 | **Google PageSpeed Insights** | Performance, Accessibility, Best Practices & SEO | **100 / 100 Across All Metrics** |
 | **OpenSSF Best Practices** | Open Source Security & Governance Baseline (Project #18444) | **Silver Level Passing (100% Met)** |
-| **OpenSSF OSPS Baseline** | Open Source Project Security Baseline ([`OSPS_BASELINE.md`](OSPS_BASELINE.md)) | Verified Compliant (8/8 Domains) |
+| **OpenSSF OSPS Baseline** | Open Source Project Security Baseline ([`OSPS_BASELINE.md`](OSPS_BASELINE.md)) | Self-Assessed Compliant (8/8 Domains) |
 | **OpenSSF Scorecard** | Automated Supply-Chain & CI/CD Security Audit | **Verified Active (`main`)** |
 | **SLSA Build Provenance** | Cryptographic Release Attestation (`Sigstore` & GitHub OIDC) | **Level 3 Verified (`V2.1.4` Attested)** |
 | **GitHub CodeQL SAST** | Automated Static Application Security Testing (`SARIF`) | **Verified (0 Alerts)** |
