@@ -91,7 +91,9 @@ This register maps every operational, security, and compliance control claim to 
      - Non-operator `ak_live_` tenant keys → `HTTP/2 403` (`OPERATOR_ACCESS_REQUIRED`, strictly requiring `SOVEREIGN_ADMIN_KEY` / `ADMIN_API_KEY`).
      - Re-verified companion critical routes: `/api/runtime/run` (`403`), `/api/v1/treasury/execute` (`401`), `/api/ai/self-evolve` (`403`).
   3. **RFC 9116 Security Disclosure:** Published live `/.well-known/security.txt` endpoint (`HTTP/2 200`, `text/plain; charset=utf-8`) with contact (`mailto:security@diva-core.com`), expiration (`2027-12-31T23:59:59.000Z`), preferred languages (`en, ar`), and canonical URL.
+<!-- REUSE-IgnoreStart -->
   4. **SPDX License Compliance:** Added root `REUSE.toml` (v1, `SPDX-License-Identifier: MIT`, `precedence = "closest"`) to harmonize repository-wide licensing without overriding existing file-level SPDX headers.
+<!-- REUSE-IgnoreEnd -->
   5. **Crawler Governance & Transport Security:** Verified `/robots.txt` blocks crawling of `/api/auth/login`, `/api/auth/recovery/send`, and `/api/auth/recovery/confirm` via Google Search Console Live Test, and confirmed `strict-transport-security: max-age=31536000; includeSubDomains; preload` on edge responses.
   6. **HSTS Preload Submission:** Submitted `diva-core.com` to the Chromium HSTS preload list (`hstspreload.org`) — Status: `pending submission`.
 
