@@ -26,7 +26,7 @@ SPDX-License-Identifier: MIT
 [![SBOM Attestation](https://img.shields.io/badge/SBOM-SPDX%20%26%20CycloneDX%20Attested-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![Zero-Leak Guard](https://img.shields.io/badge/Secret%20Scanning-Zero--Leak%20Verified-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/secret-scanning.yml)
 
-[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [security.txt](https://diva-core.com/.well-known/security.txt) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [OWASP SAMM (3.00)](./OWASP-ASSESSMENT.md) • [OSPS Baseline](OSPS_BASELINE.md) • [NIST SSDF](NIST_SSDF.md) • [Evidence Register](./EVIDENCE.md) • [Threat Model](./THREAT_MODEL.md) • [Suppliers](./SUPPLIERS.md) • [Continuity](./CONTINUITY.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
+[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [security.txt](https://diva-core.com/.well-known/security.txt) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [OWASP SAMM (3.00)](./OWASP-ASSESSMENT.md) • [OSPS Baseline](OSPS_BASELINE.md) • [NIST SSDF](NIST_SSDF.md) • [CRA Readiness](CRA_READINESS.md) • [Evidence Register](./EVIDENCE.md) • [Threat Model](./THREAT_MODEL.md) • [Suppliers](./SUPPLIERS.md) • [Continuity](./CONTINUITY.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
 
 </div>
 
@@ -81,6 +81,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **OpenSSF Best Practices** | Open Source Security & Governance Baseline (Project #18444) | **Silver Level Passing (100% Met)** |
 | **OpenSSF OSPS Baseline** | Open Source Project Security Baseline ([`OSPS_BASELINE.md`](OSPS_BASELINE.md)) | Self-Assessed Compliant (8/8 Domains) |
 | **NIST SSDF (SP 800-218)** | Secure Software Development Framework ([NIST_SSDF.md](NIST_SSDF.md)) | Self-Assessed Compliant (4/4 Groups) |
+| **EU Cyber Resilience Act (CRA)** | Regulation (EU) 2024/2847 Readiness ([CRA_READINESS.md](CRA_READINESS.md)) | Self-Assessed Readiness |
 | **Green Web Foundation** | Renewable Energy Hosting Verification ([Check Report](https://www.thegreenwebfoundation.org/green-web-check/?url=https://diva-core.com)) | Verified Hosted Green (2026-12-28) |
 | **OpenSSF Scorecard** | Automated Supply-Chain & CI/CD Security Audit | **Verified Active (`main`)** |
 | **SLSA Build Provenance** | Cryptographic Release Attestation (`Sigstore` & GitHub OIDC) | **Level 3 Verified (`V2.1.4` Attested)** |
@@ -156,6 +157,7 @@ diva-sovereign-core/
 ├── OWASP-ASSESSMENT.md           # OWASP SAMM v2.0.6 & ASVS self-assessment baseline
 ├── OSPS_BASELINE.md              # OpenSSF OSPS Security Baseline (8/8 Domains)
 ├── NIST_SSDF.md                  # NIST SP 800-218 (SSDF v1.1) Self-Assessment
+├── CRA_READINESS.md              # EU Cyber Resilience Act (CRA) Readiness
 ├── RESTORE-DRILL.md              # Resilience testing, RPO verification & restore drill log
 ├── SECURITY.md                   # Vulnerability disclosure, SLAs & assurance case
 ├── SUPPLIERS.md                  # Third-party supplier security & governance register
