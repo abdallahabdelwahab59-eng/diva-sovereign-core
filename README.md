@@ -15,7 +15,7 @@ SPDX-License-Identifier: MIT
 [![SSL Labs](https://img.shields.io/badge/SSL_Labs-A%2B-059669?style=for-the-badge)](https://www.ssllabs.com/ssltest/analyze.html?d=diva-core.com)
 [![Internet.nl](https://img.shields.io/badge/Internet.nl-100%25-059669?style=for-the-badge)](https://internet.nl/site/diva-core.com/)
 [![License](https://img.shields.io/badge/License-MIT-0A0A0A?style=for-the-badge)](./LICENSE)
-[![REUSE status](https://api.reuse.software/badge/github.com/abdallahabdelwahab59-eng/diva-sovereign-core)](https://api.reuse.software/info/github.com/abdallahabdelwahab59-eng/diva-sovereign-core)
+[![REUSE status](https://api.reuse.software/badge/github.com/abdallahabdelwahab59-eng/diva-sovereign-core)](https://api.reuse.software/info/github.com/abdallahabdelwahab59-eng/diva-sovereign-core) [![Green Web Foundation](https://img.shields.io/badge/Green%20Web-Hosted%20Green-00c853?style=flat-square)](https://www.thegreenwebfoundation.org/green-web-check/?url=https://diva-core.com)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18444/badge)](https://www.bestpractices.dev/projects/18444)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/abdallahabdelwahab59-eng/diva-sovereign-core/badge)](https://scorecard.dev/viewer/?uri=github.com/abdallahabdelwahab59-eng/diva-sovereign-core)
 [![CSA STAR Level 1](https://img.shields.io/badge/CSA%20STAR-Level%201%20(CAIQ%20v4.1)-059669?style=for-the-badge)](https://cloudsecurityalliance.org/star/registry/diva-sovereign-core/services/diva-sovereign-core-platform)
@@ -80,6 +80,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **Google PageSpeed Insights** | Performance, Accessibility, Best Practices & SEO | **100 / 100 Across All Metrics** |
 | **OpenSSF Best Practices** | Open Source Security & Governance Baseline (Project #18444) | **Silver Level Passing (100% Met)** |
 | **OpenSSF OSPS Baseline** | Open Source Project Security Baseline ([`OSPS_BASELINE.md`](OSPS_BASELINE.md)) | Self-Assessed Compliant (8/8 Domains) |
+| **Green Web Foundation** | Renewable Energy Hosting Verification ([Check Report](https://www.thegreenwebfoundation.org/green-web-check/?url=https://diva-core.com)) | Verified Hosted Green (2026-12-28) |
 | **OpenSSF Scorecard** | Automated Supply-Chain & CI/CD Security Audit | **Verified Active (`main`)** |
 | **SLSA Build Provenance** | Cryptographic Release Attestation (`Sigstore` & GitHub OIDC) | **Level 3 Verified (`V2.1.4` Attested)** |
 | **GitHub CodeQL SAST** | Automated Static Application Security Testing (`SARIF`) | **Verified (0 Alerts)** |
