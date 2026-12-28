@@ -24,6 +24,7 @@ This register maps every operational, security, and compliance control claim to 
 | EV-013 | Hardening & Sovereign Founder access isolation on all 8 edge admin routes (`/api/v2/edge/*`) | Articles 7 / 9 | VERIFIED | `RD-2026-008`: Rotated `FOUNDER_KEY` secret (48-hex suffix), added Sovereign Founder override at primary Auth Gate (`server.ts:678`), and enforced `_edgeAuth` (`403 OPERATOR_ACCESS_REQUIRED`) across `profiler`, `governor`, `sovereign-matrix`, `self-healer`, `crypto-vault`, `behavioral-radar`, `steel-shield`, and `scheduler`. Live verified 3-way matrix (`NO_KEY: 401`, `CLIENT: 403`, `FOUNDER: 200`) on all 8 routes. Version `304b1a46-0cfc-4b24-9feb-caf2aac08cde`. | 2026-12-25 |
 | EV-014 | Founder key custody (`2-of-3` encrypted vault), full combination recovery drill & off-site backup | Article 10 | VERIFIED | `RD-2026-009` / `CONTINUITY.md`: Created `AES-256-GCM` (`PBKDF2`, 200,000 iterations) recovery vault (`version: 1.0-2of3`, `1077` bytes). Manual decryption drill verified across all three 2-share combinations (`A+B`, `A+C`, and `B+C`), all returning `SHA256_MATCH: true` against active `FOUNDER_KEY`. Vault backed up off-site to cloud storage (Google Drive); temporary mobile copy removed; all secret shares and vault file strictly excluded from GitHub. | 2026-12-25 |
 | **EV-015** | Cryptographic release identity binding (`CycloneDX SBOM` + `release-manifest.json`) & live trust badge accuracy (`Kaspersky OpenTIP`) | Articles 3 / 4 | VERIFIED | `slsa-provenance.yml` (commit `7825026`): Automated generation of `dist/sbom.cdx.json` and `dist/release-manifest.json` linking `commit_sha`, `artifact_sha256`, `sbom`, `slsa_provenance`, and `cloudflare_worker_version_id` (`workflow_dispatch` input). `features/trustBentoBlock.ts` (commit `6dbb129`): Updated Kaspersky OpenTIP badge from `CLEAN` to `PENDING` to reflect live uncategorized report status. |
+| EV-016 | Dependency hardening (`axios` CWE-178 removed) & inactive hardcoded token purge (`diva-sovereign-private`) | Articles 1, 2, 4, 6, 9 | VERIFIED | RD-2026-011: Migrated `src/utils/api.js` to native `fetch`, purged inactive token `DIVA_SECURE_ADMIN_TOKEN_2026` (`HTTP/2 401` live check at `06:23:59 GMT`), removed `"axios"` from `scripts/verifyDependencies.mjs`, ran `npm uninstall axios` (`removed 26 packages, audited 54 packages, found 0 vulnerabilities`). Commit `b401200`. |
 
 ---
 
@@ -183,6 +184,21 @@ This register maps every operational, security, and compliance control claim to 
   2. **Article 4 — Evidence Before Claims (`features/trustBentoBlock.ts`, commit `6dbb129`):** Aligned the public `KASPERSKY OPENTIP` badge with the live report state by changing it from `CLEAN` to `PENDING` while domain reanalysis is pending.
 - **Live Verification (`curl`):** Confirmed `https://diva-core.com/` serves `<span>KASPERSKY OPENTIP · PENDING</span>`.
 - **Reference:** `CONSTITUTION.md` Articles 3 & 4, `.github/workflows/slsa-provenance.yml`, `features/trustBentoBlock.ts`
+
+### RD-2026-011: Dependency Hardening & Hardcoded Token Removal (`EV-016`)
+
+* **Status:** REMEDIATED & VERIFIED (`BEHAVIOR_TESTED`)
+* **Verified At:** `2026-12-28T06:33:00Z` (`08:33 EET`)
+* **Scope:** `abdallahabdelwahab59-eng/diva-sovereign-private` (`src/utils/api.js`, `scripts/verifyDependencies.mjs`, `package.json`, `package-lock.json`)
+* **Commit SHA:** `b401200` (`4 files changed, 56 insertions(+), 331 deletions(-)`)
+* **Assessor:** Internal operator (founder)
+* **Findings & Remediation:**
+  i. **Dependency Vulnerability (`axios`, CWE-178, Medium):** Replaced `axios.create` in `src/utils/api.js` with native `fetch` preserving the `{ data, status }` response contract, removed `"axios"` from `scripts/verifyDependencies.mjs`, and executed `npm uninstall axios` (`removed 26 packages, audited 54 packages, found 0 vulnerabilities`).
+  ii. **Inactive Hardcoded Token (`DIVA_SECURE_ADMIN_TOKEN_2026`):** Live check against `https://diva-core.com/api/v1/tenants` at `06:23:59 GMT` returned `HTTP/2 401 Unauthorized`; confirmed unreferenced in `server.ts` and purged from `src/utils/api.js` per `CONSTITUTION.md` Article 6.
+* **Post-Remediation Verification:**
+  * `npm audit` (local `~/DIVA`): `0 vulnerabilities`
+  * Snyk retest (`package.json`): Pending final confirmation after push (`0 C | 0 H | 0 M | 0 L` expected)
+* **Reference:** `CONSTITUTION.md` Articles 1, 2, 4, 6, 9; commit `b401200` in `diva-sovereign-private`.
 
 ## Application Security KPIs & Acceptability Thresholds (OWASP SAMM Governance)
 
