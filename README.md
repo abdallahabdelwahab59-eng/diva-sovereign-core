@@ -80,6 +80,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **Google PageSpeed Insights** | Performance, Accessibility, Best Practices & SEO | **100 / 100 Across All Metrics** |
 | **OpenSSF Best Practices** | Open Source Security & Governance Baseline (Project #18444) | **Silver Level Passing (100% Met)** |
 | **OpenSSF OSPS Baseline** | Open Source Project Security Baseline ([`OSPS_BASELINE.md`](OSPS_BASELINE.md)) | Self-Assessed Compliant (8/8 Domains) |
+| **NIST SSDF (SP 800-218)** | Secure Software Development Framework ([NIST_SSDF.md](NIST_SSDF.md)) | Self-Assessed Compliant (4/4 Groups) |
 | **Green Web Foundation** | Renewable Energy Hosting Verification ([Check Report](https://www.thegreenwebfoundation.org/green-web-check/?url=https://diva-core.com)) | Verified Hosted Green (2026-12-28) |
 | **OpenSSF Scorecard** | Automated Supply-Chain & CI/CD Security Audit | **Verified Active (`main`)** |
 | **SLSA Build Provenance** | Cryptographic Release Attestation (`Sigstore` & GitHub OIDC) | **Level 3 Verified (`V2.1.4` Attested)** |
