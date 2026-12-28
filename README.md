@@ -26,7 +26,7 @@ SPDX-License-Identifier: MIT
 [![SBOM Attestation](https://img.shields.io/badge/SBOM-SPDX%20%26%20CycloneDX%20Attested-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/attestations)
 [![Zero-Leak Guard](https://img.shields.io/badge/Secret%20Scanning-Zero--Leak%20Verified-059669?style=for-the-badge)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/actions/workflows/secret-scanning.yml)
 
-[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [security.txt](https://diva-core.com/.well-known/security.txt) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [OWASP SAMM (3.00)](./OWASP-ASSESSMENT.md) • [OSPS Baseline](OSPS_BASELINE.md) • [Evidence Register](./EVIDENCE.md) • [Threat Model](./THREAT_MODEL.md) • [Suppliers](./SUPPLIERS.md) • [Continuity](./CONTINUITY.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
+[Official Website](https://diva-core.com) • [Live Trust Center](https://diva-core.com/trust) • [security.txt](https://diva-core.com/.well-known/security.txt) • [Architecture](./ARCHITECTURE.md) • [Constitution](./CONSTITUTION.md) • [OWASP SAMM (3.00)](./OWASP-ASSESSMENT.md) • [OSPS Baseline](OSPS_BASELINE.md) • [NIST SSDF](NIST_SSDF.md) • [Evidence Register](./EVIDENCE.md) • [Threat Model](./THREAT_MODEL.md) • [Suppliers](./SUPPLIERS.md) • [Continuity](./CONTINUITY.md) • [Restore Drill](./RESTORE-DRILL.md) • [Incident Runbook](./INCIDENT-RUNBOOK.md) • [Security Policy](./SECURITY.md) • [Privacy Policy](./PRIVACY.md) • [GDPR DPA & SLA](./DPA.md) • [2027 Roadmap](./ROADMAP.md)
 
 </div>
 
@@ -155,6 +155,7 @@ diva-sovereign-core/
 ├── INCIDENT-RUNBOOK.md          # Incident response, GDPR roles & evidence preservation
 ├── OWASP-ASSESSMENT.md          # OWASP SAMM v2.0.6 & ASVS self-assessment baseline
 ├── OSPS_BASELINE.md             # OpenSSF OSPS Security Baseline (8/8 Domains)
+├── NIST_SSDF.md                 # NIST SP 800-218 (SSDF v1.1) Self-Assessment
 ├── RESTORE-DRILL.md             # Resilience testing, RPO verification & restore drill log
 ├── SECURITY.md                  # Vulnerability disclosure, SLAs & assurance case
 ├── SUPPLIERS.md                 # Third-party supplier security & governance register
