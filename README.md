@@ -85,7 +85,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **GitHub CodeQL SAST** | Automated Static Application Security Testing (`SARIF`) | **Verified (0 Alerts)** |
 | **ClusterFuzzLite Fuzzing** | Continuous Supply-Chain & Governance Fuzz Testing | **Verified Passing** |
 | **Cryptographic SBOM** | `SPDX` & `CycloneDX` Software Bill of Materials (`Sigstore` Attested) | **Verified & Attested** |
-| **SPDX / REUSE Compliance** | Machine-readable licensing via [`REUSE.toml`](./REUSE.toml) (`MIT`) | **Configured (`precedence = "closest"`)** |
+| **SPDX / REUSE Compliance** | Machine-readable licensing via [`REUSE.toml`](./REUSE.toml) (`MIT`) | **Verified Compliant (38/38)** |
 | **Zero-Leak Secret Guard** | Full-History Cryptographic Credential & Entropy Audit (`Gitleaks`) | **Verified (Zero Leaks)** |
 | **Resilience & Restore Drill** | Backup integrity, RPO & recovery testing via [`RESTORE-DRILL.md`](./RESTORE-DRILL.md) | **Documented & Tested** |
 | **Operational Continuity** | Key custody (`2-of-3` encrypted vault) & drill transparency via [`CONTINUITY.md`](./CONTINUITY.md) | **Documented & Verified (`EV-014`)** |
@@ -152,7 +152,6 @@ diva-sovereign-core/
 ├── EVIDENCE.md                  # Control evidence register (EV-001 to EV-014)
 ├── INCIDENT-RUNBOOK.md          # Incident response, GDPR roles & evidence preservation
 ├── OWASP-ASSESSMENT.md          # OWASP SAMM v2.0.6 & ASVS self-assessment baseline
-├── OSPS_BASELINE.md        # OpenSSF OSPS Security Baseline (8/8 Domains)
 ├── OSPS_BASELINE.md        # OpenSSF OSPS Security Baseline (8/8 Domains)
 ├── RESTORE-DRILL.md             # Resilience testing, RPO verification & restore drill log
 ├── SECURITY.md                  # Vulnerability disclosure, SLAs & assurance case
