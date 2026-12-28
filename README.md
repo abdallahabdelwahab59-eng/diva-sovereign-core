@@ -125,48 +125,48 @@ cosign verify-blob \
 ~~~bash
 diva-sovereign-core/
 ├── .clusterfuzzlite/
-│   ├── Dockerfile               # Fuzzing container specification
-│   └── build.sh                 # ClusterFuzzLite build harness
+│   ├── Dockerfile                # Fuzzing container specification
+│   └── build.sh                  # ClusterFuzzLite build harness
 ├── .github/
-│   ├── dependabot.yml           # Automated dependency & action security updates
+│   ├── dependabot.yml            # Automated dependency & action security updates
 │   └── workflows/
-│       ├── ci-verification.yml  # Sovereign CI & governance verification
-│       ├── cifuzz.yml           # ClusterFuzzLite supply-chain fuzzing harness
-│       ├── codeql.yml           # GitHub CodeQL static security analysis (SAST)
-│       ├── sbom-attestation.yml # Signed SPDX & CycloneDX SBOM attestation
-│       ├── scorecard.yml        # OpenSSF Scorecard supply-chain audit
-│       ├── secret-scanning.yml  # Zero-leak credential & entropy guard
-│       └── slsa-provenance.yml  # SLSA Level 3 cryptographic release signing
+│       ├── ci-verification.yml   # Sovereign CI & governance verification
+│       ├── cifuzz.yml            # ClusterFuzzLite supply-chain fuzzing harness
+│       ├── codeql.yml            # GitHub CodeQL static security analysis (SAST)
+│       ├── sbom-attestation.yml  # Signed SPDX & CycloneDX SBOM attestation
+│       ├── scorecard.yml         # OpenSSF Scorecard supply-chain audit
+│       ├── secret-scanning.yml   # Zero-leak credential & entropy guard
+│       └── slsa-provenance.yml   # SLSA Level 3 cryptographic release signing
 ├── compliance/
 │   └── samm/
-│       └── samm-scorecard.json  # Machine-readable OWASP SAMM v2.0.6 scorecard (3.00)
+│       └── samm-scorecard.json   # Machine-readable OWASP SAMM v2.0.6 scorecard (3.00)
 ├── public/
-│   └── trust.html               # Static Trust Center compliance snapshot
+│   └── trust.html                # Static Trust Center compliance snapshot
 ├── tests/
-│   └── core.test.js             # Automated unit, allowlist & governance test suite
-├── editorconfig                 # Consistent coding style rules
-├── package.json                 # Node.js ES module & test coverage configuration
-├── REUSE.toml                   # SPDX/REUSE v1 license compliance configuration (MIT)
-├── README.md                    # Official platform overview, Quick Start & benchmarks
-├── ARCHITECTURE.md              # System architecture, trust boundaries & data flow
-├── CONSTITUTION.md              # Operational constitution & governance articles
-├── CONTINUITY.md                # Operational continuity & 2-of-3 key custody
-├── EVIDENCE.md                  # Control evidence register (EV-001 to EV-014)
-├── INCIDENT-RUNBOOK.md          # Incident response, GDPR roles & evidence preservation
-├── OWASP-ASSESSMENT.md          # OWASP SAMM v2.0.6 & ASVS self-assessment baseline
-├── OSPS_BASELINE.md             # OpenSSF OSPS Security Baseline (8/8 Domains)
-├── NIST_SSDF.md                 # NIST SP 800-218 (SSDF v1.1) Self-Assessment
-├── RESTORE-DRILL.md             # Resilience testing, RPO verification & restore drill log
-├── SECURITY.md                  # Vulnerability disclosure, SLAs & assurance case
-├── SUPPLIERS.md                 # Third-party supplier security & governance register
-├── THREAT_MODEL.md              # Architecture threat model & mitigation controls
-├── PRIVACY.md                   # GDPR-aligned privacy policy & data governance
-├── DPA.md                       # GDPR Data Processing Addendum (Article 28) & SLA
-├── CONTRIBUTING.md              # Solo-Maintainer governance, coding standards & DCO
-├── CODE_OF_CONDUCT.md           # Contributor Covenant v2.1
-├── ROADMAP.md                   # 2027 engineering & security roadmap
-├── LICENSE                      # MIT open specification license
-└── CHANGELOG.md                 # Semantic versioning release history
+│   └── core.test.js              # Automated unit, allowlist & governance test suite
+├── editorconfig                  # Consistent coding style rules
+├── package.json                  # Node.js ES module & test coverage configuration
+├── REUSE.toml                    # SPDX/REUSE v1 license compliance configuration (MIT)
+├── README.md                     # Official platform overview, Quick Start & benchmarks
+├── ARCHITECTURE.md               # System architecture, trust boundaries & data flow
+├── CONSTITUTION.md               # Operational constitution & governance articles
+├── CONTINUITY.md                 # Operational continuity & 2-of-3 key custody
+├── EVIDENCE.md                   # Control evidence register (EV-001 to EV-014)
+├── INCIDENT-RUNBOOK.md           # Incident response, GDPR roles & evidence preservation
+├── OWASP-ASSESSMENT.md           # OWASP SAMM v2.0.6 & ASVS self-assessment baseline
+├── OSPS_BASELINE.md              # OpenSSF OSPS Security Baseline (8/8 Domains)
+├── NIST_SSDF.md                  # NIST SP 800-218 (SSDF v1.1) Self-Assessment
+├── RESTORE-DRILL.md              # Resilience testing, RPO verification & restore drill log
+├── SECURITY.md                   # Vulnerability disclosure, SLAs & assurance case
+├── SUPPLIERS.md                  # Third-party supplier security & governance register
+├── THREAT_MODEL.md               # Architecture threat model & mitigation controls
+├── PRIVACY.md                    # GDPR-aligned privacy policy & data governance
+├── DPA.md                        # GDPR Data Processing Addendum (Article 28) & SLA
+├── CONTRIBUTING.md               # Solo-Maintainer governance, coding standards & DCO
+├── CODE_OF_CONDUCT.md            # Contributor Covenant v2.1
+├── ROADMAP.md                    # 2027 engineering & security roadmap
+├── LICENSE                       # MIT open specification license
+└── CHANGELOG.md                  # Semantic versioning release history
 ~~~
 
 ---
