@@ -23,6 +23,7 @@ This register maps every operational, security, and compliance control claim to 
 | EV-012 | Treasury/ERP RBAC hardening, dead code removal & runtime fix (`/api/v1/treasury/execute`) | Articles 7 / 9 | VERIFIED | `RD-2026-007`: Removed orphaned `r.entry_type === 'JOURNAL'` block in `features/sovereignTreasuryEngine.ts` (eliminating `500 r is not defined`). Removed unreachable `PROCUREMENT` / `SALES` checks in `server.ts` (dead code since `roleUp` only resolves server-side to `EXECUTIVE` via `env.FOUNDER_KEY` or `CLIENT`). Enforced `EXECUTIVE`-only access on `/api/v1/treasury/execute`; live verified `401 API_KEY_REQUIRED` (no key), `403 FORBIDDEN_EXECUTIVE_ONLY` (active non-founder `ak_live_` key), and `200` with `sovereignSeal` (founder key). `server.ts` SHA-256: `2864c06956ebf68bb09a46b9bf9b6dd1cdbe6bf5f95101c0b94c65d0531bd64f`. | 2026-12-24 |
 | EV-013 | Hardening & Sovereign Founder access isolation on all 8 edge admin routes (`/api/v2/edge/*`) | Articles 7 / 9 | VERIFIED | `RD-2026-008`: Rotated `FOUNDER_KEY` secret (48-hex suffix), added Sovereign Founder override at primary Auth Gate (`server.ts:678`), and enforced `_edgeAuth` (`403 OPERATOR_ACCESS_REQUIRED`) across `profiler`, `governor`, `sovereign-matrix`, `self-healer`, `crypto-vault`, `behavioral-radar`, `steel-shield`, and `scheduler`. Live verified 3-way matrix (`NO_KEY: 401`, `CLIENT: 403`, `FOUNDER: 200`) on all 8 routes. Version `304b1a46-0cfc-4b24-9feb-caf2aac08cde`. | 2026-12-25 |
 | EV-014 | Founder key custody (`2-of-3` encrypted vault), full combination recovery drill & off-site backup | Article 10 | VERIFIED | `RD-2026-009` / `CONTINUITY.md`: Created `AES-256-GCM` (`PBKDF2`, 200,000 iterations) recovery vault (`version: 1.0-2of3`, `1077` bytes). Manual decryption drill verified across all three 2-share combinations (`A+B`, `A+C`, and `B+C`), all returning `SHA256_MATCH: true` against active `FOUNDER_KEY`. Vault backed up off-site to cloud storage (Google Drive); temporary mobile copy removed; all secret shares and vault file strictly excluded from GitHub. | 2026-12-25 |
+| **EV-015** | Cryptographic release identity binding (`CycloneDX SBOM` + `release-manifest.json`) & live trust badge accuracy (`Kaspersky OpenTIP`) | Articles 3 / 4 | VERIFIED | `slsa-provenance.yml` (commit `7825026`): Automated generation of `dist/sbom.cdx.json` and `dist/release-manifest.json` linking `commit_sha`, `artifact_sha256`, `sbom`, `slsa_provenance`, and `cloudflare_worker_version_id` (`workflow_dispatch` input). `features/trustBentoBlock.ts` (commit `6dbb129`): Updated Kaspersky OpenTIP badge from `CLEAN` to `PENDING` to reflect live uncategorized report status. |
 
 ---
 
@@ -169,6 +170,17 @@ This register maps every operational, security, and compliance control claim to 
   - **Off-Site Backup:** Encrypted vault file uploaded to cloud storage (Google Drive), and temporary copy in `/sdcard/Download/diva_owner_vault.enc.json` was removed immediately after upload.
   - **Custody Hygiene:** Vault file and all three secret shares (`A`, `B`, `C`) are strictly excluded from GitHub and stored separately from the cloud vault location.
 - **Reference:** `CONTINUITY.md` Section 4
+
+## RD-2026-010: Cryptographic Release Identity & Live Trust Badge Alignment (`EV-015`)
+
+- **Status:** REMEDIATED & VERIFIED (`BEHAVIOR_TESTED`)
+- **Verified At:** 2026-12-28T02:11:00Z
+- **Assessor:** Internal operator (founder)
+- **Findings & Remediation:**
+  1. **Article 3 — Cryptographic Release Identity (`.github/workflows/slsa-provenance.yml`, commit `7825026`):** Added automated generation of `dist/sbom.cdx.json` (`CycloneDX` SBOM via `npm sbom` with a `1.5` spec fallback when `package-lock.json` is absent) and `dist/release-manifest.json` linking all five constitutional release artifacts: `commit_sha`, `artifact_sha256`, `sbom`, `slsa_provenance` (`.intoto.jsonl`), and `cloudflare_worker_version_id` (via optional `workflow_dispatch` input).
+  2. **Article 4 — Evidence Before Claims (`features/trustBentoBlock.ts`, commit `6dbb129`):** Aligned the public `KASPERSKY OPENTIP` badge with the live report state by changing it from `CLEAN` to `PENDING` while domain reanalysis is pending.
+- **Live Verification (`curl`):** Confirmed `https://diva-core.com/` serves `<span>KASPERSKY OPENTIP · PENDING</span>`.
+- **Reference:** `CONSTITUTION.md` Articles 3 & 4, `.github/workflows/slsa-provenance.yml`, `features/trustBentoBlock.ts`
 
 ## Application Security KPIs & Acceptability Thresholds (OWASP SAMM Governance)
 
