@@ -69,3 +69,5 @@ DIVA Sovereign Core maintains a formal **Security Assurance Case** grounded in d
 2. **Cryptographic & Tenant Isolation:** Passwordless ephemeral tokens (`60-minute TTL`), `Ed25519` / `AES-256-GCM` signatures (`CTRL-SEC-10`), query-level tenant isolation (`CTRL-SEC-07`), and `0 Bytes` PII memory execution (`CTRL-SEC-02`) eliminate credential stuffing, cross-tenant leakage, and data-at-rest exposure.
 3. **Supply-Chain Integrity:** SHA-pinned GitHub Actions, automated `CodeQL` SAST, `ClusterFuzzLite` fuzzing, `Zero-Leak` secret scanning (`Gitleaks`), signed `SPDX` & `CycloneDX` SBOMs, and `SLSA Level 3` provenance prevent build and dependency tampering.
 
+
+- **Latest Dependency Audit (2026-12-28):** Remediated `axios` (`CWE-178`, Medium) and purged inactive hardcoded token `DIVA_SECURE_ADMIN_TOKEN_2026` in `diva-sovereign-private` (commit `b401200`). Confirmed `0 of 0 issues` (`0 C | 0 H | 0 M | 0 L`) on Snyk; documented in [`EVIDENCE.md` (`EV-016` / `RD-2026-011`)](./EVIDENCE.md#rd-2026-011-dependency-hardening--hardcoded-token-removal-ev-016).
