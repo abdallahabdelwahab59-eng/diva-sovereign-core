@@ -15,7 +15,7 @@ SPDX-License-Identifier: MIT
 [![SSL Labs](https://img.shields.io/badge/SSL_Labs-A%2B-059669?style=for-the-badge)](https://www.ssllabs.com/ssltest/analyze.html?d=diva-core.com)
 [![Internet.nl](https://img.shields.io/badge/Internet.nl-100%25-059669?style=for-the-badge)](https://internet.nl/site/diva-core.com/)
 [![License](https://img.shields.io/badge/License-MIT-0A0A0A?style=for-the-badge)](./LICENSE)
-[![REUSE Compliant](https://img.shields.io/badge/REUSE-Compliant_(MIT)-059669?style=for-the-badge)](./REUSE.toml)
+[![REUSE status](https://api.reuse.software/badge/github.com/abdallahabdelwahab59-eng/diva-sovereign-core)](https://api.reuse.software/info/github.com/abdallahabdelwahab59-eng/diva-sovereign-core)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18444/badge)](https://www.bestpractices.dev/projects/18444)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/abdallahabdelwahab59-eng/diva-sovereign-core/badge)](https://scorecard.dev/viewer/?uri=github.com/abdallahabdelwahab59-eng/diva-sovereign-core)
 [![CSA STAR Level 1](https://img.shields.io/badge/CSA%20STAR-Level%201%20(CAIQ%20v4.1)-059669?style=for-the-badge)](https://cloudsecurityalliance.org/star/registry/diva-sovereign-core/services/diva-sovereign-core-platform)
@@ -74,6 +74,7 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 | **Mozilla HTTP Observatory** | Strict CSP, HSTS, Frame & Content Protections | **Grade A+ (`150/100` — 12/12 Passed)** |
 | **SecurityHeaders.com** | Full HTTP Response Security Header Suite | **Grade A+** |
 | **Qualys SSL Labs** | TLS Configuration & Cipher Hardening (`IPv4` & `IPv6`) | **Grade A+** |
+| **HSTS Preload List** | Strict Transport Security Preloading (`includeSubDomains; preload`) | [Pending Submission](https://hstspreload.org/?domain=diva-core.com) |
 | **Internet.nl (Web & Routing)** | `IPv6`, `DNSSEC`, `HTTPS`, Security Options & `RPKI` | **100% (Hall of Fame Eligible)** |
 | **Internet.nl (Email Security)** | `DNSSEC`, `DMARC`, `DKIM`, `SPF`, `IPv6` & `RPKI` | **97% Verified** |
 | **Google PageSpeed Insights** | Performance, Accessibility, Best Practices & SEO | **100 / 100 Across All Metrics** |
