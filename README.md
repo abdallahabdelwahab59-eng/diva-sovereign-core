@@ -1,3 +1,5 @@
+[![Snyk Vulnerabilities](https://img.shields.io/badge/Snyk-0%20vulnerabilities-success?logo=snyk&style=flat-square)](https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/blob/main-clean/EVIDENCE.md#rd-2026-011-dependency-hardening--hardcoded-token-removal-ev-016)
+
 <!--
 SPDX-FileCopyrightText: 2026 DIVA Sovereign Core (Abdullah Mohamed Abdelwahab)
 SPDX-License-Identifier: MIT
