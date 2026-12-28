@@ -41,3 +41,11 @@
 1. Confirm full service restoration via live endpoint verification (`curl`) and integrity checks.
 2. Document root cause, remediation diff, Production Version ID, and Bundle SHA-256.
 3. Append remediation record (`RD-YYYY-NNN`) to `EVIDENCE.md`.
+
+## 6. EU Cyber Resilience Act (CRA) — Article 14 Reporting Procedure (Preparedness)
+
+> Note: This section documents the **internal readiness procedure** for actively exploited vulnerabilities or severe incidents. External submission via the **ENISA Single Reporting Platform** remains pending official portal onboarding.
+
+- **24 Hours — Early Warning:** Initial assessment of whether the actively exploited vulnerability or severe incident has cross-border impact, prepared by `security@diva-core.com`.
+- **72 Hours — Formal Notification:** Detailed technical summary, severity (`CVSS`), affected versions, and mitigation/patch status.
+- **14 Days — Final Report:** Root-cause analysis, corrective actions, and final release identifier (`SLSA` / `SBOM` reference).
