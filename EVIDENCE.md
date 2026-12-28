@@ -197,7 +197,7 @@ This register maps every operational, security, and compliance control claim to 
   ii. **Inactive Hardcoded Token (`DIVA_SECURE_ADMIN_TOKEN_2026`):** Live check against `https://diva-core.com/api/v1/tenants` at `06:23:59 GMT` returned `HTTP/2 401 Unauthorized`; confirmed unreferenced in `server.ts` and purged from `src/utils/api.js` per `CONSTITUTION.md` Article 6.
 * **Post-Remediation Verification:**
   * `npm audit` (local `~/DIVA`): `0 vulnerabilities`
-  * Snyk retest (`package.json`): Pending final confirmation after push (`0 C | 0 H | 0 M | 0 L` expected)
+  * Snyk retest (`package.json`): CONFIRMED `0 of 0 issues` (`0 C | 0 H | 0 M | 0 L`) on Snyk
 * **Reference:** `CONSTITUTION.md` Articles 1, 2, 4, 6, 9; commit `b401200` in `diva-sovereign-private`.
 
 ## Application Security KPIs & Acceptability Thresholds (OWASP SAMM Governance)
