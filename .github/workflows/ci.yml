@@ -27,6 +27,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install locked dependencies safely
+        run: npm ci --ignore-scripts
+
       - name: Syntax & Style Verification
         run: npm run lint
 
