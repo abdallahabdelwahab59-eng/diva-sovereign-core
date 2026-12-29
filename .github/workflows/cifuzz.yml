@@ -5,11 +5,12 @@ name: ClusterFuzzLite Supply-Chain Fuzzing
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, main-clean ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, main-clean ]
   schedule:
     - cron: '0 4 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,21 +28,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python for ClusterFuzzLite
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Build Fuzzers
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@v1
         with:
-          python-version: '3.11'
+          language: python
 
-      - name: Verify ClusterFuzzLite Build & Governance Fuzzer
-        run: |
-          test -f .clusterfuzzlite/Dockerfile
-          test -f .clusterfuzzlite/build.sh
-          test -f .clusterfuzzlite/fuzz_governance.py
-          python3 -c '
-          import sys
-          sys.path.insert(0, ".clusterfuzzlite")
-          import fuzz_governance
-          for sample in [b"{}", b"{\"spdxVersion\":\"SPDX-2.3\"}", b"\xff\xfeinvalid", b""]:
-              fuzz_governance.TestOneInput(sample)
-          print("ClusterFuzzLite governance fuzzer verified across edge-case payloads.")
-          '
+      - name: Run Fuzzers
+        uses: google/clusterfuzzlite/actions/run_fuzzers@v1
+        with:
+          fuzz-seconds: 60
+          mode: 'batch'
