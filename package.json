@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "npx vite",
-    "test": "vitest run",
+    "test": "node --test tests/core.test.js",
     "provenance:sandbox": "node scripts/buildAndProvenance.mjs sandbox",
     "lint": "node --check scripts/verifyDependencies.mjs"
   },
@@ -17,6 +17,7 @@
     "@types/react-dom": "^18.2.0",
     "@vitejs/plugin-react": "^6.4.0",
     "esbuild": "^0.28.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

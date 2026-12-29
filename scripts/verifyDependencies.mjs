@@ -8,7 +8,8 @@ const APPROVED_DEPENDENCIES = new Set([
   "@types/react-dom",
   "@vitejs/plugin-react",
   "esbuild",
-  "vite"
+  "vite",
+  "vitest"
 ]);
 
 const pkgPath = path.resolve(process.cwd(), "package.json");
