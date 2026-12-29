@@ -33,7 +33,7 @@ jobs:
           if [ -f package-lock.json ]; then
             npm ci --ignore-scripts
           else
-            npm install --package-lock-only --ignore-scripts
+            echo "No package-lock.json in public governance repo; runtime dependencies are locked in private core and attested via SBOM."
           fi
 
       - name: Audit dependencies (Fail on High/Critical)
