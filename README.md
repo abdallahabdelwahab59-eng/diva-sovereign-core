@@ -129,7 +129,8 @@ cosign verify-blob \
 diva-sovereign-core/
 ├── .clusterfuzzlite/
 │   ├── Dockerfile                # Fuzzing container specification
-│   └── build.sh                  # ClusterFuzzLite build harness
+│   ├── build.sh                  # ClusterFuzzLite build harness
+│   └── fuzz_governance.py      # Governance & JSON fuzz target (Atheris)
 ├── .github/
 │   ├── dependabot.yml            # Automated dependency & action security updates
 │   └── workflows/
