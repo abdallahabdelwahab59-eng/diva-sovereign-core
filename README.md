@@ -109,17 +109,17 @@ Every layer of the `diva-core.com` edge, transport, routing, and software supply
 
 ## Cryptographic Release Verification
 
-All official releases published in this repository include keyless `Sigstore` certificates (`.pem`), cryptographic signatures (`.sig`), `SHA256SUMS.txt` manifests, and GitHub OIDC `SLSA` provenance attestations:
+All official releases published in this repository include unified keyless `Sigstore` attestation bundles (`.bundle` containing the cryptographic signature, certificate, and Rekor transparency log proof), `SHA256SUMS.txt` manifests, and GitHub OIDC `SLSA` provenance attestations:
 
 ~~~bash
-# Verify artifact signature using Sigstore Cosign
+# Verify artifact signature using Sigstore Cosign (new bundle format)
 cosign verify-blob \
-  --certificate diva-sovereign-core-V2.1.4.tar.gz.pem \
-  --signature diva-sovereign-core-V2.1.4.tar.gz.sig \
+  --bundle diva-sovereign-core-V2.1.5.tar.gz.bundle \
   --certificate-identity-regexp="https://github.com/abdallahabdelwahab59-eng/diva-sovereign-core/.github/workflows/slsa-provenance.yml@refs/.*" \
   --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
-  diva-sovereign-core-V2.1.4.tar.gz
+  diva-sovereign-core-V2.1.5.tar.gz
 ~~~
+
 
 ---
 
