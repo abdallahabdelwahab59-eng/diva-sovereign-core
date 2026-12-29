@@ -27,6 +27,7 @@ This register maps every operational, security, and compliance control claim to 
 | EV-016 | Dependency hardening (`axios` CWE-178 removed) & inactive hardcoded token purge (`diva-sovereign-private`) | Articles 1, 2, 4, 6, 9 | VERIFIED | RD-2026-011: Migrated `src/utils/api.js` to native `fetch`, purged inactive token `DIVA_SECURE_ADMIN_TOKEN_2026` (`HTTP/2 401` live check at `06:23:59 GMT`), removed `"axios"` from `scripts/verifyDependencies.mjs`, ran `npm uninstall axios` (`removed 26 packages, audited 54 packages, found 0 vulnerabilities`). Commit `b401200`. |
 | EV-017 | Automated CI security gates (`dependency-audit.yml` & `Zero-Leak Secret Guard`) & legacy `aisstream.io` decommissioning | Articles 4, 6 | VERIFIED | `RD-2026-012`: Active Snyk workflow (`dependency-audit.yml` via `SNYK_TOKEN`, 0 issues confirmed in `EV-016`) & `secret-scanning.yml` (Gitleaks / Zero-Leak) passing in `diva-sovereign-private`. Legacy `aisstream.io` WebSocket ending `2026-12-31`; `AISSTREAM_API_KEY` purged from `main` (commit `5a3e667`) and `ais_radar_bridge.cjs` retired. |
 | **EV-018** | Tenant enumeration remediation & sandbox isolation (`/api/v1/tenants`) | Articles 1, 2, 3, 4, 7, 9 | `VERIFIED` | `RD-2026-013`: Test `#29 [PRIV]` returned `HTTP 200` for sandbox key (`ak_live_sbx_...`). Enforced `FORBIDDEN_OPERATOR_ONLY` (`HTTP 403`) in `server.ts` & `features/tenantsEngine.ts` (commit `26eb4e9`, Worker `c5e44b51-9522-415e-9bc5-e8934da28cbc`, Ed25519 receipt `9B4B2FCC...`). |
+| **EV-019** | Automated sandbox key lifecycle management (12h TTL + quota exhaustion) & ISO 8601 expiry fix | Articles 1, 2, 4, 6, 9 | `VERIFIED` | **RD-2026-014:** Fixed ISO 8601 vs. Unix epoch `expires_at` parsing in `server.ts` (lines 690, 2288) and added hourly Cron Trigger (`0 * * * *`) SQL cleanup in `scheduled()` scoped strictly to `ak_live_sbx_%`. Cleaned 12 stale sandbox keys to `EXPIRED` while 338 `ACTIVE` and 89 `REVOKED` production keys remained untouched in `diva-db-new`. Commit `e7d4699` / CF Version `640473a3-3237-44b3-880b-1fb622d004ba`. |
 ---
 
 ## RD-2026-002: `/api/v2/sentinel/logs` Authentication & Sandbox Isolation Remediation
@@ -226,6 +227,23 @@ This register maps every operational, security, and compliance control claim to 
   * **ii. Defense-in-Depth Enforcement (After):** Enforced explicit sandbox-key rejection (`FORBIDDEN_OPERATOR_ONLY` → `HTTP 403`) in both `server.ts` (with `BLOCKED_SBX_TENANTS` immutable audit logging) and `features/tenantsEngine.ts`.
 * **Live Verification Receipt Hash:** `9B4B2FCC7EE539AD0C8F768AB81D9141B5E5D676741D2079839D9FAB784F31FF` (`Ed25519 + SHA-256`)
 * **Reference:** `CONSTITUTION.md` Articles 1, 2, 3, 4, 7 & 9; commit `26eb4e9` in `diva-sovereign-private`.
+
+### RD-2026-014: Automated Sandbox Key Lifecycle Management & ISO 8601 Expiry Fix (EV-019)
+
+* **Status:** `REMEDIATED & VERIFIED (BEHAVIOR_TESTED)`
+* **Verified At:** `2026-12-29T01:30:18.035Z`
+* **Scope:** `abdallahabdelwahab59-eng/diva-sovereign-private` (`server.ts`, Cloudflare D1 `diva-db-new`)
+* **Commit SHA:** `e7d4699` (`main`)
+* **Production Version ID:** `640473a3-3237-44b3-880b-1fb622d004ba`
+* **Assessor:** Internal operator (founder)
+* **Findings & Remediation:**
+  * **i. Date-Parsing Mismatch (Before):** Legacy `Number(expires_at)` comparisons in `server.ts` (lines 690, 2288) evaluated ISO 8601 strings to `NaN`, leaving 12 expired sandbox keys in `ACTIVE` status.
+  * **ii. Hybrid Real-Time Enforcement (After):** Patched both auth checks to support hybrid Unix epoch and ISO 8601 parsing via `Date.parse`, enforcing immediate `401 INVALID_OR_EXPIRED_CLIENT_KEY` rejection upon TTL expiration.
+  * **iii. Autonomous Cron Cleanup:** Added hourly Cron Trigger (`0 * * * *`) SQL `UPDATE` inside `scheduled()` strictly scoped to `key_value LIKE 'ak_live_sbx_%' AND status = 'ACTIVE'` to transition expired or quota-exhausted keys to `EXPIRED`.
+* **Production Safety Verification (`diva-db-new`):**
+  * `PRODUCTION`: `338 ACTIVE`, `89 REVOKED` (0 touched).
+  * `SANDBOX`: `12 EXPIRED`, `13 REVOKED` (all stale keys retired).
+* **Reference:** `CONSTITUTION.md` Articles 1, 2, 4, 6 & 9; commit `e7d4699` in `diva-sovereign-private`.
 
 ## Application Security KPIs & Acceptability Thresholds (OWASP SAMM Governance)
 
