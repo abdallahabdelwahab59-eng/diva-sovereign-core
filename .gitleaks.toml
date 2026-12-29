@@ -1,0 +1,11 @@
+title = "Diva Core Gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Sandbox curl examples use a runtime variable or an intentionally invalid key"
+regexes = [
+  '''Bearer \$\{sandboxKey\}''',
+  '''Bearer INVALID_TAMPERED_KEY''',
+]
