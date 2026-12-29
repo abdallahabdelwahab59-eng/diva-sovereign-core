@@ -133,13 +133,16 @@ diva-sovereign-core/
 ├── .github/
 │   ├── dependabot.yml            # Automated dependency & action security updates
 │   └── workflows/
+│       ├── ci.yml                             # Continuous integration & Node.js tests
 │       ├── ci-verification.yml   # Sovereign CI & governance verification
 │       ├── cifuzz.yml            # ClusterFuzzLite supply-chain fuzzing harness
 │       ├── codeql.yml            # GitHub CodeQL static security analysis (SAST)
+│       ├── dependency-security.yml            # Snyk & dependency vulnerability gating (SHA-pinned)
 │       ├── sbom-attestation.yml  # Signed SPDX & CycloneDX SBOM attestation
 │       ├── scorecard.yml         # OpenSSF Scorecard supply-chain audit
 │       ├── secret-scanning.yml   # Zero-leak credential & entropy guard
-│       └── slsa-provenance.yml   # SLSA Level 3 cryptographic release signing
+│       ├── slsa-provenance.yml                # SLSA Level 3 cryptographic release provenance
+│       └── zap-dast.yml                       # OWASP ZAP dynamic application security testing
 ├── compliance/
 │   └── samm/
 │       └── samm-scorecard.json   # Machine-readable OWASP SAMM v2.0.6 scorecard (3.00)
@@ -160,6 +163,7 @@ diva-sovereign-core/
 ├── OSPS_BASELINE.md              # OpenSSF OSPS Security Baseline (8/8 Domains)
 ├── NIST_SSDF.md                  # NIST SP 800-218 (SSDF v1.1) Evidence-Backed
 ├── CRA_READINESS.md              # EU Cyber Resilience Act (CRA) Readiness
+├── SOC2_READINESS.md                  # AICPA TSC (SOC 2 Type I/II) self-mapping (EV-001..EV-019)
 ├── RESTORE-DRILL.md              # Resilience testing, RPO verification & restore drill log
 ├── SECURITY.md                   # Vulnerability disclosure, SLAs & assurance case
 ├── SUPPLIERS.md                  # Third-party supplier security & governance register
