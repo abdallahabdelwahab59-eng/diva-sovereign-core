@@ -5,7 +5,8 @@
   "scripts": {
     "start": "npx vite",
     "test": "vitest run",
-    "provenance:sandbox": "node scripts/buildAndProvenance.mjs sandbox"
+    "provenance:sandbox": "node scripts/buildAndProvenance.mjs sandbox",
+    "lint": "node --check scripts/verifyDependencies.mjs"
   },
   "dependencies": {
     "axios": "^1.6.0",
