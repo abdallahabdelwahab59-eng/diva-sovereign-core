@@ -10,7 +10,7 @@ SPDX-License-Identifier: MIT
 **DIVA Sovereign Core** (`diva-core.com`) is an enterprise-grade, AI-native edge platform engineered under a **Dual-Repository Sovereign Architecture**:
 
 1. **Public Trust & Specification Repository (`diva-sovereign-core`):** Publishes canonical security policies, compliance attestations (`OpenSSF Silver`, `CSA STAR Level 1`, `SLSA Level 3`), reproducible `SPDX` & `CycloneDX` SBOM manifests, governance specifications, and automated verification test suites (`package.json`, `tests/core.test.js`).
-2. **Isolated Production Edge Runtime (`diva-core.com`):** Executes proprietary studio code generation, multi-tenant isolation, and sovereign security enforcement across **18 distributed edge nodes** with **`0 Bytes` customer PII retention**.
+2. **Isolated Production Edge Runtime (`diva-core.com`):** Executes multi-tenant isolation, and sovereign security enforcement across **18 distributed edge nodes** with **`0 Bytes` customer PII retention**.
 
 ---
 
@@ -24,11 +24,6 @@ SPDX-License-Identifier: MIT
 - **Cryptographic Verification:** Enforces `Ed25519` request signatures, replay-window protection, and `AES-256-GCM` payload confidentiality (`CTRL-SEC-10`).
 - **Passwordless Ephemeral Authentication:** Eliminates static password storage by relying exclusively on federated OAuth providers and cryptographically signed **60-minute ephemeral sandbox tokens** alongside scoped RBAC API keys (`CTRL-SEC-04`).
 
-### 3. Sandboxed Live-Preview & Multi-File Studio Pipeline
-- **Multi-File Synthesis Engine:** Orchestrates atomic generation across `index.html`, `styles.css`, `app.js`, and `schema.sql`.
-- **Cross-Tenant Sandbox Isolation (`CTRL-SEC-07`):** Live previews execute inside isolated sandbox origins (`diva-core-sandbox`) governed by nonce-based Content Security Policy (`diva-edge-nonce`) and strict `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy` boundaries (`leakedRecords=0`).
-
-### 4. Distributed Storage & Zero-Retention Layer (`Cloudflare D1`)
 - **Edge Relational Persistence:** Structured application schemas (`schema.sql`) run on `Cloudflare D1` with parameterized query enforcement and strict tenant-level isolation.
 - **Zero-PII Ephemeral Processing (`CTRL-SEC-02` & `CTRL-SEC-03`):** Payloads executed with `X-Zero-Retention: true` run strictly in volatile memory (`0 Bytes` PII stored, `persistedRows: 0`) and emit tamper-evident `SHA-256` hash-chained audit receipts.
 

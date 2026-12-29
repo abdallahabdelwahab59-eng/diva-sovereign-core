@@ -22,7 +22,7 @@ SPDX-License-Identifier: MIT
 | Quarter | Focus Area | Primary Deliverables | Target Status |
 | :--- | :--- | :--- | :--- |
 | **Q1 2027** | **Assurance & Telemetry Expansion** | `OpenSSF Gold` readiness (`>90%` coverage) & expanded 18-node SLA telemetry | `Planned` |
-| **Q2 2027** | **Multi-Region Edge & Studio** | Deterministic regional edge pinning & declarative `schema.sql` diffing | `Planned` |
+| **Q2 2027** | **Multi-Region Edge** | Deterministic regional edge pinning & declarative `schema.sql` diffing | `Planned` |
 | **Q3 2027** | **Enterprise Governance Scaling** | Multi-maintainer council onboarding & one-click compliance bundles | `Planned` |
 | **Q4 2027** | **Formal Verification & SDKs** | Zero-dependency client `Ed25519` SDKs & formal ingress policy verification | `Planned` |
 
@@ -32,7 +32,7 @@ SPDX-License-Identifier: MIT
 - **OpenSSF Gold Badge Progression (Project `#18444`):** Advance from **Silver Level (100% Met)** to **Gold Level** by expanding automated test statement coverage from `>80%` to `>90%` and formalizing external security audit reporting.
 - **Expanded Trust Center Telemetry:** Extend the live `Ed25519`-signed Trust Center on `diva-core.com` with historical `99.99%` SLA uptime feeds and automated status webhooks across all **18 global edge gateways**.
 
-### Q2 2027 — Multi-Region Edge & Studio Capabilities
+### Q2 2027 — Multi-Region Edge
 - **Deterministic Regional Edge Pinning:** Introduce explicit jurisdiction-pinned routing options across isolated edge zones while preserving strict **`0 Bytes` PII** ephemeral execution.
 - **Declarative Schema & Migration Diffing:** Automated static validation, dry-run diffing, and safe rollback previews for `Cloudflare D1` (`schema.sql`) deployments.
 
