@@ -42,7 +42,7 @@ jobs:
           done
           tar -czf "$ARCHIVE" $FILES
           sha256sum "$ARCHIVE" > dist/SHA256SUMS.txt
-          cosign sign-blob --output-signature "${ARCHIVE}.sig" --output-certificate "${ARCHIVE}.pem" "$ARCHIVE"
+          cosign sign-blob --bundle "${ARCHIVE}.bundle" "$ARCHIVE"
 
       - name: Generate SLSA Build Provenance Attestation
         id: attest

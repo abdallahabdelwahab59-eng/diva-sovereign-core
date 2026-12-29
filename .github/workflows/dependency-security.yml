@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -33,7 +33,7 @@ jobs:
           if [ -f package-lock.json ]; then
             npm ci --ignore-scripts
           else
-            npm install --package-lock-only --ignore-scripts
+            echo "No package-lock.json in public governance repo; runtime dependencies are locked in private core and attested via SBOM."
           fi
 
       - name: Audit dependencies (Fail on High/Critical)
