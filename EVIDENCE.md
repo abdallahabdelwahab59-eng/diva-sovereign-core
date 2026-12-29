@@ -26,6 +26,7 @@ This register maps every operational, security, and compliance control claim to 
 | **EV-015** | Cryptographic release identity binding (`CycloneDX SBOM` + `release-manifest.json`) & live trust badge accuracy (`Kaspersky OpenTIP`) | Articles 3 / 4 | VERIFIED | `slsa-provenance.yml` (commit `7825026`): Automated generation of `dist/sbom.cdx.json` and `dist/release-manifest.json` linking `commit_sha`, `artifact_sha256`, `sbom`, `slsa_provenance`, and `cloudflare_worker_version_id` (`workflow_dispatch` input). `features/trustBentoBlock.ts` (commit `6dbb129`): Updated Kaspersky OpenTIP badge from `CLEAN` to `PENDING` to reflect live uncategorized report status. |
 | EV-016 | Dependency hardening (`axios` CWE-178 removed) & inactive hardcoded token purge (`diva-sovereign-private`) | Articles 1, 2, 4, 6, 9 | VERIFIED | RD-2026-011: Migrated `src/utils/api.js` to native `fetch`, purged inactive token `DIVA_SECURE_ADMIN_TOKEN_2026` (`HTTP/2 401` live check at `06:23:59 GMT`), removed `"axios"` from `scripts/verifyDependencies.mjs`, ran `npm uninstall axios` (`removed 26 packages, audited 54 packages, found 0 vulnerabilities`). Commit `b401200`. |
 | EV-017 | Automated CI security gates (`dependency-audit.yml` & `Zero-Leak Secret Guard`) & legacy `aisstream.io` decommissioning | Articles 4, 6 | VERIFIED | `RD-2026-012`: Active Snyk workflow (`dependency-audit.yml` via `SNYK_TOKEN`, 0 issues confirmed in `EV-016`) & `secret-scanning.yml` (Gitleaks / Zero-Leak) passing in `diva-sovereign-private`. Legacy `aisstream.io` WebSocket ending `2026-12-31`; `AISSTREAM_API_KEY` purged from `main` (commit `5a3e667`) and `ais_radar_bridge.cjs` retired. |
+| **EV-018** | Tenant enumeration remediation & sandbox isolation (`/api/v1/tenants`) | Articles 1, 2, 3, 4, 7, 9 | `VERIFIED` | `RD-2026-013`: Test `#29 [PRIV]` returned `HTTP 200` for sandbox key (`ak_live_sbx_...`). Enforced `FORBIDDEN_OPERATOR_ONLY` (`HTTP 403`) in `server.ts` & `features/tenantsEngine.ts` (commit `26eb4e9`, Worker `c5e44b51-9522-415e-9bc5-e8934da28cbc`, Ed25519 receipt `9B4B2FCC...`). |
 ---
 
 ## RD-2026-002: `/api/v2/sentinel/logs` Authentication & Sandbox Isolation Remediation
@@ -211,6 +212,20 @@ This register maps every operational, security, and compliance control claim to 
   ii. **Secret & Credential Guard (`secret-scanning.yml`):** `Zero-Leak Secret & Credential Guard` (Gitleaks) verified passing (green) following remediation of historical secret fingerprints.
   iii. **Legacy Service Decommissioning (`aisstream.io`):** Confirmed official vendor shutdown of `stream.aisstream.io` WebSocket API on `2026-12-31`. Associated legacy `AISSTREAM_API_KEY` was removed from `main` (commit `5a3e667`) and the local test bridge (`ais_radar_bridge.cjs`) was retired.
 * **Reference:** `CONSTITUTION.md` Articles 4 & 6; `EV-016` / `RD-2026-011`.
+
+### RD-2026-013: Tenant Enumeration Remediation & Sandbox Isolation (EV-018)
+
+* **Status:** `REMEDIATED & VERIFIED (BEHAVIOR_TESTED)`
+* **Verified At:** `2026-12-29T00:37:46.002Z`
+* **Scope:** `abdallahabdelwahab59-eng/diva-sovereign-private` (`server.ts`, `features/tenantsEngine.ts`)
+* **Commit SHA:** `26eb4e9` (`main`)
+* **Production Version ID:** `c5e44b51-9522-415e-9bc5-e8934da28cbc`
+* **Assessor:** Internal operator (founder)
+* **Findings & Remediation:**
+  * **i. Sandbox Enumeration Exposure (Before):** Test `#29 [PRIV]` in the 50-point security audit suite returned `HTTP 200 OK` on `POST /api/v1/tenants` when called with a sandbox key (`ak_live_sbx_...`), exposing the tenant list.
+  * **ii. Defense-in-Depth Enforcement (After):** Enforced explicit sandbox-key rejection (`FORBIDDEN_OPERATOR_ONLY` → `HTTP 403`) in both `server.ts` (with `BLOCKED_SBX_TENANTS` immutable audit logging) and `features/tenantsEngine.ts`.
+* **Live Verification Receipt Hash:** `9B4B2FCC7EE539AD0C8F768AB81D9141B5E5D676741D2079839D9FAB784F31FF` (`Ed25519 + SHA-256`)
+* **Reference:** `CONSTITUTION.md` Articles 1, 2, 3, 4, 7 & 9; commit `26eb4e9` in `diva-sovereign-private`.
 
 ## Application Security KPIs & Acceptability Thresholds (OWASP SAMM Governance)
 
