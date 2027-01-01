@@ -29,6 +29,7 @@ This register maps every operational, security, and compliance control claim to 
 | **EV-018** | Tenant enumeration remediation & sandbox isolation (`/api/v1/tenants`) | Articles 1, 2, 3, 4, 7, 9 | `VERIFIED` | `RD-2026-013`: Test `#29 [PRIV]` returned `HTTP 200` for sandbox key (`ak_live_sbx_...`). Enforced `FORBIDDEN_OPERATOR_ONLY` (`HTTP 403`) in `server.ts` & `features/tenantsEngine.ts` (commit `26eb4e9`, Worker `c5e44b51-9522-415e-9bc5-e8934da28cbc`, Ed25519 receipt `9B4B2FCC...`). |
 | **EV-019** | Automated sandbox key lifecycle management (12h TTL + quota exhaustion) & ISO 8601 expiry fix | Articles 1, 2, 4, 6, 9 | `VERIFIED` | **RD-2026-014:** Fixed ISO 8601 vs. Unix epoch `expires_at` parsing in `server.ts` (lines 690, 2288) and added hourly Cron Trigger (`0 * * * *`) SQL cleanup in `scheduled()` scoped strictly to `ak_live_sbx_%`. Cleaned 12 stale sandbox keys to `EXPIRED` while 338 `ACTIVE` and 89 `REVOKED` production keys remained untouched in `diva-db-new`. Commit `e7d4699` / CF Version `640473a3-3237-44b3-880b-1fb622d004ba`. |
 | **EV-020** | ExposureRadar V1.2 fail-closed authentication gate (`/api/v2/sentinel/exposure-radar`), directive-level CSP analyzer & sensitive session cookie filter | Articles 1, 2, 4, 6, 7, 9 | VERIFIED | `RD-2026-015`: Closed Fail-Open `Authorization` fallback on `POST /api/v2/sentinel/exposure-radar` (`server.ts`); invalid/malformed Bearer keys now return `HTTP/2 401` (`INVALID_OR_REVOKED_API_KEY`) with `Ed25519 + SHA-256` `sovereignSeal` (`receiptHash: DC12F0C4...5A95`). Production Version `1d4423a2-7885-4a4b-8398-77c5169bf6f9`. |
+| **EV-021** | `/radar` UI release reconciliation, bilingual RTL/LTR alignment, `switchTab` DOM fix & Article 12 exception (`EX-2027-001`) | Articles 1, 2, 3, 9, 12 | VERIFIED | `RD-2026-016`: Private repo commit `5244ba9` (`diva-sovereign-private`, verified `2027-01-01T02:30:40Z`). Reconciled direct deploys under `EX-2027-001`; SHA-256 digests recorded privately. | 2027-01-01 |
 ---
 
 ## RD-2026-002: `/api/v2/sentinel/logs` Authentication & Sandbox Isolation Remediation
@@ -261,6 +262,21 @@ This register maps every operational, security, and compliance control claim to 
   * `Authorization: Bearer invalid_key` → `HTTP/2 401` (`{"success":false,"error":"INVALID_OR_REVOKED_API_KEY"}`), `tlsVersion: TLSv1.3`, `edgeColo: MRS`, `edgeCountry: EG`.
   * **Live Verification Receipt Hash:** `DC12F0C4AAC610CDEB4C83FC68AAB246D3C36AA5FAD1EAB7E8AE913430AE5A95` (`Ed25519 + SHA-256`, `keyId: diva-prod-ed25519-2026-01`).
 * **Reference:** `CONSTITUTION.md` Articles 1, 2, 4, 6, 7 & 9; `server.ts`, `features/enterpriseExposureRadar.ts`.
+
+---
+
+
+### RD-2026-016: `/radar` UI Release Reconciliation & Article 12 Exception (`EV-021`)
+
+* **Status:** REMEDIATED & VERIFIED (`BEHAVIOR_TESTED`)
+* **Verified At:** `2027-01-01T02:30:40Z`
+* **Scope:** `abdallahabdelwahab59-eng/diva-sovereign-private` (`features/brandLogo.ts`, `features/radarConsoleUI.ts`, `server.ts`)
+* **Commit SHA:** `5244ba94164c6e46a7792689f7d66fe822654c1d` (`main`)
+* **Assessor:** Internal operator (founder)
+* **Summary:**
+  * Verified `/radar` typography, bilingual RTL/LTR alignment, and `switchTab` navigation fixes without exposing internal model logic.
+  * **Article 12 Exception (`EX-2027-001`):** Reconciled direct production deploys executed prior to repository commit; future changes strictly follow `Branch → Commit → Deploy → Live Verification`.
+* **Reference:** `CONSTITUTION.md` Articles 1, 2, 3, 9 & 12; commit `5244ba9` in `diva-sovereign-private`.
 
 ---
 
